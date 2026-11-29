@@ -44,7 +44,7 @@ export function CronDocsShell({ doc, navGroups, allDocs }: CronDocsShellProps) {
                 </div>
                 <div className="border-b border-border/40 pt-4" />
               </header>
-              <div className="min-w-0 prose prose-invert max-w-none">{doc.content}</div>
+              <div className="min-w-0">{doc.content}</div>
               <CronDocsPagination currentSlug={doc.slug} navGroups={navGroups} />
               <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border/40 pt-4 text-xs text-muted-foreground">
                 <a

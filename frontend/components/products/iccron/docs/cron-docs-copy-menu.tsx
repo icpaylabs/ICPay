@@ -30,14 +30,10 @@ export function CronDocsCopyMenu({ markdown }: CronDocsCopyMenuProps) {
   }
 
   const handleViewMarkdown = () => {
-    try {
-      const currentPath = window.location.pathname.replace(/\/$/, "")
-      const mdUrl = currentPath ? `${currentPath}.md` : "/cron/docs.md"
-      window.open(mdUrl, "_blank", "noopener,noreferrer")
-    } catch {
-      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" })
-      window.open(URL.createObjectURL(blob), "_blank", "noopener,noreferrer")
-    }
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    window.open(url, "_blank", "noopener,noreferrer")
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
 
   const handleOpenChatGPT = async () => {

@@ -5,15 +5,17 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Icon } from "@/components/ui/icon"
-import { PlusGlassIcon, BookGlassIcon, CloudGlassIcon, KeyGlassIcon, PlayGlassIcon, SearchGlassIcon } from "@thesvg/ui-react"
+import { PlusGlassIcon, BookGlassIcon, CloudGlassIcon, CompassGlassIcon, KeyGlassIcon, SearchGlassIcon } from "@thesvg/ui-react"
 import { AppPage } from "@/components/layout/dashboard/app-page"
 import { BucketCard } from "@/components/bucket/bucket-card"
 import { BucketCreateForm } from "@/components/bucket/bucket-create-form"
+import { TourBucketCreate } from "@/components/bucket/tour-bucket-create"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Card } from "@/components/ui/card"
 import { ShineBorder } from "@/components/ui/shine-border"
+import { TourTrigger } from "@/components/ui/tour"
 import {
   Dialog,
   DialogContent,
@@ -59,7 +61,7 @@ export function BucketListPanel() {
   const [createOpen, setCreateOpen] = useState(
     searchParams.get("create") === "1" || searchParams.get("create") === "true"
   )
-  const [guideOpen, setGuideOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
 
   useEffect(() => {
     clearLegacyBucketStorage()
@@ -97,49 +99,60 @@ export function BucketListPanel() {
   }
 
   return (
-    <AppPage
-      title={t("title")}
-      description={t("subtitle")}
-      actions={
-        <>
-          <ButtonGroup>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-xs font-medium"
-              nativeButton={false}
-              render={<Link href="/bucket/api" />}
-            >
-              <Icon icon={KeyGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
-              <span>API</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-xs font-medium"
-              nativeButton={false}
-              render={<Link href="/bucket/docs" />}
-            >
-              <Icon icon={BookGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
-              <span>Docs</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-xs font-medium"
-              onClick={() => setGuideOpen(true)}
-            >
-              <Icon icon={PlayGlassIcon} className="size-3.5 text-primary fill-primary/20" strokeWidth={1.75} />
-              <span>{t("docs")}</span>
-            </Button>
-          </ButtonGroup>
-          <Button size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
-            <Icon icon={PlusGlassIcon} className="size-4" strokeWidth={1.75} />
-            {t("createCta")}
-          </Button>
-        </>
-      }
+    <TourBucketCreate
+      open={tourOpen}
+      onOpenChange={setTourOpen}
+      onOpenCreateDialog={setCreateOpen}
     >
+      <AppPage
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <>
+            <ButtonGroup>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs font-medium"
+                nativeButton={false}
+                render={<Link href="/bucket/api" />}
+              >
+                <Icon icon={KeyGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
+                <span>API</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs font-medium"
+                nativeButton={false}
+                render={<Link href="/bucket/docs" />}
+              >
+                <Icon icon={BookGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
+                <span>Docs</span>
+              </Button>
+              <TourTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs font-medium"
+                >
+                  <Icon icon={CompassGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
+                  <span>{t("docs")}</span>
+                </Button>
+              </TourTrigger>
+            </ButtonGroup>
+            <Button
+              size="sm"
+              data-tour="bucket-create-trigger"
+              onClick={() => setCreateOpen(true)}
+              className="gap-1.5"
+            >
+              <Icon icon={PlusGlassIcon} className="size-4" strokeWidth={1.75} />
+              {t("createCta")}
+            </Button>
+          </>
+        }
+      >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Icon
@@ -256,7 +269,15 @@ export function BucketListPanel() {
         </Card>
       )}
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog
+        open={createOpen}
+        onOpenChange={(nextOpen) => {
+          setCreateOpen(nextOpen)
+          if (!nextOpen && tourOpen) setTourOpen(false)
+        }}
+        modal={!tourOpen}
+        disablePointerDismissal={tourOpen}
+      >
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden">
           <ShineBorder
             className="z-0 pointer-events-none"
@@ -273,29 +294,7 @@ export function BucketListPanel() {
           </div>
         </DialogContent>
       </Dialog>
-
-      <Dialog open={guideOpen} onOpenChange={setGuideOpen}>
-        <DialogContent className="max-w-2xl sm:max-w-3xl overflow-hidden p-0">
-          <DialogHeader className="p-4 pb-3 border-b border-border/60">
-            <DialogTitle className="flex items-center gap-2">
-              <Icon icon={PlayGlassIcon} className="size-4 text-primary fill-primary/20" strokeWidth={1.75} />
-              How to create an icBucket
-            </DialogTitle>
-            <DialogDescription>
-              Step-by-step video guide to launching on-chain S3-compatible cloud storage on the Internet Computer.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="relative aspect-video w-full bg-muted">
-            <video
-              src="https://res.cloudinary.com/dn2ycbmrc/video/upload/v1791783562/howtocreaticBucket_bxifwv.mp4"
-              controls
-              autoPlay
-              playsInline
-              className="h-full w-full object-contain"
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
     </AppPage>
+  </TourBucketCreate>
   )
 }

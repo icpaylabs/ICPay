@@ -92,7 +92,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
       </header>
 
       <Tabs value={activeCategory} onValueChange={setActiveCategory} className="gap-6">
-        <div className="-mx-4 overflow-x-auto px-4 scrollbar-none md:mx-0 md:px-0">
+        <div className="-mx-4 overflow-x-auto px-4 no-scrollbar md:mx-0 md:px-0">
           <TabsList
             variant="line"
             className="inline-flex h-auto w-max min-w-full flex-nowrap justify-start gap-2 rounded-none bg-transparent p-0 md:flex-wrap md:gap-2"

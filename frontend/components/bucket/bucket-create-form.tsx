@@ -123,7 +123,7 @@ export function BucketCreateForm({
       )}
 
       <div className="space-y-5">
-        <Field className="space-y-2">
+        <Field data-tour="bucket-create-name" className="space-y-2">
           <FieldLabel htmlFor="bucket-name" className="text-xs font-medium">
             {t("name")}
           </FieldLabel>
@@ -141,7 +141,7 @@ export function BucketCreateForm({
           )}
         </Field>
 
-        <Field className="space-y-2">
+        <Field data-tour="bucket-create-capacity" className="space-y-2">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <FieldLabel className="text-xs font-medium">{t("capacity")}</FieldLabel>
             <span className="text-[11px] text-muted-foreground">
@@ -196,7 +196,7 @@ export function BucketCreateForm({
           )}
         </Field>
 
-        <Field className="space-y-2">
+        <Field data-tour="bucket-create-visibility" className="space-y-2">
           <FieldLabel className="text-xs font-medium">{t("visibility")}</FieldLabel>
           <RadioGroup
             value={"Public" in visibility ? "public" : "private"}
@@ -227,7 +227,7 @@ export function BucketCreateForm({
           </RadioGroup>
         </Field>
 
-        <Field className="space-y-2">
+        <Field data-tour="bucket-create-billing" className="space-y-2">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <FieldLabel className="text-xs font-medium">Billing Cycle</FieldLabel>
             <span className="text-[11px] font-medium text-success">
@@ -273,7 +273,7 @@ export function BucketCreateForm({
           </div>
         </Field>
 
-        <Field className="space-y-1.5">
+        <Field data-tour="bucket-create-email" className="space-y-1.5">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <FieldLabel htmlFor="bucket-alert-email" className="text-xs font-medium">
               Expiry Alert Email <span className="text-muted-foreground font-normal">(Optional)</span>
@@ -306,7 +306,8 @@ export function BucketCreateForm({
           )}
         </Field>
 
-        <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-primary/10 via-background to-background p-4 shadow-sm">
+        <div data-tour="bucket-create-submit" className="space-y-4">
+          <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-primary/10 via-background to-background p-4 shadow-sm">
           <ShineBorder
             className="rounded-2xl z-0"
             borderWidth={1.5}
@@ -394,7 +395,8 @@ export function BucketCreateForm({
             : insufficient
             ? t("insufficientBalance")
             : `${t("create")} · ${capacityGB} GB (${billingPeriod === "yearly" ? "Annual" : "Monthly"})`}
-        </Button>
+          </Button>
+        </div>
       </div>
     </div>
   )
