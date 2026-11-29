@@ -3,8 +3,6 @@ import { HeroSection } from "@/components/products/iccron/hero-section"
 import { SdkBenchmarkSection } from "@/components/products/iccron/sdk-benchmark-section"
 import { ProblemSolution } from "@/components/products/iccron/problem-solution"
 import { WhatIsSection } from "@/components/products/iccron/what-is-section"
-import { GalleryShowcase } from "@/components/products/iccron/gallery-showcase"
-import { UseCasesSection } from "@/components/products/iccron/use-cases-section"
 import { ArchitectureSection } from "@/components/products/iccron/architecture-section"
 import { PricingCalculator } from "@/components/products/iccron/pricing-calculator"
 import { QuickstartSection } from "@/components/products/iccron/quickstart-section"
@@ -13,7 +11,7 @@ import { CtaSection } from "@/components/products/iccron/cta-section"
 import { PAGE_IMAGES, pageImageUrl } from "@/lib/public/page-images"
 
 export const metadata: Metadata = {
-  title: "icCron - Autonomous On-Chain Cron & Webhook Dispatcher | ICPay",
+  title: "icCron - Autonomous On-Chain Cron & Webhook Dispatcher",
   description:
     "Decentralized sub-second cron scheduling, automated retries with Dead Letter Queues, inter-canister calls, and global HTTPS outcalls. Bypass the $20/mo Vercel cron tax with zero server maintenance.",
   keywords: [
@@ -156,14 +154,12 @@ export default function IcCronPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <HeroSection />
+      <ProblemSolution />
       <WhatIsSection />
       <ArchitectureSection />
-      <GalleryShowcase />
-      <UseCasesSection />
       <SdkBenchmarkSection />
-      <ProblemSolution />
-      <PricingCalculator />
       <QuickstartSection />
+      <PricingCalculator />
       <FaqSection />
       <CtaSection />
     </div>

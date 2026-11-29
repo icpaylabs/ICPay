@@ -1,53 +1,59 @@
 "use client"
 
 import Link from "next/link"
+import { motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ShineBorder } from "@/components/ui/shine-border"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightIcon, ClockGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import {
+  ArrowRightIcon,
+  ExternalLinkGlassIcon,
+} from "@thesvg/ui-react"
+
+const CTA_PERKS = [
+  "No credit card required",
+  "$0.0005 per execution",
+  "1-second precision",
+]
 
 export function CtaSection() {
   return (
-    <section className="bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-5xl px-4 md:px-6">
-        <div className="relative rounded-3xl p-px">
-          <Card className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-background p-8 md:p-14 text-center shadow-xl">
-            <ShineBorder
-              borderWidth={1.5}
-              duration={10}
-              shineColor={["var(--primary)", "var(--accent)", "var(--success)"]}
-            />
+    <section className="bg-background py-14 md:py-20">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Card className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-background p-6 text-center shadow-lg sm:p-10 md:p-14">
+          <ShineBorder
+            borderWidth={1.5}
+            duration={10}
+            shineColor={["var(--primary)", "var(--accent)", "var(--success)"]}
+          />
 
-            <div className="mx-auto max-w-2xl space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
-                <Icon icon={ClockGlassIcon} className="size-3.5" />
-                Zero Infrastructure · Infinite Reliability
-              </div>
+          <div className="mx-auto max-w-2xl space-y-6">
+            <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
+              Schedule your first job in 30 seconds
+            </h2>
 
-              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
-                Ready to Automate Your Workflows on Chain?
-              </h2>
+            <p className="text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">
+              Sign in with Internet Identity and get 60 free runs every month.
+            </p>
 
-              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
-                Launch your first scheduled job in less than 30 seconds.
-                Enjoy 60 free execution runs every month with no credit card required.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                 <Button
                   size="lg"
-                  className="gap-2 rounded-xl px-7 font-semibold shadow-sm"
+                  className="h-11 gap-2 rounded-full px-7 font-semibold shadow-sm"
                   nativeButton={false}
                   render={<Link href="/cron" />}
                 >
-                  Launch icCron Dashboard
+                  <span>Start free</span>
                   <ArrowRightIcon className="size-4" />
                 </Button>
+              </motion.div>
+              <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="gap-2 rounded-xl px-6 font-medium"
+                  className="h-11 gap-2 rounded-full px-6 font-medium"
                   nativeButton={false}
                   render={
                     <Link
@@ -58,19 +64,18 @@ export function CtaSection() {
                   }
                 >
                   <Icon icon={ExternalLinkGlassIcon} className="size-4" />
-                  Explorer
+                  <span>View canister</span>
                 </Button>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-6 pt-4 text-xs text-muted-foreground">
-                <span>✓ 60 free runs / month</span>
-                <span>✓ No credit card required</span>
-                <span>✓ $0.0005 per execution</span>
-                <span>✓ Sub-second precision</span>
-              </div>
+              </motion.div>
             </div>
-          </Card>
-        </div>
+
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-xs text-muted-foreground">
+              {CTA_PERKS.map((perk) => (
+                <li key={perk}>{perk}</li>
+              ))}
+            </ul>
+          </div>
+        </Card>
       </div>
     </section>
   )

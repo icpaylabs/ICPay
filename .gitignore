@@ -185,3 +185,5 @@ desktop/wallet/dist/
 desktop/wallet/src-tauri/target/
 # automate post
 auto
+
+webintel-store

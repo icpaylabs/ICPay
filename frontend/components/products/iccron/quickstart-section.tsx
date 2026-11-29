@@ -3,24 +3,24 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { LayoutGroup, motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { MotionList, MotionListItem } from "@/components/ui/motion-list"
+import { MotionTabIndicator, MotionTabPanel } from "@/components/ui/motion-tabs"
 import { Icon } from "@/components/ui/icon"
+import { cn } from "@/lib/ui/utils"
 import {
-  CodeGlassIcon,
   CheckGlassOutlineIcon,
   CopyGlassIcon,
-  TerminalGlassIcon,
-  CpuGlassIcon,
   ExternalLinkGlassIcon,
 } from "@thesvg/ui-react"
 
 const CODE_TABS = [
   {
     id: "sdk",
-    label: "icpay-cron SDK",
-    icon: CodeGlassIcon,
+    label: "TypeScript",
     snippet: `import { IcCronClient } from "icpay-cron";
 
 const client = new IcCronClient({
@@ -34,7 +34,9 @@ const job = await client.createJob({
     type: "HttpWebhook",
     url: "https://api.my-app.com/v1/sync",
     method: "POST",
-    headers: [["X-Webhook-Secret", "env_prod_secret"]],
+    headers: [
+      ["X-Webhook-Secret", "env_prod_secret"],
+    ],
   },
 });
 
@@ -42,8 +44,7 @@ const logs = await client.getProjectLogs();`,
   },
   {
     id: "curl",
-    label: "cURL REST API",
-    icon: TerminalGlassIcon,
+    label: "cURL",
     snippet: `curl -X POST "https://w2fxo-5qaaa-aaaan-q6zxq-cai.raw.icp0.io/api/v1/cron/jobs" \\
   -H "Authorization: Bearer icp_cron_8bc8dec2c4c1..." \\
   -H "Content-Type: application/json" \\
@@ -60,8 +61,7 @@ const logs = await client.getProjectLogs();`,
   },
   {
     id: "nextjs",
-    label: "Next.js Route Handler",
-    icon: CodeGlassIcon,
+    label: "Next.js",
     snippet: `import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -76,8 +76,7 @@ export async function POST(req: NextRequest) {
   },
   {
     id: "motoko",
-    label: "Motoko Inter-Canister",
-    icon: CpuGlassIcon,
+    label: "Motoko",
     snippet: `import IcCron "canister:w2fxo-5qaaa-aaaan-q6zxq-cai";
 
 actor MyCanister {
@@ -110,7 +109,7 @@ const SDK_PACKAGES = [
     name: "icpay-cron",
     ecosystem: "Python",
     install: "pip install icpay-cron",
-    href: "https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron/py/icpay-cron",
+    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/py/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
   },
   {
@@ -124,7 +123,7 @@ const SDK_PACKAGES = [
     name: "icpay-cron",
     ecosystem: "Rust",
     install: "cargo add icpay-cron",
-    href: "https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron/rust/icpay-cron",
+    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/rust/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
     invertInDark: true,
   },
@@ -132,7 +131,7 @@ const SDK_PACKAGES = [
     name: "icpay/cron",
     ecosystem: "PHP",
     install: "composer require icpay/cron",
-    href: "https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron/php/icpay-cron",
+    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/php/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
   },
 ]
@@ -141,8 +140,8 @@ export function QuickstartSection() {
   const [activeTab, setActiveTab] = useState(CODE_TABS[0].id)
   const [copied, setCopied] = useState(false)
   const [copiedPkg, setCopiedPkg] = useState<string | null>(null)
-  const [npmVersion, setNpmVersion] = useState<string>("1.0.1")
-  const [githubTag, setGithubTag] = useState<string>("v1.7.0")
+  const [npmVersion, setNpmVersion] = useState<string>("1.0.2")
+  const [githubTag, setGithubTag] = useState<string>("v1.9.3")
 
   useEffect(() => {
     let active = true
@@ -153,10 +152,11 @@ export function QuickstartSection() {
       })
       .catch(() => {})
 
-    fetch("https://api.github.com/repos/prasangapokharel/ICPay/releases/latest")
+    fetch("https://api.github.com/repos/prasangaramanpokharel/ICPay/tags?per_page=1")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tag_name?: string } | null) => {
-        if (active && data?.tag_name) setGithubTag(data.tag_name)
+      .then((data: Array<{ name?: string }> | null) => {
+        const latest = Array.isArray(data) ? data[0]?.name : undefined
+        if (active && latest) setGithubTag(latest)
       })
       .catch(() => {})
 
@@ -180,173 +180,186 @@ export function QuickstartSection() {
   }
 
   return (
-    <section className="border-b border-border/60 bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-5xl px-4 md:px-6">
+    <section className="border-b border-border/60 bg-background py-14 md:py-20">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="space-y-3">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+          <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
             Quickstart
           </h2>
-          <p className="text-base text-muted-foreground leading-relaxed max-w-2xl">
-            Integrate via official SDKs, standard REST APIs, Next.js route handlers, or native Candid interfaces.
+          <p className="max-w-2xl text-base text-muted-foreground leading-relaxed text-pretty">
+            Create your first job from code in a few lines. Pick your stack.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href="https://www.npmjs.com/package/icpay-cron"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-2.5 rounded-full border border-border/70 bg-card/80 px-3.5 text-xs font-medium text-foreground shadow-2xs backdrop-blur-xs transition-all hover:border-primary/50 hover:bg-card hover:text-primary"
-            >
-              <div className="flex size-5 shrink-0 items-center justify-center">
-                <Image
-                  src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/npm/npm-original-wordmark.svg"
-                  alt="npm"
-                  width={20}
-                  height={14}
-                  unoptimized
-                  className="h-3.5 w-auto object-contain"
-                />
-              </div>
-              <span className="font-mono text-[11px] font-semibold text-foreground">npm: icpay-cron</span>
-              <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[10px] font-medium leading-none">
-                v{npmVersion}
-              </Badge>
-              <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
-            </Link>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+              <Link
+                href="https://www.npmjs.com/package/icpay-cron"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2.5 rounded-full border border-border/70 bg-card/80 px-3.5 text-xs font-medium text-foreground shadow-2xs backdrop-blur-xs transition-all hover:border-primary/50 hover:bg-card hover:text-primary"
+              >
+                <div className="flex size-5 shrink-0 items-center justify-center">
+                  <Image
+                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/npm/npm-original-wordmark.svg"
+                    alt="npm"
+                    width={16}
+                    height={16}
+                    unoptimized
+                    className="size-4 object-contain"
+                  />
+                </div>
+                <span className="font-mono text-xs font-semibold text-foreground">npm: icpay-cron</span>
+                <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
+                  v{npmVersion}
+                </Badge>
+                <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
+              </Link>
+            </motion.div>
 
-            <Link
-              href="https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-2.5 rounded-full border border-border/70 bg-card/80 px-3.5 text-xs font-medium text-foreground shadow-2xs backdrop-blur-xs transition-all hover:border-primary/50 hover:bg-card hover:text-primary"
-            >
-              <div className="flex size-5 shrink-0 items-center justify-center">
-                <Image
-                  src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
-                  alt="GitHub"
-                  width={18}
-                  height={18}
-                  unoptimized
-                  className="size-4 object-contain dark:invert"
-                />
-              </div>
-              <span className="font-mono text-[11px] font-semibold text-foreground">GitHub: ICPay</span>
-              <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[10px] font-medium leading-none">
-                {githubTag}
-              </Badge>
-              <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
-            </Link>
+            <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+              <Link
+                href="https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2.5 rounded-full border border-border/70 bg-card/80 px-3.5 text-xs font-medium text-foreground shadow-2xs backdrop-blur-xs transition-all hover:border-primary/50 hover:bg-card hover:text-primary"
+              >
+                <div className="flex size-5 shrink-0 items-center justify-center">
+                  <Image
+                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+                    alt="GitHub"
+                    width={16}
+                    height={16}
+                    unoptimized
+                    className="size-4 object-contain dark:invert"
+                  />
+                </div>
+                <span className="font-mono text-xs font-semibold text-foreground">GitHub: ICPay</span>
+                <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
+                  {githubTag}
+                </Badge>
+                <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
+              </Link>
+            </motion.div>
           </div>
         </div>
 
         <div className="mt-8">
-          <Card className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-3 py-2 sm:px-4">
-              <div className="flex flex-wrap gap-1.5">
-                {CODE_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      activeTab === tab.id
-                        ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    <Icon icon={tab.icon} className="size-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                ))}
-              </div>
+          <Card className="gap-0 overflow-hidden rounded-2xl border border-border/80 bg-card py-0 shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-3 py-2.5 sm:px-4">
+              <LayoutGroup id="iccron-quickstart-tabs">
+                <div role="tablist" aria-label="Quickstart code examples" className="flex min-w-0 gap-1 overflow-x-auto">
+                  {CODE_TABS.map((tab) => {
+                    const isSelected = activeTab === tab.id
+                    return (
+                      <Button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={cn(
+                          "relative isolate shrink-0 rounded-4xl px-2.5 text-xs font-medium hover:bg-transparent dark:hover:bg-transparent",
+                          isSelected
+                            ? "text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {isSelected && (
+                          <MotionTabIndicator
+                            layoutId="iccron-quickstart-tab-indicator"
+                            className="rounded-4xl border border-border/70 bg-background shadow-xs dark:border-input dark:bg-input/40"
+                          />
+                        )}
+                        <span>{tab.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              </LayoutGroup>
 
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={copyCode}
-                className="gap-1.5 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Icon icon={CheckGlassOutlineIcon} className="size-3.5 text-success" strokeWidth={2.5} />
-                    <span className="text-success font-medium">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon icon={CopyGlassIcon} className="size-3.5" strokeWidth={2} />
-                    <span>Copy</span>
-                  </>
-                )}
-              </Button>
+              <motion.div whileTap={{ scale: 0.96 }} className="shrink-0">
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={copyCode}
+                  aria-label={`Copy ${activeSnippet.label} code`}
+                  className="gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                >
+                  {copied ? (
+                    <>
+                      <Icon icon={CheckGlassOutlineIcon} className="size-3.5 text-success" strokeWidth={2.5} />
+                      <span className="hidden font-medium text-success sm:inline">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Icon icon={CopyGlassIcon} className="size-3.5" strokeWidth={2} />
+                      <span className="hidden sm:inline">Copy</span>
+                    </>
+                  )}
+                </Button>
+              </motion.div>
             </div>
 
-            <div className="bg-background/95 p-5 sm:p-6">
-              <pre className="overflow-x-auto font-mono text-[13px] leading-relaxed text-foreground">
-                <code>{activeSnippet.snippet}</code>
-              </pre>
+            <div className="bg-background/95 p-4 sm:p-6">
+              <MotionTabPanel tabKey={activeSnippet.id}>
+                <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-foreground sm:text-[13px]">
+                  <code>{activeSnippet.snippet}</code>
+                </pre>
+              </MotionTabPanel>
             </div>
           </Card>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <MotionList className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {SDK_PACKAGES.map((pkg) => (
-            <div
-              key={pkg.ecosystem}
-              className="flex flex-col justify-between rounded-2xl border border-border/70 bg-card/70 p-4 transition-colors hover:border-primary/50 hover:bg-card"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex size-8 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5 shadow-2xs">
+            <MotionListItem key={pkg.ecosystem} whileHover={{ y: -2 }}>
+              <Card className="flex h-full min-w-0 flex-col justify-between gap-4 rounded-2xl border border-border/70 bg-card/70 p-4 transition-colors hover:border-primary/50 hover:bg-card">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5 shadow-2xs">
                     <Image
                       src={pkg.iconUrl}
                       alt={pkg.ecosystem}
-                      width={20}
-                      height={20}
+                      width={18}
+                      height={18}
                       unoptimized
-                      className={pkg.invertInDark ? "size-5 object-contain dark:invert" : "size-5 object-contain"}
-                      style={{ width: "auto", height: "auto" }}
+                      className={pkg.invertInDark ? "size-4 object-contain dark:invert" : "size-4 object-contain"}
                     />
                   </div>
-                  <Link
-                    href={pkg.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground"
-                    aria-label={`View ${pkg.name} package documentation`}
-                  >
-                    <Icon icon={ExternalLinkGlassIcon} className="size-3.5 transition-transform hover:scale-110" />
-                  </Link>
+                  <div className="min-w-0">
+                    <Link
+                      href={pkg.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                    >
+                      {pkg.name}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">{pkg.ecosystem}</p>
+                  </div>
                 </div>
-                <div>
-                  <Link
-                    href={pkg.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-primary hover:text-primary transition-colors"
-                  >
-                    {pkg.name}
-                  </Link>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{pkg.ecosystem}</p>
-                </div>
-              </div>
 
-              <div className="mt-4 pt-3 border-t border-border/50">
-                <button
-                  type="button"
-                  onClick={() => copyInstall(pkg.install, pkg.ecosystem)}
-                  className="flex w-full items-center justify-between gap-1.5 rounded-lg border border-border/60 bg-muted/60 px-2.5 py-1.5 text-left font-mono text-[11px] text-foreground transition-colors hover:bg-muted hover:border-border"
-                >
-                  <span className="truncate">{pkg.install}</span>
-                  {copiedPkg === pkg.ecosystem ? (
-                    <Icon icon={CheckGlassOutlineIcon} className="size-3 text-success shrink-0" strokeWidth={2.5} />
-                  ) : (
-                    <Icon icon={CopyGlassIcon} className="size-3 text-muted-foreground shrink-0" />
-                  )}
-                </button>
-              </div>
-            </div>
+                <motion.div whileTap={{ scale: 0.985 }}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => copyInstall(pkg.install, pkg.ecosystem)}
+                    aria-label={`Copy install command: ${pkg.install}`}
+                    className="flex h-auto min-h-11 w-full items-center justify-between gap-2 whitespace-normal rounded-lg border-border/60 bg-muted/60 px-3 py-2 text-left font-mono text-xs font-normal text-foreground hover:border-border hover:bg-muted"
+                  >
+                    <span className="min-w-0 break-all leading-snug">{pkg.install}</span>
+                    {copiedPkg === pkg.ecosystem ? (
+                      <Icon icon={CheckGlassOutlineIcon} className="size-3.5 shrink-0 text-success" strokeWidth={2.5} />
+                    ) : (
+                      <Icon icon={CopyGlassIcon} className="size-3.5 shrink-0 text-muted-foreground" />
+                    )}
+                  </Button>
+                </motion.div>
+              </Card>
+            </MotionListItem>
           ))}
-        </div>
+        </MotionList>
       </div>
     </section>
   )

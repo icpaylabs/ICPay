@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Icon } from "@/components/ui/icon"
-import { SearchGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import { SearchGlassIcon, ExternalLinkGlassIcon, ChevronRightGlassIcon } from "@thesvg/ui-react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -37,13 +37,17 @@ export function CronDocsTopbar({ doc, onOpenSearch }: CronDocsTopbarProps) {
             </BreadcrumbItem>
             {doc.group && (
               <>
-                <BreadcrumbSeparator className="hidden sm:inline-flex" />
+                <BreadcrumbSeparator className="hidden sm:inline-flex">
+                  <Icon icon={ChevronRightGlassIcon} className="size-3.5" />
+                </BreadcrumbSeparator>
                 <BreadcrumbItem className="hidden sm:inline-flex">
                   <span className="text-muted-foreground">{doc.group}</span>
                 </BreadcrumbItem>
               </>
             )}
-            <BreadcrumbSeparator className="hidden sm:inline-flex" />
+            <BreadcrumbSeparator className="hidden sm:inline-flex">
+              <Icon icon={ChevronRightGlassIcon} className="size-3.5" />
+            </BreadcrumbSeparator>
             <BreadcrumbItem className="min-w-0 truncate">
               <BreadcrumbPage className="font-medium text-foreground truncate max-w-[200px] sm:max-w-xs">
                 {doc.title}
@@ -53,18 +57,30 @@ export function CronDocsTopbar({ doc, onOpenSearch }: CronDocsTopbarProps) {
         </Breadcrumb>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <Button
-          variant="ghost"
+          type="button"
+          variant="outline"
           size="sm"
           onClick={onOpenSearch}
           className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground h-8 px-2.5 rounded-lg border border-border/60 bg-muted/20"
         >
           <Icon icon={SearchGlassIcon} className="size-3.5" />
           <span>Search</span>
-          <kbd className="pointer-events-none ml-1 inline-flex h-4 items-center rounded border border-border/70 bg-background px-1 font-mono text-[10px] text-muted-foreground">
+          <kbd className="pointer-events-none ml-1 inline-flex h-4 items-center rounded border border-border/70 bg-background px-1 font-mono text-xs text-muted-foreground">
             ⌘K
           </kbd>
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpenSearch}
+          aria-label="Search docs"
+          className="sm:hidden size-8 text-muted-foreground hover:text-foreground cursor-pointer"
+        >
+          <Icon icon={SearchGlassIcon} className="size-4" />
         </Button>
 
         <Button

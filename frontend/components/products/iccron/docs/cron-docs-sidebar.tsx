@@ -46,7 +46,7 @@ export function CronDocsSidebar({ navGroups, onOpenSearch }: CronDocsSidebarProp
               />
             </div>
             <span>icCron</span>
-            <span className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-xs font-medium text-muted-foreground">
               v1.0
             </span>
           </Link>
@@ -59,7 +59,7 @@ export function CronDocsSidebar({ navGroups, onOpenSearch }: CronDocsSidebarProp
         >
           <Icon icon={SearchGlassIcon} className="size-3.5" />
           <span>Search docs...</span>
-          <kbd className="pointer-events-none ml-auto inline-flex h-4 items-center rounded border border-border/70 bg-background px-1 font-mono text-[10px] text-muted-foreground">
+          <kbd className="pointer-events-none ml-auto inline-flex h-5 items-center rounded border border-border/70 bg-background px-1.5 font-mono text-xs text-muted-foreground">
             ⌘K
           </kbd>
         </button>
