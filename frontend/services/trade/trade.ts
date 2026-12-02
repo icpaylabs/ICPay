@@ -1,9 +1,11 @@
 import type { Identity } from "@icp-sdk/core/agent"
 import { Principal } from "@icp-sdk/core/principal"
 import { call, type Outcome } from "@/services/client"
+import { syncDeposits } from "@/services/deposit/deposit"
 import { TRADE_CANISTER_ID } from "@/services/icp"
 import { icrcLedger } from "@/services/ledger/icrc"
 import { getWalletActor } from "@/services/wallet"
+import type { WalletActor } from "@/services/wallet/types"
 import { isSwapToken } from "@/lib/swap/tokens"
 import { isLedgerSupported } from "@/services/tokens"
 import { getTradeActor } from "@/services/trade/actor"
@@ -30,15 +32,38 @@ export async function getTradingBalance(
   return actor.get_trading_balance(identity.getPrincipal(), token)
 }
 
+export function isUnsupportedLedgerError(err: string): boolean {
+  return err.toLowerCase().includes("unsupported token ledger:")
+}
+
+export async function runWithLedgerRegistration<T>(
+  attempt: () => Promise<Outcome<T>>,
+  registerLedger: () => Promise<Outcome<unknown>>
+): Promise<Outcome<T>> {
+  const first = await attempt()
+  if (!("err" in first) || !isUnsupportedLedgerError(first.err)) {
+    return first
+  }
+
+  const registered = await registerLedger()
+  if ("err" in registered && isUnsupportedLedgerError(registered.err)) {
+    return first
+  }
+
+  return attempt()
+}
+
 export async function depositForTrade(
   identity: Identity | undefined,
   token: string,
   amount: bigint
 ): Promise<Outcome<TradeDepositResult>> {
-  return call(identity, "Deposit failed", async (actor) => {
-    const r = await actor.depositForTrade(token, amount)
-    return r as Outcome<TradeDepositResult>
-  })
+  const submit = () =>
+    call(identity, "Deposit failed", async (actor: WalletActor) => {
+      const r = await actor.depositForTrade(token, amount)
+      return r as Outcome<TradeDepositResult>
+    })
+  return runWithLedgerRegistration(submit, () => syncDeposits(identity, token))
 }
 
 export async function withdrawFromTrade(
@@ -46,10 +71,12 @@ export async function withdrawFromTrade(
   token: string,
   amount: bigint
 ): Promise<Outcome<TradeDepositResult>> {
-  return call(identity, "Withdraw failed", async (actor) => {
-    const r = await actor.withdrawFromTrade(token, amount)
-    return r as Outcome<TradeDepositResult>
-  })
+  const submit = () =>
+    call(identity, "Withdraw failed", async (actor: WalletActor) => {
+      const r = await actor.withdrawFromTrade(token, amount)
+      return r as Outcome<TradeDepositResult>
+    })
+  return runWithLedgerRegistration(submit, () => syncDeposits(identity, token))
 }
 
 function parseTradeSwapResult(result: CandidTradeResult): Outcome<TradeResult> {

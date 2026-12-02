@@ -1,7 +1,9 @@
-import type { Identity } from "@icp-sdk/core/agent"
+import { Actor, type Identity } from "@icp-sdk/core/agent"
 import { AuthClient, type OpenIdProvider } from "@icp-sdk/auth/client"
-import { getIdentityProvider, getDerivationOrigin, getHost } from "@/services/icp"
-import { getWalletActor, clearActorCache } from "@/services/wallet"
+import { getIdentityProvider, getDerivationOrigin, getHost, createIsolatedAgent, WALLET_CANISTER_ID } from "@/services/icp"
+import { clearActorCache } from "@/services/wallet"
+import type { WalletActor } from "@/services/wallet/types"
+import { walletIdl } from "@/services/wallet/idl"
 import {
   DELEGATION_TTL,
   POPUP_FEATURES,
@@ -172,7 +174,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function openBackendSession(identity: Identity): Promise<void> {
-  const actor = await getWalletActor(identity)
+  const agent = await createIsolatedAgent(identity)
+  const actor = Actor.createActor<WalletActor>(walletIdl, {
+    agent,
+    canisterId: WALLET_CANISTER_ID,
+  })
   await withTimeout(actor.login(), 20_000)
 }
 

@@ -1,6 +1,11 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { isTransientWithdrawError, runWithWithdrawRetry } from "../../services/trade/trade"
+import {
+  isTransientWithdrawError,
+  isUnsupportedLedgerError,
+  runWithLedgerRegistration,
+  runWithWithdrawRetry,
+} from "../../services/trade/trade"
 
 test("runWithWithdrawRetry retries transient insufficient funds and succeeds silently", async () => {
   let calls = 0
@@ -43,4 +48,47 @@ test("isTransientWithdrawError matches insufficient funds case-insensitively", (
   assert.equal(isTransientWithdrawError("Trade withdraw failed: insufficient funds: balance 0"), true)
   assert.equal(isTransientWithdrawError("Insufficient Funds"), true)
   assert.equal(isTransientWithdrawError("User not found"), false)
+})
+
+test("runWithLedgerRegistration registers valid ICRC ledger and retries once", async () => {
+  let attempts = 0
+  let registrations = 0
+  const result = await runWithLedgerRegistration(
+    async () => {
+      attempts++
+      if (attempts === 1) {
+        return { err: "Unsupported token ledger: cymd6-jqaaa-aaaaq-aafjq-cai" }
+      }
+      return { ok: { blockIndex: 99n } }
+    },
+    async () => {
+      registrations++
+      return { err: "No new deposits found" }
+    }
+  )
+
+  assert.equal(attempts, 2)
+  assert.equal(registrations, 1)
+  assert.deepEqual(result, { ok: { blockIndex: 99n } })
+})
+
+test("runWithLedgerRegistration does not retry when ledger verification itself fails", async () => {
+  let attempts = 0
+  let registrations = 0
+  const result = await runWithLedgerRegistration(
+    async () => {
+      attempts++
+      return { err: "Unsupported token ledger: invalid-id" }
+    },
+    async () => {
+      registrations++
+      return { err: "Unsupported token ledger: invalid-id" }
+    }
+  )
+
+  assert.equal(attempts, 1)
+  assert.equal(registrations, 1)
+  assert.deepEqual(result, { err: "Unsupported token ledger: invalid-id" })
+  assert.equal(isUnsupportedLedgerError("Unsupported token ledger: abc"), true)
+  assert.equal(isUnsupportedLedgerError("Insufficient funds"), false)
 })
