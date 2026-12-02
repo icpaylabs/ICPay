@@ -27,6 +27,7 @@ export function getHost(): string {
 
 let cachedAgent: HttpAgent | null = null
 let cachedFor: Identity | null = null
+let inFlightUpdates = 0
 
 /**
  * Long updates (executeTrade) often finish after the /api/v4 sync window.
@@ -40,37 +41,55 @@ export function preferAsyncUpdates(agent: HttpAgent): HttpAgent {
     canisterId: Principal | string,
     fields: UpdateOptions,
     pollingOptions?: PollingOptions
-  ) =>
-    original(
+  ) => {
+    inFlightUpdates += 1
+    return original(
       canisterId,
       { ...fields, callSync: fields.callSync ?? false },
       pollingOptions
-    ).catch((err: unknown) => {
-      if (err && typeof err === "object" && "code" in err) {
-        const code = (err as { code?: { callContext?: Record<string, unknown> } }).code
-        if (code && !code.callContext?.effectiveTarget) {
-          const cid = typeof canisterId === "string" ? Principal.fromText(canisterId) : canisterId
-          const effectiveTarget = fields.effectiveTarget ?? {
-            canisterId: fields.effectiveCanisterId
-              ? Principal.from(fields.effectiveCanisterId)
-              : cid,
-          }
-          code.callContext = {
-            ...(code.callContext ?? {}),
-            canisterId: cid,
-            methodName: fields.methodName,
-            effectiveTarget,
+    )
+      .catch((err: unknown) => {
+        if (err && typeof err === "object" && "code" in err) {
+          const code = (err as { code?: { callContext?: Record<string, unknown> } }).code
+          if (code && !code.callContext?.effectiveTarget) {
+            const cid = typeof canisterId === "string" ? Principal.fromText(canisterId) : canisterId
+            const effectiveTarget = fields.effectiveTarget ?? {
+              canisterId: fields.effectiveCanisterId
+                ? Principal.from(fields.effectiveCanisterId)
+                : cid,
+            }
+            code.callContext = {
+              ...(code.callContext ?? {}),
+              canisterId: cid,
+              methodName: fields.methodName,
+              effectiveTarget,
+            }
           }
         }
-      }
-      throw err
-    })
+        throw err
+      })
+      .finally(() => {
+        inFlightUpdates = Math.max(0, inFlightUpdates - 1)
+      })
+  }
+  return agent
+}
+
+export async function createIsolatedAgent(identity?: Identity): Promise<HttpAgent> {
+  const host = getHost()
+  const agent = preferAsyncUpdates(HttpAgent.createSync({ identity, host }))
+  if (getIsLocal()) {
+    await agent.fetchRootKey()
+  }
   return agent
 }
 
 export async function createAgent(identity?: Identity): Promise<HttpAgent> {
   if (cachedAgent) {
     if (cachedFor !== (identity ?? null)) {
+      if (inFlightUpdates > 0) {
+        return createIsolatedAgent(identity)
+      }
       if (identity) {
         cachedAgent.replaceIdentity(identity)
       } else {
@@ -81,12 +100,7 @@ export async function createAgent(identity?: Identity): Promise<HttpAgent> {
     return cachedAgent
   }
 
-  const host = getHost()
-  const agent = preferAsyncUpdates(HttpAgent.createSync({ identity, host }))
-  if (getIsLocal()) {
-    await agent.fetchRootKey()
-  }
-
+  const agent = await createIsolatedAgent(identity)
   cachedAgent = agent
   cachedFor = identity ?? null
   return agent
@@ -111,6 +125,24 @@ export function getIdentityProvider(): string {
   if (getIsLocal()) return withAuthorizePath(`http://${LOCAL_II_CANISTER_ID}.localhost:4943`)
   return withAuthorizePath(process.env.NEXT_PUBLIC_II_URL ?? "https://id.ai")
 }
+
+/**
+ * The legacy ceremony lives at the origin root with a `#authorize` hash and
+ * speaks the postMessage handshake the native bridge needs. The path form
+ * (`/authorize`) is the ICRC-29 ceremony: it ignores that handshake, so the
+ * bridge must not append its hash to it or the popup renders blank.
+ */
+export function getLegacyIdentityProvider(): string {
+  const provider = getIdentityProvider()
+  if (provider.includes("#")) return provider
+  return `${provider.replace(/\/authorize\/?$/, "")}/#authorize`
+}
+
+export const II_ALLOWED_ORIGINS = [
+  "https://id.ai",
+  "https://identity.internetcomputer.org",
+  "https://identity.ic0.app",
+] as const
 
 function withAuthorizePath(url: string): string {
   if (url.includes("#")) return url

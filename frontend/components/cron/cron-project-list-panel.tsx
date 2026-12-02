@@ -61,7 +61,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/sonner"
 import { Icon } from "@/components/ui/icon"
-import { DeleteGlassIcon, FolderGlassIcon, InfoGlassIcon, KeyGlassIcon, EllipsisVerticalGlassIcon, PauseGlassIcon, PlayGlassIcon, PlusGlassIcon, SearchGlassIcon } from "@thesvg/ui-react"
+import { BookGlassIcon, CompassGlassIcon, DeleteGlassIcon, FolderGlassIcon, InfoGlassIcon, KeyGlassIcon, EllipsisVerticalGlassIcon, PauseGlassIcon, PlayGlassIcon, PlusGlassIcon, SearchGlassIcon } from "@thesvg/ui-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import {
   useCronCredits,
@@ -77,6 +77,8 @@ import {
 } from "@/services/cron/client"
 import type { RemoteJobSummary, RemoteProjectRecord } from "@/services/cron/types"
 import { CronBuyPackModal } from "./cron-buy-pack-modal"
+import { TourCron } from "./tour-cron"
+import { TourTrigger } from "@/components/ui/tour"
 import { formatProjectId } from "./cron-types"
 
 type FilterTab = "all" | "active" | "paused"
@@ -97,6 +99,7 @@ export function CronProjectListPanel() {
   const [filter, setFilter] = React.useState<FilterTab>("all")
 
   const [createOpen, setCreateOpen] = React.useState(false)
+  const [tourOpen, setTourOpen] = React.useState(false)
   const [newProjectName, setNewProjectName] = React.useState("")
   const [creatingProject, setCreatingProject] = React.useState(false)
 
@@ -206,42 +209,72 @@ export function CronProjectListPanel() {
   const paidCredits = credits ? credits.prepaid_credits.toLocaleString() : "0"
 
   return (
-    <AppPage
-      title={t("schedulerTitle")}
-      description={t("schedulerSubtitle")}
-      className="w-full space-y-6"
-      actions={
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href="/cron/api" />}
-            className="gap-1.5"
-          >
-            <Icon icon={KeyGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
-            <span>{t("api")}</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setBuyModalOpen(true)}
-          >
-            {t("topUp")}
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setCreateOpen(true)}
-            className="gap-1.5"
-          >
-            <Icon icon={PlusGlassIcon} className="size-4" strokeWidth={1.75} />
-            <span>{t("newProject")}</span>
-          </Button>
-        </div>
-      }
+    <TourCron
+      open={tourOpen}
+      onOpenChange={setTourOpen}
+      onOpenCreateDialog={setCreateOpen}
     >
-      <div className="flex flex-col gap-6">
-        <div className="rounded-xl border border-border/80 bg-card/60 p-4 backdrop-blur-xs shadow-2xs sm:p-5">
+      <AppPage
+        title={t("schedulerTitle")}
+        description={t("schedulerSubtitle")}
+        className="w-full space-y-6"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonGroup>
+              <Button
+                variant="outline"
+                size="sm"
+                data-tour="cron-api"
+                nativeButton={false}
+                render={<Link href="/cron/api" />}
+                className="gap-1.5 text-xs font-medium"
+              >
+                <Icon icon={KeyGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
+                <span>{t("api")}</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/iccron/docs" />}
+                className="gap-1.5 text-xs font-medium"
+              >
+                <Icon icon={BookGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
+                <span>Docs</span>
+              </Button>
+              <TourTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs font-medium"
+                >
+                  <Icon icon={CompassGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
+                  <span>Tour</span>
+                </Button>
+              </TourTrigger>
+            </ButtonGroup>
+            <Button
+              variant="outline"
+              size="sm"
+              data-tour="cron-topup"
+              onClick={() => setBuyModalOpen(true)}
+            >
+              {t("topUp")}
+            </Button>
+            <Button
+              size="sm"
+              data-tour="cron-new-project"
+              onClick={() => setCreateOpen(true)}
+              className="gap-1.5"
+            >
+              <Icon icon={PlusGlassIcon} className="size-4" strokeWidth={1.75} />
+              <span>{t("newProject")}</span>
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-6">
+          <div data-tour="cron-quota" className="rounded-xl border border-border/80 bg-card/60 p-4 backdrop-blur-xs shadow-2xs sm:p-5">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex flex-1 flex-col gap-3 min-w-0 w-full">
               <div className="flex items-center gap-2">
@@ -528,7 +561,15 @@ export function CronProjectListPanel() {
         )}
       </div>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog
+        open={createOpen}
+        onOpenChange={(nextOpen) => {
+          setCreateOpen(nextOpen)
+          if (!nextOpen && tourOpen) setTourOpen(false)
+        }}
+        modal={!tourOpen}
+        disablePointerDismissal={tourOpen}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
@@ -539,7 +580,7 @@ export function CronProjectListPanel() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreateProject} className="flex flex-col gap-4 py-2">
+          <form data-tour="cron-project-name" onSubmit={handleCreateProject} className="flex flex-col gap-4 py-2">
             <Input
               value={newProjectName}
               onChange={(e) => setNewProjectName(e.target.value)}
@@ -605,6 +646,7 @@ export function CronProjectListPanel() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AppPage>
+      </AppPage>
+    </TourCron>
   )
 }

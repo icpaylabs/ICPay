@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Icon } from "@/components/ui/icon"
-import { PlusGlassIcon, LinkGlassIcon, Grid2x2GlassIcon, ListGlassIcon, PackageGlassIcon } from "@thesvg/ui-react"
+import { CompassGlassIcon, PlusGlassIcon, LinkGlassIcon, Grid2x2GlassIcon, ListGlassIcon, PackageGlassIcon } from "@thesvg/ui-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -19,6 +19,8 @@ import { OnboardAgentButton } from "@/components/canister/onboard-agent-button"
 import { MyCanisterRow } from "@/components/canister/my-canister-row"
 import { MyCanisterCard } from "@/components/canister/my-canister-card"
 import { MyCanisterTopupDialog } from "@/components/canister/my-canister-topup-dialog"
+import { TourCanister } from "@/components/canister/tour-canister"
+import { TourTrigger } from "@/components/ui/tour"
 import { AppPage } from "@/components/layout/dashboard/app-page"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useMineCanisters } from "@/hooks/canister/useMineCanisters"
@@ -144,6 +146,7 @@ export function MyCanistersPanel() {
   const [connectOpen, setConnectOpen] = useState(false)
   const [connectCanisterId, setConnectCanisterId] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [tourOpen, setTourOpen] = useState(false)
 
   const knownCanisters = useMemo(
     () => mine.ids.map((id) => ({ id, name: nameById.get(id) })),
@@ -177,35 +180,51 @@ export function MyCanistersPanel() {
   }
 
   return (
-    <AppPage
-      title={t("title")}
-      description={t("subtitle")}
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <OnboardAgentButton principal={principal} />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={openLink}
-            className="h-8 gap-1.5 px-3 text-xs font-medium cursor-pointer"
-          >
-            <Icon icon={LinkGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
-            <span>{t("link")}</span>
-          </Button>
-          <Button
-            size="sm"
-            className="h-8 gap-1.5 px-3.5 text-xs font-medium cursor-pointer"
-            nativeButton={false}
-            render={<Link href="/canister/create" />}
-          >
-            <Icon icon={PlusGlassIcon} className="size-3.5" strokeWidth={2} />
-            <span>{t("create")}</span>
-          </Button>
-        </div>
-      }
-    >
-      <Alert className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30">
+    <TourCanister open={tourOpen} onOpenChange={setTourOpen}>
+      <AppPage
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <TourTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 px-3 text-xs font-medium cursor-pointer"
+              >
+                <Icon icon={CompassGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
+                <span>Tour</span>
+              </Button>
+            </TourTrigger>
+            <div data-tour="canister-onboard">
+              <OnboardAgentButton principal={principal} />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-tour="canister-link"
+              onClick={openLink}
+              className="h-8 gap-1.5 px-3 text-xs font-medium cursor-pointer"
+            >
+              <Icon icon={LinkGlassIcon} className="size-3.5 text-muted-foreground" strokeWidth={1.75} />
+              <span>{t("link")}</span>
+            </Button>
+            <Button
+              size="sm"
+              data-tour="canister-create"
+              className="h-8 gap-1.5 px-3.5 text-xs font-medium cursor-pointer"
+              nativeButton={false}
+              render={<Link href="/canister/create" />}
+            >
+              <Icon icon={PlusGlassIcon} className="size-3.5" strokeWidth={2} />
+              <span>{t("create")}</span>
+            </Button>
+          </div>
+        }
+      >
+        <Alert data-tour="canister-principal" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30">
         <div className="space-y-1 min-w-0 flex-1">
           <AlertTitle>{t("yourPrincipal")}</AlertTitle>
           <AlertDescription>
@@ -239,7 +258,7 @@ export function MyCanistersPanel() {
         ) : null}
       </Alert>
 
-      <div className="space-y-3">
+      <div data-tour="canister-projects" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">Projects</h2>
           <div className="flex items-center gap-0.5 rounded-lg border border-border/60 bg-muted/30 p-0.5">
@@ -398,6 +417,7 @@ export function MyCanistersPanel() {
         canisters={knownCanisters}
         initialCanisterId={connectCanisterId}
       />
-    </AppPage>
+      </AppPage>
+    </TourCanister>
   )
 }
