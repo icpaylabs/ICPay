@@ -1,0 +1,27 @@
+name: PR Quality
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Conventional Commit PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|docs|refactor|perf|chore|ci|build|test)(\([a-z0-9._/-]+\))?(!)?:\ .+ ]]; then
+            echo "ERROR: PR title must follow Conventional Commits, e.g. 'feat(frontend): add tour'"
+            echo "Received: $PR_TITLE"
+            exit 1
+          fi

@@ -1,0 +1,11 @@
+# Default owners
+* @prasangaramanpokharel @icpaylabs
+
+# Custody, auth, and pinned derivation origin invariants
+/backend/src/ @prasangaramanpokharel @icpaylabs
+/frontend/services/icp.ts @prasangaramanpokharel @icpaylabs
+/frontend/services/auth/ @prasangaramanpokharel @icpaylabs
+/frontend/public/.well-known/ii-alternative-origins @prasangaramanpokharel @icpaylabs
+
+# CI/CD and repository governance
+/.github/ @prasangaramanpokharel @icpaylabs
