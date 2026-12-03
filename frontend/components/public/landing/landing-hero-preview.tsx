@@ -29,8 +29,8 @@ export function LandingHeroPreview() {
             src={isMobile ? LANDING_MEDIA.heroMockup : LANDING_MEDIA.heroDesktop}
             alt={isMobile ? t("imageAlt") : t("imageAltDesktop")}
             title={isMobile ? t("imageAlt") : t("imageAltDesktop")}
-            width={isMobile ? 1000 : 1152}
-            height={isMobile ? 1600 : 647}
+            width={isMobile ? 1024 : 1152}
+            height={isMobile ? 1536 : 647}
             priority
             sizes={isMobile ? "(max-width: 640px) 280px, 300px" : "(max-width: 1024px) 100vw, 600px"}
             className="w-full rounded-lg"
