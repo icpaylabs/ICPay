@@ -29,6 +29,33 @@ origin  git@gitlab.com:prasangapokharel/icpay.git (GitLab secondary / mirrored)
 
 Default commands (`git pull`, `git push`) target `github` (GitHub).
 
+## Step 1: Issue-First Workflow (Issues & Projects)
+
+Every bug fix or non-trivial feature starts in **GitHub Issues** before code changes:
+
+1. **Create or claim the issue:**
+   ```bash
+   gh issue create --title "fix(trade): ..." --body "..." --label "bug,ready-for-agent"
+   # Or claim an existing issue:
+   gh issue edit <number> --add-assignee @me
+   ```
+   Use `.github/ISSUE_TEMPLATE/bug_report.md` or `feature_request.md` conventions and triage labels from `docs/agents/triage-labels.md` (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
+2. **Track on GitHub Projects:**
+   - Add the issue to the ICPay Project board (`gh project item-add <project-number> --owner <owner> --url <issue-url>`) and move its status: `Backlog` -> `In Progress` -> `In Review` -> `Done`.
+3. **Link the PR to auto-close:**
+   - Include `Closes #<number>` in the PR body (`.github/pull_request_template.md`) so merging `dev` -> `main` closes the issue and updates the Project card automatically.
+
+## Identity, Commit Signing & Governance
+
+- **Active GitHub CLI account:** `icpaylabs` (`gh auth switch --user icpaylabs`).
+- **Repo-local git author & SSH signing:** `ICPay <contact@icpay.app>` with `gpg.format = ssh` and `commit.gpgsign = true` (stored in `~/.ssh/` and macOS Keychain — never inside the repo).
+- **Governance files:** `.github/CODEOWNERS`, `.github/pull_request_template.md`, `.github/workflows/pr-quality.yml` (Conventional Commit PR titles), and `.github/dependabot.yml` (weekly grouped updates targeting `dev`).
+
+## Insights & Security Hygiene
+
+- Review GitHub **Insights** (Pulse, Contributors, Code frequency) to track velocity and PR throughput.
+- Review **Security** (Dependabot + CodeQL alerts) and merge `dev`-targeted Dependabot PRs after CI passes — never push unverified dependency bumps directly to `main`.
+
 ## Daily work
 
 ```bash
