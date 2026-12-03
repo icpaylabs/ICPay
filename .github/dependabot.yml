@@ -3,6 +3,7 @@ updates:
   # 1. GitHub Actions Workflows
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     groups:
@@ -12,6 +13,7 @@ updates:
   # 2. Frontend application dependencies
   - package-ecosystem: "npm"
     directory: "/frontend"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     groups:
@@ -22,9 +24,32 @@ updates:
         dependency-type: "development"
         update-types: ["minor", "patch"]
 
-  # 3. Root tooling dependencies
+  # 3. Mobile app dependencies
+  - package-ecosystem: "npm"
+    directory: "/app"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    groups:
+      app-dependencies:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # 4. Desktop wallet Rust dependencies
+  - package-ecosystem: "cargo"
+    directory: "/desktop/wallet/src-tauri"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+    groups:
+      tauri-dependencies:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # 5. Root tooling dependencies
   - package-ecosystem: "npm"
     directory: "/"
+    target-branch: "dev"
     schedule:
       interval: "weekly"
     groups:
