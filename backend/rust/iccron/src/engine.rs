@@ -163,7 +163,7 @@ pub async fn execute_single_job(mut job: JobRecord) {
                     "transform_http_response".to_string(),
                     vec![],
                 )),
-                is_replicated: None,
+                is_replicated: Some(false),
             };
 
             match http_request(&request).await {

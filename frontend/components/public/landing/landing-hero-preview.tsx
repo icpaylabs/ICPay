@@ -25,18 +25,37 @@ export function LandingHeroPreview() {
         )}
       >
         <div key={view}>
-          <Image
-            src={isMobile ? LANDING_MEDIA.heroMockup : LANDING_MEDIA.heroDesktop}
-            alt={isMobile ? t("imageAlt") : t("imageAltDesktop")}
-            title={isMobile ? t("imageAlt") : t("imageAltDesktop")}
-            width={isMobile ? 490 : 1152}
-            height={isMobile ? 735 : 647}
-            priority
-            fetchPriority={isMobile ? "high" : "auto"}
-            sizes={isMobile ? "(max-width: 640px) 280px, 300px" : "(max-width: 1024px) 100vw, 600px"}
-            className="w-full rounded-lg"
-            style={{ height: "auto" }}
-          />
+          {isMobile ? (
+            <picture>
+              <source
+                media="(max-width: 639px)"
+                srcSet="/images/pages/landing/hero-mockup-mobile.webp"
+              />
+              <img
+                src={LANDING_MEDIA.heroMockup}
+                alt={t("imageAlt")}
+                title={t("imageAlt")}
+                width={490}
+                height={735}
+                fetchPriority="high"
+                decoding="async"
+                className="w-full rounded-lg"
+                style={{ height: "auto" }}
+              />
+            </picture>
+          ) : (
+            <Image
+              src={LANDING_MEDIA.heroDesktop}
+              alt={t("imageAltDesktop")}
+              title={t("imageAltDesktop")}
+              width={1152}
+              height={647}
+              priority
+              sizes="(max-width: 1024px) 100vw, 600px"
+              className="w-full rounded-lg"
+              style={{ height: "auto" }}
+            />
+          )}
         </div>
       </div>
 

@@ -24,6 +24,10 @@ export default (phase: string): NextConfig => {
     devIndicators: false,
     output: isStatic ? "export" : undefined,
     images: { unoptimized: true },
+    experimental: {
+      inlineCss: true,
+      optimizePackageImports: ["@thesvg/ui-react", "@dev.icons/react", "motion"],
+    },
     ...(isStatic
       ? {}
       : {

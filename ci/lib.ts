@@ -233,7 +233,7 @@ export function translateDfxToIcp(args: string[]): string[] {
     return ["deploy", target, ...rest, "-e", icpEnv()]
   }
   if (args[0] === "cycles") {
-    return ["cycles", ...args.slice(1)]
+    return ["cycles", ...args.slice(1), "-e", icpEnv()]
   }
   if (args[0] === "ledger") {
     if (args[1] === "balance") {
