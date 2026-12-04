@@ -33,7 +33,6 @@ const PRIVATE = [
   "/yourname",
   "/hello.txt",
   "/1",
-  "/$",
 ]
 
 const BLOG_PUBLIC = BLOG_POSTS.map((post) => `/blog/${post.slug}`)
