@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "التنزيلات",
           "description": "تطبيقات سطح المكتب لنظام التشغيل macOS و Windows و Linux."
+        },
+        "ecosystem": {
+          "title": "المستكشف",
+          "description": "اكتشف التطبيقات والمنصات الموثقة على ICP."
         }
       },
       "sectionMore": "المزيد",
@@ -1508,7 +1512,8 @@
         "privacy": "الخصوصية",
         "transparency": "الشفافية",
         "charity": "الخيرية",
-        "downloads": "التنزيلات"
+        "downloads": "التنزيلات",
+        "ecosystem": "المستكشف"
       },
       "community": {
         "github": "GitLab",

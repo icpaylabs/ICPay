@@ -1528,6 +1528,10 @@
         "downloads": {
           "title": "Downloads",
           "description": "Desktop apps for macOS, Windows, and Linux."
+        },
+        "ecosystem": {
+          "title": "Explorer",
+          "description": "Discover verified dApps and platforms on ICP."
         }
       },
       "sectionMore": "More"
@@ -1566,7 +1570,8 @@
         "privacy": "Privacy",
         "transparency": "Transparency",
         "charity": "Charity",
-        "downloads": "Downloads"
+        "downloads": "Downloads",
+        "ecosystem": "Explorer"
       },
       "community": {
         "github": "GitLab",

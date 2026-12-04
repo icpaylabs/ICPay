@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Téléchargements",
           "description": "Applications de bureau pour macOS, Windows et Linux."
+        },
+        "ecosystem": {
+          "title": "Explorateur",
+          "description": "Découvrez les dApps et plateformes vérifiées sur ICP."
         }
       },
       "sectionMore": "Plus",
@@ -1508,7 +1512,8 @@
         "privacy": "Confidentialité",
         "transparency": "Transparence",
         "charity": "Charité",
-        "downloads": "Téléchargements"
+        "downloads": "Téléchargements",
+        "ecosystem": "Explorateur"
       },
       "community": {
         "github": "GitLab",

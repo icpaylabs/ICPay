@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "다운로드",
           "description": "macOS, Windows 및 Linux용 데스크톱 앱."
+        },
+        "ecosystem": {
+          "title": "익스플로러",
+          "description": "ICP의 검증된 dApp 및 플랫폼을 탐색하세요."
         }
       },
       "sectionMore": "더보기",
@@ -1508,7 +1512,8 @@
         "privacy": "개인정보",
         "transparency": "투명성",
         "charity": "기부",
-        "downloads": "다운로드"
+        "downloads": "다운로드",
+        "ecosystem": "익스플로러"
       },
       "community": {
         "github": "GitLab",

@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Downloads",
           "description": "Aplicativos de desktop para macOS, Windows e Linux."
+        },
+        "ecosystem": {
+          "title": "Explorador",
+          "description": "Descubra dApps e plataformas verificadas no ICP."
         }
       },
       "sectionMore": "Mais",
@@ -1508,7 +1512,8 @@
         "privacy": "Privacidade",
         "transparency": "Transparência",
         "charity": "Caridade",
-        "downloads": "Downloads"
+        "downloads": "Downloads",
+        "ecosystem": "Explorador"
       },
       "community": {
         "github": "GitLab",

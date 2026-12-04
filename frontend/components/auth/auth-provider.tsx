@@ -8,8 +8,11 @@ import {
   createAuthClient,
   silentAuth,
   openBackendSession,
+  isSessionExpiredError,
   type LoginOptions,
 } from "@/services/auth/auth"
+import { clearActorCache } from "@/services/wallet"
+import { toast } from "sonner"
 import { playLoginChime } from "@/lib/ui/successChime"
 
 type AuthContextType = {
@@ -63,8 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (!cancelled) {
               setIdentity(nextId)
             }
-          } catch {
+          } catch (err) {
             if (!cancelled) {
+              if (isSessionExpiredError(err)) {
+                clearActorCache()
+                toast.info("Your session expired. Please sign in again.")
+              }
               setIdentity(undefined)
             }
           }
@@ -72,7 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         let id: Identity | null = null
         if (authClient.isAuthenticated()) {
-          id = await authClient.getIdentity()
+          try {
+            id = await authClient.getIdentity()
+          } catch (err) {
+            if (isSessionExpiredError(err)) {
+              clearActorCache()
+              id = null
+            } else {
+              throw err
+            }
+          }
         } else {
           id = await silentAuth()
         }

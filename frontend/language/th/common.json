@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "ดาวน์โหลด",
           "description": "แอปเดสก์ท็อปสำหรับ macOS, Windows และ Linux"
+        },
+        "ecosystem": {
+          "title": "เอ็กซ์พลอเรอร์",
+          "description": "สำรวจ dApp และแพลตฟอร์มที่ยืนยันแล้วบน ICP"
         }
       },
       "sectionMore": "เพิ่มเติม",
@@ -1508,7 +1512,8 @@
         "privacy": "ความเป็นส่วนตัว",
         "transparency": "ความโปร่งใส",
         "charity": "การกุศล",
-        "downloads": "ดาวน์โหลด"
+        "downloads": "ดาวน์โหลด",
+        "ecosystem": "เอ็กซ์พลอเรอร์"
       },
       "community": {
         "github": "GitLab",

@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Tải xuống",
           "description": "Ứng dụng máy tính để bàn cho macOS, Windows và Linux."
+        },
+        "ecosystem": {
+          "title": "Trình khám phá",
+          "description": "Khám phá các dApp và nền tảng đã xác minh trên ICP."
         }
       },
       "sectionMore": "Thêm",
@@ -1508,7 +1512,8 @@
         "privacy": "Quyền riêng tư",
         "transparency": "Minh bạch",
         "charity": "Từ thiện",
-        "downloads": "Tải xuống"
+        "downloads": "Tải xuống",
+        "ecosystem": "Trình khám phá"
       },
       "community": {
         "github": "GitLab",
