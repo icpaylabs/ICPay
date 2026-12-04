@@ -24,14 +24,15 @@ export function LandingHeroPreview() {
           isMobile ? "max-w-[280px] sm:max-w-[300px]" : "max-w-full"
         )}
       >
-        <div key={view} className="animate-in fade-in duration-300">
+        <div key={view}>
           <Image
             src={isMobile ? LANDING_MEDIA.heroMockup : LANDING_MEDIA.heroDesktop}
             alt={isMobile ? t("imageAlt") : t("imageAltDesktop")}
             title={isMobile ? t("imageAlt") : t("imageAltDesktop")}
-            width={isMobile ? 1024 : 1152}
-            height={isMobile ? 1536 : 647}
+            width={isMobile ? 600 : 1152}
+            height={isMobile ? 900 : 647}
             priority
+            fetchPriority={isMobile ? "high" : "auto"}
             sizes={isMobile ? "(max-width: 640px) 280px, 300px" : "(max-width: 1024px) 100vw, 600px"}
             className="w-full rounded-lg"
             style={{ height: "auto" }}

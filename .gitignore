@@ -23,6 +23,8 @@ frontend/.agents/skills/vercel-react-best-practices
 /docs/*
 !/docs/README.md
 !/docs/workflow.md
+!/docs/seo/
+!/docs/seo/**
 !/docs/agents/
 !/docs/agents/**
 !/docs/agy/

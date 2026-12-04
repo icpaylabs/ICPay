@@ -1,0 +1,64 @@
+# Trending SEO Blog Topics & Keyword Research Report
+
+**Date:** 2026-12-04  
+**Scope:** High-intent topics not yet covered in `frontend/services/blog/blog.ts`
+
+---
+
+## 1. Top 5 Trending Blog Topics (Zero Overlap with Existing Posts)
+
+| # | Proposed Blog Topic & Slug | Search Intent | Why It Trends Now |
+|---|---|---|---|
+| 1 | **OpenCloud vs Public ICP Subnets: When to Rent a Dedicated Cloud Engine** (`/blog/opencloud-vs-public-icp-subnets`) | Commercial / Architectural | DFINITY OpenCloud invites ("Nano Engine", custom subnets, sovereign compliance) are live; pairs directly with ICPay `icBucket` & `icFalcon`. |
+| 2 | **ICPay vs OISY vs Plug Wallet (2026): Custodial Subaccounts vs Self-Custody** (`/blog/icpay-vs-oisy-vs-plug-wallet-2026`) | Comparison / High-Converting | Users searching for best ICP wallet want clear side-by-side differences on `@username` transfers, passkeys, and seedless recovery. |
+| 3 | **Native Chrome Extension Wallet Without Seed Phrases: Inside ICPay's MV3 Architecture** (`/blog/chrome-extension-wallet-without-seed-phrase`) | Product / Developer | Highlights ICPay's native Internet Identity delegation flow and side-panel UX vs risky browser-stored private keys. |
+| 4 | **ICP Mission 70 & Deflationary Cycle Burn: How On-Chain Cloud Usage Burns ICP** (`/blog/icp-mission-70-cycle-burn-economics`) | Informational / Investor | Major 2026 tokenomics narrative linking real `icBucket`/`icCron` cycle burn to reduced ICP issuance. |
+| 5 | **AI Agents & WebMCP on the Internet Computer: Onboarding Agents to Canisters Safely** (`/blog/ai-agents-webmcp-icp-canister-onboarding`) | Emerging / Technical | Capitalizes on Agentic Web (`3/3 Agentic browsing`) and ICPay's `Onboard Agent` canister workflow. |
+
+---
+
+## 2. Short-Tail & Long-Tail Keyword Matrix
+
+### Topic 1: OpenCloud vs Public ICP Subnets
+- **Short-tail:** `ICP OpenCloud`, `dedicated ICP subnet`, `cloud engine ICP`, `sovereign cloud Web3`, `DFINITY OpenCloud`
+- **Long-tail:**
+  - `opencloud vs public internet computer subnet cost`
+  - `how to deploy canisters on opencloud nano engine`
+  - `dedicated icp subnet for enterprise storage compliance`
+  - `opencloud $100/month vs icp cycles pay per use`
+
+### Topic 2: ICPay vs OISY vs Plug Wallet (2026)
+- **Short-tail:** `ICP wallet comparison`, `OISY vs Plug`, `ICPay wallet`, `seedless crypto wallet`, `ICRC-1 wallet`
+- **Long-tail:**
+  - `best icp wallet without seed phrase 2026`
+  - `send icp by username instead of principal address`
+  - `icpay vs oisy vs plug wallet security comparison`
+  - `how to recover incomplete icpswap trade balance icp`
+
+### Topic 3: Seedless Chrome Extension Wallet (MV3)
+- **Short-tail:** `ICP Chrome extension`, `seedless browser wallet`, `Internet Identity extension`, `Web3 side panel wallet`
+- **Long-tail:**
+  - `chrome extension crypto wallet without storing private keys`
+  - `internet identity delegation in manifest v3 chrome extension`
+  - `send icrc1 tokens from chrome side panel`
+
+### Topic 4: ICP Mission 70 & Cycle Burn
+- **Short-tail:** `ICP Mission 70`, `ICP cycle burn`, `ICP deflationary tokenomics`, `ICP reverse gas`
+- **Long-tail:**
+  - `how icp cycle burn works for cloud storage and cron jobs`
+  - `internet computer mission 70 tokenomics explained`
+  - `real world utility burning icp cycles in 2026`
+
+### Topic 5: AI Agents, WebMCP & Canisters
+- **Short-tail:** `WebMCP ICP`, `AI agent canister`, `agentic browsing Web3`, `autonomous ICP agent`
+- **Long-tail:**
+  - `how to onboard an ai coding agent to manage icp canisters`
+  - `safe controller permissions for autonomous agents on internet computer`
+  - `agentic browsing lighthouse audit nextjs static export`
+
+---
+
+## 3. Recommended Publishing Priority
+1. **First:** `OpenCloud vs Public ICP Subnets` (timely, directly tied to current DFINITY OpenCloud rollout).
+2. **Second:** `ICPay vs OISY vs Plug Wallet (2026)` (highest buyer/user-acquisition intent).
+3. **Third:** `Seedless Chrome Extension Wallet (MV3)` (promotes the new ICPay extension).
