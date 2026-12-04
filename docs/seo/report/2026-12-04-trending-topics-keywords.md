@@ -62,3 +62,31 @@
 1. **First:** `OpenCloud vs Public ICP Subnets` (timely, directly tied to current DFINITY OpenCloud rollout).
 2. **Second:** `ICPay vs OISY vs Plug Wallet (2026)` (highest buyer/user-acquisition intent).
 3. **Third:** `Seedless Chrome Extension Wallet (MV3)` (promotes the new ICPay extension).
+
+---
+
+## 4. Cloud Storage Keyword Expansion (Driven by Similarweb Top Keywords)
+
+Similarweb showed **`how much cloudinary gives free storage`** (`1,340` monthly volume) already driving impressions to `icpay.app`. Below are high-intent storage/egress/free-tier keywords to target next for `icBucket`:
+
+### Cluster A: Cloudflare R2 vs AWS S3 vs icBucket (Zero Egress)
+- **Short-tail:** `Cloudflare R2 vs AWS S3`, `zero egress storage`, `S3 alternative`, `free object storage`
+- **Long-tail:**
+  - `how much cloudflare r2 free tier gives per month`
+  - `aws s3 $0.09 gb egress fees vs zero egress alternatives 2026`
+  - `cheapest s3 compatible object storage with cdn`
+  - `on chain s3 storage without credit card or aws account`
+
+### Cluster B: Supabase Storage & UploadThing Alternatives
+- **Short-tail:** `Supabase storage pricing`, `UploadThing alternative`, `Next.js file upload`, `decentralized S3`
+- **Long-tail:**
+  - `supabase storage 1gb free plan limit vs decentralized storage`
+  - `uploadthing alternative for nextjs static export`
+  - `best file upload api without vendor lock in 2026`
+
+### Cluster C: Cloudinary Free Tier & Credit Limits
+- **Short-tail:** `Cloudinary free tier`, `Cloudinary alternative`, `Cloudinary credits limit`
+- **Long-tail:**
+  - `how much cloudinary gives free storage and bandwidth 2026`
+  - `why cloudinary credit pricing spikes for image heavy apps`
+  - `replace cloudinary with zero egress decentralized cdn`
