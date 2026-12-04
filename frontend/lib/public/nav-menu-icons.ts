@@ -1,7 +1,8 @@
 import type { UiIcon } from "@thesvg/ui-react"
-import { BookOpenGlassIcon, ObjectStorageGlassIcon, LayoutDashboardGlassIcon, DownloadGlassIcon, HeartGlassIcon, ChartLineGlassIcon, FileGlassIcon, InfoGlassIcon, CircleQuestionMarkGlassIcon, NewspaperGlassIcon, CameraGlassIcon, PackageGlassIcon, RocketGlassIcon, RouteGlassIcon, SettingsGlassIcon, ShieldCheckGlassIcon, ShoppingBagGlassIcon, TerminalGlassIcon, EyeGlassIcon, WalletBalanceGlassIcon, ZapGlassIcon, ClockGlassIcon } from "@thesvg/ui-react"
+import { BookOpenGlassIcon, ObjectStorageGlassIcon, LayoutDashboardGlassIcon, DownloadGlassIcon, HeartGlassIcon, ChartLineGlassIcon, FileGlassIcon, GlobeGlassIcon, InfoGlassIcon, CircleQuestionMarkGlassIcon, NewspaperGlassIcon, CameraGlassIcon, PackageGlassIcon, RocketGlassIcon, RouteGlassIcon, SettingsGlassIcon, ShieldCheckGlassIcon, ShoppingBagGlassIcon, TerminalGlassIcon, EyeGlassIcon, WalletBalanceGlassIcon, ZapGlassIcon, ClockGlassIcon } from "@thesvg/ui-react"
 
 export const NAV_MENU_ICONS: Record<string, UiIcon> = {
+  "/ecosystem": GlobeGlassIcon,
   "/downloads": DownloadGlassIcon,
   "/charity": HeartGlassIcon,
   "/market": ChartLineGlassIcon,

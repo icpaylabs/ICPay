@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "डाउनलोड",
           "description": "macOS, Windows और Linux के लिए डेस्कटॉप ऐप्स।"
+        },
+        "ecosystem": {
+          "title": "एक्सप्लोरर",
+          "description": "ICP पर सत्यापित dApps और प्लेटफ़ॉर्म खोजें।"
         }
       },
       "sectionMore": "और",
@@ -1508,7 +1512,8 @@
         "privacy": "गोपनीयता",
         "transparency": "पारदर्शिता",
         "charity": "चैरिटी",
-        "downloads": "डाउनलोड"
+        "downloads": "डाउनलोड",
+        "ecosystem": "एक्सप्लोरर"
       },
       "community": {
         "github": "GitLab",

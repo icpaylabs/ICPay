@@ -101,8 +101,9 @@ export function AnalyticsBarChart({ rows }: AnalyticsBarChartProps) {
             <Bar dataKey="withdrawals" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
             <Bar dataKey="swaps" fill="var(--chart-4)" radius={[4, 4, 0, 0]} />
             <ChartLegend
-              content={<ChartLegendContent />}
-              className="pt-3 flex-wrap justify-center text-xs gap-4"
+              content={
+                <ChartLegendContent className="pt-3 flex-wrap justify-center text-xs gap-4" />
+              }
             />
           </BarChart>
         </ChartContainer>

@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "下载",
           "description": "适用于 macOS、Windows 和 Linux 的桌面客户端。"
+        },
+        "ecosystem": {
+          "title": "生态浏览器",
+          "description": "探索 ICP 上经过验证的 dApp 与平台。"
         }
       },
       "sectionMore": "更多",
@@ -1508,7 +1512,8 @@
         "privacy": "隐私",
         "transparency": "透明度",
         "charity": "慈善",
-        "downloads": "下载"
+        "downloads": "下载",
+        "ecosystem": "生态浏览器"
       },
       "community": {
         "github": "GitLab",

@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Загрузки",
           "description": "Приложения для macOS, Windows и Linux."
+        },
+        "ecosystem": {
+          "title": "Обозреватель",
+          "description": "Откройте проверенные dApps и платформы в сети ICP."
         }
       },
       "sectionMore": "Ещё",
@@ -1508,7 +1512,8 @@
         "privacy": "Конфиденциальность",
         "transparency": "Прозрачность",
         "charity": "Благотворительность",
-        "downloads": "Загрузки"
+        "downloads": "Загрузки",
+        "ecosystem": "Обозреватель"
       },
       "community": {
         "github": "GitLab",
