@@ -31,6 +31,15 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "cloudflare-r2-vs-aws-s3-vs-supabase-storage-icbucket",
+    title: "Cloudflare R2 vs AWS S3 vs Supabase Storage vs icBucket (2026): Free Tiers & Zero-Egress Pricing",
+    description:
+      "Compare Cloudflare R2's 10 GB free tier, AWS S3 $0.09/GB egress fees, Supabase Storage 1 GB limits, Cloudinary credits, and icBucket's S3-compatible on-chain storage with zero credit card required.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 9,
+    category: "Storage",
+  },
+  {
     slug: "opencloud-vs-public-icp-subnets",
     title: "OpenCloud vs Public ICP Subnets: When to Rent a Dedicated Cloud Engine",
     description:
