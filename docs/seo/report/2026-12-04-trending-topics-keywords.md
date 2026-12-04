@@ -90,3 +90,17 @@ Similarweb showed **`how much cloudinary gives free storage`** (`1,340` monthly 
   - `how much cloudinary gives free storage and bandwidth 2026`
   - `why cloudinary credit pricing spikes for image heavy apps`
   - `replace cloudinary with zero egress decentralized cdn`
+
+---
+
+## 5. Live Ahrefs Keyword Metrics (`trakk/ahrefs-seo-scraper`, US / Google)
+
+| Keyword | KD | Competition | Opp Score | Backlinks Needed | Notes |
+|---|---|---|---|---|---|
+| `best icp wallet` | `1` | Easy | `82` | `2` | Immediate #1 target |
+| `what is canister` | `1` | Easy | `77` | `2` | Generic SERP; pair with `icp` |
+| `what is onchain` | `11` | Medium | `67` | `12` | High-intent (`> 100` vol + `what is onchain wallet`) |
+| `what is subnet` | `10` | Medium | `61` | `11` | Generic SERP; pair with `icp` |
+| `cheapest cloud provider` | `24` | Medium | `49` | `27` | Targets `cheapest cloud provider 2026` |
+| `best crypto wallet` | `48` | Hard | `26` | `77` | Target after DR > 20 |
+| `buy cloud storage` | `83` | Very Hard | `0` | `427` | Deprioritize at DR 1.3 |
