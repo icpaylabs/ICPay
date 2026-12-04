@@ -8,7 +8,7 @@ export function pageImageUrl(path: string): string {
 
 export const PAGE_IMAGES = {
   landing: {
-    heroPhone: page("landing/hero-mockup.png"),
+    heroPhone: page("landing/hero-mockup.webp"),
     heroDesktop: page("landing/desktop.webp"),
     laptopMockup: page("landing/laptop-mockup.webp"),
     paymentFlow: page("landing/payment-flow.webp"),

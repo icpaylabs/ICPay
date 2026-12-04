@@ -31,6 +31,51 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "opencloud-vs-public-icp-subnets",
+    title: "OpenCloud vs Public ICP Subnets: When to Rent a Dedicated Cloud Engine",
+    description:
+      "A technical and cost breakdown of DFINITY OpenCloud Nano engines vs public Internet Computer subnets. Learn when dedicated sovereign nodes justify $100/month and when pay-per-cycle canisters win.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 8,
+    category: "Infrastructure",
+  },
+  {
+    slug: "icpay-vs-oisy-vs-plug-wallet-2026",
+    title: "ICPay vs OISY vs Plug Wallet (2026): Custodial Subaccounts vs Self-Custody",
+    description:
+      "An objective 2026 comparison of ICPay, OISY, and Plug Wallet. Compare Internet Identity passkeys, @username transfers, ICRC-1 token support, swap recovery, and browser extension security.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 9,
+    category: "Wallets",
+  },
+  {
+    slug: "chrome-extension-wallet-without-seed-phrase",
+    title: "Native Chrome Extension Wallet Without Seed Phrases: Inside ICPay's MV3 Architecture",
+    description:
+      "How ICPay's Manifest V3 Chrome Extension uses Internet Identity delegation and a persistent side panel to send ICP and ICRC-1 tokens without ever storing private keys or seed phrases.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "icp-mission-70-cycle-burn-economics",
+    title: "ICP Mission 70 & Deflationary Cycle Burn: How On-Chain Cloud Usage Burns ICP",
+    description:
+      "Understand Internet Computer's Mission 70 tokenomics and how real-world cloud storage (icBucket), automated timers (icCron), and canister compute permanently burn ICP into cycles.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 7,
+    category: "Economics",
+  },
+  {
+    slug: "ai-agents-webmcp-icp-canister-onboarding",
+    title: "AI Agents & WebMCP on the Internet Computer: Onboarding Agents to Canisters Safely",
+    description:
+      "How to onboard AI coding agents to inspect and manage Internet Computer canisters safely without exposing root keys, while scoring 3/3 on Agentic Browsing and WebMCP.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 8,
+    category: "AI & Agents",
+  },
+  {
     slug: "chatty-pk-chatt-pakistan-sovereign-messenger-icp",
     title:
       "ChatT (chatty.pk): Inside Pakistan's Sovereign Messenger Built on the Internet Computer (ICP)",

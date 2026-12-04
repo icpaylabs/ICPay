@@ -1,17 +1,33 @@
 import type { Metadata } from "next"
+import dynamic from "next/dynamic"
 import {
   LandingAuthRedirect,
-  LandingCta,
-  LandingDownloads,
-  LandingFaq,
   LandingFeatures,
   LandingHero,
-  LandingHowItWorks,
-  LandingProducts,
-  LandingTrust,
-  LandingTransparency,
 } from "@/components/public/landing"
 import { LANDING_MEDIA } from "@/lib/public/landing-media"
+
+const LandingProducts = dynamic(() =>
+  import("@/components/public/landing/landing-products").then((m) => m.LandingProducts)
+)
+const LandingHowItWorks = dynamic(() =>
+  import("@/components/public/landing/landing-how-it-works").then((m) => m.LandingHowItWorks)
+)
+const LandingTrust = dynamic(() =>
+  import("@/components/public/landing/landing-trust").then((m) => m.LandingTrust)
+)
+const LandingTransparency = dynamic(() =>
+  import("@/components/public/landing/landing-transparency").then((m) => m.LandingTransparency)
+)
+const LandingDownloads = dynamic(() =>
+  import("@/components/public/landing/landing-downloads").then((m) => m.LandingDownloads)
+)
+const LandingFaq = dynamic(() =>
+  import("@/components/public/landing/landing-faq").then((m) => m.LandingFaq)
+)
+const LandingCta = dynamic(() =>
+  import("@/components/public/landing/landing-cta").then((m) => m.LandingCta)
+)
 
 export const metadata: Metadata = {
   title: "ICPay — Send ICP by Username",
