@@ -178,13 +178,26 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   ])
 }
 
-export async function openBackendSession(identity: Identity): Promise<void> {
-  const agent = await createIsolatedAgent(identity)
-  const actor = Actor.createActor<WalletActor>(walletIdl, {
-    agent,
-    canisterId: WALLET_CANISTER_ID,
+const pendingSessions = new Map<string, Promise<void>>()
+
+export function openBackendSession(identity: Identity): Promise<void> {
+  const principal = identity.getPrincipal().toText()
+  const existing = pendingSessions.get(principal)
+  if (existing) return existing
+
+  const promise = (async () => {
+    const agent = await createIsolatedAgent(identity)
+    const actor = Actor.createActor<WalletActor>(walletIdl, {
+      agent,
+      canisterId: WALLET_CANISTER_ID,
+    })
+    await withTimeout(actor.login(), 20_000)
+  })().finally(() => {
+    pendingSessions.delete(principal)
   })
-  await withTimeout(actor.login(), 20_000)
+
+  pendingSessions.set(principal, promise)
+  return promise
 }
 
 export function isSessionExpiredError(err: unknown): boolean {

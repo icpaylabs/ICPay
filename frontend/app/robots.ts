@@ -72,6 +72,8 @@ const PUBLIC = [
   "/topup",
   "/blog",
   "/channels",
+  "/ecosystem",
+  "/ecosystem/submit",
   ...CHARITY_PUBLIC,
   ...BLOG_PUBLIC,
 ]

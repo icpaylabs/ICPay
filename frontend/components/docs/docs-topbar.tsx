@@ -83,7 +83,7 @@ export function DocsTopbar({ doc, onOpenSearch }: DocsTopbarProps) {
           size="icon-sm"
           render={
             <Link
-              href="https://gitlab.com/prasangapokharel/icbucket"
+              href="https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="ICBucket on GitLab"

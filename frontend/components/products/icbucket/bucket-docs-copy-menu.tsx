@@ -6,9 +6,9 @@ import { Icon } from "@/components/ui/icon"
 import { ChevronDownGlassIcon } from "@thesvg/ui-react"
 import {
   Markdown,
-  Openai,
-  Claude,
-  Mcp,
+  OpenaiIcon,
+  ClaudeIcon,
+  McpIcon,
 } from "@dev.icons/react"
 import { CopyIconIndicator } from "@/components/ui/copy-button"
 import {
@@ -111,7 +111,7 @@ export function BucketDocsCopyMenu({ markdown, title = "ICBucket Documentation" 
             onClick={handleViewMarkdown}
             className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg cursor-pointer hover:bg-accent transition-colors"
           >
-            <Markdown size={15} className="shrink-0 text-foreground" />
+            <Markdown size={15} className="shrink-0 dark:invert" />
             <span>View as Markdown</span>
           </DropdownMenuItem>
 
@@ -119,7 +119,7 @@ export function BucketDocsCopyMenu({ markdown, title = "ICBucket Documentation" 
             onClick={handleOpenChatGPT}
             className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg cursor-pointer hover:bg-accent transition-colors"
           >
-            <Openai size={15} className="shrink-0 text-foreground" />
+            <OpenaiIcon size={15} className="shrink-0 dark:invert" />
             <span>Open in ChatGPT</span>
           </DropdownMenuItem>
 
@@ -127,7 +127,7 @@ export function BucketDocsCopyMenu({ markdown, title = "ICBucket Documentation" 
             onClick={handleOpenClaude}
             className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg cursor-pointer hover:bg-accent transition-colors"
           >
-            <Claude size={15} className="shrink-0 text-foreground" />
+            <ClaudeIcon size={15} className="shrink-0" />
             <span>Open in Claude</span>
           </DropdownMenuItem>
 
@@ -137,7 +137,7 @@ export function BucketDocsCopyMenu({ markdown, title = "ICBucket Documentation" 
             onClick={handleConnectMCP}
             className="flex items-center gap-2.5 px-2.5 py-1.5 text-xs rounded-lg cursor-pointer hover:bg-accent transition-colors"
           >
-            <Mcp size={15} className="shrink-0 text-foreground" />
+            <McpIcon size={15} className="shrink-0 dark:invert" />
             <span>Copy as MCP Config</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

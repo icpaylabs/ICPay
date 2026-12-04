@@ -20,7 +20,7 @@ order: 1
 | :--- | :--- | :--- | :--- |
 | **Payment Model** | Monthly credit card + egress billing | Token staking / pinning contracts | 30-day fixed ICP plans from wallet balance |
 | **Storage Medium** | Centralized US/EU server farms | P2P DHT nodes requiring pinning | On-chain canister stable memory |
-| **Edge CDN** | CloudFront (extra egress cost) | Third-party gateways (rate-limited) | Native `cloud.icpay.app` Edge CDN included |
+| **Edge CDN** | CloudFront (extra egress cost) | Third-party gateways (rate-limited) | Native `cdn.icpay.cloud` Edge CDN included |
 | **Immutability** | Subject to account suspension | Pinning can expire | Cryptographically signed on-chain state |
 | **API Keys** | AWS IAM secrets | Gateway JWTs | In-dApp granular Read/Write API keys |
 
@@ -29,7 +29,7 @@ order: 1
 Each ICBucket operates with complete cryptographic isolation:
 1. **Canister Stable Memory**: Files are partitioned into 2MB binary chunks and written into 64-bit stable memory that survives canister upgrades.
 2. **Subaccount Ownership**: Assets and write privileges are restricted to the owner's Internet Identity principal or delegated API keys.
-3. **Dual Link Resolution**: Every file generates both a fast edge CDN URL (`https://cloud.icpay.app/cloud/{bucket}/{file}`) and a direct on-chain canister URL (`https://{canisterId}.raw.icp0.io/...`).
+3. **Dual Link Resolution**: Every file generates both a fast edge CDN URL (`https://cdn.icpay.cloud/cloud/{bucket}/{file}`) and a direct on-chain canister URL (`https://{canisterId}.raw.icp0.io/...`).
 
 ## Verification
 

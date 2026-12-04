@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+**ICP Ecosystem Explorer**
+- Added the public ICP Ecosystem Explorer (`/ecosystem`) and GitHub PR/Issue project submission builder (`/ecosystem/submit`), plus a docs switcher.
+- Added full i18n support across all 17 locales, 24-projects-per-page pagination, verified badge and direct website button on project cards, `ShineBorder` styling on the `On-Chain` button, and SEO metadata + JSON-LD structured data.
+- Enforced strict `https://` validation and a max-9 limit with a live `0/9` counter for showcase image CDN URLs on the submission page.
+- Migrated explorer images to `next/image`, clearing all `@next/next/no-img-element` lint warnings.
+
+**ICBucket & CDN**
+- Switched the public CDN base URL from `cloud.icpay.app` to `https://cdn.icpay.cloud` across frontend utilities, copy/connect modals, docs, locales, mobile app, and `pkg/icbucket` SDKs (including `icpay-bucket`).
+- Increased icBucket upload chunk concurrency to 6.
+
+**Wallet, Trade & icCron**
+- Hid the wallet allocation ring on mobile viewports in `WalletBalanceCard` while preserving the two-column layout on laptop/desktop.
+- Renamed the Settings mobile `Storage` section to `Products` and added `icCron` (`/cron`) alongside `Bucket` across all 17 locales.
+- Removed the trailing icon from the `Next` button across all guided tours (`TourNextStep`) for a cleaner navigation bar.
+- Added icCron & Canister guided tours, fixed icCron outcall consensus and 1970 `Last Run` date handling, and fixed trade/swap recovery, slippage/fee syncing, and direct principal token withdrawals.
+
 ## v1.4 — Public release
 
 Everything a stranger needs in order to decide whether to trust ICPay with

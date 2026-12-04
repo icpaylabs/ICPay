@@ -4,6 +4,7 @@ import { CHARITY_CAMPAIGNS } from "@/lib/public/charity/campaigns"
 import { listCachedIndexableChannelSnapshots } from "@/lib/community/publicCache"
 import { bucketDocSlugs } from "@/lib/bucket/docs/load"
 import { cronDocSlugs } from "@/lib/cron/docs/load"
+import { fetchEcosystemSummariesForSeo } from "@/lib/ecosystem/seo"
 
 // IMPORTANT: Keep force-static. This runs listAllPublicChannelsForSeo() which
 // calls the IC canister. Without this, Next.js would re-execute that canister
@@ -81,8 +82,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
+  let ecosystemEntries: MetadataRoute.Sitemap = []
+  if (!staticExport) {
+    const projects = await fetchEcosystemSummariesForSeo()
+    ecosystemEntries = projects.map((p) => ({
+      url: `${siteUrl}/ecosystem?id=${encodeURIComponent(p.id)}`,
+      changeFrequency: "weekly" as const,
+      priority: p.featured ? 0.85 : 0.75,
+    }))
+  }
+
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/ecosystem`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/ecosystem/submit`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/downloads`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.8 },
@@ -113,5 +126,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/channels`, changeFrequency: "weekly", priority: 0.65 },
     ...blogEntries,
     ...channelEntries,
+    ...ecosystemEntries,
   ]
 }

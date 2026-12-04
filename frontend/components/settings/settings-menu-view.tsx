@@ -74,13 +74,20 @@ export function SettingsMenuView() {
       ],
     },
     {
-      key: "storage",
+      key: "products",
       items: [
         {
           href: "/bucket",
           key: "bucket",
           icon: "bucket",
           keywords: "bucket storage upload files cdn cloud",
+        },
+        {
+          href: "/cron",
+          key: "cron",
+          icon: "cron",
+          keywords: "cron iccron schedule jobs webhook timer automation",
+          badge: "cronBadge",
         },
       ],
     },

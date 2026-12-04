@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/ui/utils"
 import type { CronDocHeading } from "@/lib/cron/docs/types"
 
@@ -50,13 +51,20 @@ export function CronDocsPageToc({
               key={`${heading.id}-${idx}`}
               href={`#${heading.id}`}
               className={cn(
-                "block text-xs leading-relaxed transition-colors -ml-px border-l-2 py-1",
+                "relative block text-xs leading-relaxed transition-colors py-1",
                 heading.level === 3 ? "pl-5" : "pl-3",
                 isActive
-                  ? "border-primary font-medium text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "font-medium text-primary"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="cron-toc-indicator"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute left-0 top-0.5 bottom-0.5 w-0.5 -ml-px bg-primary"
+                />
+              )}
               {heading.text}
             </a>
           )

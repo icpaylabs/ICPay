@@ -89,7 +89,7 @@ export function CronDocsTopbar({ doc, onOpenSearch }: CronDocsTopbarProps) {
           nativeButton={false}
           render={
             <Link
-              href="https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron"
+              href="https://github.com/icpaylabs/icpay-pkg/tree/main/iccron"
               target="_blank"
               rel="noopener noreferrer"
             />

@@ -92,10 +92,10 @@ IC_BUCKET_ID="${bucketId}"
 IC_BUCKET_NAME="${bucketName}"
 IC_API_KEY="YOUR_API_KEY" # Generate in API Keys (e.g. icp_cloud_...)
 IC_HOST="https://icp0.io"
-IC_CDN_URL="https://cloud.icpay.app"`
+IC_CDN_URL="https://cdn.icpay.cloud"`
 
   const curlCode = `# 1. Download / View file directly from global CDN
-curl -O "https://cloud.icpay.app/${bucketName}/uploads/hello.txt"
+curl -O "https://cdn.icpay.cloud/cloud/${bucketName}/uploads/hello.txt"
 
 # 2. Direct on-chain Canister gateway download
 curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/hello.txt"`

@@ -15,7 +15,7 @@ export type ProductPackageLink = {
 export const ICBUCKET_PACKAGE_LINKS: ProductPackageLink[] = [
   { label: "npm", href: "https://www.npmjs.com/package/icpay-bucket" },
   { label: "PyPI", href: "https://pypi.org/project/icpay-bucket/" },
-  { label: "Go", href: "https://gitlab.com/prasangapokharel/icpay-bucket-go" },
+  { label: "Go", href: "https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/go/icpay-bucket" },
 ]
 
 type ProductOpenSourceBannerProps = {

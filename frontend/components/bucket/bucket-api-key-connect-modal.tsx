@@ -94,9 +94,9 @@ IC_BUCKET_ID="${apiKey?.bucketId || ""}"
 IC_BUCKET_NAME="${bucketTarget}"
 IC_API_KEY="${keySecretHint}"
 IC_HOST="https://icp0.io"
-IC_CDN_URL="https://cloud.icpay.app"`
+IC_CDN_URL="https://cdn.icpay.cloud"`
 
-  const curlCode = `curl -O "https://cloud.icpay.app/${bucketTarget}/uploads/data.json"
+  const curlCode = `curl -O "https://cdn.icpay.cloud/cloud/${bucketTarget}/uploads/data.json"
 
 curl -H "Authorization: Bearer ${keySecretHint}" \\
   -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketTarget}/uploads/data.json"`

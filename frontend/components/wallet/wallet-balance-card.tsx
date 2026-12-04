@@ -209,7 +209,7 @@ export function WalletBalanceCard({ balance, usdValue, price, holdings = [] }: W
           </div>
         </div>
 
-        <div className="w-full flex items-center justify-center lg:justify-end">
+        <div className="hidden lg:flex w-full items-center justify-end">
           <WalletAllocation
             holdings={pricedHoldings}
             unpricedHoldings={unpricedHoldings}

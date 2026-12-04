@@ -1,43 +1,98 @@
 ---
-title: "Outcall Consensus Rules"
-description: "How Internet Computer HTTPS outcalls reach deterministic consensus across independent subnet nodes."
+title: "Outcall Consensus & Single-Replica Mode"
+description: "How Internet Computer HTTPS outcalls work in replicated consensus vs single-replica mode (is_replicated: Some(false)) to send 1 request, save ~13x cycles, and avoid duplicate webhooks."
 group: "API Reference"
 order: 1
 ---
 
-# Outcall Consensus Rules
+# Outcall Consensus & Single-Replica Mode
 
-Unlike centralized servers where a single machine executes `curl` or `fetch`, an Internet Computer canister executes on a replicated subnet of 13 to 40 independent physical nodes worldwide.
+On the Internet Computer, an application subnet runs across 13 to 40 independent physical replica nodes worldwide. How an HTTPS outcall behaves depends on whether it runs in **replicated** mode or **single-replica** mode (`is_replicated: Some(false)`).
 
-When icCron fires an `HttpWebhook`, every node on the subnet independently transmits the HTTPS request to your destination server.
+| Mode | `is_replicated` | Outbound Requests Sent | Cycle Cost | Best For |
+|---|---|---|---|---|
+| **Single-Replica** | `Some(false)` | **1 request** (from 1 selected node) | **~13× cheaper** | Telegram, Discord, Slack, emails, non-idempotent `POST` webhooks |
+| **Replicated Consensus** | `None` / `Some(true)` | **13–40 requests** (all subnet nodes) | Standard subnet cost | Trustless price feeds & deterministic read queries |
 
-## The Deterministic Response Requirement
+---
 
-Before the canister commits the execution result to its state machine, a supermajority of subnet nodes must agree on the identical response.
+## Single-Replica Outcalls in ICP Rust (`ic-cdk`)
 
-> **CRITICAL**: If your webhook target returns non-deterministic data (such as the caller's IP address, randomized tokens, or dynamic millisecond timestamps), the IC replica consensus rejects the call with:
-> `CallRejected { raw_reject_code: 2, reject_message: "No consensus could be reached. Replicas had different responses." }`
+When calling third-party APIs like **Telegram** (`api.telegram.org/bot.../sendMessage`), **Discord**, or **Stripe/webhook endpoints** that return dynamic fields (`message_id`, `date`, `request_id`), replicated mode causes two problems:
+1. Every replica fires its own `POST`, delivering duplicate notifications.
+2. Each replica receives a different `message_id` or `date` in the response body, causing IC consensus to reject the call with:
+   `CallRejected { raw_reject_code: 2, reject_message: "No consensus could be reached. Replicas had different responses." }`
 
-### How to Build a Consensus-Friendly Webhook
+Setting `is_replicated: Some(false)` in `HttpRequestArgs` instructs the subnet to dispatch the HTTP call **only once** from a single node — eliminating duplicate deliveries, preventing consensus mismatch errors, and cutting outcall cycle burn by ~13×:
 
-Return a fixed, deterministic JSON response payload:
+```rust
+use ic_cdk::management_canister::{
+    http_request, transform_context_from_query, HttpHeader,
+    HttpMethod, HttpRequestArgs, HttpRequestResult, TransformArgs,
+};
+
+pub async fn send_single_webhook(
+    url: String,
+    payload: Vec<u8>,
+) -> Result<HttpRequestResult, String> {
+    let request = HttpRequestArgs {
+        url,
+        max_response_bytes: Some(8192),
+        method: HttpMethod::POST,
+        headers: vec![
+            HttpHeader {
+                name: "Content-Type".to_string(),
+                value: "application/json".to_string(),
+            },
+        ],
+        body: Some(payload),
+        transform: Some(transform_context_from_query(
+            "transform_http_response".to_string(),
+            vec![],
+        )),
+        // Sends only 1 HTTP request instead of all subnet replicas (~13x cheaper)
+        is_replicated: Some(false),
+    };
+
+    http_request(&request)
+        .await
+        .map_err(|err| format!("Outcall failed: {err:?}"))
+}
+
+#[ic_cdk::query]
+fn transform_http_response(args: TransformArgs) -> HttpRequestResult {
+    let mut res = args.response;
+    res.headers.clear();
+    if res.body.len() > 512 {
+        res.body.truncate(512);
+    }
+    res
+}
+```
+
+> **icCron Default**: `icCron` uses `is_replicated: Some(false)` for `HttpWebhook` jobs so your Telegram bots, Discord alerts, and Next.js webhook endpoints are triggered **exactly once** per scheduled tick.
+
+---
+
+## Replicated Consensus Mode (`is_replicated: Some(true)`)
+
+If your own canister uses replicated outcalls (`is_replicated: None` or `Some(true)`) for trustless consensus verification, every subnet node must receive an identical response after `transform_http_response`:
 
 ```typescript
 // Good: Deterministic response across all subnet nodes
 export async function POST(req: Request) {
-  // perform your task...
   return Response.json({ ok: true, status: "processed" });
 }
 
-// Bad: Non-deterministic response (consensus fails!)
+// Bad: Non-deterministic response (replicated consensus fails!)
 export async function POST(req: Request) {
   return Response.json({
-    caller_ip: req.headers.get("x-forwarded-for"), // Replicas have different IPs!
-    time: Date.now(), // Replicas arrive at slightly different milliseconds!
+    caller_ip: req.headers.get("x-forwarded-for"), // Replicas have different IPs
+    time: Date.now(), // Replicas arrive at different milliseconds
   });
 }
 ```
 
 ## Response Header Normalization
 
-icCron automatically registers a `transform_http_response` callback on every HTTPS outcall. This function strips all non-deterministic HTTP response headers (such as `Date`, `Set-Cookie`, `CF-RAY`, `Server`, and `ETag`) before consensus evaluation, preserving only the HTTP status code and a 200-byte body snippet.
+icCron registers `transform_http_response` on every HTTPS outcall to strip non-deterministic HTTP response headers (`Date`, `Set-Cookie`, `CF-RAY`, `Server`, `ETag`), preserving the HTTP status code and a 512-byte body snippet for execution logs.

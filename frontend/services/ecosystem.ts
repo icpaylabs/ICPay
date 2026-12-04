@@ -1,5 +1,6 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import useSWR from "swr"
 
 export const ECOSYSTEM_REPO_URL = "https://github.com/icpaylabs/icp-ecosystem"
@@ -8,7 +9,7 @@ export const ECOSYSTEM_RAW_BASE =
 export const ECOSYSTEM_ISSUE_URL =
   "https://github.com/icpaylabs/icp-ecosystem/issues/new?template=project-submission.yml"
 
-const CACHE_PREFIX = "icpay:ecosystem:v5:"
+const CACHE_PREFIX = "icpay:ecosystem:v6:"
 const CACHE_TTL_MS = 2 * 60 * 1000
 
 export type EcosystemCanister = {
@@ -49,6 +50,8 @@ export type EcosystemProjectSummary = {
   name: string
   tagline: string
   category: string
+  website?: string | null
+  onchainUrl?: string
   logo: string
   canisterCount: number
   canisterIds?: string[]
@@ -139,13 +142,24 @@ async function fetchJsonWithTtl<T>(cacheKey: string, url: string): Promise<T> {
   return data
 }
 
+const emptySubscribe = () => () => {}
+
+function useHydrated(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
+}
+
 export function useEcosystemIndex() {
+  const hydrated = useHydrated()
   const key = "index"
   const { data, error, isLoading, mutate } = useSWR<EcosystemIndex>(
     `${ECOSYSTEM_RAW_BASE}/dist/index.json`,
     (url: string) => fetchJsonWithTtl<EcosystemIndex>(key, url),
     {
-      fallbackData: readCache<EcosystemIndex>(key, true),
+      fallbackData: hydrated ? readCache<EcosystemIndex>(key, true) : undefined,
       revalidateOnFocus: false,
       dedupingInterval: CACHE_TTL_MS,
     }
@@ -165,12 +179,13 @@ export function useEcosystemIndex() {
 }
 
 export function useEcosystemPage(page: number, enabled: boolean) {
+  const hydrated = useHydrated()
   const key = `page:${page}`
   return useSWR<EcosystemPagePayload>(
     enabled ? `${ECOSYSTEM_RAW_BASE}/dist/pages/${page}.json` : null,
     (url: string) => fetchJsonWithTtl<EcosystemPagePayload>(key, url),
     {
-      fallbackData: enabled ? readCache<EcosystemPagePayload>(key, true) : undefined,
+      fallbackData: hydrated && enabled ? readCache<EcosystemPagePayload>(key, true) : undefined,
       revalidateOnFocus: false,
       dedupingInterval: CACHE_TTL_MS,
     }
@@ -178,12 +193,13 @@ export function useEcosystemPage(page: number, enabled: boolean) {
 }
 
 export function useEcosystemCategory(category: string, enabled: boolean) {
+  const hydrated = useHydrated()
   const key = `cat:${category}`
   return useSWR<EcosystemCategoryPayload>(
     enabled ? `${ECOSYSTEM_RAW_BASE}/dist/categories/${category}.json` : null,
     (url: string) => fetchJsonWithTtl<EcosystemCategoryPayload>(key, url),
     {
-      fallbackData: enabled ? readCache<EcosystemCategoryPayload>(key, true) : undefined,
+      fallbackData: hydrated && enabled ? readCache<EcosystemCategoryPayload>(key, true) : undefined,
       revalidateOnFocus: false,
       dedupingInterval: CACHE_TTL_MS,
     }
@@ -191,12 +207,13 @@ export function useEcosystemCategory(category: string, enabled: boolean) {
 }
 
 export function useEcosystemSearchIndex(enabled: boolean) {
+  const hydrated = useHydrated()
   const key = "search-index"
   return useSWR<EcosystemProjectSummary[]>(
     enabled ? `${ECOSYSTEM_RAW_BASE}/dist/search-index.json` : null,
     (url: string) => fetchJsonWithTtl<EcosystemProjectSummary[]>(key, url),
     {
-      fallbackData: enabled ? readCache<EcosystemProjectSummary[]>(key, true) : undefined,
+      fallbackData: hydrated && enabled ? readCache<EcosystemProjectSummary[]>(key, true) : undefined,
       revalidateOnFocus: false,
       dedupingInterval: CACHE_TTL_MS,
     }
@@ -204,12 +221,13 @@ export function useEcosystemSearchIndex(enabled: boolean) {
 }
 
 export function useEcosystemProject(id: string | null) {
+  const hydrated = useHydrated()
   const key = id ? `project:${id}` : ""
   return useSWR<EcosystemProject>(
     id ? `${ECOSYSTEM_RAW_BASE}/projects/${id}.json` : null,
     (url: string) => fetchJsonWithTtl<EcosystemProject>(key, url),
     {
-      fallbackData: id ? readCache<EcosystemProject>(key, true) : undefined,
+      fallbackData: hydrated && id ? readCache<EcosystemProject>(key, true) : undefined,
       revalidateOnFocus: false,
       dedupingInterval: CACHE_TTL_MS,
     }

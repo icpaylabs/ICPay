@@ -1,5 +1,5 @@
 import type { UiIcon } from "@thesvg/ui-react"
-import { ChartColumnGlassIcon, ArrowDownLeftGlassIcon, ArrowLeftGlassIcon, ArrowUpRightGlassIcon, AtSignGlassIcon, PackageGlassIcon, FuelGaugeGlassIcon, ObjectStorageGlassIcon, CoinsGlassIcon, CopyGlassIcon, DeleteGlassIcon, DownloadGlassIcon, ReplaceGlassIcon, GlobeGlassIcon, HouseGlassIcon, InboxGlassIcon, ScaleGlassIcon, LinkGlassIcon, MenuGlassIcon, MessageSquareGlassIcon, EllipsisVerticalGlassIcon, NewspaperGlassIcon, PinGlassIcon, RocketGlassIcon, SendGlassIcon, SettingsGlassIcon, Share2GlassIcon, StoreGlassIcon, CheckGlassIcon, ReceiptGlassIcon, UploadGlassIcon, EyeOffGlassIcon, WalletBalanceGlassIcon } from "@thesvg/ui-react"
+import { ChartColumnGlassIcon, ArrowDownLeftGlassIcon, ArrowLeftGlassIcon, ArrowUpRightGlassIcon, AtSignGlassIcon, ClockGlassIcon, PackageGlassIcon, FuelGaugeGlassIcon, ObjectStorageGlassIcon, CoinsGlassIcon, CopyGlassIcon, DeleteGlassIcon, DownloadGlassIcon, ReplaceGlassIcon, GlobeGlassIcon, HouseGlassIcon, InboxGlassIcon, ScaleGlassIcon, LinkGlassIcon, MenuGlassIcon, MessageSquareGlassIcon, EllipsisVerticalGlassIcon, NewspaperGlassIcon, PinGlassIcon, RocketGlassIcon, SendGlassIcon, SettingsGlassIcon, Share2GlassIcon, StoreGlassIcon, CheckGlassIcon, ReceiptGlassIcon, UploadGlassIcon, EyeOffGlassIcon, WalletBalanceGlassIcon } from "@thesvg/ui-react"
 
 export const appIcons = {
   home: HouseGlassIcon,
@@ -16,6 +16,7 @@ export const appIcons = {
   analytics: ChartColumnGlassIcon,
   history: ReceiptGlassIcon,
   bucket: ObjectStorageGlassIcon,
+  cron: ClockGlassIcon,
   canister: PackageGlassIcon,
   canisterTopup: FuelGaugeGlassIcon,
   governance: ScaleGlassIcon,

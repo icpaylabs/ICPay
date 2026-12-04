@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { motion, useScroll, useSpring } from "motion/react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { DocsTopbar } from "@/components/docs/docs-topbar"
 import { DocsSearch } from "@/components/docs/docs-search"
@@ -18,6 +19,8 @@ interface BucketDocsShellProps {
 
 export function BucketDocsShell({ doc, navGroups, allDocs }: BucketDocsShellProps) {
   const [searchOpen, setSearchOpen] = useState(false)
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 })
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -27,10 +30,21 @@ export function BucketDocsShell({ doc, navGroups, allDocs }: BucketDocsShellProp
           onOpenSearch={() => setSearchOpen(true)}
         />
         <SidebarInset className="min-w-0 flex flex-col flex-1">
+          <motion.div
+            aria-hidden="true"
+            className="fixed top-0 left-0 right-0 z-50 h-0.5 origin-left bg-primary pointer-events-none"
+            style={{ scaleX }}
+          />
           <DocsTopbar doc={doc} onOpenSearch={() => setSearchOpen(true)} />
           <div className="flex-1 w-full flex justify-between min-w-0">
             <main className="flex-1 min-w-0 px-4 py-8 md:px-8 md:py-10 max-w-4xl mx-auto xl:mx-0 xl:max-w-3xl">
-              <header className="mb-6 space-y-2">
+              <motion.header
+                key={`header-${doc.slug}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="mb-6 space-y-2"
+              >
                 <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
                   {doc.title}
                 </h1>
@@ -43,17 +57,25 @@ export function BucketDocsShell({ doc, navGroups, allDocs }: BucketDocsShellProp
                   <BucketDocsCopyMenu markdown={doc.fullMarkdown} title={doc.title} />
                 </div>
                 <div className="border-b border-border/40 pt-4" />
-              </header>
-              <div className="min-w-0">{doc.content}</div>
+              </motion.header>
+              <motion.div
+                key={`content-${doc.slug}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0"
+              >
+                {doc.content}
+              </motion.div>
               <BucketDocsPagination currentSlug={doc.slug} navGroups={navGroups} />
               <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border/40 pt-4 text-xs text-muted-foreground">
                 <a
-                  href="https://gitlab.com/prasangapokharel/icbucket"
+                  href="https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-foreground underline underline-offset-4"
                 >
-                  Edit this page on GitLab
+                  Edit on GitHub
                 </a>
                 <span>Updated recently</span>
               </div>

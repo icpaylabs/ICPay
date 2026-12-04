@@ -5,8 +5,8 @@
 - **Storage Hub**: https://icpay.app/icbucket
 - **Documentation**: https://icpay.app/bucket/docs
 - **Policy & SLA**: https://icpay.app/icbucket/policy.md
-- **Gateway Endpoint**: `https://cloud.icpay.app`
-- **Global Edge CDN**: `https://cloud.icpay.app`
+- **Gateway Endpoint**: `https://cdn.icpay.cloud`
+- **Global Edge CDN**: `https://cdn.icpay.cloud`
 - **Support**: contact@icpay.cloud
 
 ---
@@ -26,7 +26,7 @@ icBucket partitions operations across three specialized on-chain canisters and a
    - Autonomous daily lifecycle sweeps powered by native IC system timers.
    - Dispatches transactional email receipts on bucket creation and sends warnings when leases near expiration or enter grace periods.
    - Outcalls use deterministic idempotency keys and body stripping for 100% replica consensus.
-4. **Global Edge CDN** (`https://cloud.icpay.app`):
+4. **Global Edge CDN** (`https://cdn.icpay.cloud`):
    - Globally distributed Cloudflare edge caching network providing sub-50ms TTFB for public bucket assets.
    - Completely free outbound data transfer: **$0.00 / GB egress bandwidth fees**.
 
@@ -37,7 +37,7 @@ icBucket partitions operations across three specialized on-chain canisters and a
 icBucket provides drop-in API compatibility with existing AWS S3 libraries. Applications switch storage endpoints by changing just 3 lines of configuration:
 
 ### Configuration Parameters
-- **Endpoint URL**: `https://cloud.icpay.app`
+- **Endpoint URL**: `https://cdn.icpay.cloud`
 - **Region**: `auto` (or `us-east-1`)
 - **Credentials**:
   - `accessKeyId`: Generated Scoped API Key (e.g. `icp_cloud_key_...`)
@@ -49,7 +49,7 @@ icBucket provides drop-in API compatibility with existing AWS S3 libraries. Appl
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({
-  endpoint: "https://cloud.icpay.app",
+  endpoint: "https://cdn.icpay.cloud",
   region: "auto",
   forcePathStyle: true,
   credentials: {
@@ -73,7 +73,7 @@ import boto3
 
 s3 = boto3.client(
     "s3",
-    endpoint_url="https://cloud.icpay.app",
+    endpoint_url="https://cdn.icpay.cloud",
     region_name="auto",
     aws_access_key_id="icp_cloud_key_...",
     aws_secret_access_key="icp_cloud_sec_...",
@@ -86,7 +86,7 @@ s3.upload_file("local-image.jpg", "my-production-bucket", "images/local-image.jp
 ### MinIO CLI (`mc`)
 ```bash
 # Add icBucket host alias
-mc alias set icbucket https://cloud.icpay.app YOUR_ACCESS_KEY YOUR_SECRET_KEY
+mc alias set icbucket https://cdn.icpay.cloud YOUR_ACCESS_KEY YOUR_SECRET_KEY
 
 # Copy directory to on-chain bucket
 mc cp -r ./dist/ icbucket/my-production-bucket/web/
@@ -99,14 +99,14 @@ mc cp -r ./dist/ icbucket/my-production-bucket/web/
 Files uploaded to public buckets are accessible globally without authentication:
 
 ```text
-https://cloud.icpay.app/cloud/{bucketName}/{filePath}
+https://cdn.icpay.cloud/cloud/{bucketName}/{filePath}
 ```
 
 **Examples:**
-- `https://cloud.icpay.app/cloud/site-assets/hero.webp`
-- `https://cloud.icpay.app/cloud/dapp-media/video.mp4`
+- `https://cdn.icpay.cloud/cloud/site-assets/hero.webp`
+- `https://cdn.icpay.cloud/cloud/dapp-media/video.mp4`
 
-All assets routed through `cloud.icpay.app` benefit from zero egress fees, edge caching, automated SSL, and anti-DDoS protection.
+All assets routed through `cdn.icpay.cloud` benefit from zero egress fees, edge caching, automated SSL, and anti-DDoS protection.
 
 ---
 

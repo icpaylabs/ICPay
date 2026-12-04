@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 import { motion } from "motion/react"
 import { toast } from "@/components/ui/sonner"
@@ -52,20 +54,29 @@ export function EcosystemProjectDetail({
   categoryLabel,
   onBack,
 }: EcosystemProjectDetailProps) {
+  const t = useTranslations("ecosystem.detail")
   const { resolvedTheme } = useTheme()
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [imgError, setImgError] = useState(false)
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null)
   const particleColor = resolvedTheme === "dark" ? "#ffffff" : "#000000"
 
+  useEffect(() => {
+    const previous = document.title
+    document.title = `${project.name} — ICP Ecosystem Explorer | ICPay`
+    return () => {
+      document.title = previous
+    }
+  }, [project.name])
+
   const handleCopy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text)
       setCopiedId(text)
-      toast.success(`${label} copied`)
+      toast.success(t("copiedToast", { label }))
       setTimeout(() => setCopiedId((prev) => (prev === text ? null : prev)), 1500)
     } catch {
-      toast.error("Failed to copy to clipboard")
+      toast.error(t("copyFailed"))
     }
   }
 
@@ -103,7 +114,7 @@ export function EcosystemProjectDetail({
                   />
                 }
               >
-                Explorer
+                {t("explorer")}
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -125,11 +136,12 @@ export function EcosystemProjectDetail({
               <div className="flex items-start gap-4 min-w-0">
                 <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 overflow-hidden shadow-xs">
                   {!imgError ? (
-                    <img
+                    <Image
                       src={project.logo}
                       alt={project.name}
                       width={64}
                       height={64}
+                      unoptimized
                       className="size-full object-cover"
                       onError={() => setImgError(true)}
                     />
@@ -180,8 +192,7 @@ export function EcosystemProjectDetail({
                       />
                     }
                   >
-                    <span>On-Chain</span>
-                    <Icon icon={ExternalLinkGlassIcon} className="size-3.5" />
+                    <span>{t("onChain")}</span>
                   </Button>
                 </div>
                 {project.website && project.website !== project.onchainUrl && (
@@ -195,7 +206,7 @@ export function EcosystemProjectDetail({
                       />
                     }
                   >
-                    <span>Website</span>
+                    <span>{t("website")}</span>
                     <Icon icon={ExternalLinkGlassIcon} className="size-3.5" />
                   </Button>
                 )}
@@ -206,7 +217,7 @@ export function EcosystemProjectDetail({
 
             <div className="space-y-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Overview
+                {t("overview")}
               </h2>
               <p className="text-sm leading-relaxed text-foreground/90 sm:text-base">
                 {project.description}
@@ -218,9 +229,9 @@ export function EcosystemProjectDetail({
         {showcaseList.length > 0 && (
           <Card className="border-border/70 bg-card/85 shadow-sm backdrop-blur-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Showcase</CardTitle>
+              <CardTitle className="text-base">{t("showcase")}</CardTitle>
               <CardDescription className="text-xs">
-                Product screenshots and visual previews.
+                {t("showcaseDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -232,10 +243,12 @@ export function EcosystemProjectDetail({
                     onClick={() => setActiveImageIndex(idx)}
                     className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/70 bg-muted/20 aspect-video shadow-xs transition-all duration-200 hover:border-border hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <img
+                    <Image
                       src={imgUrl}
                       alt={`${project.name} showcase ${idx + 1}`}
-                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </button>
                 ))}
@@ -248,10 +261,10 @@ export function EcosystemProjectDetail({
           <Card className="border-border/70 bg-card/85 backdrop-blur-xs lg:col-span-2">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">
-                Canisters ({project.canisters.length})
+                {t("canistersHeading", { count: project.canisters.length })}
               </CardTitle>
               <CardDescription className="text-xs">
-                Deployed Internet Computer canisters powering this platform.
+                {t("canistersDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5">
@@ -278,8 +291,8 @@ export function EcosystemProjectDetail({
                       type="button"
                       size="icon-sm"
                       variant="ghost"
-                      onClick={() => handleCopy(canister.id, "Canister ID")}
-                      aria-label={`Copy ${canister.id}`}
+                      onClick={() => handleCopy(canister.id, t("canisterIdLabel"))}
+                      aria-label={t("copyAria", { value: canister.id })}
                     >
                       <Icon
                         icon={
@@ -298,7 +311,7 @@ export function EcosystemProjectDetail({
                           href={`https://dashboard.internetcomputer.org/canister/${canister.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`View ${canister.id} on IC Dashboard`}
+                          aria-label={t("viewIcDashboardAria", { id: canister.id })}
                         />
                       }
                     >
@@ -312,15 +325,15 @@ export function EcosystemProjectDetail({
 
           <Card className="border-border/70 bg-card/85 backdrop-blur-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Details</CardTitle>
+              <CardTitle className="text-base">{t("details")}</CardTitle>
               <CardDescription className="text-xs">
-                Gateway endpoint, community channels, and project tags.
+                {t("detailsDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  On-Chain Gateway
+                  {t("onChainGateway")}
                 </h3>
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                   <span className="truncate font-mono text-xs text-foreground">
@@ -330,8 +343,8 @@ export function EcosystemProjectDetail({
                     type="button"
                     size="icon-sm"
                     variant="ghost"
-                    onClick={() => handleCopy(project.onchainUrl, "On-chain URL")}
-                    aria-label="Copy on-chain URL"
+                    onClick={() => handleCopy(project.onchainUrl, t("onChainUrlLabel"))}
+                    aria-label={t("copyOnChainUrlAria")}
                   >
                     <Icon
                       icon={
@@ -348,7 +361,7 @@ export function EcosystemProjectDetail({
               {socialEntries.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Community & Source
+                    {t("communitySource")}
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {socialEntries.map(([key, url]) => (
@@ -383,7 +396,7 @@ export function EcosystemProjectDetail({
               {project.tags && project.tags.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Tags
+                    {t("tags")}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {project.tags.map((tag) => (
@@ -409,15 +422,17 @@ export function EcosystemProjectDetail({
       >
         <DialogContent className="max-w-4xl border-border/70 bg-card p-3 sm:p-4">
           <DialogTitle className="sr-only">
-            {project.name} Showcase
+            {t("showcaseDialogTitle", { name: project.name })}
           </DialogTitle>
           {activeShowcaseUrl && activeImageIndex !== null && (
             <div className="space-y-3">
-              <div className="overflow-hidden rounded-xl border border-border/60 bg-muted/20 aspect-video">
-                <img
+              <div className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/20 aspect-video">
+                <Image
                   src={activeShowcaseUrl}
                   alt={`${project.name} showcase ${activeImageIndex + 1}`}
-                  className="size-full object-contain"
+                  fill
+                  unoptimized
+                  className="object-contain"
                 />
               </div>
               {showcaseList.length > 1 && (
@@ -433,7 +448,7 @@ export function EcosystemProjectDetail({
                       )
                     }
                   >
-                    Previous
+                    {t("previous")}
                   </Button>
                   <span className="text-xs text-muted-foreground">
                     {activeImageIndex + 1} / {showcaseList.length}
@@ -451,7 +466,7 @@ export function EcosystemProjectDetail({
                       )
                     }
                   >
-                    Next
+                    {t("next")}
                   </Button>
                 </div>
               )}

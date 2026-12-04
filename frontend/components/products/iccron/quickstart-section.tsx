@@ -109,21 +109,21 @@ const SDK_PACKAGES = [
     name: "icpay-cron",
     ecosystem: "Python",
     install: "pip install icpay-cron",
-    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/py/icpay-cron",
+    href: "https://github.com/icpaylabs/icpay-pkg/tree/main/iccron/py/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
   },
   {
-    name: "icpay-cron-go",
+    name: "icpay-cron",
     ecosystem: "Go",
-    install: "go get github.com/prasangaramanpokharel/icpay-cron-go",
-    href: "https://github.com/prasangaramanpokharel/icpay-cron-go",
+    install: "go get github.com/icpaylabs/icpay-pkg/iccron/go/icpay-cron",
+    href: "https://github.com/icpaylabs/icpay-pkg/tree/main/iccron/go/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
   },
   {
     name: "icpay-cron",
     ecosystem: "Rust",
     install: "cargo add icpay-cron",
-    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/rust/icpay-cron",
+    href: "https://github.com/icpaylabs/icpay-pkg/tree/main/iccron/rust/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
     invertInDark: true,
   },
@@ -131,7 +131,7 @@ const SDK_PACKAGES = [
     name: "icpay/cron",
     ecosystem: "PHP",
     install: "composer require icpay/cron",
-    href: "https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron/php/icpay-cron",
+    href: "https://github.com/icpaylabs/icpay-pkg/tree/main/iccron/php/icpay-cron",
     iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
   },
 ]
@@ -218,7 +218,7 @@ export function QuickstartSection() {
 
             <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
               <Link
-                href="https://github.com/prasangaramanpokharel/ICPay/tree/main/pkg/iccron"
+                href="https://github.com/icpaylabs/icpay-pkg/tree/main/iccron"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-2.5 rounded-full border border-border/70 bg-card/80 px-3.5 text-xs font-medium text-foreground shadow-2xs backdrop-blur-xs transition-all hover:border-primary/50 hover:bg-card hover:text-primary"
@@ -233,7 +233,7 @@ export function QuickstartSection() {
                     className="size-4 object-contain dark:invert"
                   />
                 </div>
-                <span className="font-mono text-xs font-semibold text-foreground">GitHub: ICPay</span>
+                <span className="font-mono text-xs font-semibold text-foreground">GitHub: icpay-pkg</span>
                 <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
                   {githubTag}
                 </Badge>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/ui/utils"
 import type { BucketDocHeading } from "@/lib/bucket/docs/types"
 
@@ -52,14 +53,21 @@ export function BucketDocsPageToc({
               key={`${heading.id}-${idx}`}
               href={`#${heading.id}`}
               className={cn(
-                "block border-l-2 py-1 text-xs transition-colors -ml-px",
+                "relative block py-1 text-xs transition-colors",
                 heading.level === 3 && "pl-5",
                 heading.level === 2 && "pl-3",
                 isActive
-                  ? "border-foreground font-medium text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="bucket-toc-indicator"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute left-0 top-0.5 bottom-0.5 w-0.5 -ml-px bg-foreground"
+                />
+              )}
               {heading.text}
             </a>
           )
