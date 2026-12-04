@@ -240,7 +240,7 @@ export function BucketFilePreviewPane({
                           Recommended
                         </span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground">Fast edge cache · cloud.icpay.app</span>
+                      <span className="text-[10px] text-muted-foreground">Fast edge cache · cdn.icpay.cloud</span>
                       <span className="mt-1 font-mono text-[10px] text-foreground/80 truncate">{cdnUrl}</span>
                     </div>
                   </DropdownMenuItem>

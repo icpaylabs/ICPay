@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Icon } from "@/components/ui/icon"
 import { ChevronDownGlassIcon } from "@thesvg/ui-react"
-import { Markdown, Openai, Claude } from "@dev.icons/react"
+import { Markdown, OpenaiIcon, ClaudeIcon } from "@dev.icons/react"
 import { CopyIconIndicator } from "@/components/ui/copy-button"
 import {
   DropdownMenu,
@@ -66,16 +66,16 @@ export function CronDocsCopyMenu({ markdown }: CronDocsCopyMenuProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
           <DropdownMenuItem onClick={handleViewMarkdown} className="cursor-pointer gap-2 text-xs">
-            <Markdown className="size-3.5" />
+            <Markdown className="size-3.5 shrink-0 dark:invert" />
             <span>View raw markdown</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleOpenChatGPT} className="cursor-pointer gap-2 text-xs">
-            <Openai className="size-3.5" />
+            <OpenaiIcon className="size-3.5 shrink-0 dark:invert" />
             <span>Open in ChatGPT</span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleOpenClaude} className="cursor-pointer gap-2 text-xs">
-            <Claude className="size-3.5" />
+            <ClaudeIcon className="size-3.5 shrink-0" />
             <span>Open in Claude</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

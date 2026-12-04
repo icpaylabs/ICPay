@@ -25,7 +25,7 @@ export function OnboardBucketHeroPill() {
 
 ICBucket Overview:
 - Service: On-chain encrypted file storage on the Internet Computer (S3-compatible)
-- Base URL: https://cloud.icpay.app
+- Base URL: https://cdn.icpay.cloud
 - Canister ID: ${WALLET_CANISTER_ID}
 
 How to integrate ICBucket:
@@ -51,7 +51,7 @@ const upload = await client.uploadFile({
 const fileBytes = await client.downloadFile("my-bucket", "/uploads/file.png");
 
 Public CDN URL:
-https://cloud.icpay.app/cloud/my-bucket/uploads/file.png
+https://cdn.icpay.cloud/cloud/my-bucket/uploads/file.png
 
 2. Python:
 Install:

@@ -97,7 +97,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
             size="xs"
             render={
               <Link
-                href="https://gitlab.com/prasangapokharel/icbucket"
+                href="https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket"
                 target="_blank"
                 rel="noopener noreferrer"
               />
@@ -105,7 +105,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
             className="text-xs text-muted-foreground hover:text-foreground gap-1.5"
           >
             <Gitlab size={13} />
-            <span>GitLab</span>
+            <span>Packages</span>
           </Button>
           <Button
             size="xs"

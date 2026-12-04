@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 import { AnimatePresence, motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
@@ -23,9 +24,35 @@ import {
 import { EcosystemProjectCard } from "@/components/ecosystem/ecosystem-project-card"
 import { EcosystemProjectDetail } from "@/components/ecosystem/ecosystem-project-detail"
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 24
+const CATEGORY_KEYS = new Set([
+  "payments",
+  "defi",
+  "infrastructure",
+  "social",
+  "nft",
+  "ai",
+  "tooling",
+  "wallets",
+  "gaming",
+  "dao",
+] as const)
+
+type EcosystemCategoryKey =
+  | "payments"
+  | "defi"
+  | "infrastructure"
+  | "social"
+  | "nft"
+  | "ai"
+  | "tooling"
+  | "wallets"
+  | "gaming"
+  | "dao"
 
 export function EcosystemDirectoryView() {
+  const t = useTranslations("ecosystem.directory")
+  const tCategories = useTranslations("ecosystem.categories")
   const router = useRouter()
   const searchParams = useSearchParams()
   const { resolvedTheme } = useTheme()
@@ -41,9 +68,14 @@ export function EcosystemDirectoryView() {
 
   const { index, error: indexError, isLoading: indexLoading, refresh } =
     useEcosystemIndex()
-  const { data: pageData, isLoading: pageLoading } = useEcosystemPage(
-    page,
+  const { data: pageDataA, isLoading: pageLoadingA } = useEcosystemPage(
+    page * 2 - 1,
     !activeId && isPageMode
+  )
+  const rawTotalPages = pageDataA?.totalPages ?? index?.totalPages ?? 1
+  const { data: pageDataB, isLoading: pageLoadingB } = useEcosystemPage(
+    page * 2,
+    !activeId && isPageMode && rawTotalPages >= page * 2
   )
   const { data: categoryData, isLoading: categoryLoading } =
     useEcosystemCategory(selectedCategory, !activeId && isCategoryMode)
@@ -58,10 +90,12 @@ export function EcosystemDirectoryView() {
   const categoryLabels = useMemo(() => {
     const map: Record<string, string> = {}
     for (const c of index?.categories ?? []) {
-      map[c.id] = c.label
+      map[c.id] = CATEGORY_KEYS.has(c.id as EcosystemCategoryKey)
+        ? tCategories(c.id as EcosystemCategoryKey)
+        : c.label
     }
     return map
-  }, [index])
+  }, [index, tCategories])
 
   const { pagedProjects, totalPages, currentPage, isGridLoading } = useMemo(() => {
     if (isSearching) {
@@ -99,11 +133,17 @@ export function EcosystemDirectoryView() {
       }
     }
 
+    const combined = [
+      ...(pageDataA?.projects ?? []),
+      ...(rawTotalPages >= page * 2 ? (pageDataB?.projects ?? []) : []),
+    ]
     return {
-      pagedProjects: pageData?.projects ?? [],
-      totalPages: pageData?.totalPages ?? index?.totalPages ?? 1,
+      pagedProjects: combined,
+      totalPages: Math.max(1, Math.ceil(rawTotalPages / 2)),
       currentPage: page,
-      isGridLoading: pageLoading && !pageData,
+      isGridLoading:
+        (pageLoadingA && !pageDataA) ||
+        (rawTotalPages >= page * 2 && pageLoadingB && !pageDataB),
     }
   }, [
     isSearching,
@@ -115,9 +155,11 @@ export function EcosystemDirectoryView() {
     searchLoading,
     categoryData,
     categoryLoading,
-    pageData,
-    pageLoading,
-    index,
+    pageDataA,
+    pageLoadingA,
+    pageDataB,
+    pageLoadingB,
+    rawTotalPages,
   ])
 
   const handleQueryChange = (value: string) => {
@@ -161,13 +203,13 @@ export function EcosystemDirectoryView() {
       return (
         <div className="mx-auto max-w-xl px-4 py-24 text-center space-y-4">
           <h1 className="text-2xl font-bold text-foreground">
-            Project not found
+            {t("projectNotFound")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Could not load details for &ldquo;{activeId}&rdquo;.
+            {t("projectNotFoundDesc", { id: activeId })}
           </p>
           <Button type="button" onClick={handleBack}>
-            Back to Explorer
+            {t("backToExplorer")}
           </Button>
         </div>
       )
@@ -219,13 +261,13 @@ export function EcosystemDirectoryView() {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center space-y-4">
         <h1 className="text-2xl font-bold text-foreground">
-          Unable to load registry
+          {t("unableToLoad")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Could not fetch the live GitHub ecosystem directory. Please try again.
+          {t("unableToLoadDesc")}
         </p>
         <Button type="button" onClick={() => void refresh()}>
-          Retry
+          {t("retry")}
         </Button>
       </div>
     )
@@ -255,11 +297,11 @@ export function EcosystemDirectoryView() {
               className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 py-1 pl-1.5 pr-2 text-xs font-medium text-foreground shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-border hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary dark:bg-primary/20">
-                Open Registry
+                {t("openRegistry")}
               </span>
               <AnimatedShinyText className="inline-flex items-center gap-1.5 text-xs">
                 <span className="font-medium text-foreground">
-                  Submit Your dApp
+                  {t("submitYourDapp")}
                 </span>
               </AnimatedShinyText>
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-transform duration-200 group-hover:translate-x-0.5">
@@ -270,26 +312,25 @@ export function EcosystemDirectoryView() {
 
           <div className="space-y-3">
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
-              ICP Ecosystem Explorer
+              {t("title")}
             </h1>
             <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Discover dApps, wallets, DeFi protocols, and infrastructure running
-              on Internet Computer canisters.
+              {t("subtitle")}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
-            <span>{activeIndex.stats.totalProjects} Platforms</span>
+            <span>{t("platformsCount", { count: activeIndex.stats.totalProjects })}</span>
             <span>·</span>
-            <span>{activeIndex.stats.totalCanisters} Canisters</span>
+            <span>{t("canistersCount", { count: activeIndex.stats.totalCanisters })}</span>
             <Button size="sm" render={<Link href="/ecosystem/submit" />}>
-              List Your Platform
+              {t("listYourPlatform")}
             </Button>
           </div>
         </motion.section>
 
         <section className="space-y-4">
-          <h2 className="sr-only">Browse Platforms</h2>
+          <h2 className="sr-only">{t("browsePlatforms")}</h2>
           <div className="relative mx-auto max-w-xl">
             <Icon
               icon={SearchGlassIcon}
@@ -298,7 +339,7 @@ export function EcosystemDirectoryView() {
             <Input
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder="Search by platform name, tag, or canister ID..."
+              placeholder={t("searchPlaceholder")}
               className="pl-9"
             />
           </div>
@@ -310,7 +351,7 @@ export function EcosystemDirectoryView() {
               variant={selectedCategory === "all" ? "default" : "outline"}
               onClick={() => handleCategoryChange("all")}
             >
-              All ({activeIndex.stats.totalProjects})
+              {t("allFilter", { count: activeIndex.stats.totalProjects })}
             </Button>
             {activeIndex.categories.map((cat) => {
               const count = activeIndex.stats.categoryCounts[cat.id] ?? 0
@@ -323,7 +364,7 @@ export function EcosystemDirectoryView() {
                   variant={selectedCategory === cat.id ? "default" : "outline"}
                   onClick={() => handleCategoryChange(cat.id)}
                 >
-                  {cat.label} ({count})
+                  {categoryLabels[cat.id] ?? cat.label} ({count})
                 </Button>
               )
             })}
@@ -352,10 +393,10 @@ export function EcosystemDirectoryView() {
         ) : pagedProjects.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center space-y-2">
             <p className="text-sm font-medium text-foreground">
-              No matching platforms found
+              {t("noMatchingTitle")}
             </p>
             <p className="text-xs text-muted-foreground">
-              Try clearing your search filter or submit a new project via GitHub.
+              {t("noMatchingHint")}
             </p>
           </div>
         ) : (
@@ -391,10 +432,10 @@ export function EcosystemDirectoryView() {
                     disabled={currentPage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
-                    Previous
+                    {t("previous")}
                   </Button>
                   <span className="text-xs text-muted-foreground">
-                    Page {currentPage} of {totalPages}
+                    {t("pageOf", { current: currentPage, total: totalPages })}
                   </span>
                   <Button
                     type="button"
@@ -403,7 +444,7 @@ export function EcosystemDirectoryView() {
                     disabled={currentPage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   >
-                    Next
+                    {t("next")}
                   </Button>
                 </div>
               )}

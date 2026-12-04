@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { APP_LOGO, APP_LOGO_ALT } from "@/lib/ui/brand-images"
-import { getDerivationOrigin, getIdentityProvider } from "@/services/icp"
+import { II_ALLOWED_ORIGINS, getDerivationOrigin, getLegacyIdentityProvider } from "@/services/icp"
 import {
   NATIVE_AUTH_POPUP_H,
   NATIVE_AUTH_POPUP_W,
@@ -14,9 +14,17 @@ import {
   chainFromIiSuccess,
   parseHexKey,
   redirectToNativeCallback,
-  getNativeAuthTargets,
   type IiSuccess,
 } from "@/lib/auth/nativeDelegation"
+
+// The spec ceremony is the origin root plus `#authorize`. The `/authorize`
+// path is the ICRC-29 route and `/authorize/` (trailing slash) does not resolve,
+// so normalise both forms back to the root hash.
+function toLegacyAuthorizeUrl(provider: string): string {
+  if (provider.includes("#")) return provider
+  const base = provider.replace(/\/+$/, "").replace(/\/authorize$/, "")
+  return `${base}/#authorize`
+}
 
 export function NativeAuthView() {
   const [status, setStatus] = useState<"ready" | "authenticating" | "redirecting" | "error">(
@@ -26,7 +34,8 @@ export function NativeAuthView() {
   const [returnUrl, setReturnUrl] = useState<string | null>(null)
 
   const params = useMemo(() => {
-    if (typeof window === "undefined") return { appKey: null, redirect: null, provider: null }
+    if (typeof window === "undefined")
+      return { appKey: null, redirect: null, provider: null, openIdProvider: null }
     const hash = window.location.hash.startsWith("#")
       ? window.location.hash.slice(1)
       : window.location.hash
@@ -58,10 +67,9 @@ export function NativeAuthView() {
 
     setStatus("authenticating")
 
-    const identityProvider = params.provider ?? getIdentityProvider()
-    const authorizeUrl = identityProvider.includes("#")
-      ? identityProvider
-      : `${identityProvider}/#authorize`
+    const identityProvider = params.provider ?? getLegacyIdentityProvider()
+    const authorizeUrl = toLegacyAuthorizeUrl(identityProvider)
+    const expectedOrigin = new URL(authorizeUrl).origin
     const derivationOrigin = getDerivationOrigin()
 
     const left = Math.round(window.screenX + (window.outerWidth - NATIVE_AUTH_POPUP_W) / 2)
@@ -81,14 +89,22 @@ export function NativeAuthView() {
     }
 
     let settled = false
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined
 
     const cleanup = () => {
       window.removeEventListener("message", onMessage)
       clearInterval(checkClosed)
+      if (timeout) clearTimeout(timeout)
     }
 
     const onMessage = (event: MessageEvent) => {
       try {
+        if (
+          event.origin !== expectedOrigin &&
+          !(II_ALLOWED_ORIGINS as readonly string[]).includes(event.origin)
+        ) {
+          return
+        }
         const data = event.data as IiSuccess | null
         if (!data || typeof data !== "object") return
 
@@ -98,7 +114,6 @@ export function NativeAuthView() {
               kind: "authorize-client",
               sessionPublicKey: sessionKeyBytes,
               maxTimeToLive: NATIVE_AUTH_TTL,
-              targets: getNativeAuthTargets(),
               ...(derivationOrigin ? { derivationOrigin } : {}),
             },
             event.origin
@@ -151,6 +166,15 @@ export function NativeAuthView() {
         }
       }
     }, 500)
+
+    timeout = setTimeout(() => {
+      if (settled) return
+      settled = true
+      cleanup()
+      if (!popup.closed) popup.close()
+      setStatus("error")
+      setError("Internet Identity did not respond. Please try again.")
+    }, 120_000)
   }, [params])
 
   return (

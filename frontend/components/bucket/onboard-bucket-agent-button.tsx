@@ -168,7 +168,7 @@ Bucket Details:
 - Bucket ID: ${bucketId}
 - Canister ID: ${WALLET_CANISTER_ID}
 - Visibility: ${isPublic ? "Public (CDN Enabled)" : "Private (Owner Only)"}
-- Base URL: https://cloud.icpay.app/cloud/${targetName}
+- Base URL: https://cdn.icpay.cloud/cloud/${targetName}
 
 How to integrate this bucket into my code:
 
@@ -193,7 +193,7 @@ const upload = await client.uploadFile({
 const fileBytes = await client.downloadFile("${targetName}", "/uploads/file.png");
 
 Public CDN URL:
-https://cloud.icpay.app/cloud/${targetName}/uploads/file.png
+https://cdn.icpay.cloud/cloud/${targetName}/uploads/file.png
 
 2. Python:
 pip install icpay-bucket ic-py

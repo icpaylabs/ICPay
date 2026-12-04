@@ -338,7 +338,7 @@ const result = await client.uploadFile({
 })
 
 // Direct public access via global edge CDN:
-// https://cloud.icpay.app/my-production-bucket/uploads/avatar.png`}</pre>
+// https://cdn.icpay.cloud/my-production-bucket/uploads/avatar.png`}</pre>
         </div>
       </section>
 

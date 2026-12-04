@@ -456,7 +456,7 @@ export default function SubnetTwoTibEnterpriseCloudEnginesPage() {
 # Connect to on-chain icBucket S3 endpoint
 s3 = boto3.client(
     "s3",
-    endpoint_url="https://cloud.icpay.app",
+    endpoint_url="https://cdn.icpay.cloud",
     aws_access_key_id="YOUR_ICBUCKET_ACCESS_KEY",
     aws_secret_access_key="YOUR_ICBUCKET_SECRET_KEY"
 )
@@ -522,7 +522,7 @@ print("Encrypted backup stored permanently on-chain with zero cloud vendor lock-
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Yes. Every file stored inside icBucket can be served directly over standard HTTPS using public CDN URLs
-              (<code>https://cloud.icpay.app/YOUR_BUCKET/YOUR_FILE</code>) or routed through certified on-chain boundary
+              (<code>https://cdn.icpay.cloud/YOUR_BUCKET/YOUR_FILE</code>) or routed through certified on-chain boundary
               nodes (<code>https://*.raw.icp0.io</code>). Your users view your files in their standard web browser with zero
               plugins required.
             </p>

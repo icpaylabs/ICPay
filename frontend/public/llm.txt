@@ -7,7 +7,7 @@ ICPay (https://icpay.app) is an Internet Computer (ICP) native platform featurin
 ## Quick Facts & Architecture
 - **Website**: https://icpay.app
 - **Official Domains**: https://icpay.app, https://icpay.cloud, https://icbucket.app, https://onchainstorage.shop
-- **Storage CDN**: https://cloud.icpay.app (Edge cached reverse proxy to canister storage)
+- **Storage CDN**: https://cdn.icpay.cloud (Edge cached reverse proxy to canister storage)
 - **Primary Support**: contact@icpay.cloud
 - **Backend Canister (On-Chain Motoko)**: `6vbhm-nqaaa-aaaan-q6muq-cai`
 - **Frontend Asset Canister**: `63dke-waaaa-aaaan-q6mvq-cai`
@@ -40,7 +40,7 @@ ICPay (https://icpay.app) is an Internet Computer (ICP) native platform featurin
 - [Quickstart Guide](https://icpay.app/bucket/docs/getting-started/quickstart): 5-minute guide to upload and retrieve files.
 - [API Authentication](https://icpay.app/bucket/docs/api/auth): Generate and manage read/write API keys for scripts, bots, and agents.
 - [API Methods & Endpoints](https://icpay.app/bucket/docs/api/methods): Full reference for listFolder, uploadChunk, and getFile.
-- [CDN URL Structure](https://icpay.app/bucket/docs/cdn/urls): Global CDN edge routing via `https://cloud.icpay.app/cloud/{bucketName}/{filePath}`.
+- [CDN URL Structure](https://icpay.app/bucket/docs/cdn/urls): Global CDN edge routing via `https://cdn.icpay.cloud/cloud/{bucketName}/{filePath}`.
 - [Python SDK](https://icpay.app/bucket/docs/sdk/python): Python client library for icBucket.
 - [TypeScript SDK](https://icpay.app/bucket/docs/sdk/typescript): TypeScript client library for Node.js and browser environments.
 

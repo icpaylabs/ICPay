@@ -7,7 +7,7 @@ order: 3
 
 # Installation
 
-ICBucket offers native SDK libraries across all major programming ecosystems and a single-command developer CLI suite. All source repositories are hosted publicly on GitLab.
+ICBucket offers native SDK libraries across all major programming ecosystems and a single-command developer CLI suite. All source packages are hosted publicly in the `icpay-pkg` repository on GitHub.
 
 ## Prerequisites
 
@@ -42,8 +42,22 @@ pip install icpay-bucket
 cargo add icpay-bucket
 
 # Go
-go get gitlab.com/prasangapokharel/icpay-bucket-go
+go get github.com/icpaylabs/icpay-pkg/icbucket/go/icpay-bucket
 ```
+
+## Package Registry Details
+
+| Language | Package Identifier | Registry Link | Install Command |
+|---|---|---|---|
+| **TypeScript / Node.js** | `icpay-bucket` | [npm registry](https://www.npmjs.com/package/icpay-bucket) | `npm i icpay-bucket` |
+| **Python** | `icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/py/icpay-bucket) | `pip install icpay-bucket` |
+| **Go** | `icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/go/icpay-bucket) | `go get github.com/icpaylabs/icpay-pkg/icbucket/go/icpay-bucket` |
+| **Rust** | `icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/rust/icpay-bucket) | `cargo add icpay-bucket` |
+| **PHP** | `icpay/bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/php/icpay-bucket) | `composer require icpay/bucket` |
+| **Flutter / Dart** | `icpay_bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/flutter/icpay-bucket) | `flutter pub add icpay_bucket` |
+| **Java** | `app.icpay:icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/java/icpay-bucket) | `mvn dependency:get -Dartifact=app.icpay:icpay-bucket` |
+| **C / C++** | `icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/c/icpay-bucket) | `make && make test` |
+| **Motoko** | `icpay-bucket` | [GitHub (icpay-pkg)](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket/motoko/icpay-bucket) | `mops add icpay-bucket` |
 
 ### One-Command CLI Developer Suite
 
@@ -58,18 +72,17 @@ curl -sSL https://icpay.app/bu/install.sh | bash
 All ICBucket client SDKs, schemas, and bindings are open source:
 
 <div className="my-6 flex items-center gap-3 p-4 rounded-xl border border-border/60 bg-card/60">
-  <Gitlab size={24} className="text-primary shrink-0" />
   <div className="flex-1 min-w-0">
-    <p className="font-semibold text-sm text-foreground">GitLab Repository</p>
+    <p className="font-semibold text-sm text-foreground">icpay-pkg GitHub Repository</p>
     <p className="text-xs text-muted-foreground">Inspect source code, file issues, and contribute pull requests.</p>
   </div>
   <a
-    href="https://gitlab.com/prasangapokharel/icbucket"
+    href="https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket"
     target="_blank"
     rel="noopener noreferrer"
     className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
   >
-    View on GitLab ↗
+    View on GitHub ↗
   </a>
 </div>
 

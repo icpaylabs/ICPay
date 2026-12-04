@@ -33,7 +33,7 @@ ICPay (https://icpay.app) is an Internet Computer (ICP) native platform combinin
 | **Cycles Minting Canister** | `rkp4c-7iaaa-aaaaa-aaaca-cai` | CMC for converting ICP to cycles |
 | **Cycles Ledger** | `um5iw-rqaaa-aaaaq-qaaba-cai` | Standard ICRC-2 cycles ledger |
 | **Primary Domain** | `https://icpay.app` | Main production web portal |
-| **Edge Storage CDN** | `https://cloud.icpay.app` | Worldwide edge-cached reverse proxy to canister storage |
+| **Edge Storage CDN** | `https://cdn.icpay.cloud` | Worldwide edge-cached reverse proxy to canister storage |
 | **Alternative Domains** | `https://icpay.cloud`, `https://icbucket.app`, `https://onchainstorage.shop` | Official mirror and documentation domains |
 
 ---
@@ -47,7 +47,7 @@ icBucket is an on-chain, S3-compatible decentralized cloud storage solution desi
 - **Zero Egress Fees**: Unlike AWS S3 which charges steep fees whenever users download or stream data, icBucket charges **$0.00 in egress or bandwidth fees**.
 - **No Credit Card Required / No Surprise Invoices**: Pay with ICP cryptocurrency upfront for fixed 30-day plans. Bills never spike unexpectedly from bot attacks or sudden viral traffic spikes.
 - **True Decentralization & On-Chain Durability**: Files are stored on the Internet Computer's sovereign subnet topology with cryptographic consensus, protecting against single-point-of-failure cloud outages.
-- **Global Edge CDN**: Files are served through `https://cloud.icpay.app` with edge caching for microsecond-latency media delivery.
+- **Global Edge CDN**: Files are served through `https://cdn.icpay.cloud` with edge caching for microsecond-latency media delivery.
 
 ### 30-Day Storage Packages & Pricing
 icBucket offers fixed 30-day packages with transparent pricing paid in ICP:
@@ -61,9 +61,9 @@ icBucket offers fixed 30-day packages with transparent pricing paid in ICP:
 ### CDN URL Routing
 Public files uploaded to icBucket can be streamed and embedded directly via:
 ```text
-https://cloud.icpay.app/cloud/{bucketName}/{filePath}
+https://cdn.icpay.cloud/cloud/{bucketName}/{filePath}
 ```
-Example: `https://cloud.icpay.app/cloud/my-dapp-assets/logo.png`
+Example: `https://cdn.icpay.cloud/cloud/my-dapp-assets/logo.png`
 
 ### REST API Reference & Authentication
 Authentication uses scoped API keys passed via the `Authorization` or `X-API-Key` HTTP header.
@@ -79,7 +79,7 @@ Authentication uses scoped API keys passed via the `Authorization` or `X-API-Key
   - `X-Total-Chunks: <total>`
 
 #### 2. Get / Download File
-- **Endpoint**: `GET https://cloud.icpay.app/cloud/{bucketName}/{filePath}`
+- **Endpoint**: `GET https://cdn.icpay.cloud/cloud/{bucketName}/{filePath}`
 - **Response**: The raw file binary stream with standard HTTP caching headers (`Cache-Control: public, max-age=31536000`).
 
 #### 3. List Folder Contents

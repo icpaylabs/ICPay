@@ -45,7 +45,7 @@ This guarantees sub-50ms latency from regional edge caches without touching cani
 Inspect cache response headers with curl:
 
 ```bash
-curl -I https://cloud.icpay.app/cloud/my-assets/banner.webp
+curl -I https://cdn.icpay.cloud/cloud/my-assets/banner.webp
 ```
 
 Verify that `Cache-Control: public, max-age=31536000, immutable` and `CF-Cache-Status: HIT` are returned.

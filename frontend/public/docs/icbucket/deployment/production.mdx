@@ -21,7 +21,7 @@ Prepare your decentralized storage architecture for enterprise mainnet workloads
 Ensure your production application references the global CDN:
 
 ```bash
-NEXT_PUBLIC_ICBUCKET_CDN=https://cloud.icpay.app
+NEXT_PUBLIC_ICBUCKET_CDN=https://cdn.icpay.cloud
 ```
 
 ### 2. Custom Domain CNAME Mapping
@@ -36,7 +36,7 @@ If you wish to alias your own subdomain (e.g. `assets.yourdomain.com`):
 Perform a health audit against your production asset pipeline:
 
 ```bash
-curl -I https://cloud.icpay.app/cloud/{yourBucketName}/favicon.ico
+curl -I https://cdn.icpay.cloud/cloud/{yourBucketName}/favicon.ico
 ```
 
 Ensure headers report `200 OK` with valid edge cache indicators.

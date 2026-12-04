@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { toast } from "@/components/ui/sonner"
 import { Icon } from "@/components/ui/icon"
 import {
@@ -38,10 +39,33 @@ import {
 } from "@/services/ecosystem"
 
 const CANISTER_RE = /^[a-z0-9]{5}(?:-[a-z0-9]{5}){3}-cai$/
+type EcosystemCategoryKey =
+  | "payments"
+  | "defi"
+  | "infrastructure"
+  | "social"
+  | "nft"
+  | "ai"
+  | "tooling"
+  | "wallets"
+  | "gaming"
+  | "dao"
 const ONCHAIN_URL_RE =
   /^https:\/\/[a-z0-9]{5}(?:-[a-z0-9]{5}){3}-cai\.(?:icp0\.io|ic0\.app|raw\.icp0\.io|raw\.ic0\.app|icp\.xyz)(?:\/.*)?$/
 
+function isValidHttpsUrl(value: string): boolean {
+  if (!value.startsWith("https://")) return false
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === "https:" && parsed.hostname.includes(".")
+  } catch {
+    return false
+  }
+}
+
 export function EcosystemSubmitView() {
+  const t = useTranslations("ecosystem.submit")
+  const tCategories = useTranslations("ecosystem.categories")
   const [id, setId] = useState("")
   const [name, setName] = useState("")
   const [tagline, setTagline] = useState("")
@@ -69,14 +93,18 @@ export function EcosystemSubmitView() {
     [id]
   )
 
-  const showcaseImages = useMemo(
+  const rawShowcaseLines = useMemo(
     () =>
       showcaseText
         .split(/\r?\n/)
         .map((line) => line.trim())
-        .filter(Boolean)
-        .slice(0, 9),
+        .filter(Boolean),
     [showcaseText]
+  )
+
+  const showcaseImages = useMemo(
+    () => rawShowcaseLines.slice(0, 9),
+    [rawShowcaseLines]
   )
 
   const payload = useMemo(() => {
@@ -131,23 +159,24 @@ export function EcosystemSubmitView() {
 
   const validationErrors = useMemo(() => {
     const errs: string[] = []
-    if (!name.trim()) errs.push("Project name is required.")
+    if (!name.trim()) errs.push(t("errNameRequired"))
     if (!ONCHAIN_URL_RE.test(onchainUrl.trim())) {
-      errs.push(
-        "On-chain URL must use an IC gateway (.icp0.io, .ic0.app, .raw.icp0.io, .raw.ic0.app, or .icp.xyz)."
-      )
+      errs.push(t("errOnchainUrl"))
     }
-    if (!logo.trim().startsWith("https://")) {
-      errs.push("Logo URL must be a valid https:// URL.")
+    if (!isValidHttpsUrl(logo.trim())) {
+      errs.push(t("errLogoUrl"))
     }
     if (!CANISTER_RE.test(canisterId.trim())) {
-      errs.push("At least 1 valid IC canister ID (...-cai) is required.")
+      errs.push(t("errCanisterId"))
     }
-    if (showcaseImages.some((u) => !u.startsWith("https://"))) {
-      errs.push("All showcase image CDN URLs must start with https://.")
+    if (rawShowcaseLines.length > 9) {
+      errs.push(t("errShowcaseMax"))
+    }
+    if (showcaseImages.some((u) => !isValidHttpsUrl(u))) {
+      errs.push(t("errShowcaseUrls"))
     }
     return errs
-  }, [name, onchainUrl, logo, canisterId, showcaseImages])
+  }, [name, onchainUrl, logo, canisterId, rawShowcaseLines, showcaseImages, t])
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(jsonPreview)
@@ -186,9 +215,9 @@ export function EcosystemSubmitView() {
         if (typeof socials.github === "string") setGithub(socials.github)
         if (typeof socials.x === "string") setXUrl(socials.x)
       }
-      toast.success("Loaded fields from JSON file")
+      toast.success(t("loadedJson"))
     } catch {
-      toast.error("Invalid JSON file")
+      toast.error(t("invalidJson"))
     }
   }
 
@@ -198,13 +227,13 @@ export function EcosystemSubmitView() {
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink render={<Link href="/ecosystem" />}>
-              Explorer
+              {t("explorer")}
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbPage className="font-medium text-foreground">
-              Submit Platform
+              {t("breadcrumb")}
             </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
@@ -212,44 +241,42 @@ export function EcosystemSubmitView() {
 
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Submit Platform to ICP Explorer
+          {t("title")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Generate your verified project JSON and submit via GitHub Pull Request
-          or Issue Form. Every listing requires an IC canister on-chain URL,
-          logo URL, and canister ID to prevent spam.
+          {t("subtitle")}
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="border-border/70 bg-card">
           <CardHeader>
-            <CardTitle className="text-base">Platform Details</CardTitle>
+            <CardTitle className="text-base">{t("platformDetails")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="eco-id">Project Slug (ID)</Label>
+                <Label htmlFor="eco-id">{t("slugLabel")}</Label>
                 <Input
                   id="eco-id"
                   value={id}
                   onChange={(e) => setId(e.target.value)}
-                  placeholder="my-dapp"
+                  placeholder={t("slugPlaceholder")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="eco-name">Project Name</Label>
+                <Label htmlFor="eco-name">{t("nameLabel")}</Label>
                 <Input
                   id="eco-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="My ICP dApp"
+                  placeholder={t("namePlaceholder")}
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="eco-category">Category</Label>
+              <Label htmlFor="eco-category">{t("categoryLabel")}</Label>
               <Select
                 value={category}
                 onValueChange={(v) => v && setCategory(v)}
@@ -260,7 +287,7 @@ export function EcosystemSubmitView() {
                 <SelectContent>
                   {ECOSYSTEM_CATEGORIES.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
-                      {c.label}
+                      {tCategories(c.id as EcosystemCategoryKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -268,29 +295,29 @@ export function EcosystemSubmitView() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="eco-tagline">Tagline (max 140 chars)</Label>
+              <Label htmlFor="eco-tagline">{t("taglineLabel")}</Label>
               <Input
                 id="eco-tagline"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                placeholder="One-line summary of your platform"
+                placeholder={t("taglinePlaceholder")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="eco-desc">Description</Label>
+              <Label htmlFor="eco-desc">{t("descriptionLabel")}</Label>
               <Textarea
                 id="eco-desc"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Explain what your platform does on the Internet Computer..."
+                placeholder={t("descriptionPlaceholder")}
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="eco-website">Website (optional)</Label>
+                <Label htmlFor="eco-website">{t("websiteLabel")}</Label>
                 <Input
                   id="eco-website"
                   value={website}
@@ -299,7 +326,7 @@ export function EcosystemSubmitView() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="eco-logo">Logo URL (required)</Label>
+                <Label htmlFor="eco-logo">{t("logoLabel")}</Label>
                 <Input
                   id="eco-logo"
                   value={logo}
@@ -311,7 +338,7 @@ export function EcosystemSubmitView() {
 
             <div className="space-y-1.5">
               <Label htmlFor="eco-onchain">
-                Canister On-Chain URL (required: .icp0.io / .ic0.app / .raw.icp0.io)
+                {t("onchainUrlLabel")}
               </Label>
               <Input
                 id="eco-onchain"
@@ -323,7 +350,7 @@ export function EcosystemSubmitView() {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="eco-canister">Primary Canister ID</Label>
+                <Label htmlFor="eco-canister">{t("canisterIdLabel")}</Label>
                 <Input
                   id="eco-canister"
                   value={canisterId}
@@ -332,7 +359,7 @@ export function EcosystemSubmitView() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="eco-role">Role</Label>
+                <Label htmlFor="eco-role">{t("roleLabel")}</Label>
                 <Input
                   id="eco-role"
                   value={canisterRole}
@@ -344,7 +371,7 @@ export function EcosystemSubmitView() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="eco-canister-name">Canister Label</Label>
+                <Label htmlFor="eco-canister-name">{t("canisterNameLabel")}</Label>
                 <Input
                   id="eco-canister-name"
                   value={canisterName}
@@ -353,7 +380,7 @@ export function EcosystemSubmitView() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="eco-github">GitHub URL (optional)</Label>
+                <Label htmlFor="eco-github">{t("githubLabel")}</Label>
                 <Input
                   id="eco-github"
                   value={github}
@@ -364,7 +391,7 @@ export function EcosystemSubmitView() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="eco-x">X / Twitter URL (optional)</Label>
+              <Label htmlFor="eco-x">{t("xLabel")}</Label>
               <Input
                 id="eco-x"
                 value={xUrl}
@@ -374,14 +401,20 @@ export function EcosystemSubmitView() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="eco-showcase">
-                Showcase Image CDN URLs (optional, max 9, one per line)
-              </Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="eco-showcase">
+                  {t("showcaseLabel")}
+                </Label>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {showcaseImages.length}/9
+                </span>
+              </div>
               <Textarea
                 id="eco-showcase"
                 rows={3}
                 value={showcaseText}
                 onChange={(e) => setShowcaseText(e.target.value)}
+                className="font-mono text-xs"
                 placeholder={"https://cdn.example.com/screenshot-1.png\nhttps://cdn.example.com/screenshot-2.png"}
               />
             </div>
@@ -408,14 +441,14 @@ export function EcosystemSubmitView() {
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Icon icon={FileGlassIcon} className="size-3.5" />
-                <span>Upload</span>
+                <span>{t("upload")}</span>
               </Button>
               <Button type="button" size="sm" variant="outline" onClick={handleCopy}>
                 <Icon
                   icon={copied ? CheckGlassOutlineIcon : CopyGlassIcon}
                   className="size-3.5"
                 />
-                <span>{copied ? "Copied" : "Copy"}</span>
+                <span>{copied ? t("copied") : t("copy")}</span>
               </Button>
             </div>
           </CardHeader>
@@ -428,7 +461,7 @@ export function EcosystemSubmitView() {
               <Alert className="border-border/70 bg-muted/30">
                 <Icon icon={InfoGlassIcon} className="size-4 text-muted-foreground" />
                 <AlertTitle className="text-xs font-semibold text-foreground">
-                  Required before submitting PR
+                  {t("requiredBeforePr")}
                 </AlertTitle>
                 <AlertDescription className="text-xs text-muted-foreground space-y-1">
                   {validationErrors.map((err) => (
@@ -449,7 +482,7 @@ export function EcosystemSubmitView() {
                   />
                 }
               >
-                Submit via GitHub PR
+                {t("submitPr")}
               </Button>
               <Button
                 variant="outline"
@@ -461,7 +494,7 @@ export function EcosystemSubmitView() {
                   />
                 }
               >
-                Submit via GitHub Issue
+                {t("submitIssue")}
               </Button>
             </div>
           </CardContent>

@@ -6,7 +6,6 @@ import { AnimatePresence, motion, type Variants } from "motion/react"
 import { useControllableState } from "@radix-ui/react-use-controllable-state"
 import {
   ArrowLeftGlassIcon,
-  ArrowRightGlassIcon,
   XGlassIcon,
 } from "@thesvg/ui-react"
 
@@ -1186,12 +1185,6 @@ export function TourNextStep({
       {...props}
     >
       <span>{label}</span>
-      {primaryAction?.action !== "dismiss" && !isLastStep && (
-        <Icon
-          icon={ArrowRightGlassIcon}
-          className="size-3.5 transition-transform duration-200 group-hover/tour-next:translate-x-0.5"
-        />
-      )}
     </Button>
   )
 }

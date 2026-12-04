@@ -1,11 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
 import { CircleCheckGlassIcon, GlobeGlassIcon } from "@thesvg/ui-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import type { EcosystemProjectSummary } from "@/services/ecosystem"
 
 interface EcosystemProjectCardProps {
@@ -21,6 +24,7 @@ export function EcosystemProjectCard({
   index = 0,
   onSelect,
 }: EcosystemProjectCardProps) {
+  const t = useTranslations("ecosystem.directory")
   const [imgError, setImgError] = useState(false)
 
   return (
@@ -51,11 +55,12 @@ export function EcosystemProjectCard({
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/40 overflow-hidden">
             {!imgError ? (
-              <img
+              <Image
                 src={project.logo}
                 alt={project.name}
                 width={40}
                 height={40}
+                unoptimized
                 className="size-full object-cover"
                 onError={() => setImgError(true)}
               />
@@ -81,7 +86,7 @@ export function EcosystemProjectCard({
               </Badge>
               {project.featured && (
                 <Badge variant="outline" className="text-[11px] font-medium">
-                  Featured
+                  {t("featured")}
                 </Badge>
               )}
             </div>
@@ -93,10 +98,30 @@ export function EcosystemProjectCard({
         <p className="line-clamp-2 text-sm text-muted-foreground leading-relaxed">
           {project.tagline}
         </p>
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {project.canisterCount}{" "}
-          {project.canisterCount === 1 ? "canister" : "canisters"}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            {project.canisterCount}{" "}
+            {project.canisterCount === 1 ? t("canisterSingular") : t("canisterPlural")}
+          </p>
+          {(project.website || project.onchainUrl) && (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-7 text-muted-foreground hover:text-foreground"
+              render={
+                <a
+                  href={project.website || project.onchainUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t("openWebsite", { name: project.name })}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              }
+            >
+              <Icon icon={GlobeGlassIcon} className="size-3.5" />
+            </Button>
+          )}
+        </div>
       </CardContent>
     </Card>
     </motion.div>
