@@ -146,8 +146,13 @@ export function formatRelativeTime(timestampNs: bigint | [] | [bigint] | undefin
   } else {
     ns = timestampNs
   }
-  if (!ns) return "Never"
-  const ms = Number(ns / 1_000_000n)
+  if (!ns || ns <= 0n) return "Never"
+  const ms =
+    ns >= 1_000_000_000_000_000n
+      ? Number(ns / 1_000_000n)
+      : ns >= 1_000_000_000_000n
+        ? Number(ns)
+        : Number(ns) * 1000
   if (!ms || Number.isNaN(ms) || ms <= 0) return "Never"
   const now = Date.now()
   const diffSec = Math.floor((now - ms) / 1000)
