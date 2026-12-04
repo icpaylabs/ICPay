@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Mga Download",
           "description": "Mga desktop app para sa macOS, Windows, at Linux."
+        },
+        "ecosystem": {
+          "title": "Explorer",
+          "description": "Tuklasin ang mga beripikadong dApp at platform sa ICP."
         }
       },
       "sectionMore": "Higit pa",
@@ -1508,7 +1512,8 @@
         "privacy": "Privacy",
         "transparency": "Transparency",
         "charity": "Kawanggawa",
-        "downloads": "Mga Download"
+        "downloads": "Mga Download",
+        "ecosystem": "Explorer"
       },
       "community": {
         "github": "GitLab",

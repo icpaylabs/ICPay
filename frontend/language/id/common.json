@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "Unduhan",
           "description": "Aplikasi desktop untuk macOS, Windows, dan Linux."
+        },
+        "ecosystem": {
+          "title": "Explorer",
+          "description": "Temukan dApp dan platform terverifikasi di ICP."
         }
       },
       "sectionMore": "Lainnya",
@@ -1508,7 +1512,8 @@
         "privacy": "Privasi",
         "transparency": "Transparansi",
         "charity": "Amal",
-        "downloads": "Unduhan"
+        "downloads": "Unduhan",
+        "ecosystem": "Explorer"
       },
       "community": {
         "github": "GitLab",

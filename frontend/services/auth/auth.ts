@@ -1,5 +1,10 @@
 import { Actor, type Identity } from "@icp-sdk/core/agent"
-import { AuthClient, type OpenIdProvider } from "@icp-sdk/auth/client"
+import {
+  AuthClient,
+  InteractionRequiredError,
+  SessionGoneError,
+  type OpenIdProvider,
+} from "@icp-sdk/auth/client"
 import { getIdentityProvider, getDerivationOrigin, getHost, createIsolatedAgent, WALLET_CANISTER_ID } from "@/services/icp"
 import { clearActorCache } from "@/services/wallet"
 import type { WalletActor } from "@/services/wallet/types"
@@ -180,6 +185,10 @@ export async function openBackendSession(identity: Identity): Promise<void> {
     canisterId: WALLET_CANISTER_ID,
   })
   await withTimeout(actor.login(), 20_000)
+}
+
+export function isSessionExpiredError(err: unknown): boolean {
+  return err instanceof SessionGoneError || err instanceof InteractionRequiredError
 }
 
 export async function discardRejectedSession(): Promise<void> {

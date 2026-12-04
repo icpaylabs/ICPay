@@ -1,11 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Icon } from "@/components/ui/icon"
 import { SearchGlassIcon } from "@thesvg/ui-react"
 import { Gitlab } from "@dev.icons/react"
+import { DocsProductSwitcher } from "@/components/docs/docs-product-switcher"
 import {
   Sidebar,
   SidebarContent,
@@ -35,26 +35,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
   return (
     <Sidebar className="border-r border-border/40 bg-sidebar">
       <SidebarHeader className="gap-3 p-3">
-        <div className="flex items-center justify-between px-1">
-          <Link
-            href="/bucket/docs"
-            className="flex items-center gap-2.5 font-semibold text-sm text-foreground hover:opacity-90 transition-opacity"
-          >
-            <div className="flex size-7 items-center justify-center rounded-lg border border-border/60 bg-card overflow-hidden">
-              <Image
-                src="/images/logo/icbucket/icbucket.png"
-                alt="ICBucket"
-                width={28}
-                height={28}
-                className="size-5 object-contain"
-              />
-            </div>
-            <span>ICBucket</span>
-            <span className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
-              v1.0
-            </span>
-          </Link>
-        </div>
+        <DocsProductSwitcher current="bucket" />
 
         <button
           type="button"

@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "डाउनलोडहरू",
           "description": "macOS, Windows र Linux का लागि डेस्कटप एपहरू।"
+        },
+        "ecosystem": {
+          "title": "एक्सप्लोरर",
+          "description": "ICP मा प्रमाणित dApps र प्लेटफर्महरू पत्ता लगाउनुहोस्।"
         }
       },
       "sectionMore": "थप",
@@ -1508,7 +1512,8 @@
         "privacy": "गोपनीयता",
         "transparency": "पारदर्शिता",
         "charity": "च्यारिटी",
-        "downloads": "डाउनलोडहरू"
+        "downloads": "डाउनलोडहरू",
+        "ecosystem": "एक्सप्लोरर"
       },
       "community": {
         "github": "GitLab",

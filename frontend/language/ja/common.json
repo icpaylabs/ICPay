@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "ダウンロード",
           "description": "macOS、Windows、Linux 向けデスクトップアプリ。"
+        },
+        "ecosystem": {
+          "title": "エクスプローラー",
+          "description": "ICP上の検証済みdAppとプラットフォームを探索。"
         }
       },
       "sectionMore": "その他",
@@ -1508,7 +1512,8 @@
         "privacy": "プライバシー",
         "transparency": "透明性",
         "charity": "チャリティ",
-        "downloads": "ダウンロード"
+        "downloads": "ダウンロード",
+        "ecosystem": "エクスプローラー"
       },
       "community": {
         "github": "GitLab",

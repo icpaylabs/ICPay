@@ -1441,6 +1441,10 @@
         "downloads": {
           "title": "İndirmeler",
           "description": "macOS, Windows ve Linux için masaüstü uygulamaları."
+        },
+        "ecosystem": {
+          "title": "Keşfet",
+          "description": "ICP üzerindeki doğrulanmış dApp ve platformları keşfedin."
         }
       },
       "sectionMore": "Daha fazla",
@@ -1508,7 +1512,8 @@
         "privacy": "Gizlilik",
         "transparency": "Şeffaflık",
         "charity": "Yardım",
-        "downloads": "İndirmeler"
+        "downloads": "İndirmeler",
+        "ecosystem": "Keşfet"
       },
       "community": {
         "github": "GitLab",
