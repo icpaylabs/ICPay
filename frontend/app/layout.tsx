@@ -12,8 +12,7 @@ import { FiatProvider } from "@/components/fiat/fiat-provider"
 import { BalanceVisibilityProvider } from "@/components/wallet/balance-visibility-provider"
 import { cn } from "@/lib/ui/utils"
 import { SiteAnalytics } from "@/components/analytics/site-analytics"
-import { IncomingBalanceNotifier } from "@/components/wallet/incoming-balance-notifier"
-import { Toaster } from "@/components/ui/toast"
+import { DeferredShellExtras } from "@/components/layout/deferred-shell-extras"
 import { SITE_VERIFICATION } from "@/lib/public/site-verification"
 
 const fontMono = Geist_Mono({
@@ -186,7 +185,6 @@ export default function RootLayout({
                 <SwrProvider>
                   <MotionProvider>
                     <AuthProvider>
-                      <IncomingBalanceNotifier />
                       {children}
                     </AuthProvider>
                   </MotionProvider>
@@ -195,7 +193,7 @@ export default function RootLayout({
             </FiatProvider>
           </LocaleProvider>
         </ThemeProvider>
-        <Toaster />
+        <DeferredShellExtras />
         <SiteAnalytics />
         <Analytics />
       </body>

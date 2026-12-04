@@ -31,6 +31,24 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "what-is-onchain-wallet-icp-2026",
+    title: "What Is an Onchain Wallet? How Onchain Apps & Custody Work in 2026",
+    description:
+      "Learn what onchain means, what an onchain wallet actually does, and why Internet Computer onchain apps (like ICPay) replace seed phrases with Internet Identity passkeys and @username transfers.",
+    publishedAt: "2026-12-04",
+    readingMinutes: 7,
+    category: "Wallets",
+  },
+  {
+    slug: "cheapest-cloud-provider-compute-storage-2026",
+    title: "Cheapest Cloud Provider for Compute & Storage in 2026: AWS vs Cloudflare vs On-Chain",
+    description:
+      "A 2026 cost comparison of the cheapest cloud providers for compute and object storage: AWS S3 & Lambda, Cloudflare R2 & Workers, Backblaze B2, and pay-per-cycle canisters (icBucket & icCron).",
+    publishedAt: "2026-12-04",
+    readingMinutes: 8,
+    category: "Storage",
+  },
+  {
     slug: "cloudflare-r2-vs-aws-s3-vs-supabase-storage-icbucket",
     title: "Cloudflare R2 vs AWS S3 vs Supabase Storage vs icBucket (2026): Free Tiers & Zero-Egress Pricing",
     description:
