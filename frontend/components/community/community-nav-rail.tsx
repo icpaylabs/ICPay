@@ -52,7 +52,7 @@ export function CommunityNavRail() {
         </DropdownMenuTrigger>
         <DropdownMenuContent side="right" align="start">
           <DropdownMenuItem render={<Link href="/profile" />}>{tHeader("profile")}</DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/settings" />}>{tNav("menu")}</DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/menu" />}>{tNav("menu")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -75,7 +75,7 @@ export function CommunityNavRail() {
 
       <div className="flex-1" />
 
-      <RailButton href="/settings" label={tNav("menu")} active={pathname.startsWith("/settings")}>
+      <RailButton href="/menu" label={tNav("menu")} active={pathname.startsWith("/menu")}>
         <CommunityIcon name="settings" size={20} />
       </RailButton>
     </div>

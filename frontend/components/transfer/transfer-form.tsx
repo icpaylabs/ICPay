@@ -24,18 +24,18 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import {
-  formatAmount,
+  formatTokenAmount,
   memoByteLength,
   MEMO_MAX_BYTES,
-  parseIcp,
+  parseTokenAmount,
   isHexAccountId,
-  ICP_FEE,
   E8S,
 } from "@/lib/wallet/utils"
 import { Icon } from "@/components/ui/icon"
 import { BookmarkGlassIcon, QrCodeGlassIcon } from "@thesvg/ui-react"
 import { AmountInput } from "@/components/shared/amount-input"
 import { RecipientCard, RecipientLookup } from "@/components/transfer/recipient-card"
+import { TokenCombobox } from "@/components/transfer/token-combobox"
 import { BookmarkDrawer, BookmarkButton } from "@/components/bookmark/bookmark-drawer"
 import { useBalanceVisibility } from "@/components/wallet/balance-visibility-provider"
 import { useResolvedUsername, useRecipientProfile } from "@/hooks/wallet/useWalletData"
@@ -49,6 +49,7 @@ import { addressText, detectTypedAddress, type ScannedAddress } from "@/lib/wall
 import { parseIcrcPaymentUri } from "@/lib/wallet/paymentUri"
 import { parsePaymentLink, amountFieldValue } from "@/services/pay/pay"
 import type { TransferMode } from "@/services/transfer/transfer"
+import { ICP_LEDGER_ID, type TokenHolding } from "@/services/tokens"
 import { USERNAME_MIN_LENGTH } from "@/lib/profile/username"
 import { cn } from "@/lib/ui/utils"
 
@@ -80,10 +81,10 @@ function classifyMode(value: string): TransferMode {
   return "username"
 }
 
-function isValidFor(mode: TransferMode, v: string): boolean {
+function isValidFor(mode: TransferMode, v: string, isIcp: boolean): boolean {
   const t = v.trim().replace(/^@/, "")
   if (!t) return false
-  if (mode === "account") return isHexAccountId(t)
+  if (mode === "account") return isIcp && isHexAccountId(t)
   if (mode === "principal") {
     try {
       Principal.fromText(t)
@@ -97,6 +98,9 @@ function isValidFor(mode: TransferMode, v: string): boolean {
 
 export function TransferForm({
   onTransfer,
+  tokens,
+  selectedToken,
+  onSelectToken,
   balance,
   initialTo,
 }: {
@@ -107,12 +111,20 @@ export function TransferForm({
     memo?: string,
     subaccount?: Uint8Array
   ) => Promise<string | null>
+  tokens: TokenHolding[]
+  selectedToken: TokenHolding
+  onSelectToken: (token: TokenHolding) => void
   balance?: bigint
   initialTo?: string
 }) {
   const t = useTranslations("transfer")
+  const tSendToken = useTranslations("sendToken")
   const tc = useTranslations("common")
   const { hidden } = useBalanceVisibility()
+  const isIcp = selectedToken.ledgerId === ICP_LEDGER_ID
+  const symbol = selectedToken.symbol
+  const decimals = selectedToken.decimals
+  const fee = selectedToken.fee
   const [mode, setMode] = useState<TransferMode>(() =>
     initialTo ? classifyMode(initialTo) : "username"
   )
@@ -126,7 +138,21 @@ export function TransferForm({
   const [bookmarkOpen, setBookmarkOpen] = useState(false)
   const [subaccount, setSubaccount] = useState<Uint8Array | null>(null)
 
+  const handleTokenSelect = (token: TokenHolding) => {
+    onSelectToken(token)
+    setAmount("")
+    if (mode === "account" && token.ledgerId !== ICP_LEDGER_ID && to.trim()) {
+      setError(tSendToken("accountIdIcpOnly", { symbol: token.symbol }))
+    } else {
+      setError(null)
+    }
+  }
+
   const applyScan = (hit: ScannedAddress, raw: string) => {
+    if (hit.kind === "account" && !isIcp) {
+      setError(tSendToken("accountIdIcpOnly", { symbol }))
+      return
+    }
     setMode(modeFor[hit.kind])
     setTo(addressText(hit))
     setSubaccount(hit.kind === "icrc1" ? hit.subaccount : null)
@@ -152,8 +178,9 @@ export function TransferForm({
     }
     setTo(raw)
     setSubaccount(null)
-    setError(null)
-    setMode(classifyMode(raw))
+    const nextMode = classifyMode(raw)
+    setMode(nextMode)
+    setError(nextMode === "account" && !isIcp ? tSendToken("accountIdIcpOnly", { symbol }) : null)
   }
 
   useEffect(() => {
@@ -166,11 +193,11 @@ export function TransferForm({
   }, [])
 
   const cleanTo = to.trim().replace(/^@/, "")
-  const parsed = parseIcp(amount)
-  const total = parsed === null ? null : parsed + ICP_FEE
+  const parsed = parseTokenAmount(amount, decimals)
+  const total = parsed === null ? null : parsed + fee
   const { price } = useIcpPrice()
   const sendUsd =
-    parsed !== null && price ? (Number(parsed) / Number(E8S)) * price.usd : null
+    isIcp && parsed !== null && price ? (Number(parsed) / Number(E8S)) * price.usd : null
   const sendFiat = useFiatValue(sendUsd)
   const debouncedTo = useDebounced(mode === "username" ? cleanTo : "")
   const { principal: resolved, isLoading: resolving } = useResolvedUsername(debouncedTo)
@@ -182,13 +209,13 @@ export function TransferForm({
     !resolving &&
     resolved === null
 
-  const sendable = balance === undefined ? undefined : balance > ICP_FEE ? balance - ICP_FEE : 0n
+  const sendable = balance === undefined ? undefined : balance > fee ? balance - fee : 0n
   const insufficient =
     total !== null && balance !== undefined && total > balance
   const memoTooLong = memoByteLength(memo.trim()) > MEMO_MAX_BYTES
   const canReview =
     parsed !== null &&
-    isValidFor(mode, cleanTo) &&
+    isValidFor(mode, cleanTo, isIcp) &&
     !insufficient &&
     !unknownRecipient &&
     !memoTooLong
@@ -213,10 +240,23 @@ export function TransferForm({
     setMemo("")
   }
 
-  const placeholderText = `${t("placeholderUsername")}, ${t("tabPrincipal").toLowerCase()}, ${t("tabAccount").toLowerCase()}`
+  const placeholderText = isIcp
+    ? `${t("placeholderUsername")}, ${t("tabPrincipal").toLowerCase()}, ${t("tabAccount").toLowerCase()}`
+    : tSendToken("recipientPlaceholder")
 
   return (
     <FieldGroup className="gap-5">
+      <Field className="gap-2">
+        <FieldLabel htmlFor="token-select">Token</FieldLabel>
+        <TokenCombobox
+          id="token-select"
+          tokens={tokens}
+          selected={selectedToken}
+          onSelect={handleTokenSelect}
+          hidden={hidden}
+        />
+      </Field>
+
       <Field className="gap-2">
         <div className="flex min-h-6 items-center justify-between gap-2">
           <FieldLabel htmlFor="to" className="shrink-0">{t("rowTo")}</FieldLabel>
@@ -280,12 +320,9 @@ export function TransferForm({
         }}
         balance={balance}
         maxE8s={sendable}
+        symbol={symbol}
+        decimals={decimals}
         size="default"
-        description={
-          sendable !== undefined
-            ? t("maxSendable", { amount: hidden ? "••••••" : formatAmount(sendable), fee: formatAmount(ICP_FEE) })
-            : undefined
-        }
       />
 
       <QrScanner open={scanOpen} onOpenChange={setScanOpen} onScan={applyScan} />
@@ -349,9 +386,9 @@ export function TransferForm({
           <div className="space-y-4 px-4">
             <div className="rounded-2xl bg-muted/40 p-4 text-center">
               <p className="text-3xl font-bold tabular-nums">
-                {parsed === null ? "—" : formatAmount(parsed)}
+                {parsed === null ? "—" : formatTokenAmount(parsed, decimals)}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">ICP</p>
+              <p className="mt-1 text-xs text-muted-foreground">{symbol}</p>
               {sendFiat.formatted !== null ? (
                 <p className="mt-1 text-xs tabular-nums text-muted-foreground">
                   ≈ {sendFiat.symbol}
@@ -382,10 +419,10 @@ export function TransferForm({
                 <Row label={t("rowTo")} value={to.trim()} mono />
               ) : null}
               {subaccount ? <Row label={t("rowSubaccount")} value={toHex(subaccount)} mono /> : null}
-              <Row label={t("rowNetworkFee")} value={`${formatAmount(ICP_FEE)} ICP`} />
+              <Row label={t("rowNetworkFee")} value={`${formatTokenAmount(fee, decimals)} ${symbol}`} />
               <Row
                 label={t("rowTotalDeducted")}
-                value={total === null ? "—" : `${formatAmount(total)} ICP`}
+                value={total === null ? "—" : `${formatTokenAmount(total, decimals)} ${symbol}`}
                 emphasis
               />
               {memo.trim() ? <Row label={t("rowMemo")} value={memo.trim()} /> : null}
@@ -395,7 +432,7 @@ export function TransferForm({
           <DrawerFooter className="mt-3">
             <Button onClick={handleConfirm} disabled={loading}>
               {loading ? <Spinner data-icon="inline-start" /> : null}
-              <span>{loading ? t("sending") : t("confirmSend")}</span>
+              <span>{loading ? t("sending") : tc("confirm")}</span>
             </Button>
             <DrawerClose
               render={

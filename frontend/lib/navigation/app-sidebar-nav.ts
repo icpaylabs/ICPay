@@ -141,7 +141,7 @@ export function resolveAppPageTitle(
   }
   if (pathname.startsWith("/canister")) return translate("settings.items.canisters")
   if (pathname.startsWith("/cron")) return translate("settings.items.cron")
-  if (pathname.startsWith("/settings")) return translate("settings.items.settings")
+  if (pathname.startsWith("/menu")) return translate("nav.menu")
 
   return "ICPay"
 }

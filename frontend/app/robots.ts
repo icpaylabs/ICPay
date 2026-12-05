@@ -18,7 +18,7 @@ const PRIVATE = [
   "/transfer",
   "/transactions",
   "/profile",
-  "/settings",
+  "/menu",
   "/username",
   "/icpverse",
   "/u",

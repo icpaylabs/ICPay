@@ -67,10 +67,11 @@ function NavTab({
       prefetch
       onMouseEnter={onWarm}
       onFocus={onWarm}
+      onTouchStart={onWarm}
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-full min-w-0 flex-col items-center justify-center py-1 touch-manipulation focus-visible:outline-none",
+        "group relative flex h-full min-w-0 flex-col items-center justify-center py-1 touch-manipulation select-none focus-visible:outline-none active:scale-95 transition-transform duration-100",
         active ? "text-primary" : "text-muted-foreground hover:text-foreground"
       )}
       onClick={(e) => {
@@ -109,17 +110,13 @@ function NavTabContent({
         pending && "opacity-70"
       )}
     >
-      <motion.span
-          whileTap={{ scale: 0.84 }}
-          transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          className="relative flex size-8 items-center justify-center"
-        >
+      <span className="relative flex size-8 items-center justify-center transition-transform duration-150 group-active:scale-90">
         <Icon
           icon={icon}
           className="size-5 transition-transform duration-200 group-hover:scale-105"
           strokeWidth={active ? 2 : 1.75}
         />
-      </motion.span>
+      </span>
       <span
         className={cn(
           "mt-0.5 max-w-full truncate text-[10.5px] leading-none transition-colors",

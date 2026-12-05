@@ -75,7 +75,7 @@ export function loadAllDocMeta(): BucketDocMeta[] {
   return bucketDocSlugs().map((slugParts) => {
     const filePath = resolveFilePath(slugParts)
     if (!filePath) throw new Error(`Missing doc: ${slugParts.join("/")}`)
-    const raw = fs.readFileSync(filePath, "utf8")
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8")
     const { data } = matter(raw)
     const frontmatter = parseFrontmatter(data)
     const slug = slugParts.join("/")
@@ -87,7 +87,7 @@ export async function loadBucketDoc(slugParts: string[]): Promise<LoadedBucketDo
   const filePath = resolveFilePath(slugParts)
   if (!filePath) return null
 
-  const raw = fs.readFileSync(filePath, "utf8")
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf8")
   const { data, content: rawBody } = matter(raw)
   const frontmatter = parseFrontmatter(data)
   const slug = slugParts.join("/")

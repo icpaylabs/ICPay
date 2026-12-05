@@ -1,9 +1,9 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Image from "next/image"
+import { flagCdnUrl, getMemoryCachedFlag, loadFlagDataUrl } from "@/lib/i18n/flag-cache"
 import { cn } from "@/lib/ui/utils"
-
-const FLAG_CDN = "https://cdn.jsdelivr.net/gh/lipis/flag-icons/flags/4x3"
 
 type LocaleFlagProps = {
   country: string
@@ -21,10 +21,27 @@ const SIZES = {
 export function LocaleFlag({ country, label, size = "md", className, priority }: LocaleFlagProps) {
   const { width, height } = SIZES[size]
   const text = `${label} flag`
+  const [resolved, setResolved] = useState<{ country: string; url: string } | null>(null)
+  const memUrl = getMemoryCachedFlag(country)
+
+  useEffect(() => {
+    if (memUrl) return
+    let cancelled = false
+    void loadFlagDataUrl(country).then((url) => {
+      if (!cancelled && url) {
+        setResolved({ country, url })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [country, memUrl])
+
+  const src = memUrl ?? (resolved?.country === country ? resolved.url : flagCdnUrl(country))
 
   return (
     <Image
-      src={`${FLAG_CDN}/${country.toLowerCase()}.svg`}
+      src={src}
       alt={text}
       title={text}
       width={width}
@@ -34,7 +51,7 @@ export function LocaleFlag({ country, label, size = "md", className, priority }:
       fetchPriority={priority ? "high" : "auto"}
       priority={priority}
       style={{ width: `${width}px`, height: `${height}px` }}
-      className={cn("shrink-0 rounded-full object-cover", className)}
+      className={cn("shrink-0 rounded-full bg-muted/60 object-cover", className)}
     />
   )
 }

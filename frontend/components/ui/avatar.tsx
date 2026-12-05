@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
+import { UserGlassIcon } from "@thesvg/ui-react"
 
+import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/ui/utils"
 
 function Avatar({
@@ -40,6 +42,7 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
 
 function AvatarFallback({
   className,
+  children,
   ...props
 }: AvatarPrimitive.Fallback.Props) {
   return (
@@ -50,7 +53,9 @@ function AvatarFallback({
         className
       )}
       {...props}
-    />
+    >
+      {children || <Icon icon={UserGlassIcon} className="size-1/2 text-muted-foreground" strokeWidth={1.75} />}
+    </AvatarPrimitive.Fallback>
   )
 }
 

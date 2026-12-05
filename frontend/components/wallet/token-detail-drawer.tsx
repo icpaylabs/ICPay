@@ -25,7 +25,6 @@ import { icrc1Account } from "@/lib/wallet/accountId"
 import {
   useDepositAddress,
   useSelfCustodyBalance,
-  useRefreshWallet,
 } from "@/hooks/wallet/useWalletData"
 import { useChainKeyDeposit } from "@/hooks/wallet/useChainKeyDeposit"
 import { useTokenRegistry } from "@/lib/token/registry"
@@ -33,11 +32,8 @@ import { resolveTokenIcon } from "@/lib/token/icon"
 import { isChainKeyLedger } from "@/services/chainkey/deposits"
 import { CKBTC_LEDGER_ID } from "@/services/chainkey/constants"
 import { ICP_LEDGER_ID, type TokenHolding } from "@/services/tokens"
-import { transfer, type TransferMode } from "@/services/transfer/transfer"
 import { useAuth } from "@/components/auth/auth-provider"
 import { SelfCustodyCard } from "@/components/wallet/self-custody-card"
-import { SendTokenDrawer } from "@/components/wallet/send-token-drawer"
-import { SendSuccess } from "@/components/wallet/send-success"
 import { TokenHistoryList } from "@/components/token/token-history-list"
 import { BtcWithdrawalList } from "@/components/chainkey/btc-withdrawal-list"
 import {
@@ -45,13 +41,6 @@ import {
   DepositQrBlock,
 } from "@/components/deposit/deposit-address-card"
 import { ChainKeyDepositPanel } from "@/components/chainkey/chain-key-deposit-panel"
-
-type Sent = {
-  amount: bigint
-  recipient: string
-  blockIndex: bigint
-  memo?: string
-}
 
 type TokenDetailDrawerProps = {
   token: TokenHolding | null
@@ -69,13 +58,10 @@ export function TokenDetailDrawer({
   const t = useTranslations("token")
   const isMobile = useIsMobile()
   const { identity } = useAuth()
-  const refreshWallet = useRefreshWallet()
   const registry = useTokenRegistry()
   const { hidden } = useBalanceVisibility()
 
   const [activeTab, setActiveTab] = useState<"activity" | "deposit">(initialTab)
-  const [sendOpen, setSendOpen] = useState(false)
-  const [sent, setSent] = useState<Sent | null>(null)
 
   const selfCustody = useSelfCustodyBalance(token?.ledgerId || null)
   const { data: deposit, isLoading: depositLoading } = useDepositAddress()
@@ -90,84 +76,50 @@ export function TokenDetailDrawer({
     : ""
   const isIcp = token.ledgerId === ICP_LEDGER_ID
 
-  const handleSend = async (
-    mode: TransferMode,
-    to: string,
-    amount: bigint,
-    memo?: string,
-    subaccount?: Uint8Array
-  ) => {
-    const result = await transfer(identity, token.ledgerId, mode, to, amount, memo, subaccount)
-    if ("err" in result) return result.err
-    refreshWallet()
-    setSent({
-      amount,
-      recipient: mode === "username" ? `@${to}` : to,
-      blockIndex: result.ok.blockIndex,
-      memo,
-    })
-    return null
-  }
-
   const handleClose = () => {
-    setSent(null)
-    setSendOpen(false)
     onOpenChange(false)
   }
 
   return (
-    <>
-      <Drawer
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) handleClose()
-          else onOpenChange(next)
-        }}
-        showSwipeHandle={isMobile}
-        swipeDirection={isMobile ? "down" : "right"}
-      >
-        <DrawerContent className="max-h-[min(100dvh,720px)] sm:max-h-none sm:max-w-md md:max-w-lg border-border/60 bg-card p-0 focus:outline-none">
-          <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-5 py-3.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <TokenLogo token={token} className="size-6 shrink-0" />
-              <div className="min-w-0">
-                <DrawerTitle className="truncate text-sm font-semibold text-foreground">
-                  {displayName !== token.symbol
-                    ? `${displayName} (${token.symbol})`
-                    : token.symbol}
-                </DrawerTitle>
-                <DrawerDescription className="sr-only">
-                  {token.symbol} on-chain token drawer
-                </DrawerDescription>
-              </div>
+    <Drawer
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) handleClose()
+        else onOpenChange(next)
+      }}
+      showSwipeHandle={isMobile}
+      swipeDirection={isMobile ? "down" : "right"}
+    >
+      <DrawerContent className="max-h-[min(100dvh,720px)] sm:max-h-none sm:max-w-md md:max-w-lg border-border/60 bg-card p-0 focus:outline-none">
+        <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-5 py-3.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <TokenLogo token={token} className="size-6 shrink-0" />
+            <div className="min-w-0">
+              <DrawerTitle className="truncate text-sm font-semibold text-foreground">
+                {displayName !== token.symbol
+                  ? `${displayName} (${token.symbol})`
+                  : token.symbol}
+              </DrawerTitle>
+              <DrawerDescription className="sr-only">
+                {token.symbol} on-chain token drawer
+              </DrawerDescription>
             </div>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="size-8 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
-              onClick={handleClose}
-              aria-label="Close drawer"
-            >
-              <Icon icon={XGlassIcon} className="size-4" strokeWidth={2} />
-            </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-6">
-            {sent ? (
-              <SendSuccess
-                amount={sent.amount}
-                recipient={sent.recipient}
-                blockIndex={sent.blockIndex}
-                memo={sent.memo}
-                symbol={token.symbol}
-                decimals={token.decimals}
-                onDone={() => setSent(null)}
-              />
-            ) : (
-              <>
-                <div className="flex flex-col items-center gap-2 text-center pt-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="size-8 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            onClick={handleClose}
+            aria-label="Close drawer"
+          >
+            <Icon icon={XGlassIcon} className="size-4" strokeWidth={2} />
+          </Button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 space-y-6">
+          <div className="flex flex-col items-center gap-2 text-center pt-1">
                   <TokenLogo token={token} className="size-16 shadow-xs" />
                   <div className="space-y-0.5">
                     <p className="text-3xl font-extrabold tracking-tight tabular-nums text-foreground sm:text-4xl">
@@ -193,8 +145,14 @@ export function TokenDetailDrawer({
                     <Button
                       variant="default"
                       size="sm"
-                      type="button"
-                      onClick={() => setSendOpen(true)}
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={`/transfer?token=${encodeURIComponent(token.ledgerId)}`}
+                          prefetch
+                          onClick={handleClose}
+                        />
+                      }
                       className="flex-1 h-9 text-xs font-semibold cursor-pointer"
                     >
                       {t("send")}
@@ -332,18 +290,8 @@ export function TokenDetailDrawer({
                     )}
                   </TabsContent>
                 </Tabs>
-              </>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      <SendTokenDrawer
-        open={sendOpen}
-        onOpenChange={setSendOpen}
-        token={token}
-        onSend={handleSend}
-      />
-    </>
+        </div>
+      </DrawerContent>
+    </Drawer>
   )
 }

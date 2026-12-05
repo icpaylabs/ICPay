@@ -6,18 +6,12 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/ui/utils"
-import { formatAmount, parseIcp, E8S } from "@/lib/wallet/utils"
+import { formatTokenAmount, parseTokenAmount, toPlainTokenAmount } from "@/lib/wallet/utils"
 import { useIcpPrice } from "@/hooks/market/useIcpPrice"
 import { useFiatValue } from "@/hooks/fiat/useFiatValue"
 import { useBalanceVisibility } from "@/components/wallet/balance-visibility-provider"
 
 const PERCENTAGES = [25, 50, 75, 100]
-
-function toPlainIcp(e8s: bigint): string {
-  const whole = e8s / 100_000_000n
-  const fraction = (e8s % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "")
-  return fraction ? `${whole}.${fraction}` : `${whole}`
-}
 
 export function AmountInput({
   id,
@@ -26,6 +20,9 @@ export function AmountInput({
   onChange,
   balance,
   maxE8s,
+  symbol = "ICP",
+  decimals = 8,
+  tokenUsdPrice,
   size,
   description,
 }: {
@@ -35,19 +32,24 @@ export function AmountInput({
   onChange: (v: string) => void
   balance?: bigint
   maxE8s?: bigint
+  symbol?: string
+  decimals?: number
+  tokenUsdPrice?: number | null
   size?: "default" | "amount" | "lg" | "xl"
   description?: string
 }) {
   const t = useTranslations("common")
   const { hidden } = useBalanceVisibility()
   const { price } = useIcpPrice()
-  const parsed = parseIcp(value)
-  const usd = parsed !== null && price ? (Number(parsed) / Number(E8S)) * price.usd : null
+  const parsed = parseTokenAmount(value, decimals)
+  const unitUsd = symbol === "ICP" ? price?.usd : (tokenUsdPrice ?? null)
+  const scale = 10 ** decimals
+  const usd = parsed !== null && unitUsd ? (Number(parsed) / scale) * unitUsd : null
   const fiat = useFiatValue(usd)
   const max = maxE8s ?? 0n
   const canFill = max > 0n
 
-  const setAmount = (e8s: bigint) => onChange(toPlainIcp(e8s))
+  const setAmount = (v: bigint) => onChange(toPlainTokenAmount(v, decimals))
 
   return (
     <Field className="gap-2">
@@ -57,7 +59,7 @@ export function AmountInput({
           <Badge variant="secondary" className="shrink-0 max-w-[65%] truncate font-normal tabular-nums">
             {t("balance")}{" "}
             <span className="font-semibold text-foreground">
-              {hidden ? "••••••" : `${formatAmount(balance)} ICP`}
+              {hidden ? "••••••" : `${formatTokenAmount(balance, decimals)} ${symbol}`}
             </span>
           </Badge>
         )}

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { SettingsMenuView } from "@/components/settings/settings-menu-view"
 
 export const metadata: Metadata = {
-  title: "Settings",
+  title: "Menu",
   description: "Explore ICPay wallet services, storage buckets, canisters, governance, and preferences.",
 }
 

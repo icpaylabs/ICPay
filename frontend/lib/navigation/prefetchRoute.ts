@@ -70,7 +70,7 @@ export function prefetchAppRoute(href: string, identity: Identity | undefined) {
     case "/wallet":
       preload(walletKey(identity, "deposit-address")!, () => resolveDeposit(identity))
       break
-    case "/settings":
+    case "/menu":
       preload(walletKey(identity, "profile")!, () => resolveProfile(identity))
       break
     default:
