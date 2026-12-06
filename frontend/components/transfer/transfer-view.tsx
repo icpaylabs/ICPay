@@ -13,32 +13,25 @@ import { transfer, type TransferMode } from "@/services/transfer/transfer"
 import { ICP_LEDGER_ID, type TokenHolding } from "@/services/tokens"
 import { ICP_FEE } from "@/lib/wallet/utils"
 
-const SEND_ASSET_STORAGE_KEY = "icpay:send-asset"
-const SEND_ASSET_EVENT = "icpay:send-asset-change"
+let currentSendAsset = ICP_LEDGER_ID
+const sendAssetListeners = new Set<() => void>()
 
 function getStoredSendAsset(): string {
-  if (typeof window === "undefined") return ICP_LEDGER_ID
-  try {
-    return window.sessionStorage.getItem(SEND_ASSET_STORAGE_KEY) || ICP_LEDGER_ID
-  } catch {
-    return ICP_LEDGER_ID
-  }
+  return currentSendAsset
 }
 
 function setStoredSendAsset(canisterId: string) {
-  if (typeof window === "undefined") return
-  try {
-    window.sessionStorage.setItem(SEND_ASSET_STORAGE_KEY, canisterId)
-    window.dispatchEvent(new Event(SEND_ASSET_EVENT))
-  } catch {
-    // Ignore storage errors
+  currentSendAsset = canisterId
+  for (const listener of sendAssetListeners) {
+    listener()
   }
 }
 
 function subscribeSendAsset(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {}
-  window.addEventListener(SEND_ASSET_EVENT, callback)
-  return () => window.removeEventListener(SEND_ASSET_EVENT, callback)
+  sendAssetListeners.add(callback)
+  return () => {
+    sendAssetListeners.delete(callback)
+  }
 }
 
 type Sent = {
