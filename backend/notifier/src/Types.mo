@@ -40,6 +40,7 @@ module {
       function: shared query { response: CanisterHttpResponse; context: Blob } -> async CanisterHttpResponse;
       context: Blob;
     };
+    is_replicated: ?Bool;
   };
 
   public type CanisterHttpResponse = {

@@ -73,7 +73,7 @@ export function NavUser({ user }: NavUserProps) {
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   {avatarSrc ? <AvatarImage src={avatarSrc} alt={displayName} /> : null}
-                  <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">{principal ? initials : null}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="flex items-center gap-1.5 truncate font-medium">

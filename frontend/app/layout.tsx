@@ -23,7 +23,7 @@ const fontMono = Geist_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icpay.app"
 const title = "ICPay — Send ICP by Username"
 const description =
-  "ICPay is an ICP wallet that lets you send and receive Internet Computer tokens using a username instead of a long principal address. Sign in with Internet Identity, no seed phrase required."
+  "Send and receive ICP tokens by username with Internet Identity—no seed phrase required. Explore channels, on-chain storage, and developer tools."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -104,7 +104,7 @@ const jsonLd = {
       logo: `${siteUrl}/icon.png`,
       sameAs: [
         "https://x.com/IcpayOfficial",
-        "https://gitlab.com/prasangapokharel/icpay",
+        "https://github.com/icpaylabs/ICPay",
         "https://www.linkedin.com/company/icpayofficial",
       ],
     },
@@ -140,7 +140,7 @@ const jsonLd = {
       ],
       sameAs: [
         "https://x.com/IcpayOfficial",
-        "https://gitlab.com/prasangapokharel/icpay",
+        "https://github.com/icpaylabs/ICPay",
         "https://www.linkedin.com/company/icpayofficial",
       ],
     },

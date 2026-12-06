@@ -1,9 +1,9 @@
 import type { UiIcon } from "@thesvg/ui-react"
-import { ArrowUpRightGlassIcon, ClockGlassIcon, GlobeGlassIcon, HouseGlassIcon, MenuGlassIcon, ShoppingBagGlassIcon } from "@thesvg/ui-react"
+import { ArrowUpRightGlassIcon, ClockGlassIcon, GlobeGlassIcon, HouseGlassIcon, MenuGlassIcon } from "@thesvg/ui-react"
 
 export type AppNavItem = {
   href: string
-  labelKey: "home" | "icpverse" | "history" | "menu" | "presale"
+  labelKey: "home" | "icpverse" | "history" | "menu" | "send"
   icon: UiIcon
   center?: boolean
 }
@@ -11,9 +11,9 @@ export type AppNavItem = {
 export const APP_NAV_ITEMS: AppNavItem[] = [
   { href: "/home", labelKey: "home", icon: HouseGlassIcon },
   { href: "/icpverse", labelKey: "icpverse", icon: GlobeGlassIcon },
-  { href: "/icpay/presale", labelKey: "presale", icon: ShoppingBagGlassIcon, center: true },
+  { href: "/transfer", labelKey: "send", icon: ArrowUpRightGlassIcon, center: true },
   { href: "/transactions", labelKey: "history", icon: ClockGlassIcon },
-  { href: "/settings", labelKey: "menu", icon: MenuGlassIcon },
+  { href: "/menu", labelKey: "menu", icon: MenuGlassIcon },
 ]
 
 export const APP_QUICK_ACTION = {

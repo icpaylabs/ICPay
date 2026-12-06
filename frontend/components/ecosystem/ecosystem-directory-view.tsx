@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -64,23 +64,43 @@ export function EcosystemDirectoryView() {
   const activeId = searchParams.get("id")
   const isSearching = query.trim().length > 0
   const isCategoryMode = !isSearching && selectedCategory !== "all"
-  const isPageMode = !isSearching && selectedCategory === "all"
 
   const { index, error: indexError, isLoading: indexLoading, refresh } =
     useEcosystemIndex()
   const { data: pageDataA, isLoading: pageLoadingA } = useEcosystemPage(
     page * 2 - 1,
-    !activeId && isPageMode
+    !activeId && selectedCategory === "all"
   )
   const rawTotalPages = pageDataA?.totalPages ?? index?.totalPages ?? 1
   const { data: pageDataB, isLoading: pageLoadingB } = useEcosystemPage(
     page * 2,
-    !activeId && isPageMode && rawTotalPages >= page * 2
+    !activeId && selectedCategory === "all" && rawTotalPages >= page * 2
   )
   const { data: categoryData, isLoading: categoryLoading } =
-    useEcosystemCategory(selectedCategory, !activeId && isCategoryMode)
-  const { data: searchList, isLoading: searchLoading } =
-    useEcosystemSearchIndex(!activeId && isSearching)
+    useEcosystemCategory(selectedCategory, !activeId && selectedCategory !== "all")
+  const {
+    data: searchList,
+    isLoading: searchLoading,
+    isValidating: searchValidating,
+    refresh: refreshSearch,
+  } = useEcosystemSearchIndex(!activeId && isSearching)
+  const lastRefreshedTotalRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const total = index?.stats.totalProjects
+    if (
+      !isSearching ||
+      !total ||
+      !searchList ||
+      searchValidating ||
+      searchList.length >= total ||
+      lastRefreshedTotalRef.current === total
+    ) {
+      return
+    }
+    lastRefreshedTotalRef.current = total
+    void refreshSearch()
+  }, [isSearching, index?.stats.totalProjects, searchList, searchValidating, refreshSearch])
   const {
     data: activeProject,
     error: projectError,
@@ -100,7 +120,21 @@ export function EcosystemDirectoryView() {
   const { pagedProjects, totalPages, currentPage, isGridLoading } = useMemo(() => {
     if (isSearching) {
       const q = query.trim().toLowerCase()
-      const filtered = (searchList ?? []).filter((p) => {
+      const mergedMap = new Map<string, EcosystemProjectSummary>()
+      for (const p of searchList ?? []) {
+        mergedMap.set(p.id, p)
+      }
+      for (const p of categoryData?.projects ?? []) {
+        mergedMap.set(p.id, p)
+      }
+      for (const p of pageDataA?.projects ?? []) {
+        mergedMap.set(p.id, p)
+      }
+      for (const p of pageDataB?.projects ?? []) {
+        mergedMap.set(p.id, p)
+      }
+      const searchableProjects = Array.from(mergedMap.values())
+      const filtered = searchableProjects.filter((p) => {
         if (selectedCategory !== "all" && p.category !== selectedCategory) {
           return false
         }
@@ -117,7 +151,7 @@ export function EcosystemDirectoryView() {
         pagedProjects: filtered.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE),
         totalPages: pages,
         currentPage: cur,
-        isGridLoading: searchLoading && !searchList,
+        isGridLoading: searchLoading && searchableProjects.length === 0,
       }
     }
 

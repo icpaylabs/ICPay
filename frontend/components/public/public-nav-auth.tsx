@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { LanguageSwitch } from "@/components/i18n/language-switch"
+import { SettingsDrawer } from "@/components/settings/settings-drawer"
 import { useDashboard, useDepositAddress } from "@/hooks/wallet/useWalletData"
 import { avatarUriFor } from "@/lib/profile/avatar"
 import { icrc1Account } from "@/lib/wallet/accountId"
@@ -100,6 +101,7 @@ function NavUserMenuItems({
   formattedAddress,
   copied,
   handleCopy,
+  onOpenSettings,
   logout,
 }: {
   displayName: string
@@ -108,6 +110,7 @@ function NavUserMenuItems({
   formattedAddress: string
   copied: boolean
   handleCopy: (e?: React.MouseEvent | React.KeyboardEvent) => Promise<void>
+  onOpenSettings: () => void
   logout: () => void
 }) {
   const tNav = useTranslations("publicSite.nav")
@@ -158,7 +161,7 @@ function NavUserMenuItems({
           <Icon icon={UserGlassIcon} className="size-4 text-muted-foreground" strokeWidth={1.75} />
           <span>{tSettings("items.profile")}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/settings" />} className="cursor-pointer gap-2.5 text-xs py-2">
+        <DropdownMenuItem onClick={onOpenSettings} className="cursor-pointer gap-2.5 text-xs py-2">
           <Icon icon={SettingsGlassIcon} className="size-4 text-muted-foreground" strokeWidth={1.75} />
           <span>{tSettings("items.settings")}</span>
         </DropdownMenuItem>
@@ -215,46 +218,53 @@ function NavUserMenuItems({
 
 export function PublicNavAuth() {
   const data = useNavUserData()
+  const [settingsOpen, setSettingsOpen] = React.useState(false)
 
   if (!data.mounted || data.isLoading) {
     return (
-      <div className="size-8 sm:size-9 shrink-0 animate-pulse rounded-full bg-muted/60" aria-hidden />
+      <Avatar className="size-8 sm:size-9 shrink-0 rounded-full border border-border/60 animate-pulse">
+        <AvatarFallback className="bg-muted text-muted-foreground" />
+      </Avatar>
     )
   }
 
   if (data.isAuthenticated) {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="size-8 sm:size-9 rounded-full p-0 transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-              aria-label={data.displayName}
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="size-8 sm:size-9 rounded-full p-0 transition-transform hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                aria-label={data.displayName}
+              />
+            }
+          >
+            <Avatar className="size-8 sm:size-9 shrink-0 rounded-full border border-border/60">
+              {data.avatarUri ? <AvatarImage src={data.avatarUri} alt={data.displayName} /> : null}
+              <AvatarFallback className="text-xs font-semibold bg-muted text-foreground">
+                {data.userInitials}
+              </AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64 p-1.5" sideOffset={8}>
+            <NavUserMenuItems
+              displayName={data.displayName}
+              avatarUri={data.avatarUri}
+              userInitials={data.userInitials}
+              formattedAddress={data.formattedAddress}
+              copied={data.copied}
+              handleCopy={data.handleCopy}
+              onOpenSettings={() => setSettingsOpen(true)}
+              logout={data.logout}
             />
-          }
-        >
-          <Avatar className="size-8 sm:size-9 shrink-0 rounded-full border border-border/60">
-            {data.avatarUri ? <AvatarImage src={data.avatarUri} alt={data.displayName} /> : null}
-            <AvatarFallback className="text-xs font-semibold bg-muted text-foreground">
-              {data.userInitials}
-            </AvatarFallback>
-          </Avatar>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64 p-1.5" sideOffset={8}>
-          <NavUserMenuItems
-            displayName={data.displayName}
-            avatarUri={data.avatarUri}
-            userInitials={data.userInitials}
-            formattedAddress={data.formattedAddress}
-            copied={data.copied}
-            handleCopy={data.handleCopy}
-            logout={data.logout}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <SettingsDrawer open={settingsOpen} onOpenChange={setSettingsOpen} />
+      </>
     )
   }
 
@@ -275,7 +285,9 @@ export function PublicNavMobileUser() {
 
   if (!data.mounted || data.isLoading) {
     return (
-      <div className="size-8 shrink-0 animate-pulse rounded-full bg-muted/60" aria-hidden />
+      <Avatar className="size-8 shrink-0 rounded-full border border-border/60 animate-pulse">
+        <AvatarFallback className="bg-muted text-muted-foreground" />
+      </Avatar>
     )
   }
 

@@ -83,7 +83,7 @@ export function loadAllCronDocMeta(): CronDocMeta[] {
     const filePath = resolveFilePath(slugParts)
     if (!filePath) continue
     try {
-      const raw = fs.readFileSync(filePath, "utf-8")
+      const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf-8")
       const { data } = matter(raw)
       const frontmatter = parseFrontmatter(data)
       results.push({
@@ -104,7 +104,7 @@ export async function loadCronDoc(slugParts: string[]): Promise<LoadedCronDoc | 
   if (!filePath) return null
 
   try {
-    const raw = fs.readFileSync(filePath, "utf-8")
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ filePath, "utf-8")
     const { data, content: body } = matter(raw)
     const frontmatter = parseFrontmatter(data)
     const headings = extractHeadings(body)

@@ -32,13 +32,15 @@ const LandingCta = dynamic(() =>
 export const metadata: Metadata = {
   title: "ICPay — Send ICP by Username",
   description:
-    "ICPay is an ICP wallet that lets you send and receive Internet Computer tokens using a username. Sign in with Internet Identity, explore channels, and build with ICBucket and ICFalcon.",
+    "Send and receive ICP tokens by username with Internet Identity—no seed phrase required. Explore channels, on-chain storage, and developer tools.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "ICPay — Send ICP by Username",
     description:
       "Internet Computer wallet, channels, on-chain storage, and developer tooling in one ecosystem.",
     type: "website",
+    url: "/",
+    siteName: "ICPay",
     images: [
       {
         url: LANDING_MEDIA.ogImage,

@@ -246,7 +246,7 @@
     pointer-events: none;
   }
 
-  .dark .liquid-glass-strong::before {
+    .dark .liquid-glass-strong::before {
     background: linear-gradient(
       180deg,
       rgba(255, 255, 255, 0.22) 0%,
@@ -256,5 +256,75 @@
       rgba(255, 255, 255, 0.08) 80%,
       rgba(255, 255, 255, 0.22) 100%
     );
+  }
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 18px), 102vh, 0);
+    opacity: 0;
+  }
+}
+
+.snow-fall {
+  animation: snow-fall var(--snow-duration, 14s) linear var(--snow-delay, 0s) infinite;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  will-change: transform, opacity;
+}
+
+@keyframes ice-freeze {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  40%,
+  60% {
+    opacity: 0.82;
+  }
+}
+
+.snow-frost {
+  animation: ice-freeze 16s ease-in-out infinite;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045 0.09' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85 0 0 0 0 0.95 0 0 0 0 1 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(360px 210px at 0% 100%, rgba(186, 230, 253, 0.32), transparent 72%),
+    radial-gradient(360px 210px at 100% 100%, rgba(186, 230, 253, 0.32), transparent 72%),
+    repeating-linear-gradient(
+      128deg,
+      rgba(240, 249, 255, 0.14) 0px,
+      rgba(240, 249, 255, 0.14) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      52deg,
+      rgba(186, 230, 253, 0.1) 0px,
+      rgba(186, 230, 253, 0.1) 1px,
+      transparent 1px,
+      transparent 11px
+    );
+  -webkit-mask-image:
+    radial-gradient(380px 230px at 0% 100%, #000 8%, transparent 72%),
+    radial-gradient(380px 230px at 100% 100%, #000 8%, transparent 72%);
+  mask-image:
+    radial-gradient(380px 230px at 0% 100%, #000 8%, transparent 72%),
+    radial-gradient(380px 230px at 100% 100%, #000 8%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-fall,
+  .snow-frost {
+    animation: none;
+    display: none;
   }
 }

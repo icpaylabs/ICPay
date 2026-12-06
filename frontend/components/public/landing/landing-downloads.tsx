@@ -64,7 +64,7 @@ export function LandingDownloads() {
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5">
                       <Image
                         src={meta.icon}
-                        alt=""
+                        alt={t(`platforms.${id}.title`)}
                         width={20}
                         height={20}
                         className={cn("size-5 object-contain", meta.iconClassName)}
@@ -106,7 +106,7 @@ export function LandingDownloads() {
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5">
                   <Image
                     src={PAGE_IMAGES.downloads.linux}
-                    alt=""
+                    alt={t("debTitle")}
                     width={20}
                     height={20}
                     className="size-5 object-contain"

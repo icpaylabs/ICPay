@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { PublicFooterGate } from "@/components/public/footer-gate"
 import { PublicNav } from "@/components/public/nav"
+import { WinterSnow } from "@/components/public/winter-snow"
 import { cn } from "@/lib/ui/utils"
 
 export type PublicLayoutVariant = "content" | "wide"
@@ -20,6 +21,7 @@ export function PublicLayout({
 }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
+      <WinterSnow />
       <Suspense fallback={<PublicNavFallback />}>
         <PublicNav />
       </Suspense>

@@ -86,7 +86,7 @@ export function HeaderUserMenu() {
             <Icon icon={BookOpenGlassIcon} className="size-4" strokeWidth={1.75} />
             {t("items.blog")}
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/settings" />}>
+          <DropdownMenuItem render={<Link href="/menu" />}>
             <Icon icon={SettingsGlassIcon} className="size-4" strokeWidth={1.75} />
             {t("items.settings")}
           </DropdownMenuItem>

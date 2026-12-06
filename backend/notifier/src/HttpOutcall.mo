@@ -67,6 +67,7 @@ module {
         case (null) null;
         case (?cb) ?{ function = cb; context = "" };
       };
+      is_replicated = ?false;
     };
 
     try {

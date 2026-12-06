@@ -166,9 +166,15 @@ export function SettingsMenuView() {
           keywords: "blog articles guides packages sdk",
         },
         {
+          href: "/profile",
+          key: "profile",
+          icon: "username",
+          keywords: "profile account handle username",
+        },
+        {
           key: "settings",
           icon: "settings",
-          keywords: "preferences language legal about",
+          keywords: "preferences language theme sound notifications",
           onOpen: () => setDrawerOpen(true),
         },
       ],
@@ -206,11 +212,11 @@ export function SettingsMenuView() {
       </div>
 
       {visible.map((section) => (
-        <div key={section.key} className="space-y-3">
-          <h2 className="text-sm font-semibold">
+        <section key={section.key} className="space-y-3">
+          <h2 className="text-sm font-semibold text-foreground">
             {t(`sections.${section.key}`)}
           </h2>
-          <div className="grid grid-cols-3 gap-y-6">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {section.items.map((item) => (
               <ServiceTile
                 key={`${section.key}-${item.key}`}
@@ -229,7 +235,7 @@ export function SettingsMenuView() {
               />
             ))}
           </div>
-        </div>
+        </section>
       ))}
 
       {visible.length === 0 && (
