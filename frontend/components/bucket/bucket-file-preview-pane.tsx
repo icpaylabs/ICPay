@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/drawer"
 import { BucketFileDeleteDialog } from "@/components/bucket/bucket-file-delete-dialog"
 import { BucketFilePreviewImage } from "@/components/bucket/bucket-file-thumb"
+import { BucketImageTransformPopover } from "@/components/bucket/bucket-image-transform-popover"
 import { formatFileSize } from "@/components/bucket/bucket-card"
 import {
   bucketCdnFileUrl,
@@ -268,7 +269,9 @@ export function BucketFilePreviewPane({
           </ButtonGroup>
 
           <ButtonGroup className="w-full flex">
-            {isPublic && (cdnUrl || rawUrl) ? (
+            {isPublic && cdnUrl && file.contentType.startsWith("image/") ? (
+              <BucketImageTransformPopover cdnUrl={cdnUrl} fileName={fileName} />
+            ) : isPublic && (cdnUrl || rawUrl) ? (
               <Button
                 type="button"
                 variant="outline"

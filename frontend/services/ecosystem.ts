@@ -172,6 +172,7 @@ export function useEcosystemIndex() {
     refresh: () => {
       if (typeof window !== "undefined") {
         window.localStorage.removeItem(CACHE_PREFIX + key)
+        window.localStorage.removeItem(CACHE_PREFIX + "search-index")
       }
       return mutate()
     },
@@ -209,7 +210,7 @@ export function useEcosystemCategory(category: string, enabled: boolean) {
 export function useEcosystemSearchIndex(enabled: boolean) {
   const hydrated = useHydrated()
   const key = "search-index"
-  return useSWR<EcosystemProjectSummary[]>(
+  const swr = useSWR<EcosystemProjectSummary[]>(
     enabled ? `${ECOSYSTEM_RAW_BASE}/dist/search-index.json` : null,
     (url: string) => fetchJsonWithTtl<EcosystemProjectSummary[]>(key, url),
     {
@@ -218,6 +219,16 @@ export function useEcosystemSearchIndex(enabled: boolean) {
       dedupingInterval: CACHE_TTL_MS,
     }
   )
+
+  return {
+    ...swr,
+    refresh: () => {
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem(CACHE_PREFIX + key)
+      }
+      return swr.mutate()
+    },
+  }
 }
 
 export function useEcosystemProject(id: string | null) {
