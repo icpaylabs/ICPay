@@ -21,7 +21,11 @@ export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://icpay.app}"
 # canister ids are hardcoded in services/icp.ts -- and an edge here only meant
 # every frontend deploy also attempted a backend upgrade, which fails the
 # stable-compatibility check and blocked the release.
-dfx deploy --network ic icp_wallet_frontend
+if [[ "${1:-}" == "--reinstall" ]]; then
+  icp deploy -e ic -m reinstall icp_wallet_frontend
+else
+  icp deploy -e ic icp_wallet_frontend
+fi
 
 echo
 echo "Deployed. Verifying the canister actually serves the new build:"

@@ -8,10 +8,19 @@
 // the one that silently repoints every user's principal.
 import { BACKEND, FRONTEND, confirm, run, step } from "../lib.ts"
 
+const reinstall = process.argv.includes("--reinstall") || process.argv.includes("reinstall")
+
 step("TYPECHECK")
 run("npm", ["run", "typecheck"], FRONTEND)
 
-confirm("deploy the frontend to the mainnet asset canister")
-
-step("DEPLOY")
-run("bash", ["scripts/deploy-frontend.sh"], BACKEND)
+if (reinstall) {
+  confirm("REINSTALL the stateless frontend asset canister (wipes stale assets and uploads a clean build)")
+  step("BUILD")
+  run("bash", ["scripts/build-frontend.sh"], BACKEND)
+  step("REINSTALL DEPLOY")
+  run("bash", ["scripts/deploy-frontend.sh", "--reinstall"], BACKEND)
+} else {
+  confirm("deploy the frontend to the mainnet asset canister")
+  step("DEPLOY")
+  run("bash", ["scripts/deploy-frontend.sh"], BACKEND)
+}

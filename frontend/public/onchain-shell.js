@@ -4,8 +4,8 @@
 (function () {
   var host = location.hostname
   if (
-    host.indexOf(".icp0.io") === -1 &&
-    host.indexOf(".ic0.app") === -1 &&
+    !/\.icp0\.io$/.test(host) &&
+    !/\.ic0\.app$/.test(host) &&
     host !== "icpay.cloud" &&
     host !== "www.icpay.cloud"
   ) return

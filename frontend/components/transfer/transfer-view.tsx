@@ -13,32 +13,32 @@ import { transfer, type TransferMode } from "@/services/transfer/transfer"
 import { ICP_LEDGER_ID, type TokenHolding } from "@/services/tokens"
 import { ICP_FEE } from "@/lib/wallet/utils"
 
-const SEND_TOKEN_STORAGE_KEY = "icpay:send-token"
-const SEND_TOKEN_EVENT = "icpay:send-token-change"
+const SEND_ASSET_STORAGE_KEY = "icpay:send-asset"
+const SEND_ASSET_EVENT = "icpay:send-asset-change"
 
-function getStoredSendToken(): string {
+function getStoredSendAsset(): string {
   if (typeof window === "undefined") return ICP_LEDGER_ID
   try {
-    return window.sessionStorage.getItem(SEND_TOKEN_STORAGE_KEY) || ICP_LEDGER_ID
+    return window.sessionStorage.getItem(SEND_ASSET_STORAGE_KEY) || ICP_LEDGER_ID
   } catch {
     return ICP_LEDGER_ID
   }
 }
 
-function setStoredSendToken(ledgerId: string) {
+function setStoredSendAsset(canisterId: string) {
   if (typeof window === "undefined") return
   try {
-    window.sessionStorage.setItem(SEND_TOKEN_STORAGE_KEY, ledgerId)
-    window.dispatchEvent(new Event(SEND_TOKEN_EVENT))
+    window.sessionStorage.setItem(SEND_ASSET_STORAGE_KEY, canisterId)
+    window.dispatchEvent(new Event(SEND_ASSET_EVENT))
   } catch {
     // Ignore storage errors
   }
 }
 
-function subscribeSendToken(callback: () => void): () => void {
+function subscribeSendAsset(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {}
-  window.addEventListener(SEND_TOKEN_EVENT, callback)
-  return () => window.removeEventListener(SEND_TOKEN_EVENT, callback)
+  window.addEventListener(SEND_ASSET_EVENT, callback)
+  return () => window.removeEventListener(SEND_ASSET_EVENT, callback)
 }
 
 type Sent = {
@@ -63,8 +63,8 @@ function TransferPageContent() {
   const refreshWallet = useRefreshWallet()
   const liveBalance = useLiveBalance()
   const storedLedgerId = useSyncExternalStore(
-    subscribeSendToken,
-    getStoredSendToken,
+    subscribeSendAsset,
+    getStoredSendAsset,
     () => ICP_LEDGER_ID
   )
   const selectedLedgerId = initialToken || storedLedgerId
@@ -72,7 +72,7 @@ function TransferPageContent() {
 
   useEffect(() => {
     if (initialToken) {
-      setStoredSendToken(initialToken)
+      setStoredSendAsset(initialToken)
     }
   }, [initialToken])
 
@@ -155,7 +155,7 @@ function TransferPageContent() {
             tokens={tokens}
             selectedToken={selectedToken}
             onSelectToken={(token) => {
-              setStoredSendToken(token.ledgerId)
+              setStoredSendAsset(token.ledgerId)
               if (initialToken) {
                 router.replace("/transfer", { scroll: false })
               }
