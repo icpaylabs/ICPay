@@ -73,6 +73,8 @@ function ChartContainer({
         <ChartStyle id={chartId} config={config} />
         <RechartsPrimitive.ResponsiveContainer
           initialDimension={initialDimension}
+          minWidth={1}
+          minHeight={1}
           width="100%"
           height="100%"
         >

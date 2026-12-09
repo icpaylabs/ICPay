@@ -1,0 +1,120 @@
+Yes. If your main project is:
+
+`https://icpay.app`
+
+and you create another Vercel project for:
+
+`https://cloud.icpay.app`
+
+that **does not automatically cause hosting problems for `icpay.app`**.
+
+They can be completely separate Vercel projects.
+
+```text
+Vercel
+│
+├── ICPay Web Project
+│   └── icpay.app
+│
+└── ICPay Cloud/CDN Project
+    └── cloud.icpay.app
+```
+
+The important part is DNS. Each hostname can point to a different Vercel project.
+
+For example:
+
+```text
+icpay.app
+   ↓
+Vercel Project A
+   ↓
+Next.js application
+
+cloud.icpay.app
+   ↓
+Vercel Project B
+   ↓
+static/cloud assets
+```
+
+### But there is one thing to be careful about
+
+If you mean:
+
+> "I want `cloud.icpay.app` to host files/assets for the main `icpay.app` project."
+
+That is perfectly fine.
+
+Your Next.js application can reference:
+
+```text
+https://cloud.icpay.app/images/logo.webp
+https://cloud.icpay.app/products/123.webp
+https://cloud.icpay.app/fonts/inter.woff2
+```
+
+while the actual website remains:
+
+```text
+https://icpay.app
+```
+
+The browser treats them as different origins, but `cloud.icpay.app` is still a subdomain of `icpay.app`.
+
+### Recommended for your ICPay architecture
+
+I would actually separate the responsibilities:
+
+```text
+icpay.app
+    ↓
+Main Next.js frontend
+
+api.icpay.app
+    ↓
+Go backend API
+
+cloud.icpay.app
+    ↓
+Public assets / CDN / cloud storage layer
+```
+
+Then:
+
+```text
+User
+ │
+ ├── icpay.app
+ │       └── Next.js
+ │
+ ├── api.icpay.app
+ │       └── Go API
+ │
+ └── cloud.icpay.app
+         └── images/assets/files
+```
+
+This is cleaner than putting everything into the main Next.js deployment.
+
+**However:** if `cloud.icpay.app` is intended to be a real **file-storage/upload system**, I would not use a second Vercel project as the actual storage backend. Vercel is excellent for serving/deploying web assets, but object storage is better for potentially large or user-generated ecommerce files.
+
+### Real-World Scenario
+
+A customer opens:
+
+```text
+https://icpay.app/products/collagen
+```
+
+The page comes from your main Vercel project.
+
+The page loads:
+
+```text
+https://cloud.icpay.app/products/collagen/main.webp
+```
+
+The image is served independently from the cloud/CDN layer.
+
+So if `cloud.icpay.app` has a deployment problem, **the main `icpay.app` deployment itself is not replaced or broken**; only resources depending on `cloud.icpay.app` would be affected.

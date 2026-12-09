@@ -216,7 +216,7 @@ export function SettingsMenuView() {
           <h2 className="text-sm font-semibold text-foreground">
             {t(`sections.${section.key}`)}
           </h2>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-3 gap-y-6">
             {section.items.map((item) => (
               <ServiceTile
                 key={`${section.key}-${item.key}`}

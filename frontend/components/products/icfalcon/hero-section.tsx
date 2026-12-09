@@ -13,7 +13,7 @@ import { Particles } from "@/components/ui/particles"
 import { ShineBorder } from "@/components/ui/shine-border"
 
 import { cn } from "@/lib/ui/utils"
-import { Gitlab, NextjsIcon, NpmIcon } from "@dev.icons/react"
+import { GithubIcon, NextjsIcon, NpmIcon } from "@dev.icons/react"
 
 export function HeroSection() {
   const t = useTranslations("publicSite.icfalcon.hero")
@@ -165,24 +165,22 @@ export function HeroSection() {
             nativeButton={false}
             render={
               <Link
-                href="https://gitlab.com/prasangapokharel/icfalcon"
+                href="https://github.com/icpaylabs/icfalcon"
                 target="_blank"
                 rel="noopener noreferrer"
-              />
+              >
+                <GithubIcon size={16} className="dark:invert" />
+                <span>GitHub</span>
+              </Link>
             }
-          >
-            <Gitlab size={16} />
-            <span>GitLab</span>
-          </Button>
+          />
           <Button
             variant="outline"
             size="lg"
             className="rounded-full px-5"
             nativeButton={false}
-            render={<Link href="/products/icFalcon/packages" />}
-          >
-            {t("packages")}
-          </Button>
+            render={<Link href="/products/icFalcon/packages">{t("packages")}</Link>}
+          />
         </div>
 
         <div className="mt-14 w-full border-t border-border/40 pt-10 sm:mt-16 sm:pt-12">

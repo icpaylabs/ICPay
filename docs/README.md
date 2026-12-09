@@ -8,14 +8,16 @@ Comprehensive architecture, canister mechanics, frontend standards, operational 
 
 | Domain | Key Documentation | Description |
 |---|---|---|
-| **Architecture** | [`docs/architecture/`](architecture/) | System overview, data models, canister state flows, and Mermaid diagrams |
+| **Architecture** | [`docs/architecture/`](architecture/) | System diagrams, memory, migrations, audit, and Phase 7 SNS DAO (`snsfulldao/here.md`) |
 | **Operations** | [`docs/command/README.md`](command/README.md) | Authoritative reference for every `npm run ci` CLI command |
-| **Git & Releases** | [`docs/workflow.md`](workflow.md) | Branching strategy (`dev` $\rightarrow$ `main`), release cutover, and tagging |
-| **Roadmap** | [`docs/roadmap/roadmap.md`](roadmap/roadmap.md) | What shipped, current phase, and explicitly refused features |
+| **Git & Releases** | [`docs/workflow.md`](workflow.md) | Branching strategy (`dev` -> `main`), release cutover, and tagging |
+| **Roadmap** | [`docs/roadmap/roadmap.md`](roadmap/roadmap.md) | Shipped phases, Phase 7–9 queue, `phase/`, `plan/`, and `future/` |
 | **Cycle Economics** | [`docs/costing/here.md`](costing/here.md) | Canister burn rate, 30-day runway reserves, and memory high-water mark |
 | **Agent Protocols** | [`docs/agents/`](agents/) | Issue triage labels, domain glossaries, and autonomous agent coordination |
-| **Mobile API Map** | [`docs/app/react-native/`](app/react-native/appallapi.json) | Canister method mappings for React Native mobile client |
-| **Hyper-Scale Blueprint** | [`docs/future/scalabity/1.md`](future/scalabity/1.md) | 20 Million user sharding roadmap, multi-subnet throughput, and memory ceilings |
+| **Products** | [`docs/products/`](products/) | Product docs (`icpay/`, `icbucket/`, `iccron/`, `icfalcon/`, `channels/`, `live/`, `sdk/`, `app/`, `desktop/`) |
+| **Engineering** | [`docs/engineering/`](engineering/) | Security, compliance, SEO, reports, frontend, and marketing docs |
+| **Mobile API Map** | [`docs/products/app/react-native/`](products/app/react-native/appallapi.json) | Canister method mappings for React Native mobile client |
+| **Hyper-Scale Blueprint** | [`docs/roadmap/future/scalabity/1.md`](roadmap/future/scalabity/1.md) | 20 Million user sharding roadmap, multi-subnet throughput, and memory ceilings |
 
 ---
 
@@ -48,11 +50,11 @@ icp_wallet_backend (Motoko Canister: 6vbhm-nqaaa-aaaan-q6muq-cai)
 
 ## 3. Product Ecosystem
 
-* **[ICPay Wallet (`docs/icpay/`)](icpay/)**: Custodial instant transfer wallet with human-readable username handles (`@username`) and payment links.
-* **[icBucket Decentralized Storage (`docs/bucket/`)](bucket/)**: S3-compatible decentralized cloud storage with zero egress fees and multi-canister chunking.
-* **[icCron Decentralized Scheduler (`docs/iccron/`)](iccron/)**: Autonomous on-chain cron engine triggering precision webhooks and canister executions.
-* **[icFalcon Autonomous Framework (`docs/icfalcon/`)](icfalcon/)**: Decentralized AI agent compute framework.
-* **[icAcademy Web3 Learning (`docs/icacademy/`)](icacademy/)**: Interactive decentralized developer curriculum and soulbound certificates.
+* **[ICPay Wallet (`docs/products/icpay/`)](products/icpay/)**: Custodial instant transfer wallet with human-readable username handles (`@username`) and payment links.
+* **[icBucket Decentralized Storage (`docs/products/icbucket/`)](products/icbucket/)**: S3-compatible decentralized cloud storage with zero egress fees and multi-canister chunking.
+* **[icCron Decentralized Scheduler (`docs/products/iccron/`)](products/iccron/)**: Autonomous on-chain cron engine triggering precision webhooks and canister executions.
+* **[icFalcon Autonomous Framework (`docs/products/icfalcon/`)](products/icfalcon/)**: Decentralized AI agent compute framework.
+* **[icAcademy Web3 Learning (`docs/products/icacademy/`)](products/icacademy/)**: Interactive decentralized developer curriculum and soulbound certificates.
 
 ---
 
@@ -64,7 +66,7 @@ icp_wallet_backend (Motoko Canister: 6vbhm-nqaaa-aaaan-q6muq-cai)
   * Use existing shadcn components in `@/components/ui/*`.
   * Use semantic tokens from `frontend/app/globals.css` (e.g., `bg-background`, `text-primary`, `border-border`).
   * Never use hardcoded `#hex` or literal palette classes (`bg-white`, `text-gray-900`).
-  * Use Hugeicons exclusively (`@hugeicons/react`).
+  * Use `@thesvg/ui-react` exclusively via `@/components/ui/icon`.
   * Zero comments in UI React code.
 * **Localization**: 10 locales (`en hi zh ja ko es fr de pt ru`). Follow [`docs/language/add/readme.md`](language/add/readme.md) when updating translation keys.
 

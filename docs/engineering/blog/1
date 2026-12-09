@@ -1,0 +1,38 @@
+Truth: onchain storage has no reach
+- onchain storage = 10/mo, competition unspecified, intent informational
+- decentralized storage / blockchain storage / web3 storage = all 10/mo
+- s3 compatible storage = 20/mo, high competition
+- Global Overview = 0 for all these = too niche, no Questions data
+You cannot grow on that alone. You need high-reach + future-rise stack.
+High-reach winner I found for you
+From aws s3 pricing seed — 464 keywords:
+keyword to target	vol/mo US	competition	intent	gap
+s3 pricing / s3 cost — BEST REACH NOW	260	medium idx 34	informational	0.60
+aws s3 pricing / aws s3 cost / aws s3 storage cost / aws s3 storage pricing	210	low idx 31	informational	0.55-0.58
+amazon s3 pricing / cost	110	low idx 17	navigational	0.56-0.58
+s3 storage pricing / costs	90	medium idx 48	informational	0.56
+cheapest s3 compatible storage	10	medium idx 62	informational	0.537
+best s3 compatible storage	10	high idx 86	commercial	0.53
+s3 compatible cloud storage / api	10	low idx 0	informational	0.54-0.56
+decentralized storage crypto / best decentralized storage crypto	10	unspecified	informational / commercial	0.52-0.55
+26x more reach than onchain storage.
+My pick for ICBucket — use 3 layers
+1. Money keyword for reach NOW (use in H1/title):
+aws s3 pricing alternative + s3 compatible storage
+Example title for /icbucket:
+ICBucket - S3 Compatible Storage & AWS S3 Pricing Alternative on Internet Computer
+Why: 210-260/mo, low competition (idx 31). People comparing S3 costs are ready to switch — exactly your "30-day ICP plans, no AWS bills" pitch.
+2. Future-rise keywords (use in H2/FAQ/Blog — DePIN + ICP narrative will rise):
+- decentralized storage crypto
+- decentralized cloud storage
+- internet computer storage / icp storage
+- s3 compatible object storage
+- nft metadata storage — you already have this FAQ, keep it
+All 10/mo now + low competition = rank in 2-4 weeks, traffic grows as DePIN rises. Zero big sites own them.
+3. Keep onchain storage / on-chain cloud storage as brand:
+Keep it in logo, URL, first paragraph. Don't delete. But don't depend on it for Google.
+What to do now on icpay.app/icbucket
+1. H1: change On-chain cloud storage → On-Chain S3 Compatible Storage — AWS S3 Pricing Alternative
+2. Add comparison table section targeting aws s3 pricing vs icbucket — you already have AWS S3 vs ICBucket table, just add the words "pricing, cost" near it.
+3. Add 1 blog: Best S3 Compatible Storage 2026: ICBucket vs AWS vs IPFS → targets best s3 compatible storage (commercial) + ipfs alternative
+4. Add 1 blog: Best Decentralized Storage Crypto on ICP → future coin-intent traffic

@@ -11,10 +11,10 @@ export const ICPAY_CANISTERS = {
 } as const
 
 export const ICPAY_SOCIAL_LINKS = {
-  gitlab: "https://gitlab.com/prasangapokharel/icpay",
-  icbucket: "https://gitlab.com/prasangapokharel/icbucket",
-  icfalcon: "https://gitlab.com/prasangapokharel/icfalcon",
-  github: "https://gitlab.com/prasangapokharel/icpay",
+  gitlab: "https://github.com/icpaylabs/ICPay",
+  icbucket: "https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket",
+  icfalcon: "https://github.com/icpaylabs/icfalcon",
+  github: "https://github.com/icpaylabs/ICPay",
   x: "https://x.com/IcpayOfficial",
   linkedin: "https://www.linkedin.com/company/icpayofficial",
   discord: "https://discord.gg/icpay",

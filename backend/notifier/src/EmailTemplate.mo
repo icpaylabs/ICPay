@@ -90,7 +90,7 @@ module {
     "</tr></table>" #
     "<p style=\"margin:0 0 10px 0;font-size:12px;line-height:18px;color:#64748b;\">" #
     "<a href=\"https://icpay.app/bucket/docs\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Documentation</a> &bull; " #
-    "<a href=\"https://gitlab.com/prasangapokharel/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitLab SDK</a> &bull; " #
+    "<a href=\"https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitHub SDK</a> &bull; " #
     "<a href=\"https://icpay.app/transparency\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Transparency</a> &bull; " #
     "<a href=\"mailto:contact@icpay.cloud\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">contact@icpay.cloud</a>" #
     "</p>" #
@@ -185,7 +185,7 @@ module {
     "</tr></table>" #
     "<p style=\"margin:0 0 10px 0;font-size:12px;line-height:18px;color:#64748b;\">" #
     "<a href=\"https://icpay.app/bucket/docs\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Documentation</a> &bull; " #
-    "<a href=\"https://gitlab.com/prasangapokharel/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitLab SDK</a> &bull; " #
+    "<a href=\"https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitHub SDK</a> &bull; " #
     "<a href=\"https://icpay.app/transparency\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Transparency</a> &bull; " #
     "<a href=\"mailto:contact@icpay.cloud\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">contact@icpay.cloud</a>" #
     "</p>" #
@@ -279,7 +279,7 @@ module {
     "</tr></table>" #
     "<p style=\"margin:0 0 10px 0;font-size:12px;line-height:18px;color:#64748b;\">" #
     "<a href=\"https://icpay.app/bucket/docs\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Documentation</a> &bull; " #
-    "<a href=\"https://gitlab.com/prasangapokharel/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitLab SDK</a> &bull; " #
+    "<a href=\"https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">GitHub SDK</a> &bull; " #
     "<a href=\"https://icpay.app/transparency\" target=\"_blank\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">Transparency</a> &bull; " #
     "<a href=\"mailto:contact@icpay.cloud\" style=\"color:#64748b;text-decoration:none;margin:0 6px;\">contact@icpay.cloud</a>" #
     "</p>" #

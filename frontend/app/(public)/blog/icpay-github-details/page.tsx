@@ -81,7 +81,7 @@ const faqJsonLd = {
       name: "Where is the official ICPay repository hosted?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The primary active Git repository is hosted on GitHub at github.com/prasangaramanpokharel/ICPay, mirrored continuously to GitLab at gitlab.com/prasangapokharel/icpay.",
+        text: "The primary active Git repository is hosted on GitHub at github.com/icpaylabs/ICPay, mirrored continuously to GitLab at github.com/icpaylabs/ICPay.",
       },
     },
     {
@@ -172,7 +172,7 @@ export default function IcpayGithubDetailsPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
         <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-4">
           <Badge variant="secondary" className="bg-background/80 backdrop-blur-md font-mono text-xs text-primary font-bold">
-            github.com/prasangaramanpokharel/ICPay
+            github.com/icpaylabs/ICPay
           </Badge>
           <span className="text-xs text-muted-foreground font-semibold">
             641 Commits · 311K+ Lines
@@ -330,7 +330,7 @@ export default function IcpayGithubDetailsPage() {
             nativeButton={false}
             render={
               <Link
-                href="https://github.com/prasangaramanpokharel/ICPay"
+                href="https://github.com/icpaylabs/ICPay"
                 target="_blank"
                 rel="noopener noreferrer"
               />
@@ -346,7 +346,7 @@ export default function IcpayGithubDetailsPage() {
             nativeButton={false}
             render={
               <Link
-                href="https://gitlab.com/prasangapokharel/icpay"
+                href="https://github.com/icpaylabs/ICPay"
                 target="_blank"
                 rel="noopener noreferrer"
               />

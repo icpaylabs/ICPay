@@ -1,0 +1,519 @@
+Yes. Now the error is very specific:
+
+```text
+404 DEPLOYMENT_NOT_FOUND
+bom1::...
+```
+
+I also checked `https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp`, and it currently returns 404. ([Vercel][1])
+
+This means **your DNS/domain is reaching Vercel, but Vercel is not finding a valid deployment for `cloud.icpay.app`**. It is not yet an ICP file-path problem. Vercel documents `DEPLOYMENT_NOT_FOUND` as meaning the requested deployment does not exist or the deployment/domain association is incorrect. ([Vercel][1])
+
+### Do this exactly
+
+Your Vercel setup should be:
+
+```text
+ic-pay project
+└── icpay.app
+
+icpay-cdn project
+└── cloud.icpay.app
+```
+
+### Step 1 — Make sure `cloud.icpay.app` is attached to the CDN project
+
+Go to your **new CDN project**:
+
+```text
+Vercel
+→ icpay-cdn
+→ Settings
+→ Domains
+```
+
+It must show:
+
+```text
+cloud.icpay.app
+✓ Valid Configuration
+Production
+```
+
+If `cloud.icpay.app` is still attached to the old `ic-pay` project, remove it there first.
+
+### Step 2 — The CDN project MUST have a production deployment
+
+This is the part you're currently missing.
+
+Creating the project/domain is **not enough**. You need at least one successful production deployment associated with that project. Vercel's own documentation notes that production deployments are what provide the project's production domain. ([Vercel][2])
+
+For your CDN project, create:
+
+```text
+icpay-cdn/
+└── vercel.json
+```
+
+with:
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/cloud/:path*",
+      "destination": "https://6vbhm-nqaaa-aaaan-q6muq-cai.raw.icp0.io/cloud/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/cloud/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Then deploy it to **Production**.
+
+### Step 3 — Test the Vercel deployment URL first
+
+After deployment, Vercel gives your CDN project a URL similar to:
+
+```text
+https://icpay-cdn-xxxxx.vercel.app
+```
+
+Test:
+
+```text
+https://icpay-cdn-xxxxx.vercel.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+If that works, then test:
+
+```text
+https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+Do **not** troubleshoot the custom domain first. Test the deployment URL first.
+
+### Step 4 — Important: use a real Vercel deployment
+
+Your CDN project can be extremely small. You don't need Next.js.
+
+For example:
+
+```text
+icpay-cdn/
+└── vercel.json
+```
+
+Vercel can deploy static/config-only projects; the important thing is that the project has a valid production deployment. ([Vercel Community][3])
+
+Your architecture then becomes:
+
+```text
+                         Vercel
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+         ic-pay project            icpay-cdn project
+              │                         │
+        icpay.app                 cloud.icpay.app
+              │                         │
+        Next.js app                    │
+                                        │
+                                  Vercel Rewrite
+                                        │
+                                        ▼
+                    6vbhm-nqaaa-aaaan-q6muq-cai.raw.icp0.io
+                                        │
+                                        ▼
+                                ICP asset
+```
+
+The rewrite is a **proxy**, so the browser keeps seeing `cloud.icpay.app`; Vercel forwards the request to the destination. ([Vercel][4])
+
+### Most likely cause in your current situation
+
+Based on the screenshot you sent before and this new error, I suspect you have done:
+
+```text
+✓ created cloud.icpay.app
+✓ DNS is valid
+✓ domain is connected
+✗ CDN project has no valid production deployment
+```
+
+That's why you're getting:
+
+```text
+DEPLOYMENT_NOT_FOUND
+```
+
+rather than:
+
+```text
+404 file not found
+```
+
+**Do not change the ICP URL yet.** First get the CDN project's own Vercel deployment working.
+
+### Real-World Scenario
+
+You should eventually be able to do this:
+
+```bash
+curl -I https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+and receive something like:
+
+```text
+HTTP/2 200
+content-type: image/webp
+cache-control: public, max-age=31536000, immutable
+```
+
+while:
+
+```text
+https://icpay.app
+```
+
+continues to serve your normal ICPay website from the separate main project.
+
+If you show me the **Deployments page of your `icpay-cdn` Vercel project**, I can tell you exactly what is missing.
+
+[1]: https://vercel.com/docs/errors/deployment_not_found?utm_source=chatgpt.com "DEPLOYMENT_NOT_FOUND"
+[2]: https://vercel.com/blog/default-production-domain?utm_source=chatgpt.com "Default Production Domain - Vercel"
+[3]: https://community.vercel.com/t/project-deployment-created-a-long-time-ago-doesnt-have-projectsettings/910/3?utm_source=chatgpt.com "Project Deployment created a long time ago doesn't have `projectSettings` - Help - Vercel Community"
+[4]: https://vercel.com/academy/nextjs-foundations/multi-app-routing?utm_source=chatgpt.com "Connecting Apps with Rewrites | Vercel Academy"
+
+
+Yes. Your current `vercel.json` explains the situation.
+
+### What your current configuration is doing
+
+This rule is specifically handling `cloud.icpay.app`:
+
+```json
+{
+  "source": "/cloud/:bucket/:path*",
+  "has": [
+    {
+      "type": "host",
+      "value": "cloud.icpay.app"
+    }
+  ],
+  "destination": "/api/cloud/:bucket/:path*"
+}
+```
+
+So currently the request:
+
+```text
+https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+becomes internally:
+
+```text
+/api/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+inside the **same ICPay application**.
+
+That means this is **not currently a separate CDN**. It is an application route/proxy handled by your main project.
+
+Vercel does support host-based routing and external rewrites, so you can turn this into a proper CDN/proxy architecture. ([Vercel][1])
+
+## What I recommend for ICPay
+
+Since you want:
+
+```text
+icpay.app
+    → Main ICPay website
+
+cloud.icpay.app
+    → ONLY CDN
+    → ICP assets
+```
+
+make `cloud.icpay.app` a **separate Vercel project**.
+
+Vercel explicitly supports separate projects with independent domains. ([Vercel][2])
+
+---
+
+# 1. Keep your current `vercel.json` for `icpay.app`
+
+Do **not** delete the whole file.
+
+Your main project needs all of this:
+
+```text
+redirects
+rewrites
+headers
+ICP_STATIC_EXPORT
+```
+
+But after moving `cloud.icpay.app` to the CDN project, remove this part from the main project:
+
+```json
+{
+  "source": "/cloud/:bucket/:path*",
+  "has": [
+    {
+      "type": "host",
+      "value": "cloud.icpay.app"
+    }
+  ],
+  "destination": "/api/cloud/:bucket/:path*"
+}
+```
+
+The main application should no longer own the cloud hostname.
+
+---
+
+# 2. Create `icpay-cdn`
+
+Make a separate tiny project:
+
+```text
+icpay-cdn/
+└── vercel.json
+```
+
+You don't need your whole ICPay Next.js application there.
+
+Use this:
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/cloud/:bucket/:path*",
+      "destination": "https://6vbhm-nqaaa-aaaan-q6muq-cai.raw.icp0.io/cloud/:bucket/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/cloud/:bucket/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Vercel supports external rewrites, which effectively allow the Vercel CDN to act as a reverse proxy/CDN in front of an external origin. ([Vercel][3])
+
+---
+
+# 3. Then attach the domain
+
+In the **new `icpay-cdn` project**:
+
+```text
+Settings
+→ Domains
+→ Add Existing
+→ cloud.icpay.app
+```
+
+Your projects should finally look like:
+
+```text
+┌─────────────────────────────┐
+│ ic-pay                      │
+│                             │
+│ icpay.app                   │
+│                             │
+│ Main Next.js application    │
+└─────────────────────────────┘
+
+
+┌─────────────────────────────┐
+│ icpay-cdn                   │
+│                             │
+│ cloud.icpay.app             │
+│                             │
+│ ONLY CDN / reverse proxy    │
+└─────────────────────────────┘
+```
+
+---
+
+# 4. Your URL will then work like this
+
+Request:
+
+```text
+https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+Vercel receives:
+
+```text
+/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+matches:
+
+```text
+/cloud/:bucket/:path*
+```
+
+with:
+
+```text
+bucket = icp
+path   = onlylogo-c6wmqbwk.webp
+```
+
+and proxies to:
+
+```text
+https://6vbhm-nqaaa-aaaan-q6muq-cai.raw.icp0.io/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+The browser continues to see:
+
+```text
+cloud.icpay.app
+```
+
+It does **not** redirect to `raw.icp0.io`.
+
+---
+
+## Why you currently get `DEPLOYMENT_NOT_FOUND`
+
+This is the important part.
+
+Your screenshot showed:
+
+```text
+cloud.icpay.app
+Valid Configuration
+Production
+```
+
+but then:
+
+```text
+404 DEPLOYMENT_NOT_FOUND
+```
+
+That indicates the hostname is reaching Vercel, but the hostname/project isn't currently resolving to the deployment you expect.
+
+So don't modify the ICP URL yet.
+
+First establish:
+
+```text
+cloud.icpay.app
+        ↓
+icpay-cdn Vercel project
+        ↓
+successful Production deployment
+```
+
+Then test the rewrite.
+
+Also, Vercel's current CDN supports caching external-origin rewrites; for new projects, Vercel says upstream `Cache-Control` headers are honored by default for external-origin rewrites. ([Vercel][4])
+
+### One important improvement
+
+Because your current ICP storage URL is already structured as:
+
+```text
+/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+I would preserve that exact path structure.
+
+So don't redesign it to:
+
+```text
+/logo.webp
+```
+
+Keep:
+
+```text
+cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp
+```
+
+This gives you room later for:
+
+```text
+cloud.icpay.app/cloud/icp/...
+cloud.icpay.app/cloud/user/...
+cloud.icpay.app/cloud/product/...
+cloud.icpay.app/cloud/nft/...
+```
+
+and the CDN project can proxy all of them.
+
+### Real-World Scenario
+
+Your main ICPay application:
+
+```text
+https://icpay.app
+```
+
+renders:
+
+```tsx
+<img
+  src="https://cloud.icpay.app/cloud/icp/onlylogo-c6wmqbwk.webp"
+  alt="ICPAY"
+/>
+```
+
+The request path becomes:
+
+```text
+Browser
+   ↓
+cloud.icpay.app
+   ↓
+Vercel CDN
+   ↓
+ICP raw storage
+   ↓
+onlylogo-c6wmqbwk.webp
+```
+
+Your main Next.js deployment is completely separate from the CDN.
+
+If you want to proceed, the next two useful steps are:
+
+* **Deepen:** I can give you the exact final `vercel.json` for both your **main ICPay project and the new CDN project**, without breaking your existing routes.
+* **Apply:** I can show the exact **Vercel + DNS steps** to move `cloud.icpay.app` from the current project to `icpay-cdn` and eliminate the `DEPLOYMENT_NOT_FOUND` error.
+
+[1]: https://vercel.com/changelog/routing-based-on-headers-and-query-string-parameters?utm_source=chatgpt.com "Routing based on Headers and Query String Parameters - Vercel"
+[2]: https://vercel.com/kb/projects?utm_source=chatgpt.com "Projects | Vercel Knowledge Base"
+[3]: https://vercel.com/changelog/redirects-and-rewrites-now-available-in-observability?utm_source=chatgpt.com "Redirects and rewrites now available in Observability - Vercel"
+[4]: https://vercel.com/changelog/vercels-cdn-now-respects-cache-control-headers-from-external-origins-by-default?utm_source=chatgpt.com "Vercel CDN now respects Cache-Control headers from external origins by default - Vercel"

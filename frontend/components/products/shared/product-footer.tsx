@@ -27,7 +27,7 @@ type ProductOpenSourceBannerProps = {
 export function ProductOpenSourceBanner({
   packageLinks,
   openSourceDescription = "All ICPay products are open source and available on GitLab",
-  repoUrl = "https://gitlab.com/prasangapokharel/icpay",
+  repoUrl = "https://github.com/icpaylabs/ICPay",
 }: ProductOpenSourceBannerProps) {
   return (
     <section className="border-t bg-muted/30 py-12">

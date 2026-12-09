@@ -121,6 +121,7 @@ export function useTradingBalance(
     () => getTradingBalance(identity, ledgerId!),
     {
       revalidateOnFocus: false,
+      revalidateOnMount: true,
       dedupingInterval: 10_000,
       shouldRetryOnError: false,
     }

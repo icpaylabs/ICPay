@@ -1,0 +1,72 @@
+# 60-Second Video Script: "Imagine Amazon Suspended Your Account"
+## Product: icBucket by ICPay (Decentralized On-Chain Cloud Storage)
+**Target Format:** YouTube Shorts / TikTok / Instagram Reels / X (Twitter) Video (9:16 Vertical, 60s)  
+**Tone:** High-stakes, punchy, authoritative, tech-forward, solution-driven  
+**Pacing:** ~145 words | ~2.4 words/second (natural, urgent rhythm)  
+**Music Track:** Low-frequency dark sub-bass pulsing build $\rightarrow$ sharp tech drop at [00:20] $\rightarrow$ clean, confident synth outro  
+
+> 💡 **Looking for Google Flow 3D Cartoon prompts?** See [Google Flow Animated Script](file:///home/prasanga/Desktop/icppay/docs/bucket/video/google-flow-animated-script.md) with character sheets and scene-by-scene prompts for `flow.google.com`.
+
+---
+
+## Storyboard & Script Breakdown (00:00 – 00:60)
+
+| Timestamp | Visual / B-Roll / Action | On-Screen Caption (Bold Pop) | Voiceover (Spoken Word) | Sound Design (SFX) |
+| :--- | :--- | :--- | :--- | :--- |
+| **00:00 – 00:05** | Extreme close-up of founder’s face illuminated by phone screen in a pitch-black room at 3:00 AM. Red notification alert flashes. | **Imagine Amazon suspended your account.** | *"Imagine waking up tomorrow and Amazon AWS just suspended your account."* | Sudden sharp glitch sound + heavy bass thud |
+| **00:05 – 00:13** | Red 403 Forbidden screen on AWS console. Fast cuts: panic slack messages, card decline notification, $15,000 egress bandwidth bill. | **No warning. No data access. Company dead.** | *"Your customer files, legal contracts, and backups — gone. Your credit card expired, an algorithm flagged your traffic, and you can’t even log in to export your own data."* | Rising tension drone + keyboard typing clicks |
+| **00:13 – 00:20** | Founder staring at an automated robotic support ticket queue with "Est. wait time: 7 days". | **Held hostage by centralized cloud.** | *"Centralized clouds hold your business hostage. And moving away? They charge thousands in predatory egress ransom."* | Distorted robotic dial tone cut off |
+| **00:20 – 00:30** | Beat drops. Screen morphs to sleek dark-mode glassmorphic UI of **icpay.app/icbucket**. Real on-chain bucket upload animation with instant checkmark. | **Meet icBucket.**<br/>*100% On-Chain Cloud Storage* | *"This is icBucket. The world’s first true on-chain cloud storage powered by the Internet Computer."* | Bass drop + clean digital chime |
+| **00:30 – 00:40** | Split screen: Passkey biometric prompt (FaceID/TouchID) $\rightarrow$ Canister multi-sig code $\rightarrow$ Global independent node replication map. | **No Master Key.**<br/>**No Credit Card Lockouts.** | *"No corporate master keys. Zero bank freeze risk. Your bucket is locked to your biometric passkey and sovereign smart contracts."* | Quick biometric confirmation beep |
+| **00:40 – 00:50** | Clear pricing cards pop up with clean graphics: **1 GB = 0.5 ICP/mo**, **5 GB = 2.5 ICP/mo**, **2 Months Free on Annual**. | **0.5 ICP/mo (1 GB)**<br/>**2.5 ICP/mo (5 GB)**<br/>*$0 Egress Fees Forever* | *"Pre-fund it for 1 or 5 years in Cycles or ICP. No credit cards needed. Pricing starts at just 0.5 ICP a month for 1 GB, or 2.5 ICP for 5 GB. Annual plans get 2 months free — and zero egress fees."* | Clean monetary ding + smooth card slide |
+| **00:50 – 00:55** | Fast developer terminal: `npm i icpay-bucket` $\rightarrow$ upload in 3 lines of code $\rightarrow$ direct global CDN link live. | **npm i icpay-bucket**<br/>*Live in 60 Seconds* | *"Full TypeScript, Python, and cURL support. Install via npm, drop in your API key, and deploy in 60 seconds."* | High-tech terminal keystrokes |
+| **00:55 – 01:00** | Final logo lockup: ICPay / icBucket logo + URL in glowing gradient. Confident founder smiling in front of multi-monitor setup. | **Stop Being Held Hostage.**<br/>👉 **icpay.app/icbucket** | *"Never let a centralized cloud hold your company hostage again. Launch your bucket today at icpay.app/icbucket."* | Resonant cinematic swell + fade out |
+
+---
+
+## Teleprompter-Ready Voiceover Script
+
+> *"Imagine waking up tomorrow and Amazon AWS just suspended your account.*
+> 
+> *Your customer files, legal contracts, and backups — gone. Your credit card expired, an algorithm flagged your traffic, and you can’t even log in to export your own data.*
+> 
+> *Centralized clouds hold your business hostage. And moving away? They charge thousands in predatory egress ransom.*
+> 
+> *This is icBucket. The world’s first true on-chain cloud storage powered by the Internet Computer.*
+> 
+> *No corporate master keys. Zero bank freeze risk. Your bucket is locked to your biometric passkey and sovereign smart contracts.*
+> 
+> *Pre-fund it for 1 or 5 years in Cycles or ICP. No credit cards needed. Pricing starts at just 0.5 ICP a month for 1 GB, or 2.5 ICP for 5 GB. Annual plans get 2 months free — and zero egress fees.*
+> 
+> *Full TypeScript, Python, and cURL support. Install via npm, drop in your API key, and deploy in 60 seconds.*
+> 
+> *Never let a centralized cloud hold your company hostage again. Launch your bucket today at icpay.app/icbucket."*
+
+---
+
+## Technical & Pricing Accuracy Cheat Sheet
+
+| Feature | Centralized AWS S3 / Supabase | icBucket (On-Chain) |
+| :--- | :--- | :--- |
+| **Account Ownership** | Centralized email & corporate credit card | **Cryptographic Internet Identity (Biometric Passkey)** |
+| **Hostage / Lockout Risk** | Common (bot compliance, dispute, card expiry) | **Mathematically impossible (zero master admin key)** |
+| **Funding Mechanism** | Monthly card charge (fails on bank freeze/KYC) | **Pre-funded Cycles / ICP (can run 10 years autonomously)** |
+| **Egress Bandwidth Fee** | Predatory **$0.09 per GB** exit penalty | **$0.00 (Zero egress bandwidth surcharge)** |
+| **Developer SDK** | Proprietary AWS SigV4 SDK | **Official `icpay-bucket` (npm) & `ic-py` (PyPI)** |
+| **1 GB Monthly Plan** | Variable, unpredictable invoice | **0.5 ICP / month** (~$4.50 depending on ICP spot) |
+| **1 GB Annual Plan** | Annual lock-in with minimums | **5.0 ICP / year** (Includes 2 Months Free) |
+| **5 GB Monthly Plan** | Multi-tier management fees | **2.5 ICP / month** (Most Popular tier) |
+| **5 GB Annual Plan** | Credit card recurring debits | **25.0 ICP / year** (Includes 2 Months Free) |
+
+---
+
+## Production & Filming Instructions
+
+1. **Presenter Style:**
+   - Speak directly to the camera lens with intense, confident eye contact.
+   - Cut dead air between sentences — keep delivery snappy and modern (think tech creator / Vox / MKBHD style).
+2. **Visual B-Roll:**
+   - Record actual screen capture of `https://icpay.app/bucket` and `https://icpay.app/bucket/pricing`.
+   - Show the quick 1-click bucket creation dialog and the `npm i icpay-bucket` terminal test.
+3. **Audio Captions:**
+   - Use dynamic animated word-by-word subtitles (yellow/white contrast) for 100% readability without headphones.

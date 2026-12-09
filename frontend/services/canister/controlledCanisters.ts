@@ -1,3 +1,4 @@
+import { Principal } from "@icp-sdk/core/principal"
 import {
   fetchSubnetMetaMap,
   formatSubnetCountries,
@@ -161,11 +162,20 @@ export async function fetchControlledCanisters(controllerId: string): Promise<{
   return { items, total }
 }
 
+function isValidCanisterId(id: string): boolean {
+  try {
+    const p = Principal.fromText(id)
+    return p.toUint8Array().length <= 10
+  } catch {
+    return false
+  }
+}
+
 export async function fetchCanisterIndexMeta(
   canisterId: string
 ): Promise<ControlledCanister | null> {
   const id = canisterId.trim()
-  if (!id) return null
+  if (!id || !isValidCanisterId(id)) return null
   try {
     const res = await fetch(`${IC_API}/canisters/${encodeURIComponent(id)}`, {
       method: "GET",
@@ -185,6 +195,11 @@ export async function fetchSubnetIndexDetail(
 ): Promise<SubnetIndexDetail | null> {
   const id = subnetId.trim()
   if (!id) return null
+  try {
+    Principal.fromText(id)
+  } catch {
+    return null
+  }
   try {
     const res = await fetch(`${IC_API}/subnets/${encodeURIComponent(id)}`, {
       method: "GET",

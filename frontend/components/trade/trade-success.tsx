@@ -17,34 +17,33 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.04,
+      staggerChildren: 0.04,
+      delayChildren: 0,
     },
   },
 }
 
 const checkBadgeVariants: Variants = {
-  hidden: { scale: 0.4, opacity: 0 },
+  hidden: { scale: 0.8, opacity: 0 },
   visible: {
     scale: 1,
     opacity: 1,
     transition: {
       type: "spring",
-      stiffness: 420,
-      damping: 24,
+      stiffness: 450,
+      damping: 25,
     },
   },
 }
 
 const checkIconVariants: Variants = {
-  hidden: { scale: 0 },
+  hidden: { scale: 0.5 },
   visible: {
     scale: 1,
     transition: {
-      delay: 0.08,
       type: "spring",
       stiffness: 500,
-      damping: 25,
+      damping: 24,
     },
   },
 }

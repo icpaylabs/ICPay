@@ -149,5 +149,5 @@ icBucket guarantees business continuity through a transparent 3-phase lease life
 - **icBucket Portal**: https://icpay.app/icbucket
 - **API Documentation**: https://icpay.app/bucket/docs
 - **Transparency Policy**: https://icpay.app/icbucket/policy.md
-- **GitLab Open SDK**: https://gitlab.com/prasangapokharel/icbucket
+- **GitHub Open SDK**: https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket
 - **Technical Contact**: contact@icpay.cloud

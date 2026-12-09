@@ -1,0 +1,471 @@
+# Candlestick Chart UI Component Guide (TradingView Lightweight Charts v5)
+
+This guide documents the exact charting package, data format, and self-contained React/Next.js candlestick chart component used in this project so you can copy and drop it directly into any other project.
+
+---
+
+## 1. Package & Dependencies
+
+Install the official TradingView Lightweight Charts library:
+
+```bash
+npm install lightweight-charts@^5.0.9
+# or
+pnpm add lightweight-charts@^5.0.9
+# or
+yarn add lightweight-charts@^5.0.9
+```
+
+> [!IMPORTANT]
+> **Lightweight Charts v5 API**: Version 5 uses `chart.addSeries(CandlestickSeries, options)` and `chart.addSeries(HistogramSeries, options)`. Do **not** use the legacy v4 syntax `chart.addCandlestickSeries()`.
+
+If you use Lucide / React icons and Tailwind:
+```bash
+npm install lucide-react clsx tailwind-merge
+```
+
+---
+
+## 2. Candle & Volume Data Format
+
+Lightweight Charts requires candle timestamps in **UNIX seconds** (integer), sorted in **ascending chronological order**:
+
+### A. Candlestick Object Format
+```typescript
+export interface CandleData {
+  time: number // UNIX timestamp in seconds: Math.floor(ms / 1000) OR 'YYYY-MM-DD'
+  open: number
+  high: number
+  low: number
+  close: number
+}
+```
+
+### B. Volume Histogram Format
+```typescript
+export interface VolumeData {
+  time: number // Same UNIX timestamp in seconds
+  value: number // Volume amount
+  color: string // Green for bullish candle, Red for bearish candle
+}
+```
+
+### Conversion Helper (From standard exchange/CCXT millisecond data):
+```typescript
+export function toCandleData(rawCandles: Array<{ timestamp: number; open: number; high: number; low: number; close: number }>) {
+  return rawCandles
+    .map((c) => ({
+      time: Math.floor(c.timestamp / 1000),
+      open: Number(c.open),
+      high: Number(c.high),
+      low: Number(c.low),
+      close: Number(c.close),
+    }))
+    .sort((a, b) => a.time - b.time)
+}
+
+export function toVolumeData(rawCandles: Array<{ timestamp: number; open: number; close: number; volume: number }>) {
+  return rawCandles
+    .map((c) => ({
+      time: Math.floor(c.timestamp / 1000),
+      value: Number(c.volume),
+      color: c.close >= c.open ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)',
+    }))
+    .sort((a, b) => a.time - b.time)
+}
+```
+
+---
+
+## 3. Complete Standalone Component (`TradingChart.tsx`)
+
+Here is the complete, drop-in React/Next.js component. Copy this directly into your other project:
+
+```tsx
+'use client'
+
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  createChart,
+  IChartApi,
+  ISeriesApi,
+  CandlestickData,
+  HistogramData,
+  ColorType,
+  CrosshairMode,
+  CandlestickSeries,
+  HistogramSeries,
+} from 'lightweight-charts'
+
+export interface RawCandle {
+  timestamp: number // UNIX ms (e.g. 1700000000000)
+  open: number
+  high: number
+  low: number
+  close: number
+  volume?: number
+}
+
+export interface TradingChartProps {
+  symbol?: string
+  candles: RawCandle[]
+  timeframe?: string
+  onTimeframeChange?: (tf: string) => void
+  currentPrice?: number
+  enableVolume?: boolean
+  height?: number | string
+  className?: string
+}
+
+const TIMEFRAMES = ['1m', '5m', '15m', '30m', '1h', '4h', '1D', '1W']
+
+interface CursorDiffInfo {
+  x: number
+  y: number
+  cursorPrice: number
+  basePrice: number
+  diff: number
+  diffPct: number
+  isAbove: boolean
+}
+
+export function TradingChart({
+  symbol = 'BTC/USDT',
+  candles = [],
+  timeframe = '1h',
+  onTimeframeChange,
+  currentPrice = 0,
+  enableVolume = true,
+  height = '100%',
+  className = '',
+}: TradingChartProps) {
+  const [activeTf, setActiveTf] = useState(timeframe)
+  const [cursorDiff, setCursorDiff] = useState<CursorDiffInfo | null>(null)
+
+  const containerRef = useRef<HTMLDivElement>(null)
+  const chartRef = useRef<IChartApi | null>(null)
+  const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
+  const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null)
+  const latestPriceRef = useRef<number>(0)
+
+  const latestCandle = candles[candles.length - 1] || null
+  const priceChange = latestCandle
+    ? ((latestCandle.close - latestCandle.open) / latestCandle.open) * 100
+    : 0
+
+  useEffect(() => {
+    if (currentPrice > 0) {
+      latestPriceRef.current = currentPrice
+    } else if (candles.length > 0) {
+      latestPriceRef.current = candles[candles.length - 1].close
+    }
+  }, [currentPrice, candles])
+
+  // 1. Initialize Chart
+  useEffect(() => {
+    if (!containerRef.current) return
+
+    const initialHeight = containerRef.current.clientHeight || 450
+    const initialWidth = containerRef.current.clientWidth || 800
+
+    const chart = createChart(containerRef.current, {
+      layout: {
+        background: { type: ColorType.Solid, color: 'transparent' },
+        textColor: '#94a3b8',
+        fontSize: 11,
+        fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+      },
+      grid: {
+        vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
+        horzLines: { color: 'rgba(255, 255, 255, 0.05)' },
+      },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+      },
+      rightPriceScale: {
+        borderVisible: false,
+        scaleMargins: { top: 0.1, bottom: enableVolume ? 0.22 : 0.05 },
+      },
+      timeScale: {
+        borderVisible: false,
+        timeVisible: true,
+        secondsVisible: false,
+      },
+      width: initialWidth,
+      height: initialHeight,
+    })
+
+    // Candlestick Series (v5 API)
+    const candleSeries = chart.addSeries(CandlestickSeries, {
+      upColor: '#22c55e',
+      downColor: '#ef4444',
+      borderUpColor: '#22c55e',
+      borderDownColor: '#ef4444',
+      wickUpColor: '#22c55e',
+      wickDownColor: '#ef4444',
+    })
+
+    chartRef.current = chart
+    candleSeriesRef.current = candleSeries
+
+    // Volume Subseries (v5 API)
+    if (enableVolume) {
+      const volumeSeries = chart.addSeries(HistogramSeries, {
+        priceFormat: { type: 'volume' },
+        priceScaleId: 'volume',
+      })
+      chart.priceScale('volume').applyOptions({
+        scaleMargins: { top: 0.8, bottom: 0 },
+      })
+      volumeSeriesRef.current = volumeSeries
+    }
+
+    // Dynamic Crosshair Floating Delta Badge
+    chart.subscribeCrosshairMove((param) => {
+      if (!param.point || !candleSeriesRef.current || !containerRef.current) {
+        setCursorDiff(null)
+        return
+      }
+
+      const { x, y } = param.point
+      const container = containerRef.current
+      if (x < 0 || y < 0 || x > container.clientWidth || y > container.clientHeight) {
+        setCursorDiff(null)
+        return
+      }
+
+      const cursorPrice = candleSeriesRef.current.coordinateToPrice(y)
+      const basePrice = latestPriceRef.current
+
+      if (cursorPrice === null || isNaN(cursorPrice) || cursorPrice <= 0 || basePrice <= 0) {
+        setCursorDiff(null)
+        return
+      }
+
+      const diff = cursorPrice - basePrice
+      const diffPct = (diff / basePrice) * 100
+
+      setCursorDiff({
+        x,
+        y,
+        cursorPrice,
+        basePrice,
+        diff,
+        diffPct,
+        isAbove: diff >= 0,
+      })
+    })
+
+    // Responsive Auto-Resize
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (entry && chartRef.current) {
+        const { width, height } = entry.contentRect
+        if (width > 0 && height > 0) {
+          chartRef.current.applyOptions({ width, height })
+        }
+      }
+    })
+    ro.observe(containerRef.current)
+
+    return () => {
+      ro.disconnect()
+      chart.remove()
+      chartRef.current = null
+      candleSeriesRef.current = null
+      volumeSeriesRef.current = null
+    }
+  }, [enableVolume])
+
+  // 2. Feed Candle & Volume Data
+  useEffect(() => {
+    if (!candleSeriesRef.current || candles.length === 0) return
+
+    const formattedCandles: CandlestickData[] = candles
+      .map((c) => ({
+        time: (Math.floor(c.timestamp / 1000)) as CandlestickData['time'],
+        open: Number(c.open),
+        high: Number(c.high),
+        low: Number(c.low),
+        close: Number(c.close),
+      }))
+      .sort((a, b) => (a.time as number) - (b.time as number))
+
+    candleSeriesRef.current.setData(formattedCandles)
+
+    if (volumeSeriesRef.current) {
+      const formattedVolume: HistogramData[] = candles
+        .map((c) => ({
+          time: (Math.floor(c.timestamp / 1000)) as HistogramData['time'],
+          value: Number(c.volume || 0),
+          color: c.close >= c.open ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)',
+        }))
+        .sort((a, b) => (a.time as number) - (b.time as number))
+
+      volumeSeriesRef.current.setData(formattedVolume)
+    }
+
+    requestAnimationFrame(() => {
+      if (chartRef.current) {
+        chartRef.current.timeScale().fitContent()
+        chartRef.current.timeScale().scrollToRealTime()
+      }
+    })
+  }, [candles])
+
+  const handleTfSelect = (tf: string) => {
+    setActiveTf(tf)
+    onTimeframeChange?.(tf)
+  }
+
+  return (
+    <div
+      className={`flex flex-col bg-[#0f172a] text-slate-100 rounded-xl border border-slate-800 overflow-hidden shadow-lg ${className}`}
+      style={{ height }}
+    >
+      {/* Chart Header */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-slate-900/50">
+        <div className="flex items-center gap-1 bg-slate-950/60 p-1 rounded-lg border border-slate-800">
+          {TIMEFRAMES.map((tf) => (
+            <button
+              key={tf}
+              type="button"
+              onClick={() => handleTfSelect(tf)}
+              className={`px-2.5 py-1 text-xs font-semibold rounded transition-all ${
+                activeTf === tf
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+              }`}
+            >
+              {tf}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-mono font-medium text-slate-400">
+            {symbol}
+          </span>
+          {latestCandle && (
+            <span
+              className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                priceChange >= 0
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                  : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+              }`}
+            >
+              {priceChange >= 0 ? '+' : ''}
+              {priceChange.toFixed(2)}%
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Chart Body */}
+      <div className="relative flex-1 min-h-[300px] w-full">
+        <div
+          ref={containerRef}
+          className="absolute inset-0 w-full h-full"
+          onMouseLeave={() => setCursorDiff(null)}
+        />
+
+        {/* Floating Crosshair Delta Tooltip */}
+        {cursorDiff && (
+          <div
+            className={`pointer-events-none absolute z-30 flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-mono font-bold shadow-xl border backdrop-blur-md transition-[top,left] duration-75 ${
+              cursorDiff.isAbove
+                ? 'bg-slate-950/90 text-emerald-400 border-emerald-500/40'
+                : 'bg-slate-950/90 text-rose-400 border-rose-500/40'
+            }`}
+            style={{
+              left: `${Math.min(cursorDiff.x + 16, (containerRef.current?.clientWidth || 800) - 160)}px`,
+              top: `${Math.max(10, Math.min(cursorDiff.y - 15, (containerRef.current?.clientHeight || 400) - 35))}px`,
+            }}
+          >
+            <span>{cursorDiff.isAbove ? '+' : ''}{cursorDiff.diffPct.toFixed(2)}%</span>
+            <span className="opacity-75 text-[11px] font-normal">
+              ({cursorDiff.isAbove ? '+' : '-'}${Math.abs(cursorDiff.diff).toFixed(2)})
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+## 4. How to Use in Your Other Project
+
+### Example Page (`app/chart/page.tsx` or `src/App.tsx`):
+
+```tsx
+'use client'
+
+import React, { useState } from 'react'
+import { TradingChart, RawCandle } from '@/components/TradingChart'
+
+// Mock 5-minute candles generator for quick testing
+function generateSampleCandles(count = 100): RawCandle[] {
+  const candles: RawCandle[] = []
+  let price = 65000
+  let time = Date.now() - count * 5 * 60 * 1000
+
+  for (let i = 0; i < count; i++) {
+    const delta = (Math.random() - 0.49) * 200
+    const open = price
+    const close = price + delta
+    const high = Math.max(open, close) + Math.random() * 80
+    const low = Math.min(open, close) - Math.random() * 80
+    const volume = Math.floor(Math.random() * 50) + 10
+
+    candles.push({
+      timestamp: time,
+      open,
+      high,
+      low,
+      close,
+      volume,
+    })
+
+    price = close
+    time += 5 * 60 * 1000
+  }
+  return candles
+}
+
+export default function ChartDemoPage() {
+  const [candles] = useState<RawCandle[]>(() => generateSampleCandles(120))
+  const [timeframe, setTimeframe] = useState('1h')
+
+  return (
+    <main className="min-h-screen bg-slate-950 p-6 flex flex-col items-center justify-center">
+      <div className="w-full max-w-5xl h-[600px]">
+        <TradingChart
+          symbol="BTC/USDT"
+          candles={candles}
+          timeframe={timeframe}
+          onTimeframeChange={(tf) => setTimeframe(tf)}
+          enableVolume={true}
+        />
+      </div>
+    </main>
+  )
+}
+```
+
+---
+
+## 5. Key Settings Cheat-Sheet
+
+| Setting | Value in Component | Purpose |
+| :--- | :--- | :--- |
+| **Grid Lines** | `'rgba(255, 255, 255, 0.05)'` | Subtle dark-mode grid |
+| **Bullish Candle** | `'#22c55e'` (Emerald green) | Body, border, and wicks |
+| **Bearish Candle** | `'#ef4444'` (Rose red) | Body, border, and wicks |
+| **Volume Subseries** | `priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } })` | Pinned to bottom 20% of canvas |
+| **Crosshair Mode** | `CrosshairMode.Normal` | Free cursor tracking |
+| **Coordinate to Price** | `series.coordinateToPrice(y)` | Computes exact price under mouse cursor |
+| **Resize Handling** | `ResizeObserver` + `applyOptions({ width, height })` | Responsive on browser resize / split screen |
+| **Auto Zoom** | `chart.timeScale().fitContent()` | Centers and fits all candles on load |

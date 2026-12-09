@@ -188,7 +188,7 @@ export default function TermsPage() {
           </a>
           . Bug reports and technical security disclosures go to{" "}
           <a
-            href="https://gitlab.com/prasangapokharel/icpay/-/issues"
+            href="https://github.com/icpaylabs/ICPay/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2"

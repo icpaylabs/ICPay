@@ -1,0 +1,192 @@
+# IcBucket — Terms and Conditions of Service (Master Service Agreement)
+
+> **Document:** `docs/bucket/legal/terms&condition`  
+> **Effective Date:** October 11, 2026 (Updated Post-Mainnet Deployment)  
+> **Applicable Products:** IcBucket Decentralized Storage Protocol, `icpay.app/bucket`, `cdn.icpay.app/cloud/`, and associated on-chain canisters  
+> **Official Repository:** `https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket`  
+> **Protocol Operator:** ICPay Protocol Engineering  
+> **Legal & DMCA Contact:** `contact@icpay.cloud`  
+
+---
+
+### IMPORTANT NOTICE: PLEASE READ CAREFULLY
+
+THESE TERMS AND CONDITIONS ("TERMS", "AGREEMENT") GOVERN YOUR ACCESS TO AND USE OF THE **ICBUCKET** DECENTRALIZED CLOUD OBJECT STORAGE PROTOCOL, WEB USER INTERFACES (`icpay.app/bucket`), CONTENT DELIVERY NETWORKS (`cdn.icpay.app/cloud/`), ON-CHAIN SMART CONTRACTS (INCLUDING CANISTER `6vbhm-nqaaa-aaaan-q6muq-cai` AND ASSOCIATED STORAGE SHARDS), APPLICATION PROGRAMMING INTERFACES (APIS), AND ASSOCIATED SOFTWARE (COLLECTIVELY, "ICBUCKET" OR THE "SERVICE").
+
+BY CONNECTING AN INTERNET IDENTITY PRINCIPAL, INITIATING A STORAGE LEASE, UPLOADING DATA OBJECTS, OR ACCESSING MEDIA, YOU EXPRESSLY AGREE TO BE BOUND BY ALL TERMS CONTAINED HEREIN. IF YOU DO NOT AGREE TO THESE TERMS, DO NOT CONNECT YOUR WALLET OR DEPOSIT FUNDS INTO THE PROTOCOL.
+
+---
+
+## 1. Definitions
+
+1. **"Protocol"** means the autonomous smart contracts running on the Internet Computer (IC) blockchain network under Canister IDs `6vbhm-nqaaa-aaaan-q6muq-cai`, `fly6t-piaaa-aaaan-q6oga-cai`, and future storage shards deployed by ICPay.
+2. **"Bucket"** means a virtual, cryptographically-isolated storage container registered on the Internet Computer under an alphanumeric name (e.g., `icp`, `assets`) associated with a single Owner Principal.
+3. **"Blob" or "File"** means binary data, files, media, or objects uploaded into a Bucket in full or chunked format.
+4. **"Principal"** means a unique cryptographic identifier issued by the Internet Computer Protocol (via Internet Identity) representing the user's sovereign identity.
+5. **"Lease Period"** means a pre-paid epoch of approximately thirty (30) calendar days during which a Bucket is granted active write and read privileges.
+6. **"Grace Period"** means a period of seven (7) calendar days immediately following the expiration of a Lease Period during which write operations are halted but read operations remain accessible.
+7. **"Frozen Period"** means a period of fourteen (14) calendar days immediately following the Grace Period during which all public reads are suspended (`HTTP 402 Payment Required`), pending lease renewal.
+8. **"Tombstone"** means the permanent, irrevocable status reached twenty-one (21) days post-expiration (Day 52+) where bucket data is purged from memory and permanently inaccessible (`HTTP 410 Gone`).
+9. **"Egress Bandwidth"** means the outbound transmission of data from the Protocol or its edge content delivery network to external HTTP clients.
+
+---
+
+## 2. Cryptographic Account Custody, Self-Sovereignty & Module Decoupling
+
+### 2.1 Internet Identity & Authentication
+Access to IcBucket is authenticated exclusively via **Internet Identity (II)** using public-key cryptography (FIDO2 / WebAuthn) bound to the derivation origin `https://63dke-waaaa-aaaan-q6mvq-cai.icp0.io`. IcBucket does not maintain passwords, usernames, recovery email addresses, or custodial key backups.
+
+### 2.2 Strict Decoupling of Accounts and Storage Leases
+You are explicitly guaranteed that:
+* **Login & Wallet Isolation:** The status of your storage buckets (whether Active, Expired, Frozen, or Tombstoned) **has ZERO impact on your Internet Identity login, your ICPay wallet, or your on-chain ICP ledger balance**.
+* **Fund Protection:** Lapsed or abandoned bucket leases will **never** freeze, forfeit, or seize your wallet funds. Your ICP balance remains solely under your cryptographic control.
+* **Handle Permanence:** Claimed usernames and handles (e.g., `@yourname`) are permanent and never expire or degrade due to storage lease lapses.
+
+### 2.3 Sole Responsibility for Credentials
+You acknowledge and agree that:
+* You are solely responsible for maintaining the physical security of your WebAuthn security keys, biometric devices, and Internet Identity recovery passphrases.
+* **ICPAY CANNOT RECOVER, RESET, OR RESTORE ACCESS TO A BUCKET IF YOU LOSE ACCESS TO YOUR INTERNET IDENTITY.**
+* Any transaction or upload initiated with your cryptographic Principal signature is deemed to have been authorized by you.
+
+---
+
+## 3. Storage Leases, Billing & Zero-Egress Guarantee
+
+### 3.1 Pre-Paid Leases in ICP
+* All storage capacity on IcBucket is leased on a pre-paid basis in Internet Computer Protocol tokens (**ICP**).
+* Storage pricing is dynamically computed based on capacity (e.g., 0.5 ICP per 1 GB, 4.5 ICP per 10 GB per 30-day lease cycle) and includes a network cycle stability reserve.
+* All on-chain transfers to the Treasury account (`ni5n2-efxui-dyqdu-2mnpr-atclq-d6snc-zdq5q-u6ibz-ibpkq-brjpj-gqe`) are **final, instantaneous, and non-refundable**.
+
+### 3.2 Zero Egress Fee Commitment
+* IcBucket does not charge variable bandwidth, egress, or download fees. 
+* Unlike traditional cloud providers (AWS, GCP, Azure), you will never receive variable egress bandwidth invoices, overdraft fees, or surprise bills when your stored assets experience viral traffic spikes.
+* Free egress is facilitated via the Internet Computer's reverse-gas model and ICPay edge caching networks.
+
+---
+
+## 4. Automated Lifecycle Enforcement, Expiration & Data Purge Policy
+
+You acknowledge and accept the automated, smart-contract-enforced lifecycle timeline governing all Buckets:
+
+| Phase | Timeline | Operational State | User Rights & Limitations |
+| :--- | :--- | :--- | :--- |
+| **Active** | Days 1 – 30 of Lease | Read & Write Enabled | Full capacity usage, chunked uploads, API keys functional. |
+| **Grace Period** | Days 31 – 37 (+7 Days) | **Read-Only Grace** | Uploads blocked. Reads permitted so live sites/dApps don't crash while owner renews. |
+| **Frozen Period** | Days 38 – 51 (+14 Days) | **Suspended (402)** | Public HTTP gateways return `402 Payment Required`. Owner can log in via II and renew to instantly unfreeze. |
+| **Tombstoned** | Day 52+ (+21 Days) | **Permanently Purged (410)** | Blobs deleted from stable memory. Irrevocable data loss. No renewal allowed. Memory reclaimed. |
+
+### 4.1 Reactivation During the Frozen Period
+During the Frozen Period (Days 38–51), bucket owners can log into `icpay.app/bucket` at any time and click **Renew**. Payment is settled instantaneously from their ICPay balance, immediately restoring the bucket to `#ACTIVE` status and unfreezing public HTTP delivery.
+
+### 4.2 Explicit Assumption of Expiration Risk & Waiver
+**YOU EXPRESSLY AGREE THAT IF YOU FAIL TO RENEW A BUCKET PRIOR TO THE TOMBSTONE DEADLINE (DAY 52 POST-LEASE), THE PROTOCOL WILL PERMANENTLY AND IRREVOCABLY PURGE YOUR FILES FROM MEMORY. YOU HEREBY WAIVE AND RELEASE ICPAY AND ITS OPERATORS FROM ANY AND ALL CLAIMS, LOSSES, DAMAGES, OR LIABILITIES ARISING FROM DATA PURGED DUE TO LAPSED RENEWALS.**
+
+---
+
+## 5. Acceptable Use Policy (AUP)
+
+You warrant and represent that you will not upload, host, distribute, or facilitate the transmission of:
+
+1. **Illegal Material:** Content that violates any applicable domestic or international law, statute, or regulation.
+2. **Child Sexual Abuse Material (CSAM):** Any depiction, simulated or real, of the sexual exploitation or abuse of minors. Violations result in immediate bucket freezing and reporting to statutory authorities.
+3. **Malicious Payloads:** Malware, ransomware, worms, trojans, rootkits, exploit scripts, or phishing infrastructure.
+4. **Infringing Content:** Material that infringes on third-party copyrights, patents, trademarks, trade secrets, or proprietary rights without explicit authorization.
+5. **Terrorist & Violent Extremist Media:** Materials that incite or promote violent acts, terrorism, or severe physical harm.
+6. **Denial of Service Attacks:** Deliberate exploitation of canister ingress boundaries designed to exhaust subnet cycles or degrade service for other tenants.
+
+---
+
+## 6. Intellectual Property & Content Ownership
+
+### 6.1 Your Ownership
+You retain 100% of your ownership, title, copyright, and intellectual property rights in and to all files and data uploaded to your Bucket. ICPay acquires zero proprietary interest in your content.
+
+### 6.2 Limited Service License
+By uploading content to IcBucket, you grant ICPay and the underlying canister infrastructure a non-exclusive, worldwide, royalty-free, technical license solely for the technical operations required to:
+* Replicate, fragment, chunk, and store your data within decentralized canister stable memory;
+* Transmit your data across Internet Computer boundary nodes; and
+* Cache your data on edge delivery servers (`cdn.icpay.app`) in accordance with your bucket's public or private access policies.
+
+---
+
+## 7. DMCA & Copyright Infringement Takedown Policy
+
+ICPay respects the intellectual property rights of others and adheres to safe harbor provisions under the Digital Millennium Copyright Act (17 U.S.C. § 512) and international equivalents.
+
+### 7.1 Designated DMCA Agent
+To submit a formal notice of claimed copyright infringement, send a written notification to our designated agent:
+
+* **Designated Agent:** ICPay Legal & Compliance
+* **Official Notification Email:** `contact@icpay.cloud`
+* **Subject Line:** `DMCA Infringement Notification — IcBucket`
+
+### 7.2 Statutory Notice Requirements
+Your notice must include:
+1. Identification of the copyrighted work claimed to have been infringed;
+2. Identification of the specific URL, Bucket name, or file path (`https://cdn.icpay.app/cloud/{bucket}/{file}` or raw canister URL) sufficient to locate the material;
+3. Your contact information (full legal name, physical address, telephone number, and email);
+4. A statement that you have a good-faith belief that use of the material is not authorized by the copyright owner, its agent, or the law;
+5. A statement, under penalty of perjury, that the information in the notification is accurate and that you are authorized to act on behalf of the owner;
+6. A physical or electronic signature.
+
+Upon receipt of a compliant notice, ICPay will expeditiously act to disable access or freeze the offending object from edge CDN resolution and boundary gateways.
+
+---
+
+## 8. Service Level Reality & Blockchain Risks
+
+You acknowledge the inherent characteristics and technical realities of decentralized blockchain networks:
+* **Decentralized Execution:** Canisters execute on sovereign subnets maintained by independent node providers. Subnet consensus latency, network upgrades, or node reshuffling may occasionally introduce transient delays.
+* **Zero Master Keys:** ICPay has no backdoor to decrypt your private client-side encrypted payloads.
+* **No Guarantee of 100% Continuous Uptime:** While the Internet Computer protocol operates 24/7/365 without single points of failure, edge routing and third-party ISP networks may experience independent outages.
+
+---
+
+## 9. Disclaimer of Warranties
+
+TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW, THE SERVICE IS PROVIDED ON AN **"AS IS"** AND **"AS AVAILABLE"** BASIS, WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE. ICPAY EXPRESSLY DISCLAIMS ALL IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+ICPAY MAKES NO WARRANTY THAT (A) THE SERVICE WILL MEET YOUR SPECIFIC OPERATIONAL REQUIREMENTS, (B) THE SERVICE WILL BE UNINTERRUPTED, SECURE, OR ERROR-FREE, OR (C) YOUR DATA WILL BE IMMUNE FROM PERMANENT PURGE IF YOU NEGLECT TIMELY LEASE RENEWALS.
+
+---
+
+## 10. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW:
+1. **NO CONSEQUENTIAL DAMAGES:** IN NO EVENT SHALL ICPAY, ITS DEVELOPERS, CONTRIBUTORS, AFFILIATES, OR NODE OPERATORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA, LOSS OF PROFITS, BUSINESS INTERRUPTION, OR REPUTATIONAL HARM, ARISING OUT OF OR IN CONNECTION WITH THE SERVICE.
+2. **AGGREGATE LIABILITY CAP:** THE TOTAL AGGREGATE LIABILITY OF ICPAY FOR ALL CLAIMS ARISING UNDER OR RELATING TO THIS AGREEMENT SHALL BE STRICTLY LIMITED TO THE GREATER OF:
+   * **THE ACTUAL SUM OF ICP PAID BY YOU FOR YOUR SPECIFIC BUCKET LEASE IN THE THIRTY (30) DAYS PRECEDING THE CLAIM**, OR
+   * **FIFTY UNITED STATES DOLLARS ($50.00 USD)**.
+
+---
+
+## 11. Indemnification
+
+You agree to defend, indemnify, and hold harmless ICPay, its developers, operators, contributors, and agents from and against any claims, liabilities, damages, losses, and reasonable legal expenses arising out of or related to:
+* Your violation of these Terms or the Acceptable Use Policy;
+* Any content, software, media, or data uploaded to your Bucket;
+* Any claim that content uploaded by you infringes the copyright, trademark, trade secret, or privacy rights of any third party.
+
+---
+
+## 12. Modifications to Terms
+
+ICPay reserves the right to modify or replace these Terms at any time. When modifications are made, the updated agreement will be published directly within the protocol repository and on `icpay.app`. Continued use of your Bucket following the publication of revised Terms constitutes irrevocable acceptance of the modified Terms.
+
+---
+
+## 13. Governing Law & Dispute Resolution
+
+* **Governing Law:** These Terms shall be governed by and construed in accordance with the principles of general international commercial arbitration law and blockchain protocol standards, without regard to conflict of law provisions.
+* **Binding Arbitration:** Any controversy or claim arising out of or relating to this contract, or the breach thereof, shall be determined by binding arbitration administered under the international rules of the American Arbitration Association or equivalent international body.
+* **Class Action Waiver:** ALL CLAIMS MUST BE BROUGHT IN THE PARTIES' INDIVIDUAL CAPACITY, AND NOT AS A PLAINTIFF OR CLASS MEMBER IN ANY PURPORTED CLASS OR REPRESENTATIVE PROCEEDING.
+
+---
+
+## 14. Contact Information & Legal Notices
+
+For inquiries regarding these Terms, enterprise arrangements, or legal notices, contact:
+
+* **Official Protocol Email:** `contact@icpay.cloud`  
+* **Web Portal:** `https://icpay.app`  
+* **Official Repository:** `https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket`  

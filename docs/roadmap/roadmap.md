@@ -7,25 +7,26 @@ true before it ships.
 Every "shipped" claim below was checked against the code, not against memory.
 Anything unverifiable is marked as such rather than assumed.
 
-**Last reviewed:** 2026-08-19
+**Last reviewed:** 2026-12-07
 
 ---
 
 ## Where we are
 
-**Phase 6 — Cloud storage and live streaming.** Shipped and live at `icpay.app`.
+**Phase 6c — Infrastructure & Ecosystem Expansion.** Shipped and live at `icpay.app` and on-chain at `icpay.cloud`.
 
-ICPay now includes a full-featured cloud storage platform (ICPay Bucket) with API
-keys, chunked uploads, and file management, plus live streaming rooms. The wallet
-holds, displays and sends ICP, ckBTC, ckETH, ckUSDC, ckUSDT, every SNS token, and
-any launched ICRC-1 token — with token swaps integrated via ICPSwap. Phase 7 is next.
+ICPay now includes the custodial wallet, `@username` identity & Pro perks, multi-token transfers and ICPSwap trading (`icpay_trade`), token launchpad, decentralized S3-compatible storage (`icBucket` + `icp_blob_store` + `cdn.icpay.cloud`), scheduled automation (`icCron`), canister management (`cnsmangment`), live rooms, and the public ICP Ecosystem Explorer (`/ecosystem`). Phase 7 is next.
 
 | | |
 |---|---|
-| Backend canister | `6vbhm-nqaaa-aaaan-q6muq-cai` — Motoko, on-chain |
-| Frontend | Static export on Vercel. **Not on-chain.** |
-| Asset canister | `63dke-waaaa-aaaan-q6mvq-cai` — the II derivation origin |
-| Auth | Internet Identity only. No passwords, no seed phrases. |
+| Backend canister | `6vbhm-nqaaa-aaaan-q6muq-cai` — Motoko, on-chain (`icp_wallet_backend`) |
+| Trade canister | `gomfy-saaaa-aaaan-q6onq-cai` — Rust, on-chain (`icpay_trade`) |
+| Blob store canister | `fly6t-piaaa-aaaan-q6oga-cai` — Motoko, on-chain (`icp_blob_store`) |
+| Cron canister | `w2fxo-5qaaa-aaaan-q6zxq-cai` — Rust, on-chain (`iccron`) |
+| Canister manager | `6jtj7-4qaaa-aaaan-q6tta-cai` — Rust, on-chain (`cnsmangment`) |
+| Frontend | Static export on Vercel (`icpay.app`) and IC asset canister (`icpay.cloud`) |
+| Asset canister | `63dke-waaaa-aaaan-q6mvq-cai` — the II derivation origin (`icp_wallet_frontend`) |
+| Auth | Internet Identity only (`@icp-sdk/auth` 30-day delegation). No passwords, no seed phrases. |
 | Ledger | Official ICP ledger `ryjl3-tyaaa-aaaaa-aaaba-cai` |
 | Index | Official `qhbym-qaaaa-aaaaa-aaafq-cai` |
 
@@ -220,6 +221,19 @@ Real-time streaming and interaction rooms (experimental feature).
 is handled client-side (not stored on-chain).
 
 **Shipped:** 2026-08-19 (verified via storage modules and frontend pages).
+
+---
+
+## Phase 6c — Infrastructure & ecosystem expansion ✅
+
+Dedicated microservices, on-chain frontend parity, and ecosystem tooling.
+
+- **On-chain static frontend (`icpay.cloud`):** Full Next.js static export served directly from `icp_wallet_frontend` (`63dke-waaaa-aaaan-q6mvq-cai`) alongside Vercel (`icpay.app`), with aligned CSP headers and II alternative origins.
+- **Dedicated microservices:** `icpay_trade` (`gomfy-saaaa-aaaan-q6onq-cai`) for isolated ICPSwap routing and leftover trading-balance recovery; `icp_blob_store` (`fly6t-piaaa-aaaan-q6oga-cai`) for chunked session blob storage; `iccron` (`w2fxo-5qaaa-aaaan-q6zxq-cai`) for scheduled on-chain jobs and webhooks; `cnsmangment` (`6jtj7-4qaaa-aaaan-q6tta-cai`); `icpay_notifier` (`2hvuh-xiaaa-aaaan-q6uua-cai`); and `icpay_academy` (`wkdfn-yqaaa-aaaan-q6vyq-cai`).
+- **CDN & Ecosystem Explorer:** `cdn.icpay.cloud` edge media delivery (`cdn/`) and the public `/ecosystem` directory backed by `icpaylabs/icp-ecosystem`.
+- **Auth & Pro perks:** `@icp-sdk/auth` 30-day resumable Internet Identity delegations, plus Pro username perks (`icBucket` storage and Launchpad fee discounts).
+
+**Shipped:** 2026-12-07 (verified via `backend/canister_ids.json` and `frontend/`).
 
 ---
 
