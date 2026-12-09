@@ -213,7 +213,7 @@ function TransactionDrawerBody({ tx }: { tx: TransactionPublic }) {
         </p>
       </div>
 
-      {type === "swapOut" ? (
+      {type === "swapOut" || type === "swapIn" ? (
         <TradeRecoveryCard
           ledgerId={tx.ledgerId}
           symbol={symbol}

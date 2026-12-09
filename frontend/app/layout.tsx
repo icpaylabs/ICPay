@@ -1,6 +1,6 @@
 import { Geist_Mono } from "next/font/google"
 import type { Metadata, Viewport } from "next"
-import { Analytics } from "@vercel/analytics/next"
+import { VercelAnalytics } from "@/components/analytics/vercel-analytics"
 import "./globals.css"
 import { ThemeProvider, ThemeColorScript } from "@/components/theme-provider"
 import { MotionProvider } from "@/components/motion-provider"
@@ -195,7 +195,7 @@ export default function RootLayout({
         </ThemeProvider>
         <DeferredShellExtras />
         <SiteAnalytics />
-        <Analytics />
+        <VercelAnalytics />
       </body>
     </html>
   )

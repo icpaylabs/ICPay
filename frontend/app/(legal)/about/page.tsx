@@ -120,7 +120,7 @@ export default function AboutPage() {
           </a>
           . Bug reports, feature proposals and technical security reviews go to{" "}
           <a
-            href="https://gitlab.com/prasangapokharel/icpay/-/issues"
+            href="https://github.com/icpaylabs/ICPay/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2"

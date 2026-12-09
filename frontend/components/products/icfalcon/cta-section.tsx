@@ -16,7 +16,7 @@ export function CtaSection() {
   const [copiedRaw, setCopiedRaw] = useState(false)
 
   const curlCmd = "npm create icfalcon@latest my-app"
-  const rawEndpoint = "curl -fsSL https://raw.githubusercontent.com/prasangaramanpokharel/icfalcon/main/docs/landing/fullcontentwithrawendpointofgithubdata.md"
+  const rawEndpoint = "curl -fsSL https://raw.githubusercontent.com/icpaylabs/icfalcon/main/docs/landing/fullcontentwithrawendpointofgithubdata.md"
 
   const handleCopyCurl = () => {
     navigator.clipboard.writeText(curlCmd)
@@ -82,7 +82,7 @@ export function CtaSection() {
                   nativeButton={false}
                   render={
                     <Link
-                      href="https://github.com/prasangaramanpokharel/icfalcon#readme"
+                      href="https://github.com/icpaylabs/icfalcon#readme"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-2"

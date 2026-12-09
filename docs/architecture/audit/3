@@ -1,0 +1,12 @@
+use ic_stable_structures::{
+    memory_manager::{MemoryId, MemoryManager, VirtualMemory},
+    DefaultMemoryImpl,
+};
+
+type Memory = VirtualMemory<DefaultMemoryImpl>;
+
+// Declare IDs as constants to prevent accidental reuse.
+const USERS_MEM_ID:     MemoryId = MemoryId::new(0);
+const COUNTER_MEM_ID:   MemoryId = MemoryId::new(1);
+const LOG_INDEX_MEM_ID: MemoryId = MemoryId::new(2);
+const LOG_DATA_MEM_ID:  MemoryId = MemoryId::new(3);

@@ -1,0 +1,38 @@
+Done — I pulled full cloud data, not just S3. Here is high-search list for icpay.app/icbucket.
+Your rivals: AWS S3, Google Cloud Storage, Azure Blob, Cloudinary, Backblaze, Dropbox / Drive — all in data.
+TIER 1 — Highest search, target NOW
+From cloud storage pricing seed — 1866 keywords, almost all low competition:
+keyword	vol/mo US	competition	intent	gap
+google drive pricing	720	low idx 14	commercial	0.561
+dropbox price	590	medium idx 41	informational	0.595
+icloud pricing / charges / fee	480	low idx 5	informational	0.59+
+cloud storage pricing / cost / charges	390	low idx 11	informational	0.56
+google cloud storage cost / pricing / charges	260	low idx 11	informational	0.539
+s3 pricing / s3 cost	260	medium idx 34	informational	0.60
+aws s3 pricing / cost / storage cost	210	low idx 31	informational	0.58
+amazon s3 pricing / cost	110	low idx 17	navigational	0.56-0.58
+backblaze pricing	110	medium idx 43	informational	0.581
+azure blob storage pricing / cost	90	low idx 18	informational	0.541
+s3 storage pricing / costs	90	medium idx 48	informational	0.56
+Best reach + low comp for you: cloud storage pricing (390, low), google cloud storage pricing (260, low), aws s3 pricing (210, low), azure blob pricing (90, low). All informational = comparison guides convert.
+TIER 2 — Cloudinary / CDN / API — low vol now, high money + future
+keyword	vol	comp	intent	why for ICBucket
+cloudinary alternative	10	low idx 7	commercial, money 6.11	#1 money page — people ready to switch
+cloudinary competitors / alternatives to cloudinary	10	high idx 79-86	informational	comparison post, avoid as primary
+cloudinary alternative free / open source	10 / 0	unspecified	informational	free-tier landing
+cdn image storage	10	high idx 79	informational	avoid primary — too hard
+s3 compatible cloud storage / s3 compatible api	10	low idx 0	informational	exact what you are — easy rank
+s3 compatible storage open source / self hosted	10	low idx 0-14	informational	dev audience
+cheapest / best s3 compatible storage	10	medium-high	commercial	pricing page
+file upload api / upload api / s3 upload api	10	low idx 0-25	informational	docs + SDK page — gap 0.57-0.599
+s3 put api / multipart / resumable / presigned url api	10	unspecified	informational	tutorials — maps to your chunked uploads
+minio pricing	10	low idx 18	informational	gap 0.599 highest — MinIO vs ICBucket post
+cheapest cloud object storage / price comparison	10	unspecified	informational	comparison page, zero comp
+What to use for icbucket
+Don't chase onchain storage (10/mo) alone.
+1. Homepage /icbucket primary: cloud storage pricing + s3 compatible storage + aws s3 pricing alternative
+Title idea: ICBucket - S3 Compatible Cloud Storage Pricing Alternative | On-Chain CDN
+2. Money page #1: /blog/cloudinary-alternative → cloudinary alternative (commercial, money 6.11, low comp) — easiest Cloudinary steal. Your CDN URL https://cdn.icpay.app/... is perfect proof.
+3. Money page #2: /blog/aws-s3-pricing-alternative → aws s3 pricing (210, low) + google cloud storage pricing (260, low) + azure blob pricing (90, low)
+4. Dev SEO: /bucket/docs → target file upload api, s3 upload api, s3 presigned url api, resumable upload api — low comp, devs searching code.
+All volumes US estimates. Want me to pull cloudinary pricing + imagekit vs cloudinary vs icbucket + storj vs filecoin vs arweave vs icp next? Those are your next 3 comparison wins.

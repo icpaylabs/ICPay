@@ -1,0 +1,287 @@
+Yes. You can implement this in ICBucket while keeping the frontend logic extremely small and reusable across **Next.js, React, and React Native**.
+
+The important architectural decision is:
+
+**Don't resize images inside your TSX frontend. Resize them on the ICBucket delivery layer.**
+
+Your frontend should only generate a transformation URL. ICBucket handles the actual image processing, caching and delivery.
+
+## **1. How the architecture should work**
+
+**Original image**
+
+avatars/profile.jpg — stored in ICBucket
+
+**ICBucket Image Delivery API**
+
+Reads URL parameters and validates transformations
+
+**Image processing engine**
+
+Resize / crop
+
+WebP / AVIF
+
+Quality
+
+Fit modes
+
+**Transformation cache**
+
+Reuse generated variants instead of processing repeatedly
+
+**Optimized image URL**
+
+Next.js · React · React Native · Browser
+
+The original image remains unchanged. Every transformation produces a separate derived image.
+
+## **2. The URL API**
+
+I'd standardize on a simple URL structure:
+
+```
+https://cdn.icpay.cloud/cloud/{bucket}/{path}
+```
+
+With transformation parameters:
+
+```
+https://cdn.icpay.cloud/cloud/my-bucket/avatar.jpg
+  ?w=400
+  &h=400
+  &fit=cover
+  &format=webp
+  &quality=80
+```
+
+Recommended parameters:
+
+| Parameter  | Purpose             | Example           |
+| ---------- | ------------------- | ----------------- |
+| `w`        | Width               | `w=400`           |
+| `h`        | Height              | `h=400`           |
+| `fit`      | Resize behavior     | `fit=cover`       |
+| `format`   | Output format       | `format=webp`     |
+| `quality`  | Compression quality | `quality=80`      |
+| `position` | Crop position       | `position=center` |
+| `dpr`      | Device pixel ratio  | `dpr=2`           |
+
+Supported fit modes:
+
+- `cover` – Fill dimensions and crop overflow.
+- `contain` – Fit entire image inside dimensions.
+- `fill` – Stretch to exact dimensions.
+- `inside` – Resize within the dimensions without enlarging.
+- `outside` – Resize to cover the dimensions without cropping.
+
+## **3. Where to implement the processing engine**
+
+You have two practical approaches.
+
+| Approach              | Implementation                  | Best for                    |
+| --------------------- | ------------------------------- | --------------------------- |
+| Node.js image service | TypeScript + Sharp              | Full control                |
+| Edge image service    | CDN image transformation engine | Global delivery and caching |
+
+For ICBucket, I'd recommend a separate image transformation service in front of your existing storage/CDN delivery endpoint.
+
+For example:
+
+```
+cdn.icpay.cloud
+       |
+       v
+Image transformation router
+       |
+       +-- Validate bucket and object
+       +-- Read original image
+       +-- Transform image
+       +-- Cache generated result
+       |
+       v
+Return optimized image
+```
+
+You don't need to modify the original uploaded file or make every upload produce multiple image sizes.
+
+One important point: keep image processing outside your Motoko canisters. Let the canister handle storage authorization and object metadata; let a dedicated image-processing service handle CPU-intensive image transformations.
+
+Cloudflare's URL transformation architecture is a useful reference: it caches the generated result and reuses it for subsequent requests.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developers.cloudflare.com\&sz=32)
+
+Cloudflare Images docs+1
+
+
+
+## **4. Share one tiny TypeScript helper across all frontends**
+
+This is the part I would actually put in your official `@icpay/bucket` SDK.
+
+Create a shared image URL utility:
+
+`src/image.ts`
+
+```
+
+export type ImageOptions = {
+  width?: number;
+  height?: number;
+  quality?: number;
+  fit?: "cover" | "contain" | "fill" | "inside" | "outside";
+  format?: "auto" | "webp" | "avif" | "jpeg" | "png";
+  position?: "center" | "top" | "bottom" | "left" | "right";
+};
+
+export function imageUrl(
+  originalUrl: string,
+  options: ImageOptions = {}
+): string {
+  const url = new URL(originalUrl);
+
+  for (const [key, value] of Object.entries(options)) {
+    if (value !== undefined) {
+      url.searchParams.set(key, String(value));
+    }
+  }
+
+  return url.toString();
+}
+
+```
+
+This utility doesn't process any image. It simply generates the URL your ICBucket image service understands.
+
+### **Next.js / React usage**
+
+```
+import { imageUrl } from "@icpay/bucket";
+
+export function Avatar() {
+  const src = imageUrl(
+    "https://cdn.icpay.cloud/cloud/my-bucket/avatar.jpg",
+    {
+      width: 400,
+      height: 400,
+      fit: "cover",
+      format: "webp",
+      quality: 80,
+    }
+  );
+
+  return (
+    <img
+      src={src}
+      width={400}
+      height={400}
+      alt="Profile"
+    />
+  );
+}
+```
+
+### **React Native usage**
+
+Same helper, same URL, no additional image-processing logic.
+
+```
+import { Image } from "react-native";
+import { imageUrl } from "@icpay/bucket";
+
+const avatar = imageUrl(
+  "https://cdn.icpay.cloud/cloud/my-bucket/avatar.jpg",
+  {
+    width: 400,
+    height: 400,
+    fit: "cover",
+    format: "webp",
+    quality: 80,
+  }
+);
+
+export function Avatar() {
+  return (
+    <Image
+      source={{ uri: avatar }}
+      style={{ width: 100, height: 100, borderRadius: 50 }}
+    />
+  );
+}
+```
+
+For React Native, validate format support on both iOS and Android. JPEG is a safe initial compatibility option; WebP and AVIF support depends on the native image stack. Expo Image offers a broader cross-platform image-loading implementation.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://reactnative.dev\&sz=32)
+
+React Native+1
+
+
+
+## **5. Important backend requirements**
+
+Before releasing this publicly, implement:
+
+| Requirement                  | Why                                  |
+| ---------------------------- | ------------------------------------ |
+| Dimension limits             | Prevent resource abuse               |
+| Quality validation           | Prevent invalid parameters           |
+| Format allowlist             | Avoid unsupported formats            |
+| MIME validation              | Only process supported images        |
+| Cache transformed variants   | Avoid repeated processing            |
+| Version-aware cache keys     | Avoid stale images after replacement |
+| Private bucket authorization | Protect private files                |
+| Signed URLs                  | Support temporary access             |
+| Original preservation        | Never overwrite source objects       |
+
+I'd also use `format=auto` for browser delivery, with content negotiation and correct `Vary: Accept` caching. For native applications, allow explicit format selection.
+
+## **6. My proposed ICBucket package structure**
+
+```
+@icpay/bucket/
+│
+├── src/
+│   ├── client.ts
+│   ├── bucket.ts
+│   ├── files.ts
+│   ├── upload.ts
+│   ├── download.ts
+│   │
+│   ├── image.ts
+│   │
+│   └── types/
+│       ├── bucket.ts
+│       ├── file.ts
+│       └── image.ts
+│
+└── index.ts
+```
+
+Your image transformation backend should be a separate service, not part of the frontend SDK.
+
+## **7. Final recommendation**
+
+Recommended MVP
+
+Build these first:
+
+1. URL-based resizing.
+2. Crop and fit modes.
+3. WebP conversion.
+4. Quality adjustment.
+5. CDN caching.
+6. Original file preservation.
+
+Add AVIF, automatic format negotiation and more advanced transformations afterward.
+
+Useful implementation references:
+
+- [Cloudflare — URL image transformations](https://developers.cloudflare.com/images/optimization/transformations/url/?utm_source=chatgpt.com)
+- [Image fit, resizing and caching](https://developers.cloudflare.com/images/optimization/features/?utm_source=chatgpt.com)
+- [Expo Image](https://docs.expo.dev/versions/latest/sdk/image/?utm_source=chatgpt.com)
+- [React Native Image](https://reactnative.dev/docs/image?utm_source=chatgpt.com)
+
+**My vision for ICBucket:** A developer should be able to upload one 5 MB image and request a 100 × 100 avatar, a 400 × 400 profile picture, or a 1200 px website banner simply by changing URL parameters.
+
+One original file. Unlimited cached variations. One tiny SDK helper. That's the experience I'd build.

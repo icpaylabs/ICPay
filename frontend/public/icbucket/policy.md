@@ -140,4 +140,4 @@ icBucket prices storage predictably in ICP with deep volume discounts:
 - **Developer Documentation**: [https://icpay.app/bucket/docs](https://icpay.app/bucket/docs)  
 - **Support & Security Desk**: [contact@icpay.cloud](mailto:contact@icpay.cloud)  
 - **Official Twitter / X**: [@IcpayOfficial](https://x.com/IcpayOfficial)  
-- **Open SDK Source (GitLab)**: [gitlab.com/prasangapokharel/icbucket](https://gitlab.com/prasangapokharel/icbucket)  
+- **Open SDK Source (GitHub)**: [github.com/icpaylabs/icpay-pkg/tree/main/icbucket](https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket)  

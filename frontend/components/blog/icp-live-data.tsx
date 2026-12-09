@@ -112,7 +112,13 @@ export function IcpLiveData() {
           Price — last 7 days
         </p>
         <div className="h-40 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            initialDimension={{ width: 320, height: 160 }}
+            minWidth={1}
+            minHeight={1}
+            width="100%"
+            height="100%"
+          >
             <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="priceGrad" x1="0" y1="0" x2="0" y2="1">

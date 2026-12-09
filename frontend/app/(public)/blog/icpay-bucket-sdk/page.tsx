@@ -20,21 +20,21 @@ const PACKAGES = [
     label: "TypeScript / Node",
     install: "npm install icpay-bucket",
     href: "https://www.npmjs.com/package/icpay-bucket",
-    repo: "https://gitlab.com/prasangapokharel/icbucket",
+    repo: "https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket",
   },
   {
     name: "PyPI",
     label: "Python",
     install: "pip install icpay-bucket",
     href: "https://pypi.org/project/icpay-bucket/",
-    repo: "https://gitlab.com/prasangapokharel/icbucket",
+    repo: "https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket",
   },
   {
     name: "Go",
     label: "Go modules",
-    install: "go get gitlab.com/prasangapokharel/icpay-bucket-go",
-    href: "https://gitlab.com/prasangapokharel/icpay-bucket-go",
-    repo: "https://gitlab.com/prasangapokharel/icpay-bucket-go",
+    install: "go get github.com/icpaylabs/ICPay-bucket-go",
+    href: "https://github.com/icpaylabs/ICPay-bucket-go",
+    repo: "https://github.com/icpaylabs/ICPay-bucket-go",
   },
 ] as const
 

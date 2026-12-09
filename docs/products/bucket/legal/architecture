@@ -1,0 +1,175 @@
+# IcBucket — Legal & Compliance Architecture Specification
+
+> **Document:** `docs/bucket/legal/architecture`  
+> **Classification:** Official Protocol Legal Engineering & Compliance Architecture  
+> **Product:** IcBucket (On-Chain Decentralized Cloud Object Storage)  
+> **Operator / Protocol:** ICPay Protocol (`icpay.app`)  
+> **Official Repository:** `https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket`  
+> **Contact:** `contact@icpay.cloud`  
+> **Effective Date:** October 2026 (Updated Post-Mainnet Deployment)  
+
+---
+
+## 1. Executive Summary & Purpose
+
+This document defines the **Legal, Regulatory, and Compliance Architecture** of **IcBucket**, the decentralized cloud object storage system engineered on the Internet Computer (IC) protocol by ICPay. 
+
+Traditional cloud storage providers (such as Amazon Web Services S3, Google Cloud Storage, and Microsoft Azure Blob) operate under centralized, corporate custodial legal regimes. They maintain root operational access, process payment via fiat credit cards, act as centralized data processors under GDPR, and impose variable egress bandwidth charges.
+
+In contrast, **IcBucket** is architected as an **autonomous, on-chain smart contract protocol**. Storage containers ("Buckets") and binary data objects ("Blobs") are governed entirely by deterministic Motoko smart contracts running inside decentralized canister execution environments. This architecture fundamentally alters the legal liability matrix, data residency analysis, customer custody status, and compliance boundary.
+
+---
+
+## 2. Protocol Identity & Canister Topology
+
+The legal perimeter of IcBucket is enforced across on-chain canister layers and edge boundary routing infrastructure:
+
+| Component | Canister ID / Origin | Protocol Role | Legal Classification |
+| :--- | :--- | :--- | :--- |
+| **Control & Auth Canister** | `6vbhm-nqaaa-aaaan-q6muq-cai` | State machine, bucket naming index, lease billing, access control, HTTP gateway | Decentralized Application Smart Contract |
+| **Dedicated Blob Store Canister** | `fly6t-piaaa-aaaan-q6oga-cai` | Stable memory raw chunk storage (up to 500 GiB capacity per shard) | Immutable Binary Shard Repository |
+| **ICP Ledger Canister** | `ryjl3-tyaaa-aaaaa-aaaba-cai` | Native ICP settlement, subaccount debiting, lease escrow | Sovereign Network Ledger |
+| **Frontend & Origin Canister** | `63dke-waaaa-aaaan-q6mvq-cai` | Static assets and Internet Identity derivation origin (`https://63dke-waaaa-aaaan-q6mvq-cai.icp0.io`) | Static Derivation & Asset Canister |
+| **Public Edge Delivery** | `cdn.icpay.app/cloud/` | Reverse caching proxy for global acceleration | Stateless Edge Delivery Cache |
+| **Direct Boundary Gateway** | `*.raw.icp0.io` | Direct protocol HTTP gateway via boundary nodes | Decentralized Network Gateway |
+| **Protocol Treasury** | `ni5n2-efxui-dyqdu-2mnpr-atclq-d6snc-zdq5q-u6ibz-ibpkq-brjpj-gqe` | Receives upfront lease fees to fund node cycles | Protocol Maintenance Treasury |
+
+```mermaid
+flowchart TD
+    User["End-User / Tenant Principal"] -->|Internet Identity Auth| Controller["Core Canister (6vbhm-...-cai)"]
+    Controller -->|Directs Storage| Shard["Blob Store Canister (fly6t-...-cai)"]
+    Controller -->|Pre-paid Leases| Ledger["ICP Ledger (ryjl3-...-cai)"]
+    Ledger -->|ICP Settlement| Treasury["Protocol Treasury"]
+    
+    Public["Public Web User"] -->|Read-Only HTTP| Edge["Edge CDN (cdn.icpay.app)"]
+    Edge -->|Cache Miss| Boundary["Boundary Nodes (*.raw.icp0.io)"]
+    Boundary --> Controller
+    Controller --> Shard
+```
+
+---
+
+## 3. Cryptographic Custody & Access Control Model
+
+### 3.1 Non-Custodial Content Ownership
+* **Principal-Gated Access:** Every bucket is assigned an immutable `owner` field bound to the cryptographic `Principal` of the creator's Internet Identity.
+* **Absence of Master Administrative Backdoors:** Neither ICPay operators, canister developers, nor node providers hold private keys to view, decrypt, or alter the internal payloads of private buckets. 
+* **Self-Sovereign Identity (SSI):** Authentication relies solely on WebAuthn / FIDO2 cryptographic signatures processed by the Internet Identity specification. No passwords, email verification tokens, or custodial API secrets are held in centralized relational databases.
+
+### 3.2 Deterministic Cryptographic Salts & In-Flight Isolation
+Payloads stored in IcBucket undergo deterministic path mapping and cryptographic isolation. Ingress chunks are constrained by the IC protocol ingress ceiling (2 MiB limit, optimized to 1.85 MiB chunks), preventing payload injection, buffer overrun attacks, or cross-tenant memory bleed.
+
+---
+
+## 4. Lifecycle Enforcement & Zero-Bloat Data Retention
+
+IcBucket enforces a deterministic 4-stage lifecycle state machine governed strictly by block timestamps (`Time.now()`). 
+
+To guarantee **zero upgrade memory bloat** and prevent Motoko `[M0170]` compatibility faults, internal stable storage persists the core status `{ #ACTIVE; #EXPIRED }`, while extended enforcement (`#FROZEN` and `#TOMBSTONED`) is dynamically calculated at runtime directly from `expiresAt`:
+
+```
++-----------------------------------------------------------------------------------------+
+|                              ICBUCKET DYNAMIC LIFECYCLE                                 |
++-------------------+--------------------+-----------------------+------------------------+
+| Stage 1: ACTIVE   | Stage 2: EXPIRED   | Stage 3: FROZEN       | Stage 4: TOMBSTONED    |
+| (Days 1 - 30)     | (Days 31 - 37)     | (Days 38 - 51)        | (Day 52+)              |
+| Full R/W Access   | Read-Only Grace    | 402 Payment Required  | Irrevocable Purge      |
++-------------------+--------------------+-----------------------+------------------------+
+```
+
+### 4.1 Stage 1: Active Lease (30 Days)
+* **Status:** `#ACTIVE` (`Time.now() < expiresAt`)
+* **Legal Duty:** Canister allocates storage slots and consumes compute cycles funded by upfront lease payment.
+* **Capabilities:** Full read, write, chunked upload, folder navigation, and scoped API key issuance.
+
+### 4.2 Stage 2: Grace Period (7 Days)
+* **Trigger:** `Time.now() >= expiresAt` and `< expiresAt + BUCKET_GRACE_PERIOD_NS`
+* **Status:** `#EXPIRED` (Read-Only Grace)
+* **Legal Duty:** Consumer protection window. The platform refrains from breaking live customer services to allow users sufficient time to either renew or export their data.
+* **Capabilities:** 
+  - Write operations: Immediately blocked (`canWrite` returns `false`).
+  - Read operations: Full download and public CDN retrieval remains accessible (HTTP 200).
+
+### 4.3 Stage 3: Frozen Period (14 Days)
+* **Trigger:** `Time.now() >= expiresAt + BUCKET_GRACE_PERIOD_NS` (Day 38–51)
+* **Status:** `#FROZEN`
+* **Legal Duty:** Suspended hosting state; halts unauthorized free CDN bandwidth consumption.
+* **Capabilities:** 
+  - Public HTTP delivery is severed (HTTP gateway returns `HTTP 402 Payment Required`).
+  - Read API access for strangers is revoked.
+  - Bucket owner may inspect metadata and invoke `renewBucket` to instantly reinstate the lease and unfreeze files.
+
+### 4.4 Stage 4: Tombstoning & Memory Reclamation (Day 52+)
+* **Trigger:** `Time.now() >= expiresAt + BUCKET_TOMBSTONE_DELAY_NS` (Day 52+)
+* **Status:** `#TOMBSTONED`
+* **Legal Effect:** Irrevocable termination of storage lease.
+* **Capabilities:**
+  - Renewal is permanently locked out (`#err("Bucket tombstoned — files were permanently purged")`).
+  - HTTP gateway returns `HTTP 410 Gone`.
+  - Underlying blobs are queued for physical deletion from the remote blob canister (`fly6t-...-cai`), reclaiming stable memory and eliminating cycle burn on abandoned data.
+  - **Compliance Alignment:** Satisfies data minimization and right-to-be-forgotten obligations under GDPR / CCPA when a commercial relationship lapses.
+
+### 4.5 Decoupled Identity & Fund Custody (Zero Cross-System Impact)
+A foundational architectural invariant of ICPay is **strict isolation between modules**:
+* **Login & Identity Invariant:** An expired, frozen, or tombstoned bucket has **zero effect** on a user's Internet Identity principal, session, or login capability.
+* **Funds Invariant:** Custodial ICP subaccount balances, transaction records, and account identifiers are completely isolated from storage lifecycle states. No user funds are ever seized, locked, or forfeited due to a lapsed bucket lease.
+* **Handles Invariant:** Claimed ICPay handles (e.g., `@alice`) are permanent and never expire or degrade due to bucket status.
+
+---
+
+## 5. Regulatory & Jurisdictional Analysis
+
+### 5.1 Data Residency & Sovereign Decentralization
+Unlike AWS (which anchors data to designated geopolitical regions like `us-east-1` or `eu-central-1`), the Internet Computer operates across independent node providers globally distributed throughout tier-3 and tier-4 data centers.
+* **Canister Subnet Allocation:** Canisters run on decentralized subnets.
+* **Consensus-Driven Replication:** State is replicated across 13–40 independent validator nodes running Byzantine Fault Tolerant (BFT) consensus. No single sovereign government or corporate entity possesses subpoena authority over the totality of physical hardware hosting the subnet.
+
+### 5.2 GDPR & CCPA Compliance Mapping
+
+| Regulatory Requirement | Traditional Cloud Compliance | IcBucket Compliance Architecture |
+| :--- | :--- | :--- |
+| **Data Controller vs. Processor** | Cloud provider acts as Data Processor under formal DPA. | User acts as Data Controller. Smart contract code operates autonomously on-chain without human intermediary data access. |
+| **Right to Erasure (Article 17)** | Provider database soft-deletes or runs batch background scripts. | Bucket owner executes `deleteBucket` or allows bucket to lapse into `#TOMBSTONED` state; physically strips memory allocations. |
+| **Data Portability (Article 20)** | Complex vendor-locked proprietary export schemas. | Standard raw HTTP streaming via `*.raw.icp0.io` and standard REST endpoints without egress gating. |
+| **Security of Processing (Art 32)** | Corporate IAM credentials subject to credential stuffing. | Asymmetric cryptography via WebAuthn hardware enclave keys. |
+
+---
+
+## 6. Financial Architecture & Liability Insulation
+
+### 6.1 The Reverse-Gas Model & Egress Insulation
+In traditional cloud providers, data egress is weaponized against the customer (e.g., $0.09/GB download fee), creating financial vulnerability. 
+* **Internet Computer Reverse-Gas Model:** The canister hosting the files pays for compute and state replication through **cycles burn**.
+* **Zero Bandwidth Query Cost:** Query calls and HTTP gateway downloads routed through IC boundary nodes do not deplete customer accounts.
+* **Economic Insulation:** Users never receive unexpected bills, overdraft fees, or surprise bandwidth invoices. Storage is 100% pre-paid for deterministic 30-day epochs.
+
+### 6.2 Pre-Paid Escrow to Treasury
+* Each capacity tier requires an upfront settlement in ICP transferred to Treasury principal `ni5n2-efxui-dyqdu-2mnpr-atclq-d6snc-zdq5q-u6ibz-ibpkq-brjpj-gqe`.
+* The protocol maintains an operational reserve (`MIN_CYCLE_RESERVE = 5_000_000_000_000` cycles / 5T) to ensure that canisters never enter emergency freeze status while actively serving valid leases.
+
+---
+
+## 7. Abuse Mitigation, Takedown & Content Moderation
+
+While IcBucket is built on decentralized infrastructure, the system operates in compliance with international legal standards and safe harbor protections:
+
+1. **DMCA Safe Harbor & Notice Protocol:**
+   - Formal notifications of claimed infringement must be submitted directly to `contact@icpay.cloud`.
+   - Notices must fulfill 17 U.S.C. § 512(c)(3) statutory requirements.
+2. **Prohibited Content Categories:**
+   - Child Sexual Abuse Material (CSAM)
+   - Malware, ransomware, phishing vectors, or exploit payloads
+   - Terrorist recruitment material
+   - Stolen personal identifying information (PII) dumps
+3. **Remediation Mechanisms:**
+   - Canister controllers maintain administrative capability to freeze, unindex, or tombstone malicious buckets that violate statutory prohibitions, isolating illegal data from edge caches and boundary resolution.
+
+---
+
+## 8. Summary of Legal Architectural Invariants
+
+* **Invariant 1:** No custodial access to private data blobs.
+* **Invariant 2:** Zero variable egress fee liability for consumers.
+* **Invariant 3:** Deterministic dynamic lifecycle: Active $\to$ Grace $\to$ Frozen $\to$ Tombstoned.
+* **Invariant 4:** Cryptographic accountability rooted exclusively in Internet Identity Principals.
+* **Invariant 5:** Strict module decoupling — bucket status never degrades login, wallet custody, or claimed handles.

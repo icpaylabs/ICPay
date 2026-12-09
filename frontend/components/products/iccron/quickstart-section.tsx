@@ -152,7 +152,7 @@ export function QuickstartSection() {
       })
       .catch(() => {})
 
-    fetch("https://api.github.com/repos/prasangaramanpokharel/ICPay/tags?per_page=1")
+    fetch("https://api.github.com/repos/icpaylabs/ICPay/tags?per_page=1")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Array<{ name?: string }> | null) => {
         const latest = Array.isArray(data) ? data[0]?.name : undefined

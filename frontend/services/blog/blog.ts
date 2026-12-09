@@ -31,6 +31,33 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "migrate-cloudflare-r2-to-icbucket-guide-2026",
+    title: "How to Migrate from Cloudflare R2 to icBucket in 5 Minutes (2026 Guide)",
+    description:
+      "Step-by-step developer guide to migrating from Cloudflare R2 (@aws-sdk/client-s3) to icBucket (icpay-bucket/s3) with 1-to-1 S3 API parity, $0 egress fees, and on-chain canister persistence.",
+    publishedAt: "2026-12-09",
+    readingMinutes: 8,
+    category: "Storage",
+  },
+  {
+    slug: "australia-woolworths-australia-post-data-breach-onchain-2026",
+    title: "Woolworths & Australia Post Breaches (Dec 2026): Why Centralized Databases Keep Failing",
+    description:
+      "Inside the December 2026 Australian cyberattack wave hitting Woolworths (14M records), Australia Post (5M+ customers), Monash IVF, and Megaport — and how on-chain identity and storage eliminate centralized PII honeypots.",
+    publishedAt: "2026-12-09",
+    readingMinutes: 9,
+    category: "Security",
+  },
+  {
+    slug: "cloudflare-hack-rumors-on-chain-migration-2026",
+    title: "Cloudflare Hack Rumors vs. Reality: Why Teams Are Moving Core Infrastructure On-Chain in 2026",
+    description:
+      "Fact-checking the December 2026 Cloudflare hack rumors, centralized edge single points of failure, and a step-by-step guide to migrating storage, cron jobs, and AI agent workflows on-chain with icBucket and icCron.",
+    publishedAt: "2026-12-09",
+    readingMinutes: 8,
+    category: "Storage",
+  },
+  {
     slug: "what-is-onchain-wallet-icp-2026",
     title: "What Is an Onchain Wallet? How Onchain Apps & Custody Work in 2026",
     description:

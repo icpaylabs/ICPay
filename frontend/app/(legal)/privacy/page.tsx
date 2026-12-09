@@ -138,6 +138,20 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="Chrome Extension">
+        <p>
+          The ICPay Wallet Chrome extension collects no browsing history,
+          website content, analytics, passwords, or seed phrases.
+        </p>
+        <Bullets
+          items={[
+            "Local extension storage (chrome.storage.local) holds only your temporary Internet Identity delegation session, theme preference, onboarding state, custom ICRC-1 token list, and cached token balances. Signing out or uninstalling the extension removes it.",
+            "Network requests go only to Internet Computer boundary nodes (icp0.io, ic0.app) for wallet queries and signed transfers, and to public token registries (icrc-api.internetcomputer.org, api.icpswap.com) for token logos and USD prices.",
+            "No cookies, advertising SDKs, or analytics run inside the extension.",
+          ]}
+        />
+      </Section>
+
       <Section title="Analytics">
         <p>
           ICPay counts page views through Vercel Analytics. It records the page,
@@ -215,7 +229,7 @@ export default function PrivacyPage() {
           </a>
           . Public bug reports and security findings can also be posted to{" "}
           <a
-            href="https://gitlab.com/prasangapokharel/icpay/-/issues"
+            href="https://github.com/icpaylabs/ICPay/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2"

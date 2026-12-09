@@ -160,7 +160,7 @@ export default function TransparencyPage() {
                 rel="noopener noreferrer"
                 className="underline underline-offset-2"
               >
-                gitlab.com/prasangapokharel/icpay
+                github.com/icpaylabs/ICPay
               </a>
               . The fund-moving logic is in the backend&apos;s transfer and
               withdraw services.

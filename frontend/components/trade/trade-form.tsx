@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
+import { useSWRConfig } from "swr"
 import { Icon } from "@/components/ui/icon"
 import { ReplaceGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,7 @@ import {
 import { parseTokenAmount, toPlainTokenAmount, formatTokenAmount } from "@/lib/wallet/utils"
 import type { TokenHolding } from "@/services/tokens"
 import { runTrade, warmTradeSession } from "@/services/trade/trade"
+import { primeSuccessChime } from "@/lib/ui/successChime"
 import type { Identity } from "@icp-sdk/core/agent"
 
 const PERCENTAGES = [25, 50, 75, 100] as const
@@ -86,6 +88,7 @@ export function TradeForm({
   onSuccess: (result: TradeSuccess) => void
 }) {
   const t = useTranslations("trade")
+  const { mutate } = useSWRConfig()
   const { tokens, isLoading: tokensLoading } = useTradeTokens()
 
   const defaultPair = useMemo(() => {
@@ -238,6 +241,7 @@ export function TradeForm({
   const handleConfirm = async () => {
     if (!tokenIn || !tokenOut || !amountIn || !quote) return
     if (tradeLock.current) return
+    primeSuccessChime()
     tradeLock.current = true
     setTrading(true)
     setError(null)
@@ -253,6 +257,15 @@ export function TradeForm({
       if ("err" in result) {
         setConfirmOpen(false)
         setError(result.err)
+        if (identity) {
+          const principal = identity.getPrincipal().toText()
+          void mutate(
+            (key) =>
+              Array.isArray(key) &&
+              key[0] === "trading-balance" &&
+              key[key.length - 1] === principal
+          )
+        }
         return
       }
       setConfirmOpen(false)

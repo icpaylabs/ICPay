@@ -1,0 +1,112 @@
+Entire audit mine system ui and make sure each confirmation modal and 
+http://localhost:3000/canister
+http://localhost:3000/transfer
+localhost:3000/wallet
+http://localhost:3000/icpverse?id=1
+http://localhost:3000/profile
+
+Check all the page each processign spinner and alert dialog
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+
+export function AlertDialogBasic() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger
+        render={<Button variant="outline">Show Dialog</Button>}
+      />
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete your
+            account and remove your data from our servers.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction>Continue</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+
+spinner
+
+
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+
+export function SpinnerButton() {
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <Button disabled size="sm">
+        <Spinner data-icon="inline-start" />
+        Loading...
+      </Button>
+      <Button variant="outline" disabled size="sm">
+        <Spinner data-icon="inline-start" />
+        Please wait
+      </Button>
+      <Button variant="secondary" disabled size="sm">
+        <Spinner data-icon="inline-start" />
+        Processing
+      </Button>
+    </div>
+  )
+}
+
+
+badge
+
+import { Badge } from "@/components/ui/badge"
+import { Spinner } from "@/components/ui/spinner"
+
+export function SpinnerBadge() {
+  return (
+    <div className="flex items-center gap-4 [--radius:1.2rem]">
+      <Badge>
+        <Spinner data-icon="inline-start" />
+        Syncing
+      </Badge>
+      <Badge variant="secondary">
+        <Spinner data-icon="inline-start" />
+        Updating
+      </Badge>
+      <Badge variant="outline">
+        <Spinner data-icon="inline-start" />
+        Processing
+      </Badge>
+    </div>
+  )
+}
+
+
+import { Skeleton } from "@/components/ui/skeleton"
+
+export function SkeletonTable() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div className="flex gap-4" key={index}>
+          <Skeleton className="h-4 flex-1" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+      ))}
+    </div>
+  )
+}

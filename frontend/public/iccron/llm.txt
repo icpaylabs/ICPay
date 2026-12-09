@@ -10,7 +10,7 @@
 - **HTTP Gateway**: `https://w2fxo-5qaaa-aaaan-q6zxq-cai.raw.icp0.io`
 - **Candid Interface**: `https://a4gq6-oaaaa-aaaab-qaa4q-cai.raw.icp0.io/?id=w2fxo-5qaaa-aaaan-q6zxq-cai`
 - **Dashboard Verify**: `https://dashboard.internetcomputer.org/canister/w2fxo-5qaaa-aaaan-q6zxq-cai`
-- **Source & SDKs**: https://github.com/prasangapokharel/ICPay/tree/main/pkg/iccron
+- **Source & SDKs**: https://github.com/icpaylabs/ICPay/tree/main/pkg/iccron
 
 ---
 
@@ -329,11 +329,11 @@ logs = client.get_project_logs()
 ### Go — `icpay-cron-go`
 
 ```
-go get github.com/prasangaramanpokharel/icpay-cron-go
+go get github.com/icpaylabs/icpay-pkg/iccron/go/icpay-cron
 ```
 
 ```go
-import iccron "github.com/prasangaramanpokharel/icpay-cron-go"
+import iccron "github.com/icpaylabs/icpay-pkg/iccron/go/icpay-cron"
 
 client := iccron.NewClient("icp_cron_...")
 

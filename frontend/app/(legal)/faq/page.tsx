@@ -108,7 +108,7 @@ export default function FaqPage() {
       <p className="border-t pt-5 text-xs leading-relaxed text-muted-foreground">
         Still stuck? Open an issue on{" "}
         <a
-          href="https://gitlab.com/prasangapokharel/icpay/-/issues"
+          href="https://github.com/icpaylabs/ICPay/issues"
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2"

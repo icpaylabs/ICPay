@@ -41,6 +41,7 @@ import {
   useDashboard,
   useTokenHolding,
   useProPerkClaimed,
+  useProPerkStatus,
 } from "@/hooks/wallet/useWalletData"
 import { isProPerkClaimed, markProPerkClaimed } from "@/lib/profile/claimPerk"
 import { ICPAY_LEDGER_ID } from "@/services/tokens"
@@ -81,7 +82,12 @@ export function UsernamePurchaseView() {
   const [buying, setBuying] = useState(false)
   const [bought, setBought] = useState<Purchase | null>(null)
   const [claimedLocal, setClaimedLocal] = useState(false)
-  const { claimed: onChainClaimed, refresh: refreshPerkClaimed } = useProPerkClaimed()
+  const {
+    claimed: onChainClaimed,
+    isLoading: perkClaimedLoading,
+    refresh: refreshPerkClaimed,
+  } = useProPerkClaimed()
+  const { status: perkStatus, isLoading: perkStatusLoading } = useProPerkStatus()
 
   const existingHandle = dashboard?.user.username[0]
   const existingTier = existingHandle ? tierFor(existingHandle) : null
@@ -162,7 +168,7 @@ export function UsernamePurchaseView() {
           />
         ) : (
           <div className="space-y-4">
-        {isExistingPro && !perkClaimed && (
+        {!perkClaimedLoading && !perkStatusLoading && isExistingPro && !perkClaimed && !perkStatus?.fulfilled && (
           <Card className="border-primary/40 bg-linear-to-r from-primary/10 via-background to-card shadow-sm">
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
