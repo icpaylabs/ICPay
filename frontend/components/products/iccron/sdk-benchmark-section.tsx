@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { motion, type Variants } from "motion/react"
 import { Card, CardContent } from "@/components/ui/card"
 import { MotionList, MotionListItem } from "@/components/ui/motion-list"
@@ -95,15 +96,17 @@ const BENCHMARK_ROWS: SdkBenchmarkRow[] = [
 ]
 
 export function SdkBenchmarkSection() {
+  const t = useTranslations("publicSite.iccron.benchmark")
+
   return (
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="max-w-3xl space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance text-foreground sm:text-4xl">
-            SDK query latency
+            {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">
-            Three listJobs query calls per SDK, measured from US East on November 2026.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -137,24 +140,24 @@ export function SdkBenchmarkSection() {
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="font-mono text-xs font-bold tabular-nums text-foreground">{row.warmest} ms</p>
-                        <p className="text-xs text-muted-foreground">Warmest</p>
+                        <p className="text-xs text-muted-foreground">{t("warmest")}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-4 gap-2 rounded-lg bg-muted/30 p-2.5 text-center font-mono text-xs tabular-nums">
                       <div>
-                        <p className="text-xs text-muted-foreground">Call 1</p>
+                        <p className="text-xs text-muted-foreground">{t("call1")}</p>
                         <p className="text-foreground">{row.call1}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground">Call 2</p>
+                        <p className="text-xs text-muted-foreground">{t("call2")}</p>
                         <p className="text-foreground">{row.call2}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground">Call 3</p>
+                        <p className="text-xs text-muted-foreground">{t("call3")}</p>
                         <p className="text-foreground">{row.call3}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground">Avg</p>
+                        <p className="text-xs text-muted-foreground">{t("avg")}</p>
                         <p className="font-semibold text-foreground">{row.average}</p>
                       </div>
                     </div>
@@ -165,30 +168,30 @@ export function SdkBenchmarkSection() {
               <div className="hidden w-full overflow-x-auto lg:block">
                 <Table className="w-full min-w-[720px]">
                   <caption className="sr-only">
-                    Three listJobs query latency measurements per SDK in milliseconds
+                    {t("caption")}
                   </caption>
                   <TableHeader>
                     <TableRow className="border-b border-border/70 bg-muted/40 hover:bg-muted/40">
                       <TableHead scope="col" className="py-3.5 pl-6 text-left text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground">
-                        SDK
+                        {t("colSdk")}
                       </TableHead>
                       <TableHead scope="col" className="text-left text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground">
-                        Transport
+                        {t("colTransport")}
                       </TableHead>
                       <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground tabular-nums">
-                        Call 1 (ms)
+                        {t("colCall1")}
                       </TableHead>
                       <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground tabular-nums">
-                        Call 2 (ms)
+                        {t("colCall2")}
                       </TableHead>
                       <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground tabular-nums">
-                        Call 3 (ms)
+                        {t("colCall3")}
                       </TableHead>
                       <TableHead scope="col" className="text-right text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground tabular-nums">
-                        Average (ms)
+                        {t("colAvg")}
                       </TableHead>
                       <TableHead scope="col" className="pr-6 text-right text-xs font-semibold uppercase tracking-wider text-balance text-muted-foreground tabular-nums">
-                        Warmest (ms)
+                        {t("colWarmest")}
                       </TableHead>
                     </TableRow>
                   </TableHeader>

@@ -2242,6 +2242,167 @@
         "edgeTitle": "Cloudflare Edge Dağıtımı",
         "edgeDesc": "330'dan fazla konumda çok bölgeli uç önbelleğe alma ile küresel R2 nesne depolaması."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Canlı",
+        "badgeTitle": "Mainnet canister",
+        "badgeFree": "Ayda 60 ücretsiz çalıştırma",
+        "title": "Zincir üstü cron ve webhook zamanlayıcı",
+        "subtitle": "Internet Computer üzerinde HTTP webhook ve canister çağrılarını zamanlayın. Otomatik yeniden denemeli deterministik 1 saniyelik zamanlayıcılar — sunucu yok, özel anahtar yok.",
+        "startFree": "Ücretsiz başla",
+        "readDocs": "Dokümanları oku",
+        "statPerRun": "Çalıştırma başı",
+        "statFree": "60 ücretsiz",
+        "statFreeLabel": "Çalıştırma / ay",
+        "statTick": "1 sn tik",
+        "statSubnet": "13 düğümlü alt ağ"
+      },
+      "benchmark": {
+        "title": "SDK sorgu gecikmesi",
+        "subtitle": "Kasım 2026'da ABD Doğu'dan ölçülen SDK başına üç listJobs sorgu çağrısı.",
+        "caption": "Milisaniye cinsinden SDK başına üç listJobs sorgu gecikmesi ölçümü",
+        "warmest": "En hızlı",
+        "call1": "Çağrı 1",
+        "call2": "Çağrı 2",
+        "call3": "Çağrı 3",
+        "avg": "Ort.",
+        "colSdk": "SDK",
+        "colTransport": "Taşıma",
+        "colCall1": "Çağrı 1 (ms)",
+        "colCall2": "Çağrı 2 (ms)",
+        "colCall3": "Çağrı 3 (ms)",
+        "colAvg": "Ortalama (ms)",
+        "colWarmest": "En hızlı (ms)"
+      },
+      "problemSolution": {
+        "title": "Neden icCron'u geliştirdik",
+        "subtitle": "Geliştiriciler zamanlanmış görevler çalıştırmak için yüksek SaaS ücretleri ödememeli veya kırılgan sunucularla uğraşmamalıdır.",
+        "items": {
+          "0": {
+            "category": "Maliyet",
+            "title": "Vercel'in Aylık $20 Cron Vergisi",
+            "summary": "Vercel'de saatlik cron için yıllık $240 Pro gerekir. icCron aynı işi yıllık $4.32'ye yapar.",
+            "savings": "%98,2 Daha Az"
+          },
+          "1": {
+            "category": "Güvenilirlik",
+            "title": "Kırılgan 7/24 Keeper Botları",
+            "summary": "Bakım gerektiren sunucu yok. Görevler 13 düğüme kopyalanmış bir canister içinde çalışır.",
+            "savings": "Kesintisiz"
+          },
+          "2": {
+            "category": "Güvenlik",
+            "title": "Sıcak Özel Anahtar Riski",
+            "summary": ".env dosyalarında özel anahtar yok. icCron kendi doğrulanmış principal'ı ile çağrı yapar.",
+            "savings": "Sıfır Anahtar"
+          },
+          "3": {
+            "category": "Basitlik",
+            "title": "AWS ve IAM Karmaşası",
+            "summary": "EventBridge, IAM veya SQS kurulumu yok. URL veya canister ID yapıştırın, zamanlayın, bitti.",
+            "savings": "30 sn Kurulum"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "icCron nasıl çalışır",
+        "subtitle": "icCron zamanlamanızı Internet Computer üzerindeki bir canister'da çalıştırır ve zamanı gelince hedefinizi çağırır.",
+        "step": "Adım {number}",
+        "steps": {
+          "0": {
+            "title": "Görev oluştur",
+            "description": "Cron ifadesini ve hedef HTTPS uç noktasını veya canister metodunu belirleyin."
+          },
+          "1": {
+            "title": "Bekle",
+            "description": "Canister zamanlayıcısı 0 cycle ile uyur ve zamanı gelince uyanır."
+          },
+          "2": {
+            "title": "Çağır",
+            "description": "icCron imzalı bir HTTPS outcall veya canister-arası çağrı gönderir."
+          },
+          "3": {
+            "title": "İncele",
+            "description": "Gecikmeyi, yanıtları, yeniden denemeleri ve DLQ kayıtlarını inceleyin."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Mimari",
+        "subtitle": "Görevlerinizi neyin çalıştırdığı ve bir düğüm çökse bile neden durmadığı.",
+        "specs": {
+          "0": {
+            "title": "Rust canister",
+            "description": "Bellek güvenli Rust ile geliştirildi. Zamanlamalar ve bakiyeler her güncellemede korunur."
+          },
+          "1": {
+            "title": "Canister zamanlayıcılar",
+            "description": "Yerel IC zamanlayıcıları beklerken 0 cycle tüketir ve 1 saniye hassasiyetle çalışır."
+          },
+          "2": {
+            "title": "HTTPS outcalls",
+            "description": "Keeper bot olmadan 13 alt ağ düğümü üzerinden imzalı HTTP ve canister çağrıları."
+          },
+          "3": {
+            "title": "Yeniden deneme & DLQ",
+            "description": "Üstel geri çekilme hedefleri korur, başarısız görevler düzenli biçimde DLQ'ya aktarılır."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Fiyat hesaplayıcı",
+        "subtitle": "Çalıştırma başına $0.0005 ile saatlik görevler.",
+        "hourlyJobs": "Saatlik görevler",
+        "perMonthRuns": "/ ay · {runs} çalıştırma"
+      },
+      "quickstart": {
+        "title": "Hızlı başlangıç",
+        "subtitle": "Birkaç satır kodla ilk görevinizi oluşturun. Teknolojinizi seçin.",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı"
+      },
+      "faq": {
+        "title": "Sık sorulan sorular",
+        "subtitle": "Zamanlama, hatalar, güvenlik ve maliyet hakkında yanıtlar.",
+        "items": {
+          "0": {
+            "q": "icCron'un VPS üzerindeki Linux cron veya node-cron'dan farkı nedir?",
+            "a": "Tek sunuculu cron yeniden başlatmalarda durur. icCron 13 bağımsız düğümde %100 kesintisiz çalışır."
+          },
+          "1": {
+            "q": "icCron herhangi bir açık web uç noktasına HTTPS isteği atabilir mi?",
+            "a": "Evet. IC HTTPS outcalls ile herhangi bir açık URL'ye alt ağ imzalı istek gönderir."
+          },
+          "2": {
+            "q": "Hedef uç noktam çöker veya 500 hatası dönerse ne olur?",
+            "a": "icCron üstel geri çekilme ile tekrar dener ve ardından görevi tam loglarla DLQ'ya taşır."
+          },
+          "3": {
+            "q": "icCron kullanmak için kripto veya ICP tutmam gerekir mi?",
+            "a": "Hayır. Internet Identity ile giriş yaparak ayda 60 ücretsiz çalıştırma alırsınız."
+          },
+          "4": {
+            "q": "Zamanlama ne kadar hassas?",
+            "a": "64-bit nanosaniye IC zamanlayıcıları ile 1 saniye konsensüs hassasiyetinde çalışır."
+          },
+          "5": {
+            "q": "Arka ucum webhook'un icCron'dan geldiğini nasıl doğrular?",
+            "a": "Özel gizli başlıklar ekleyebilir ve giden isteklerdeki gerçek canister principal kimliğini doğrulayabilirsiniz."
+          }
+        }
+      },
+      "cta": {
+        "title": "İlk görevinizi 30 saniyede zamanlayın",
+        "subtitle": "Internet Identity ile giriş yapın ve her ay 60 ücretsiz çalıştırma kazanın.",
+        "startFree": "Ücretsiz başla",
+        "viewCanister": "Canister'ı gör",
+        "perks": {
+          "0": "Kredi kartı gerekmez",
+          "1": "Çalıştırma başı $0.0005",
+          "2": "1 saniye hassasiyet"
+        }
+      }
     }
   },
   "trade": {

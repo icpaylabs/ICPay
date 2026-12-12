@@ -30,7 +30,7 @@ pub struct IcpXdrConversionRate {
 #[derive(CandidType, Deserialize, Clone, Debug)]
 pub struct IcpXdrConversionRateResponse {
     pub data: IcpXdrConversionRate,
-    pub hash: Vec<u8>,
+    pub hash_tree: Vec<u8>,
     pub certificate: Vec<u8>,
 }
 
@@ -98,18 +98,17 @@ pub async fn get_icp_price_cents() -> u64 {
             match res.candid_tuple::<(IcpXdrConversionRateResponse,)>() {
                 Ok((resp,)) => {
                     let permyriad = resp.data.xdr_permyriad_per_icp;
-                    // 10_000 permyriad = 1 XDR ~= 1.33 USD (133 cents)
-                    let cents = (permyriad * 133) / 10_000;
+                    let cents = (permyriad * 137) / 10_000;
                     if cents > 0 {
                         cents
                     } else {
-                        800
+                        160
                     }
                 }
-                Err(_) => 800,
+                Err(_) => 160,
             }
         }
-        Err(_) => 800, // Fallback: 1 ICP = $8.00
+        Err(_) => 160,
     }
 }
 

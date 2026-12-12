@@ -2242,6 +2242,167 @@
         "edgeTitle": "Entrega Cloudflare Edge",
         "edgeDesc": "Armazenamento global de objetos R2 com cache de borda em mais de 330 locais sem estrangulamento."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Ativo",
+        "badgeTitle": "Canister na mainnet",
+        "badgeFree": "60 execuções grátis/mês",
+        "title": "Agendador cron e webhooks on-chain",
+        "subtitle": "Agende webhooks HTTP e chamadas a canisters na Internet Computer. Temporizadores determinísticos de 1 segundo com retentativas automáticas — sem servidores nem chaves privadas.",
+        "startFree": "Começar grátis",
+        "readDocs": "Ler documentação",
+        "statPerRun": "Por execução",
+        "statFree": "60 grátis",
+        "statFreeLabel": "Execuções / mês",
+        "statTick": "Tick de 1s",
+        "statSubnet": "Sub-rede de 13 nós"
+      },
+      "benchmark": {
+        "title": "Latência de consulta do SDK",
+        "subtitle": "Três consultas listJobs por SDK, medidas no Leste dos EUA em novembro de 2026.",
+        "caption": "Três medições de latência listJobs por SDK em milissegundos",
+        "warmest": "Mais rápida",
+        "call1": "Chamada 1",
+        "call2": "Chamada 2",
+        "call3": "Chamada 3",
+        "avg": "Média",
+        "colSdk": "SDK",
+        "colTransport": "Transporte",
+        "colCall1": "Chamada 1 (ms)",
+        "colCall2": "Chamada 2 (ms)",
+        "colCall3": "Chamada 3 (ms)",
+        "colAvg": "Média (ms)",
+        "colWarmest": "Mais rápida (ms)"
+      },
+      "problemSolution": {
+        "title": "Por que criamos o icCron",
+        "subtitle": "Desenvolvedores não deveriam pagar ágios de SaaS ou manter servidores frágeis apenas para rodar tarefas agendadas.",
+        "items": {
+          "0": {
+            "category": "Custo e margens",
+            "title": "O imposto cron de $20/mês da Vercel",
+            "summary": "Cron por hora na Vercel exige Pro a $240/ano. O icCron executa o mesmo trabalho por $4,32/ano.",
+            "savings": "98,2% menos"
+          },
+          "1": {
+            "category": "Confiabilidade",
+            "title": "Bots keeper 24/7 frágeis",
+            "summary": "Sem servidores para vigiar. Tarefas rodam em um canister replicado em 13 nós.",
+            "savings": "Zero queda"
+          },
+          "2": {
+            "category": "Segurança",
+            "title": "Exposição de chaves privadas",
+            "summary": "Sem chaves privadas em arquivos .env. O icCron chama canisters com seu próprio principal.",
+            "savings": "Zero hot keys"
+          },
+          "3": {
+            "category": "Simplicidade",
+            "title": "Complexidade da AWS e IAM",
+            "summary": "Sem EventBridge, IAM ou SQS. Cole uma URL ou ID de canister, defina o horário e pronto.",
+            "savings": "30s de setup"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "Como o icCron funciona",
+        "subtitle": "O icCron executa seu agendamento em um canister na Internet Computer e chama seu endpoint no momento certo.",
+        "step": "Passo {number}",
+        "steps": {
+          "0": {
+            "title": "Criar tarefa",
+            "description": "Defina uma expressão cron e um endpoint HTTPS ou método de canister."
+          },
+          "1": {
+            "title": "Aguardar",
+            "description": "Um timer do canister dorme a 0 ciclos e desperta no horário agendado."
+          },
+          "2": {
+            "title": "Chamar",
+            "description": "O icCron envia uma chamada HTTPS assinada por limiar ou chamada entre canisters."
+          },
+          "3": {
+            "title": "Revisar",
+            "description": "Inspecione latência, retornos, retentativas e logs da fila de falhas (DLQ)."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Arquitetura",
+        "subtitle": "O que executa suas tarefas e por que elas continuam mesmo se um nó cair.",
+        "specs": {
+          "0": {
+            "title": "Canister em Rust",
+            "description": "Construído em Rust seguro com estruturas estáveis. Agendamentos e logs sobrevivem a upgrades."
+          },
+          "1": {
+            "title": "Timers nativos",
+            "description": "Timers nativos do IC consomem zero ciclos entre execuções com precisão de 1 segundo."
+          },
+          "2": {
+            "title": "Chamadas HTTPS",
+            "description": "Chamadas HTTP e entre canisters assinadas por limiar rodam em 13 nós sem keeper bots."
+          },
+          "3": {
+            "title": "Retentativas e DLQ",
+            "description": "Backoff exponencial protege seus destinos enquanto falhas vão para a fila DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Calculadora de preços",
+        "subtitle": "Tarefas por hora a $0,0005 por execução.",
+        "hourlyJobs": "Tarefas por hora",
+        "perMonthRuns": "/ mês · {runs} execuções"
+      },
+      "quickstart": {
+        "title": "Início rápido",
+        "subtitle": "Crie sua primeira tarefa em poucas linhas de código. Escolha sua stack.",
+        "copy": "Copiar",
+        "copied": "Copiado"
+      },
+      "faq": {
+        "title": "Perguntas frequentes",
+        "subtitle": "Prazos, falhas, segurança e custos — respondidos.",
+        "items": {
+          "0": {
+            "q": "Como o icCron difere do Linux cron ou node-cron em um VPS?",
+            "a": "O cron tradicional roda em um único servidor e falha se houver reinicialização. O icCron roda replicado em 13 nós independentes com 100% de disponibilidade."
+          },
+          "1": {
+            "q": "O icCron pode fazer requisições HTTPS para qualquer endpoint público?",
+            "a": "Sim. Usando HTTPS outcalls do IC, o icCron alcança qualquer URL pública com assinatura criptográfica de consenso."
+          },
+          "2": {
+            "q": "O que acontece se meu endpoint cair ou retornar erro 500?",
+            "a": "O icCron tenta novamente com backoff exponencial e move a tarefa para a fila DLQ com logs completos."
+          },
+          "3": {
+            "q": "Preciso ter criptomoedas ou tokens ICP para usar o icCron?",
+            "a": "Não. Basta entrar com Internet Identity para receber 60 execuções gratuitas por mês."
+          },
+          "4": {
+            "q": "Qual é a precisão da execução?",
+            "a": "O icCron usa timers nativos de 64 bits com precisão determinística de 1 segundo por consenso."
+          },
+          "5": {
+            "q": "Como meu backend valida que um webhook veio do icCron?",
+            "a": "Você pode configurar cabeçalhos secretos personalizados e as requisições trazem o Principal autêntico do canister."
+          }
+        }
+      },
+      "cta": {
+        "title": "Agende sua primeira tarefa em 30 segundos",
+        "subtitle": "Entre com Internet Identity e ganhe 60 execuções gratuitas todos os meses.",
+        "startFree": "Começar grátis",
+        "viewCanister": "Ver canister",
+        "perks": {
+          "0": "Sem cartão de crédito",
+          "1": "$0,0005 por execução",
+          "2": "Precisão de 1 segundo"
+        }
+      }
     }
   },
   "trade": {

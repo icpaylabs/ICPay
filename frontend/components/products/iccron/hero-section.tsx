@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { motion, type Variants } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { CodeBlock } from "@/components/ui/code-block"
@@ -43,6 +44,8 @@ const panelEntranceVariants: Variants = {
 }
 
 export function HeroSection() {
+  const t = useTranslations("publicSite.iccron.hero")
+
   return (
     <section className="border-b border-border/60 bg-background py-14 md:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -54,11 +57,11 @@ export function HeroSection() {
                 className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 py-1 pl-1.5 pr-2 text-xs font-medium text-foreground shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-border hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary dark:bg-primary/20">
-                  Live
+                  {t("badgeLive")}
                 </span>
                 <AnimatedShinyText className="inline-flex items-center gap-1.5 text-xs">
-                  <span className="font-medium text-foreground">Mainnet canister</span>
-                  <span className="hidden text-muted-foreground sm:inline">· 60 free runs/month</span>
+                  <span className="font-medium text-foreground">{t("badgeTitle")}</span>
+                  <span className="hidden text-muted-foreground sm:inline">· {t("badgeFree")}</span>
                 </AnimatedShinyText>
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-transform duration-200 group-hover:translate-x-0.5">
                   <Icon icon={ArrowRightGlassIcon} className="size-3" />
@@ -68,13 +71,13 @@ export function HeroSection() {
 
             <MotionListItem>
               <h1 className="text-4xl font-extrabold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-                On-chain cron and webhook scheduler
+                {t("title")}
               </h1>
             </MotionListItem>
 
             <MotionListItem>
               <p className="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-                Schedule HTTP webhooks and canister calls on the Internet Computer. Deterministic 1-second timers with automatic retries — no servers to run and no private keys to store.
+                {t("subtitle")}
               </p>
             </MotionListItem>
 
@@ -87,7 +90,7 @@ export function HeroSection() {
                     nativeButton={false}
                     render={<Link href="/cron" />}
                   >
-                    <span>Start free</span>
+                    <span>{t("startFree")}</span>
                     <Icon icon={ArrowRightGlassIcon} className="size-4" />
                   </Button>
                 </motion.div>
@@ -99,7 +102,7 @@ export function HeroSection() {
                     nativeButton={false}
                     render={<Link href="/cron/docs" />}
                   >
-                    Read the docs
+                    {t("readDocs")}
                   </Button>
                 </motion.div>
               </div>
@@ -109,15 +112,15 @@ export function HeroSection() {
               <div className="grid grid-cols-3 gap-4 border-t border-border/60 pt-6 text-left sm:gap-6">
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">$0.0005</p>
-                  <p className="text-xs text-muted-foreground">Per run</p>
+                  <p className="text-xs text-muted-foreground">{t("statPerRun")}</p>
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">60 free</p>
-                  <p className="text-xs text-muted-foreground">Runs / month</p>
+                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">{t("statFree")}</p>
+                  <p className="text-xs text-muted-foreground">{t("statFreeLabel")}</p>
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">1s tick</p>
-                  <p className="text-xs text-muted-foreground">13-node subnet</p>
+                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">{t("statTick")}</p>
+                  <p className="text-xs text-muted-foreground">{t("statSubnet")}</p>
                 </div>
               </div>
             </MotionListItem>

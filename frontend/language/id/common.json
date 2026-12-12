@@ -2242,6 +2242,167 @@
         "edgeTitle": "Pengiriman Cloudflare Edge",
         "edgeDesc": "Penyimpanan objek global R2 dengan caching multi-wilayah di lebih dari 330 lokasi."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Aktif",
+        "badgeTitle": "Canister Mainnet",
+        "badgeFree": "60 eksekusi gratis/bulan",
+        "title": "Penjadwal cron & webhook on-chain",
+        "subtitle": "Jadwalkan webhook HTTP dan panggilan canister di Internet Computer. Timer deterministik 1 detik dengan retry otomatis — tanpa server dan tanpa menyimpan private key.",
+        "startFree": "Mulai gratis",
+        "readDocs": "Baca dokumentasi",
+        "statPerRun": "Per eksekusi",
+        "statFree": "60 gratis",
+        "statFreeLabel": "Eksekusi / bulan",
+        "statTick": "Detik 1s",
+        "statSubnet": "Subnet 13 node"
+      },
+      "benchmark": {
+        "title": "Latensi kueri SDK",
+        "subtitle": "Tiga panggilan kueri listJobs per SDK, diukur dari US East pada November 2026.",
+        "caption": "Tiga pengukuran latensi kueri listJobs per SDK dalam milidetik",
+        "warmest": "Tercepat",
+        "call1": "Panggilan 1",
+        "call2": "Panggilan 2",
+        "call3": "Panggilan 3",
+        "avg": "Rata-rata",
+        "colSdk": "SDK",
+        "colTransport": "Transpor",
+        "colCall1": "Panggilan 1 (ms)",
+        "colCall2": "Panggilan 2 (ms)",
+        "colCall3": "Panggilan 3 (ms)",
+        "colAvg": "Rata-rata (ms)",
+        "colWarmest": "Tercepat (ms)"
+      },
+      "problemSolution": {
+        "title": "Mengapa kami membangun icCron",
+        "subtitle": "Developer tidak seharusnya membayar biaya SaaS mahal atau mengelola server rapuh hanya untuk menjalankan tugas terjadwal.",
+        "items": {
+          "0": {
+            "category": "Biaya & Markup",
+            "title": "Pajak Cron Vercel $20/bulan",
+            "summary": "Cron per jam di Vercel butuh paket Pro $240/thn. icCron hanya $4,32/thn.",
+            "savings": "98,2% lebih hemat"
+          },
+          "1": {
+            "category": "Keandalan",
+            "title": "Bot Keeper 24/7 yang Rapuh",
+            "summary": "Tanpa server untuk dijaga. Tugas berjalan di canister yang direplikasi di 13 node.",
+            "savings": "Tanpa Downtime"
+          },
+          "2": {
+            "category": "Keamanan",
+            "title": "Risiko Hot Private Key",
+            "summary": "Tanpa private key di file .env. icCron memanggil canister dengan principal resminya.",
+            "savings": "Tanpa Hot Key"
+          },
+          "3": {
+            "category": "Kesederhanaan",
+            "title": "Kerumitan AWS & IAM",
+            "summary": "Tanpa setup EventBridge, IAM, atau SQS. Tempel URL atau ID canister, atur jadwal, selesai.",
+            "savings": "Setup 30 detik"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "Cara kerja icCron",
+        "subtitle": "icCron menjalankan jadwal Anda di canister Internet Computer dan memanggil endpoint saat jatuh tempo.",
+        "step": "Langkah {number}",
+        "steps": {
+          "0": {
+            "title": "Buat tugas",
+            "description": "Atur ekspresi cron dan endpoint HTTPS atau metode canister tujuan."
+          },
+          "1": {
+            "title": "Tunggu",
+            "description": "Timer canister tidur dengan 0 cycle dan bangun tepat pada waktu jadwal."
+          },
+          "2": {
+            "title": "Panggil",
+            "description": "icCron mengirim HTTPS outcall bertanda tangan atau panggilan antar-canister."
+          },
+          "3": {
+            "title": "Tinjau",
+            "description": "Periksa latensi, payload respons, retry, dan log Dead Letter Queue."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Arsitektur",
+        "subtitle": "Apa yang menjalankan tugas Anda dan mengapa tetap berjalan meski ada node mati.",
+        "specs": {
+          "0": {
+            "title": "Canister Rust",
+            "description": "Dibangun dengan Rust yang aman memori dan struktur stabil di setiap upgrade."
+          },
+          "1": {
+            "title": "Timer Canister",
+            "description": "Timer asli IC tidur tanpa biaya cycle di sela eksekusi dengan presisi 1 detik."
+          },
+          "2": {
+            "title": "HTTPS Outcalls",
+            "description": "Panggilan HTTP dan canister bertanda tangan dijalankan 13 node subnet tanpa bot."
+          },
+          "3": {
+            "title": "Retry & DLQ",
+            "description": "Exponential backoff melindungi target sementara tugas gagal masuk ke DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Kalkulator harga",
+        "subtitle": "Tugas per jam seharga $0,0005 per eksekusi.",
+        "hourlyJobs": "Tugas per jam",
+        "perMonthRuns": "/ bulan · {runs} eksekusi"
+      },
+      "quickstart": {
+        "title": "Mulai cepat",
+        "subtitle": "Buat tugas pertama Anda dari kode dalam beberapa baris. Pilih stack Anda.",
+        "copy": "Salin",
+        "copied": "Disalin"
+      },
+      "faq": {
+        "title": "Pertanyaan umum",
+        "subtitle": "Jawaban seputar waktu, kegagalan, keamanan, dan biaya.",
+        "items": {
+          "0": {
+            "q": "Apa bedanya icCron dengan Linux cron atau node-cron di VPS?",
+            "a": "Cron biasa berjalan di satu host. icCron berjalan tereplikasi di 13 node independen Internet Computer dengan uptime penuh."
+          },
+          "1": {
+            "q": "Apakah icCron bisa mengirim HTTPS ke endpoint publik mana saja?",
+            "a": "Ya. Melalui IC HTTPS outcalls, icCron menjangkau URL publik mana pun dengan tanda tangan konsensus subnet."
+          },
+          "2": {
+            "q": "Bagaimana jika endpoint saya mati atau mengembalikan error 500?",
+            "a": "icCron melakukan retry dengan exponential backoff lalu memindahkan tugas ke DLQ beserta log lengkap."
+          },
+          "3": {
+            "q": "Apakah harus punya kripto atau token ICP untuk memakai icCron?",
+            "a": "Tidak. Setiap pengguna mendapat 60 eksekusi gratis per bulan hanya dengan masuk lewat Internet Identity."
+          },
+          "4": {
+            "q": "Seberapa akurat waktu eksekusinya?",
+            "a": "icCron memakai timer 64-bit nanodetik dengan presisi konsensus deterministik 1 detik."
+          },
+          "5": {
+            "q": "Bagaimana backend saya memverifikasi webhook berasal dari icCron?",
+            "a": "Anda dapat mengatur header rahasia kustom dan permintaan membawa identitas Principal canister asli."
+          }
+        }
+      },
+      "cta": {
+        "title": "Jadwalkan tugas pertama Anda dalam 30 detik",
+        "subtitle": "Masuk dengan Internet Identity dan dapatkan 60 eksekusi gratis setiap bulan.",
+        "startFree": "Mulai gratis",
+        "viewCanister": "Lihat canister",
+        "perks": {
+          "0": "Tanpa kartu kredit",
+          "1": "$0,0005 per eksekusi",
+          "2": "Presisi 1 detik"
+        }
+      }
     }
   },
   "trade": {

@@ -2242,6 +2242,167 @@
         "edgeTitle": "Distribution Cloudflare Edge",
         "edgeDesc": "Stockage d'objets global R2 avec mise en cache périphérique sur plus de 330 sites sans frais de sortie."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "En ligne",
+        "badgeTitle": "Canister mainnet",
+        "badgeFree": "60 exécutions gratuites/mois",
+        "title": "Planificateur cron et webhooks on-chain",
+        "subtitle": "Planifiez des webhooks HTTP et des appels de canisters sur Internet Computer. Minuteurs déterministes d'une seconde avec relances automatiques — sans serveur ni clé privée.",
+        "startFree": "Commencer gratuitement",
+        "readDocs": "Lire la doc",
+        "statPerRun": "Par exécution",
+        "statFree": "60 gratuites",
+        "statFreeLabel": "Exécutions / mois",
+        "statTick": "Tick 1s",
+        "statSubnet": "Sous-réseau 13 nœuds"
+      },
+      "benchmark": {
+        "title": "Latence de requête SDK",
+        "subtitle": "Trois appels listJobs par SDK, mesurés depuis US East en novembre 2026.",
+        "caption": "Trois mesures de latence listJobs par SDK en millisecondes",
+        "warmest": "Plus rapide",
+        "call1": "Appel 1",
+        "call2": "Appel 2",
+        "call3": "Appel 3",
+        "avg": "Moy.",
+        "colSdk": "SDK",
+        "colTransport": "Transport",
+        "colCall1": "Appel 1 (ms)",
+        "colCall2": "Appel 2 (ms)",
+        "colCall3": "Appel 3 (ms)",
+        "colAvg": "Moyenne (ms)",
+        "colWarmest": "Plus rapide (ms)"
+      },
+      "problemSolution": {
+        "title": "Pourquoi nous avons créé icCron",
+        "subtitle": "Les développeurs ne devraient pas payer des marges SaaS ni gérer des serveurs fragiles pour exécuter des tâches planifiées.",
+        "items": {
+          "0": {
+            "category": "Coût et marges",
+            "title": "La taxe Cron Vercel à 20 $/mois",
+            "summary": "Le cron horaire sur Vercel exige Pro à 240 $/an. icCron exécute la même tâche pour 4,32 $/an.",
+            "savings": "98,2 % de moins"
+          },
+          "1": {
+            "category": "Fiabilité",
+            "title": "Bots keeper 24/7 fragiles",
+            "summary": "Aucun serveur à surveiller. Les tâches tournent dans un canister répliqué sur 13 nœuds.",
+            "savings": "Zéro interruption"
+          },
+          "2": {
+            "category": "Sécurité",
+            "title": "Exposition de clés privées",
+            "summary": "Aucune clé privée dans .env. icCron appelle les canisters avec son propre principal authentifié.",
+            "savings": "Zéro clé chaude"
+          },
+          "3": {
+            "category": "Simplicité",
+            "title": "Complexité AWS et IAM",
+            "summary": "Pas d'EventBridge, d'IAM ni de SQS. Collez une URL ou un ID de canister, planifiez, terminé.",
+            "savings": "Prêt en 30s"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "Comment fonctionne icCron",
+        "subtitle": "icCron exécute votre planification dans un canister sur Internet Computer et appelle votre endpoint à l'échéance.",
+        "step": "Étape {number}",
+        "steps": {
+          "0": {
+            "title": "Créer une tâche",
+            "description": "Définissez une expression cron et un endpoint HTTPS ou une méthode de canister."
+          },
+          "1": {
+            "title": "Attendre",
+            "description": "Un minuteur du canister dort à 0 cycle et se réveille à l'heure prévue."
+          },
+          "2": {
+            "title": "Appeler",
+            "description": "icCron envoie une requête HTTPS signée par seuil ou un appel inter-canister."
+          },
+          "3": {
+            "title": "Analyser",
+            "description": "Consultez la latence, les réponses, les relances et les journaux DLQ."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Architecture",
+        "subtitle": "Ce qui exécute vos tâches et pourquoi elles continuent même si un nœud tombe.",
+        "specs": {
+          "0": {
+            "title": "Canister Rust",
+            "description": "Écrit en Rust sûr avec des structures stables. Horaires, logs et soldes survivent à chaque mise à jour."
+          },
+          "1": {
+            "title": "Minuteurs natifs",
+            "description": "Les minuteurs IC consomment zéro cycle entre les exécutions avec une précision d'une seconde."
+          },
+          "2": {
+            "title": "Appels HTTPS",
+            "description": "Les appels HTTP et canisters signés par seuil s'exécutent sur 13 nœuds sans bot externe."
+          },
+          "3": {
+            "title": "Relances et DLQ",
+            "description": "Le backoff exponentiel protège vos cibles et place les échecs en file d'attente DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Calculateur de coûts",
+        "subtitle": "Tâches horaires à 0,0005 $ par exécution.",
+        "hourlyJobs": "Tâches horaires",
+        "perMonthRuns": "/ mois · {runs} exécutions"
+      },
+      "quickstart": {
+        "title": "Démarrage rapide",
+        "subtitle": "Créez votre première tâche en quelques lignes de code. Choisissez votre stack.",
+        "copy": "Copier",
+        "copied": "Copié"
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "subtitle": "Précision, pannes, sécurité et coûts — nos réponses.",
+        "items": {
+          "0": {
+            "q": "En quoi icCron diffère-t-il de Linux cron ou node-cron sur un VPS ?",
+            "a": "Linux cron tourne sur un seul hôte et échoue en cas de redémarrage. icCron fonctionne sur 13 nœuds indépendants d'Internet Computer sans maintenance serveur."
+          },
+          "1": {
+            "q": "icCron peut-il envoyer des requêtes HTTPS vers n'importe quel endpoint public ?",
+            "a": "Oui. Grâce aux appels HTTPS sortants d'IC, icCron atteint toute URL publique (Vercel, AWS, Cloudflare, Supabase) avec signature de consensus."
+          },
+          "2": {
+            "q": "Que se passe-t-il si mon endpoint est hors ligne ou renvoie une erreur 500 ?",
+            "a": "icCron relance avec backoff exponentiel puis transfère la tâche vers une file DLQ avec journaux complets."
+          },
+          "3": {
+            "q": "Faut-il détenir des cryptomonnaies ou des jetons ICP pour utiliser icCron ?",
+            "a": "Non. Chaque utilisateur reçoit 60 exécutions gratuites par mois en se connectant avec Internet Identity."
+          },
+          "4": {
+            "q": "Quelle est la précision du déclenchement ?",
+            "a": "icCron s'appuie sur les minuteurs natifs 64 bits avec une précision déterministe d'une seconde."
+          },
+          "5": {
+            "q": "Comment mon backend vérifie-t-il qu'un webhook vient bien d'icCron ?",
+            "a": "Vous pouvez définir des en-têtes secrets personnalisés et les requêtes portent l'identité Principal authentique du canister."
+          }
+        }
+      },
+      "cta": {
+        "title": "Planifiez votre première tâche en 30 secondes",
+        "subtitle": "Connectez-vous avec Internet Identity et profitez de 60 exécutions gratuites chaque mois.",
+        "startFree": "Commencer gratuitement",
+        "viewCanister": "Voir le canister",
+        "perks": {
+          "0": "Aucune carte requise",
+          "1": "0,0005 $ par exécution",
+          "2": "Précision d'une seconde"
+        }
+      }
     }
   },
   "trade": {

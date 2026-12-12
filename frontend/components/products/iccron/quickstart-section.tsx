@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { LayoutGroup, motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -137,6 +138,7 @@ const SDK_PACKAGES = [
 ]
 
 export function QuickstartSection() {
+  const t = useTranslations("publicSite.iccron.quickstart")
   const [activeTab, setActiveTab] = useState(CODE_TABS[0].id)
   const [copied, setCopied] = useState(false)
   const [copiedPkg, setCopiedPkg] = useState<string | null>(null)
@@ -184,10 +186,10 @@ export function QuickstartSection() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="space-y-3">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
-            Quickstart
+            {t("title")}
           </h2>
           <p className="max-w-2xl text-base text-muted-foreground leading-relaxed text-pretty">
-            Create your first job from code in a few lines. Pick your stack.
+            {t("subtitle")}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -290,12 +292,12 @@ export function QuickstartSection() {
                   {copied ? (
                     <>
                       <Icon icon={CheckGlassOutlineIcon} className="size-3.5 text-success" strokeWidth={2.5} />
-                      <span className="hidden font-medium text-success sm:inline">Copied</span>
+                      <span className="hidden font-medium text-success sm:inline">{t("copied")}</span>
                     </>
                   ) : (
                     <>
                       <Icon icon={CopyGlassIcon} className="size-3.5" strokeWidth={2} />
-                      <span className="hidden sm:inline">Copy</span>
+                      <span className="hidden sm:inline">{t("copy")}</span>
                     </>
                   )}
                 </Button>

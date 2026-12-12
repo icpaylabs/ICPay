@@ -2242,6 +2242,167 @@
         "edgeTitle": "Cloudflare Edge Delivery",
         "edgeDesc": "Global R2 object storage na may multi-region caching sa higit 330 lokasyon."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Live",
+        "badgeTitle": "Mainnet canister",
+        "badgeFree": "60 libreng takbo/buwan",
+        "title": "On-chain cron at webhook scheduler",
+        "subtitle": "Mag-iskedyul ng HTTP webhooks at canister calls sa Internet Computer. Deterministic na 1-segundong timer na may awtomatikong retry — walang server at walang private key.",
+        "startFree": "Magsimula nang libre",
+        "readDocs": "Basahin ang docs",
+        "statPerRun": "Bawat takbo",
+        "statFree": "60 libre",
+        "statFreeLabel": "Takbo / buwan",
+        "statTick": "1s tick",
+        "statSubnet": "13-node subnet"
+      },
+      "benchmark": {
+        "title": "SDK query latency",
+        "subtitle": "Tatlong listJobs query calls bawat SDK, sinukat mula sa US East noong Nobyembre 2026.",
+        "caption": "Tatlong sukat ng listJobs query latency bawat SDK sa milliseconds",
+        "warmest": "Pinakamabilis",
+        "call1": "Call 1",
+        "call2": "Call 2",
+        "call3": "Call 3",
+        "avg": "Ave",
+        "colSdk": "SDK",
+        "colTransport": "Transport",
+        "colCall1": "Call 1 (ms)",
+        "colCall2": "Call 2 (ms)",
+        "colCall3": "Call 3 (ms)",
+        "colAvg": "Average (ms)",
+        "colWarmest": "Pinakamabilis (ms)"
+      },
+      "problemSolution": {
+        "title": "Bakit namin ginawa ang icCron",
+        "subtitle": "Hindi dapat magbayad ng mahal na SaaS markup o magbantay ng sirang server ang mga developer para lang sa scheduled tasks.",
+        "items": {
+          "0": {
+            "category": "Gastos",
+            "title": "Ang $20/buwang Vercel Cron Tax",
+            "summary": "Ang hourly cron sa Vercel ay nangangailangan ng $240/taon na Pro. Sa icCron, $4.32/taon lang.",
+            "savings": "98.2% Mas Mura"
+          },
+          "1": {
+            "category": "Katatagan",
+            "title": "Marupok na 24/7 Keeper Bots",
+            "summary": "Walang server na babantayan. Tumatakbo ang mga job sa canister sa 13 subnet nodes.",
+            "savings": "Zero Downtime"
+          },
+          "2": {
+            "category": "Seguridad",
+            "title": "Panganib ng Hot Private Key",
+            "summary": "Walang private key sa .env. Tumatawag ang icCron gamit ang sarili nitong authenticated principal.",
+            "savings": "Zero Hot Keys"
+          },
+          "3": {
+            "category": "Kasimplehan",
+            "title": "Komplikasyon ng AWS at IAM",
+            "summary": "Walang EventBridge, IAM, o SQS. Ilagay ang URL o canister ID, itakda ang iskedyul, tapos.",
+            "savings": "30s Setup"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "Paano gumagana ang icCron",
+        "subtitle": "Pinapatakbo ng icCron ang iskedyul mo sa canister sa Internet Computer at tinatawag ang endpoint sa takdang oras.",
+        "step": "Hakbang {number}",
+        "steps": {
+          "0": {
+            "title": "Gumawa ng job",
+            "description": "Magtakda ng cron expression at target HTTPS endpoint o canister method."
+          },
+          "1": {
+            "title": "Maghintay",
+            "description": "Natutulog ang canister timer sa 0 cycles at gumigising sa takdang oras."
+          },
+          "2": {
+            "title": "Tumawag",
+            "description": "Nagpapadala ang icCron ng signed HTTPS outcall o inter-canister call."
+          },
+          "3": {
+            "title": "Suriin",
+            "description": "Tingnan ang latency, payload, retries, at Dead Letter Queue logs."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Arkitektura",
+        "subtitle": "Kung ano ang nagpapatakbo ng iyong jobs at bakit tuloy-tuloy ito kahit bumagsak ang isang node.",
+        "specs": {
+          "0": {
+            "title": "Rust canister",
+            "description": "Gawa sa memory-safe Rust na may stable structures. Nananatili ang mga iskedyul sa bawat upgrade."
+          },
+          "1": {
+            "title": "Canister timers",
+            "description": "Natutulog sa zero cycles ang IC timers at gumigising nang may 1-segundong katumpakan."
+          },
+          "2": {
+            "title": "HTTPS outcalls",
+            "description": "Ang signed HTTP at canister calls ay pinapatakbo ng 13 subnet nodes nang walang keeper bots."
+          },
+          "3": {
+            "title": "Retries at DLQ",
+            "description": "Pinoprotektahan ng exponential backoff ang targets at nililipat ang nabigong jobs sa DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Kalkulador ng presyo",
+        "subtitle": "Oras-oras na jobs sa $0.0005 bawat takbo.",
+        "hourlyJobs": "Oras-oras na jobs",
+        "perMonthRuns": "/ buwan · {runs} takbo"
+      },
+      "quickstart": {
+        "title": "Mabilisang pagsisimula",
+        "subtitle": "Gumawa ng unang job sa ilang linya ng code. Piliin ang iyong stack.",
+        "copy": "Kopyahin",
+        "copied": "Nakopya"
+      },
+      "faq": {
+        "title": "Mga madalas itanong",
+        "subtitle": "Mga sagot tungkol sa oras, error, seguridad, at gastos.",
+        "items": {
+          "0": {
+            "q": "Paano naiiba ang icCron sa Linux cron o node-cron sa VPS?",
+            "a": "Ang VPS cron ay nakadepende sa iisang server. Ang icCron ay tumatakbo sa 13 node ng Internet Computer nang walang server maintenance."
+          },
+          "1": {
+            "q": "Maaari bang magpadala ng HTTPS request ang icCron sa kahit anong pampublikong endpoint?",
+            "a": "Oo. Gamit ang IC HTTPS outcalls, naaabot nito ang anumang pampublikong URL nang may subnet signature."
+          },
+          "2": {
+            "q": "Ano ang mangyayari kung bumagsak o mag-500 error ang endpoint ko?",
+            "a": "Magre-retry ang icCron gamit ang exponential backoff at ililipat ang job sa DLQ na may buong logs."
+          },
+          "3": {
+            "q": "Kailangan ko bang mag-hold ng crypto o ICP para magamit ang icCron?",
+            "a": "Hindi. May 60 libreng takbo bawat buwan sa pag-sign in gamit ang Internet Identity."
+          },
+          "4": {
+            "q": "Gaano katumpak ang oras ng pagtakbo?",
+            "a": "Gumagamit ang icCron ng 64-bit nanosecond timers na may 1-segundong consensus precision."
+          },
+          "5": {
+            "q": "Paano malalaman ng backend ko na galing sa icCron ang webhook?",
+            "a": "Maaari kang maglagay ng custom secret header at may dalang tunay na canister principal ang bawat request."
+          }
+        }
+      },
+      "cta": {
+        "title": "I-iskedyul ang iyong unang job sa 30 segundo",
+        "subtitle": "Mag-sign in gamit ang Internet Identity at makakuha ng 60 libreng takbo buwan-buwan.",
+        "startFree": "Magsimula nang libre",
+        "viewCanister": "Tingnan ang canister",
+        "perks": {
+          "0": "Walang credit card na kailangan",
+          "1": "$0.0005 bawat takbo",
+          "2": "1-segundong katumpakan"
+        }
+      }
     }
   },
   "trade": {

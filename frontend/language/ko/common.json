@@ -2242,6 +2242,167 @@
         "edgeTitle": "Cloudflare Edge 엣지 전송",
         "edgeDesc": "330개 이상의 글로벌 엣지 캐싱과 대역폭 제한 없는 Cloudflare R2 분산 객체 스토리지를 사용합니다."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "라이브",
+        "badgeTitle": "메인넷 캐니스터",
+        "badgeFree": "월 60회 무료 실행",
+        "title": "온체인 크론 및 웹훅 스케줄러",
+        "subtitle": "Internet Computer에서 HTTP 웹훅과 캐니스터 호출을 예약하세요. 자동 재시도를 갖춘 1초 정밀 타이머 — 서버 운영도, 개인 키 저장도 필요 없습니다.",
+        "startFree": "무료로 시작",
+        "readDocs": "문서 보기",
+        "statPerRun": "실행당",
+        "statFree": "60회 무료",
+        "statFreeLabel": "실행 / 월",
+        "statTick": "1초 틱",
+        "statSubnet": "13노드 서브넷"
+      },
+      "benchmark": {
+        "title": "SDK 쿼리 지연 시간",
+        "subtitle": "2026년 11월 미국 동부에서 측정한 SDK별 listJobs 쿼리 3회 호출.",
+        "caption": "SDK별 listJobs 쿼리 지연 시간 측정(밀리초)",
+        "warmest": "최고 속도",
+        "call1": "호출 1",
+        "call2": "호출 2",
+        "call3": "호출 3",
+        "avg": "평균",
+        "colSdk": "SDK",
+        "colTransport": "전송 방식",
+        "colCall1": "호출 1 (ms)",
+        "colCall2": "호출 2 (ms)",
+        "colCall3": "호출 3 (ms)",
+        "colAvg": "평균 (ms)",
+        "colWarmest": "최고 속도 (ms)"
+      },
+      "problemSolution": {
+        "title": "icCron을 만든 이유",
+        "subtitle": "예약된 백그라운드 작업을 실행하기 위해 비싼 SaaS 요금이나 불안정한 서버를 관리할 필요가 없어야 합니다.",
+        "items": {
+          "0": {
+            "category": "비용 및 마진",
+            "title": "Vercel 월 $20 크론 비용",
+            "summary": "Vercel 시간별 크론은 연 $240 Pro 플랜이 필요하지만 icCron은 연 $4.32입니다.",
+            "savings": "98.2% 절감"
+          },
+          "1": {
+            "category": "안정성",
+            "title": "불안정한 24/7 키퍼 봇",
+            "summary": "서버 관리가 필요 없습니다. 13개 서브넷 노드에 복제된 캐니스터에서 실행됩니다.",
+            "savings": "무중단"
+          },
+          "2": {
+            "category": "보안",
+            "title": "핫 개인 키 노출 위험",
+            "summary": ".env 파일에 개인 키가 필요 없습니다. icCron은 자체 인증된 Principal로 호출합니다.",
+            "savings": "핫 키 제로"
+          },
+          "3": {
+            "category": "단순성",
+            "title": "AWS 클라우드와 IAM 복잡성",
+            "summary": "EventBridge, IAM, SQS 설정 없이 URL 또는 캐니스터 ID와 일정만 입력하세요.",
+            "savings": "30초 설정"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "icCron 작동 방식",
+        "subtitle": "icCron은 Internet Computer 캐니스터에서 일정을 실행하고 지정 시간에 엔드포인트를 호출합니다.",
+        "step": "{number}단계",
+        "steps": {
+          "0": {
+            "title": "작업 생성",
+            "description": "크론 표현식과 대상 HTTPS 엔드포인트 또는 캐니스터 메서드를 설정합니다."
+          },
+          "1": {
+            "title": "대기",
+            "description": "캐니스터 타이머는 대기 중 0 사이클로 유지되며 예정 시간에 깨어납니다."
+          },
+          "2": {
+            "title": "호출",
+            "description": "icCron이 임계값 서명된 HTTPS 아웃콜 또는 캐니스터 간 호출을 보냅니다."
+          },
+          "3": {
+            "title": "검토",
+            "description": "지연 시간, 응답 페이로드, 재시도 및 DLQ 로그를 확인하세요."
+          }
+        }
+      },
+      "architecture": {
+        "title": "아키텍처",
+        "subtitle": "작업이 실행되는 방식과 노드 장애 시에도 멈추지 않는 이유.",
+        "specs": {
+          "0": {
+            "title": "Rust 캐니스터",
+            "description": "메모리 안전한 Rust와 스테이블 구조로 구축되어 업그레이드 후에도 일정과 잔액이 유지됩니다."
+          },
+          "1": {
+            "title": "캐니스터 타이머",
+            "description": "네이티브 IC 타이머는 실행 간 0 사이클로 대기하며 1초 합의 정밀도로 깨어납니다."
+          },
+          "2": {
+            "title": "HTTPS 아웃콜",
+            "description": "키퍼 봇 없이 13개 서브넷 노드에서 임계값 서명된 HTTP 및 캐니스터 호출을 실행합니다."
+          },
+          "3": {
+            "title": "재시도 및 DLQ",
+            "description": "지수 백오프로 대상을 보호하며 실패한 작업은 데드 레터 큐로 안전하게 이동합니다."
+          }
+        }
+      },
+      "pricing": {
+        "title": "요금 계산기",
+        "subtitle": "시간별 작업은 실행당 $0.0005입니다.",
+        "hourlyJobs": "시간별 작업 수",
+        "perMonthRuns": "/ 월 · {runs}회 실행"
+      },
+      "quickstart": {
+        "title": "빠른 시작",
+        "subtitle": "몇 줄의 코드로 첫 작업을 만드세요. 스택을 선택하세요.",
+        "copy": "복사",
+        "copied": "복사됨"
+      },
+      "faq": {
+        "title": "자주 묻는 질문",
+        "subtitle": "타이밍, 장애, 보안 및 비용에 대한 답변.",
+        "items": {
+          "0": {
+            "q": "VPS의 Linux cron이나 node-cron과 무엇이 다른가요?",
+            "a": "단일 서버 크론은 재부팅이나 네트워크 장애 시 조용히 실패합니다. icCron은 13개 독립 노드에 복제되어 서버 관리 없이 100% 가동됩니다."
+          },
+          "1": {
+            "q": "웹의 모든 공개 엔드포인트로 HTTPS 요청을 보낼 수 있나요?",
+            "a": "네. IC HTTPS 아웃콜을 통해 Vercel, AWS, Cloudflare, Supabase 등 모든 공개 URL에 서브넷 서명된 요청을 보냅니다."
+          },
+          "2": {
+            "q": "대상 엔드포인트가 다운되거나 500 오류를 반환하면 어떻게 되나요?",
+            "a": "지수 백오프로 재시도한 뒤 한도를 초과하면 데드 레터 큐(DLQ)로 이동하며 전체 로그를 제공합니다."
+          },
+          "3": {
+            "q": "icCron을 사용하려면 암호화폐나 ICP 토큰이 필요한가요?",
+            "a": "아니요. Internet Identity로 로그인하면 매월 60회 무료 실행이 제공됩니다."
+          },
+          "4": {
+            "q": "실행 타이밍은 얼마나 정확한가요?",
+            "a": "64비트 나노초 네이티브 캐니스터 타이머를 사용하여 결정론적 1초 합의 정밀도로 동작합니다."
+          },
+          "5": {
+            "q": "백엔드에서 웹훅이 icCron에서 온 것인지 어떻게 검증하나요?",
+            "a": "사용자 지정 비밀 헤더를 설정할 수 있으며 아웃바운드 요청에 인증된 캐니스터 Principal ID가 포함됩니다."
+          }
+        }
+      },
+      "cta": {
+        "title": "30초 만에 첫 작업 예약하기",
+        "subtitle": "Internet Identity로 로그인하고 매월 60회 무료 실행을 받으세요.",
+        "startFree": "무료로 시작",
+        "viewCanister": "캐니스터 보기",
+        "perks": {
+          "0": "신용카드 불필요",
+          "1": "실행당 $0.0005",
+          "2": "1초 정밀도"
+        }
+      }
     }
   },
   "trade": {

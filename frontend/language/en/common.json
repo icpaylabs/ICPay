@@ -2298,6 +2298,167 @@
         "edgeTitle": "Cloudflare Edge Delivery",
         "edgeDesc": "Global R2 object storage with multi-region edge caching across 330+ locations and zero egress throttling."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Live",
+        "badgeTitle": "Mainnet canister",
+        "badgeFree": "60 free runs/month",
+        "title": "On-chain cron and webhook scheduler",
+        "subtitle": "Schedule HTTP webhooks and canister calls on the Internet Computer. Deterministic 1-second timers with automatic retries — no servers to run and no private keys to store.",
+        "startFree": "Start free",
+        "readDocs": "Read the docs",
+        "statPerRun": "Per run",
+        "statFree": "60 free",
+        "statFreeLabel": "Runs / month",
+        "statTick": "1s tick",
+        "statSubnet": "13-node subnet"
+      },
+      "benchmark": {
+        "title": "SDK query latency",
+        "subtitle": "Three listJobs query calls per SDK, measured from US East on November 2026.",
+        "caption": "Three listJobs query latency measurements per SDK in milliseconds",
+        "warmest": "Warmest",
+        "call1": "Call 1",
+        "call2": "Call 2",
+        "call3": "Call 3",
+        "avg": "Avg",
+        "colSdk": "SDK",
+        "colTransport": "Transport",
+        "colCall1": "Call 1 (ms)",
+        "colCall2": "Call 2 (ms)",
+        "colCall3": "Call 3 (ms)",
+        "colAvg": "Average (ms)",
+        "colWarmest": "Warmest (ms)"
+      },
+      "problemSolution": {
+        "title": "Why we built icCron",
+        "subtitle": "Developers shouldn't have to pay enterprise SaaS markups or manage fragile server fleets just to run scheduled background tasks.",
+        "items": {
+          "0": {
+            "category": "Cost & Markups",
+            "title": "The Vercel $20/mo Cron Tax",
+            "summary": "Hourly cron on Vercel requires Pro at $240/yr. icCron runs the same hourly job for $4.32/yr.",
+            "savings": "98.2% Less"
+          },
+          "1": {
+            "category": "Reliability",
+            "title": "Fragile 24/7 Keeper Bots",
+            "summary": "No servers to babysit. Jobs run inside a canister replicated across 13 subnet nodes.",
+            "savings": "Zero Downtime"
+          },
+          "2": {
+            "category": "Security",
+            "title": "Hot Private Key Exposure",
+            "summary": "No private keys in .env files. icCron calls canisters as its own authenticated principal.",
+            "savings": "Zero Hot Keys"
+          },
+          "3": {
+            "category": "Simplicity",
+            "title": "AWS Cloud Sprawl & IAM",
+            "summary": "No EventBridge, IAM, or SQS setup. Paste a URL or canister ID, set a schedule, done.",
+            "savings": "30s Setup"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "How icCron works",
+        "subtitle": "icCron runs your schedule in a canister on the Internet Computer and calls your endpoint when a job is due.",
+        "step": "Step {number}",
+        "steps": {
+          "0": {
+            "title": "Create a job",
+            "description": "Set a cron expression and a target HTTPS endpoint or canister method."
+          },
+          "1": {
+            "title": "Wait",
+            "description": "A canister timer sleeps at 0 cycles and wakes at the scheduled due time."
+          },
+          "2": {
+            "title": "Call",
+            "description": "icCron sends a threshold-signed HTTPS outcall or an inter-canister call."
+          },
+          "3": {
+            "title": "Review",
+            "description": "Inspect latency, return payloads, retries, and dead letter queue logs."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Architecture",
+        "subtitle": "What runs your jobs, and why they keep running when a node goes down.",
+        "specs": {
+          "0": {
+            "title": "Rust canister",
+            "description": "Built in memory-safe Rust with stable structures. Schedules, logs, and balances survive every canister upgrade."
+          },
+          "1": {
+            "title": "Canister timers",
+            "description": "Native IC timers sleep at zero cycles between runs and wake with one-second consensus precision."
+          },
+          "2": {
+            "title": "HTTPS outcalls",
+            "description": "Threshold-signed HTTP and canister calls execute across thirteen subnet nodes without any keeper bots."
+          },
+          "3": {
+            "title": "Retries and DLQ",
+            "description": "Configurable exponential backoff protects targets while failed jobs move into a dead letter queue cleanly."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Pricing calculator",
+        "subtitle": "Hourly jobs at $0.0005 per run.",
+        "hourlyJobs": "Hourly jobs",
+        "perMonthRuns": "/ month · {runs} runs"
+      },
+      "quickstart": {
+        "title": "Quickstart",
+        "subtitle": "Create your first job from code in a few lines. Pick your stack.",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "subtitle": "Timing, failures, security, and cost — answered.",
+        "items": {
+          "0": {
+            "q": "How is icCron different from Linux cron or node-cron on a VPS?",
+            "a": "Linux cron and node-cron run on a single host. If that machine runs out of memory, reboots for a kernel update, or experiences a network partition, jobs fail silently. icCron runs as a replicated state machine on the Internet Computer blockchain across independent node providers worldwide, providing 100% uptime with zero server maintenance."
+          },
+          "1": {
+            "q": "Can icCron make HTTPS requests to any public endpoint on the web?",
+            "a": "Yes. Using Internet Computer HTTPS outcalls, icCron reaches any publicly addressable URL (Vercel, AWS, Cloudflare, Supabase, Fly.io, or private APIs). The HTTP requests are cryptographically threshold-signed by subnet consensus. For local development, use tools like ngrok or Cloudflare Tunnels."
+          },
+          "2": {
+            "q": "What happens if my target endpoint is down or returns a 500 error?",
+            "a": "icCron features configurable exponential backoff retries. If the target endpoint fails repeatedly beyond the configured maximum retry count, the job is transitioned to a Dead Letter Queue (DLQ) with status TargetUnavailable or AutoPausedDormant. You receive full response latency and status code logs so you never waste credits indefinitely on broken targets."
+          },
+          "3": {
+            "q": "Do I need to hold cryptocurrency or ICP tokens to use icCron?",
+            "a": "No. Every user receives 60 free execution runs every month simply by signing in with Internet Identity. For higher volume, you can purchase prepaid credit packs using ICP or standard payment methods right within the ICPay dashboard."
+          },
+          "4": {
+            "q": "How accurate is the execution timing?",
+            "a": "icCron leverages native Internet Computer Canister Timers with 64-bit nanosecond scheduling. Unlike AWS Lambda cold starts or serverless cron jobs that experience unpredictable wake-up drift of minutes, icCron ticks with deterministic 1-second consensus precision."
+          },
+          "5": {
+            "q": "How does my backend verify that an incoming webhook was really sent by icCron?",
+            "a": "You can configure custom secret headers (such as Authorization: Bearer <your_secret>) when creating your job. Additionally, icCron outbound requests carry the authentic canister principal caller identity, enabling verifiable trustless authentication."
+          }
+        }
+      },
+      "cta": {
+        "title": "Schedule your first job in 30 seconds",
+        "subtitle": "Sign in with Internet Identity and get 60 free runs every month.",
+        "startFree": "Start free",
+        "viewCanister": "View canister",
+        "perks": {
+          "0": "No credit card required",
+          "1": "$0.0005 per execution",
+          "2": "1-second precision"
+        }
+      }
     }
   },
   "cyclesTopUp": {

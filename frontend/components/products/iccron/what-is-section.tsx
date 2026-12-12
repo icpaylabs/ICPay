@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { motion, type Variants } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
@@ -11,31 +12,11 @@ import {
 } from "@thesvg/ui-react"
 
 const HOW_STEPS = [
-  {
-    number: "1",
-    title: "Create a job",
-    description: "Set a cron expression and a target HTTPS endpoint or canister method.",
-    icon: CalendarClockGlassIcon,
-  },
-  {
-    number: "2",
-    title: "Wait",
-    description: "A canister timer sleeps at 0 cycles and wakes at the scheduled due time.",
-    icon: CpuGlassIcon,
-  },
-  {
-    number: "3",
-    title: "Call",
-    description: "icCron sends a threshold-signed HTTPS outcall or an inter-canister call.",
-    icon: SendGlassIcon,
-  },
-  {
-    number: "4",
-    title: "Review",
-    description: "Inspect latency, return payloads, retries, and dead letter queue logs.",
-    icon: CircleCheckGlassIcon,
-  },
-]
+  { key: "0", number: "1", icon: CalendarClockGlassIcon },
+  { key: "1", number: "2", icon: CpuGlassIcon },
+  { key: "2", number: "3", icon: SendGlassIcon },
+  { key: "3", number: "4", icon: CircleCheckGlassIcon },
+] as const
 
 const stepListVariants: Variants = {
   hidden: { opacity: 0 },
@@ -55,15 +36,17 @@ const stepItemVariants: Variants = {
 }
 
 export function WhatIsSection() {
+  const t = useTranslations("publicSite.iccron.whatIs")
+
   return (
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="max-w-3xl space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
-            How icCron works
+            {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">
-            icCron runs your schedule in a canister on the Internet Computer and calls your endpoint when a job is due.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -90,12 +73,14 @@ export function WhatIsSection() {
                     <Icon icon={item.icon} className="size-5 text-primary sm:size-6" />
                   </motion.div>
                   <div className="min-w-0 space-y-1">
-                    <p className="font-mono text-xs font-semibold text-primary">Step {item.number}</p>
+                    <p className="font-mono text-xs font-semibold text-primary">
+                      {t("step", { number: item.number })}
+                    </p>
                     <h3 className="text-sm font-bold text-foreground">
-                      {item.title}
+                      {t(`steps.${item.key}.title`)}
                     </h3>
                     <p className="max-w-xs text-sm leading-relaxed text-muted-foreground lg:mx-auto lg:max-w-[240px]">
-                      {item.description}
+                      {t(`steps.${item.key}.description`)}
                     </p>
                   </div>
                 </motion.li>

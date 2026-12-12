@@ -2242,6 +2242,167 @@
         "edgeTitle": "Cloudflare 边缘分发",
         "edgeDesc": "全球 R2 对象存储，覆盖 330 多个边缘节点，零流出限速。"
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "在线",
+        "badgeTitle": "主网容器",
+        "badgeFree": "每月 60 次免费运行",
+        "title": "链上 Cron 与 Webhook 调度器",
+        "subtitle": "在 Internet Computer 上调度 HTTP Webhook 与容器调用。确定性 1 秒定时器与自动重试 — 无需运维服务器，也无需存储私钥。",
+        "startFree": "免费开始",
+        "readDocs": "阅读文档",
+        "statPerRun": "每次运行",
+        "statFree": "60 次免费",
+        "statFreeLabel": "次运行 / 月",
+        "statTick": "1秒精度",
+        "statSubnet": "13 节点子网"
+      },
+      "benchmark": {
+        "title": "SDK 查询延迟",
+        "subtitle": "2026 年 11 月从美国东部测量的每个 SDK 三次 listJobs 查询调用。",
+        "caption": "每个 SDK 三次 listJobs 查询延迟测量（毫秒）",
+        "warmest": "最快",
+        "call1": "第 1 次",
+        "call2": "第 2 次",
+        "call3": "第 3 次",
+        "avg": "平均",
+        "colSdk": "SDK",
+        "colTransport": "传输层",
+        "colCall1": "第 1 次 (ms)",
+        "colCall2": "第 2 次 (ms)",
+        "colCall3": "第 3 次 (ms)",
+        "colAvg": "平均 (ms)",
+        "colWarmest": "最快 (ms)"
+      },
+      "problemSolution": {
+        "title": "为什么打造 icCron",
+        "subtitle": "开发者不应该为了运行定时后台任务而支付高昂的 SaaS 溢价或维护脆弱的服务器集群。",
+        "items": {
+          "0": {
+            "category": "成本与溢价",
+            "title": "Vercel 每月 $20 Cron 税",
+            "summary": "Vercel 每小时 Cron 需要 $240/年的 Pro 套餐，而 icCron 每年仅需 $4.32。",
+            "savings": "省 98.2%"
+          },
+          "1": {
+            "category": "可靠性",
+            "title": "脆弱的 24/7 守护机器人",
+            "summary": "无需看管服务器。任务运行在跨越 13 个子网节点复制的容器中。",
+            "savings": "零停机"
+          },
+          "2": {
+            "category": "安全性",
+            "title": "热私钥暴露风险",
+            "summary": "无需在 .env 文件中存放私钥。icCron 以其自身经认证的 Principal 调用容器。",
+            "savings": "零热私钥"
+          },
+          "3": {
+            "category": "简洁性",
+            "title": "AWS 云服务与 IAM 繁琐配置",
+            "summary": "无需配置 EventBridge、IAM 或 SQS。粘贴 URL 或容器 ID 并设置计划即可。",
+            "savings": "30 秒完成"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "icCron 工作原理",
+        "subtitle": "icCron 在 Internet Computer 容器中运行您的计划任务，并在到期时调用您的接口。",
+        "step": "第 {number} 步",
+        "steps": {
+          "0": {
+            "title": "创建任务",
+            "description": "设置 Cron 表达式及目标 HTTPS 接口或容器方法。"
+          },
+          "1": {
+            "title": "等待",
+            "description": "容器定时器在空闲时消耗 0 Cycles，并在预定时间准时唤醒。"
+          },
+          "2": {
+            "title": "调用",
+            "description": "icCron 发送阈值签名的 HTTPS 外调或跨容器调用。"
+          },
+          "3": {
+            "title": "审查",
+            "description": "查看延迟、返回载荷、重试记录及死信队列日志。"
+          }
+        }
+      },
+      "architecture": {
+        "title": "系统架构",
+        "subtitle": "任务如何运行，以及为什么单节点宕机时依然持续执行。",
+        "specs": {
+          "0": {
+            "title": "Rust 容器",
+            "description": "采用内存安全的 Rust 与稳定数据结构构建，计划、日志与余额在每次升级后完整保留。"
+          },
+          "1": {
+            "title": "容器定时器",
+            "description": "原生 IC 定时器在运行间隔消耗零 Cycles，并以 1 秒共识精度唤醒。"
+          },
+          "2": {
+            "title": "HTTPS 外调",
+            "description": "无需守护机器人，通过 13 个子网节点执行阈值签名的 HTTP 与容器调用。"
+          },
+          "3": {
+            "title": "重试与死信队列",
+            "description": "可配置的指数退避保护目标服务，失败任务清晰转入死信队列。"
+          }
+        }
+      },
+      "pricing": {
+        "title": "价格计算器",
+        "subtitle": "每小时任务按每次运行 $0.0005 计费。",
+        "hourlyJobs": "每小时任务数",
+        "perMonthRuns": "/ 月 · {runs} 次运行"
+      },
+      "quickstart": {
+        "title": "快速开始",
+        "subtitle": "只需几行代码即可创建您的第一个任务。选择您的技术栈。",
+        "copy": "复制",
+        "copied": "已复制"
+      },
+      "faq": {
+        "title": "常见问题",
+        "subtitle": "关于精度、故障处理、安全与费用的解答。",
+        "items": {
+          "0": {
+            "q": "icCron 与 VPS 上的 Linux cron 或 node-cron 有何不同？",
+            "a": "Linux cron 运行在单台主机上，机器重启或断网即会静默失败。icCron 作为复制状态机运行在全球 13 个独立节点上，无需维护服务器即可实现 100% 在线。"
+          },
+          "1": {
+            "q": "icCron 可以向任意公网端点发送 HTTPS 请求吗？",
+            "a": "可以。借助 IC HTTPS 外调，icCron 可访问任意公网 URL（Vercel、AWS、Cloudflare、Supabase 等），请求由子网共识阈值签名。"
+          },
+          "2": {
+            "q": "如果我的目标接口宕机或返回 500 错误会怎样？",
+            "a": "icCron 支持可配置的指数退避重试。超过最大重试次数后，任务将转入死信队列 (DLQ)，并提供完整延迟与状态码日志。"
+          },
+          "3": {
+            "q": "使用 icCron 必须持有加密货币或 ICP 代币吗？",
+            "a": "不需要。使用 Internet Identity 登录即可每月获得 60 次免费运行额度。"
+          },
+          "4": {
+            "q": "执行时间有多精确？",
+            "a": "icCron 使用原生 64 位纳秒级容器定时器，提供确定性的 1 秒共识精度。"
+          },
+          "5": {
+            "q": "我的后端如何验证 Webhook 确实来自 icCron？",
+            "a": "创建任务时可配置自定义密钥请求头（如 Authorization: Bearer <secret>），且出站请求携带真实的容器 Principal 身份。"
+          }
+        }
+      },
+      "cta": {
+        "title": "30 秒内调度您的第一个任务",
+        "subtitle": "使用 Internet Identity 登录，每月免费获享 60 次运行。",
+        "startFree": "免费开始",
+        "viewCanister": "查看容器",
+        "perks": {
+          "0": "无需信用卡",
+          "1": "每次执行 $0.0005",
+          "2": "1 秒级精度"
+        }
+      }
     }
   },
   "trade": {

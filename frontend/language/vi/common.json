@@ -2242,6 +2242,167 @@
         "edgeTitle": "Phân phối Cloudflare Edge",
         "edgeDesc": "Lưu trữ đối tượng R2 toàn cầu với bộ nhớ đệm biên trên hơn 330 địa điểm."
       }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Đang chạy",
+        "badgeTitle": "Canister Mainnet",
+        "badgeFree": "60 lượt chạy miễn phí/tháng",
+        "title": "Trình lập lịch cron & webhook on-chain",
+        "subtitle": "Lập lịch HTTP webhook và gọi canister trên Internet Computer. Bộ hẹn giờ 1 giây chính xác với tự động thử lại — không cần máy chủ, không lưu private key.",
+        "startFree": "Bắt đầu miễn phí",
+        "readDocs": "Đọc tài liệu",
+        "statPerRun": "Mỗi lượt chạy",
+        "statFree": "60 miễn phí",
+        "statFreeLabel": "Lượt / tháng",
+        "statTick": "Nhịp 1s",
+        "statSubnet": "Subnet 13 nút"
+      },
+      "benchmark": {
+        "title": "Độ trễ truy vấn SDK",
+        "subtitle": "Ba lần gọi truy vấn listJobs cho mỗi SDK, đo từ miền Đông Hoa Kỳ vào tháng 11/2026.",
+        "caption": "Ba phép đo độ trễ truy vấn listJobs cho mỗi SDK tính bằng mili-giây",
+        "warmest": "Nhanh nhất",
+        "call1": "Lần 1",
+        "call2": "Lần 2",
+        "call3": "Lần 3",
+        "avg": "TB",
+        "colSdk": "SDK",
+        "colTransport": "Giao thức",
+        "colCall1": "Lần 1 (ms)",
+        "colCall2": "Lần 2 (ms)",
+        "colCall3": "Lần 3 (ms)",
+        "colAvg": "Trung bình (ms)",
+        "colWarmest": "Nhanh nhất (ms)"
+      },
+      "problemSolution": {
+        "title": "Tại sao chúng tôi xây dựng icCron",
+        "subtitle": "Lập trình viên không nên phải trả phí SaaS đắt đỏ hay vận hành cụm máy chủ mong manh chỉ để chạy tác vụ định kỳ.",
+        "items": {
+          "0": {
+            "category": "Chi phí",
+            "title": "Thuế Cron $20/tháng của Vercel",
+            "summary": "Cron hàng giờ trên Vercel cần gói Pro $240/năm. icCron chạy chỉ với $4.32/năm.",
+            "savings": "Giảm 98.2%"
+          },
+          "1": {
+            "category": "Độ tin cậy",
+            "title": "Keeper Bot 24/7 dễ lỗi",
+            "summary": "Không cần trông máy chủ. Tác vụ chạy trong canister sao lưu trên 13 nút subnet.",
+            "savings": "Không gián đoạn"
+          },
+          "2": {
+            "category": "Bảo mật",
+            "title": "Rủi ro lộ Private Key",
+            "summary": "Không lưu private key trong .env. icCron gọi canister bằng principal xác thực riêng.",
+            "savings": "Không Hot Key"
+          },
+          "3": {
+            "category": "Đơn giản",
+            "title": "Phức tạp của AWS & IAM",
+            "summary": "Không cần cài EventBridge, IAM hay SQS. Dán URL hoặc canister ID, đặt lịch là xong.",
+            "savings": "Cài đặt 30s"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "icCron hoạt động như thế nào",
+        "subtitle": "icCron chạy lịch trình của bạn trong canister trên Internet Computer và gọi endpoint khi đến hạn.",
+        "step": "Bước {number}",
+        "steps": {
+          "0": {
+            "title": "Tạo tác vụ",
+            "description": "Đặt biểu thức cron và endpoint HTTPS hoặc phương thức canister đích."
+          },
+          "1": {
+            "title": "Chờ",
+            "description": "Bộ hẹn giờ canister nghỉ ở mức 0 cycles và thức dậy đúng giờ hẹn."
+          },
+          "2": {
+            "title": "Gọi",
+            "description": "icCron gửi HTTPS outcall đã ký ngưỡng hoặc lời gọi liên canister."
+          },
+          "3": {
+            "title": "Kiểm tra",
+            "description": "Xem độ trễ, dữ liệu trả về, số lần thử lại và nhật ký Dead Letter Queue."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Kiến trúc",
+        "subtitle": "Nền tảng vận hành tác vụ và lý do hệ thống vẫn chạy khi một nút gặp sự cố.",
+        "specs": {
+          "0": {
+            "title": "Canister Rust",
+            "description": "Xây dựng bằng Rust an toàn bộ nhớ, bảo toàn lịch trình và nhật ký qua mọi lần nâng cấp."
+          },
+          "1": {
+            "title": "Canister Timers",
+            "description": "Bộ hẹn giờ gốc của IC tiêu tốn 0 cycles khi chờ và chính xác tới 1 giây."
+          },
+          "2": {
+            "title": "HTTPS Outcalls",
+            "description": "Các lệnh gọi HTTP và canister có chữ ký ngưỡng chạy trên 13 nút không cần bot."
+          },
+          "3": {
+            "title": "Thử lại & DLQ",
+            "description": "Exponential backoff bảo vệ đích đến và chuyển tác vụ lỗi vào hàng đợi DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Công cụ tính chi phí",
+        "subtitle": "Tác vụ hàng giờ với $0.0005 mỗi lượt chạy.",
+        "hourlyJobs": "Tác vụ hàng giờ",
+        "perMonthRuns": "/ tháng · {runs} lượt chạy"
+      },
+      "quickstart": {
+        "title": "Bắt đầu nhanh",
+        "subtitle": "Tạo tác vụ đầu tiên chỉ với vài dòng mã. Chọn công nghệ của bạn.",
+        "copy": "Sao chép",
+        "copied": "Đã chép"
+      },
+      "faq": {
+        "title": "Câu hỏi thường gặp",
+        "subtitle": "Giải đáp về thời gian, lỗi, bảo mật và chi phí.",
+        "items": {
+          "0": {
+            "q": "icCron khác gì với Linux cron hay node-cron trên VPS?",
+            "a": "Cron trên VPS phụ thuộc một máy chủ duy nhất. icCron chạy phân tán trên 13 nút Internet Computer với thời gian hoạt động 100%."
+          },
+          "1": {
+            "q": "icCron có thể gửi HTTPS tới bất kỳ endpoint công khai nào không?",
+            "a": "Có. Nhờ IC HTTPS outcalls, icCron gọi tới mọi URL công khai với chữ ký đồng thuận của subnet."
+          },
+          "2": {
+            "q": "Điều gì xảy ra nếu endpoint của tôi sập hoặc trả lỗi 500?",
+            "a": "icCron sẽ thử lại theo exponential backoff và chuyển vào DLQ kèm đầy đủ nhật ký."
+          },
+          "3": {
+            "q": "Tôi có cần giữ tiền mã hóa hay ICP để dùng icCron không?",
+            "a": "Không. Chỉ cần đăng nhập Internet Identity để nhận 60 lượt chạy miễn phí mỗi tháng."
+          },
+          "4": {
+            "q": "Độ chính xác thời gian thực thi như thế nào?",
+            "a": "icCron dùng bộ hẹn giờ nano-giây 64-bit với độ chính xác đồng thuận 1 giây."
+          },
+          "5": {
+            "q": "Backend của tôi xác minh webhook đến từ icCron bằng cách nào?",
+            "a": "Bạn có thể đặt header bí mật tùy chỉnh và yêu cầu luôn mang danh tính Principal của canister."
+          }
+        }
+      },
+      "cta": {
+        "title": "Lập lịch tác vụ đầu tiên trong 30 giây",
+        "subtitle": "Đăng nhập bằng Internet Identity và nhận 60 lượt chạy miễn phí mỗi tháng.",
+        "startFree": "Bắt đầu miễn phí",
+        "viewCanister": "Xem canister",
+        "perks": {
+          "0": "Không cần thẻ tín dụng",
+          "1": "$0.0005 mỗi lần chạy",
+          "2": "Độ chính xác 1 giây"
+        }
+      }
     }
   },
   "trade": {

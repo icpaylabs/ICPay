@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
+import { useTranslations } from "next-intl"
 import { AnimatePresence, motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"
@@ -9,6 +10,7 @@ const PRICE_PER_RUN = 0.0005
 const HOURLY_RUNS_PER_MONTH = 720
 
 export function PricingCalculator() {
+  const t = useTranslations("publicSite.iccron.pricing")
   const jobsLabelId = useId()
   const [jobCount, setJobCount] = useState<number[]>([1])
 
@@ -21,10 +23,10 @@ export function PricingCalculator() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="max-w-3xl space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
-            Pricing calculator
+            {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">
-            Hourly jobs at $0.0005 per run.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -33,7 +35,7 @@ export function PricingCalculator() {
             <div className="min-w-0 flex-1 space-y-4">
               <div className="flex items-baseline justify-between gap-3">
                 <p id={jobsLabelId} className="text-sm font-semibold text-foreground">
-                  Hourly jobs
+                  {t("hourlyJobs")}
                 </p>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span
@@ -75,7 +77,7 @@ export function PricingCalculator() {
                 </motion.p>
               </AnimatePresence>
               <p className="text-xs tabular-nums text-muted-foreground">
-                / month · {monthlyRuns.toLocaleString()} runs
+                {t("perMonthRuns", { runs: monthlyRuns.toLocaleString() })}
               </p>
             </div>
           </div>
