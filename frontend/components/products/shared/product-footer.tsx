@@ -2,10 +2,10 @@ import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { PackageGlassIcon } from "@thesvg/ui-react"
+import { PackageGlassIcon, SocialGithubGlassIcon } from "@thesvg/ui-react"
 import { PublicFooter } from "@/components/public/footer"
 import { ICPAY_TOKEN_ICON } from "@/lib/ui/brand-images"
-import { Npm, Python, Go, Gitlab } from "@dev.icons/react"
+import { Npm, Python, Go } from "@dev.icons/react"
 
 export type ProductPackageLink = {
   label: string
@@ -26,7 +26,7 @@ type ProductOpenSourceBannerProps = {
 
 export function ProductOpenSourceBanner({
   packageLinks,
-  openSourceDescription = "All ICPay products are open source and available on GitLab",
+  openSourceDescription = "All ICPay products are open source and available on GitHub",
   repoUrl = "https://github.com/icpaylabs/ICPay",
 }: ProductOpenSourceBannerProps) {
   return (
@@ -80,8 +80,8 @@ export function ProductOpenSourceBanner({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  <Gitlab size={16} />
-                  View on GitLab
+                  <SocialGithubGlassIcon className="size-4" />
+                  View on GitHub
                 </Link>
               )}
             </CardContent>

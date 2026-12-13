@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "
 import createGlobe, { type COBEOptions } from "cobe"
 import { useMotionValue, useSpring } from "motion/react"
 import { useTheme } from "next-themes"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 import { LocaleFlag } from "@/components/i18n/locale-flag"
 import { cn } from "@/lib/ui/utils"
 
@@ -19,6 +20,12 @@ export interface GlobeCountryNode {
   color?: [number, number, number]
   nodes?: number
   latency?: string
+}
+
+export interface GlobePaymentRoute {
+  id: string
+  from: string
+  to: string
 }
 
 export const DEFAULT_COUNTRY_NODES: GlobeCountryNode[] = [
@@ -169,12 +176,14 @@ export function Globe({
   className,
   config,
   countryNodes = DEFAULT_COUNTRY_NODES,
+  paymentRoutes,
   selectedCountryId,
   onSelectCountry,
 }: {
   className?: string
   config?: COBEOptions
   countryNodes?: GlobeCountryNode[]
+  paymentRoutes?: GlobePaymentRoute[]
   selectedCountryId?: string | null
   onSelectCountry?: (node: GlobeCountryNode) => void
 }) {
@@ -194,6 +203,11 @@ export function Globe({
   const widthRef = useRef(0)
   const pointerInteracting = useRef<number | null>(null)
   const markerRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const flagRefs = useRef<Record<string, HTMLSpanElement | null>>({})
+  const checkRefs = useRef<Record<string, HTMLSpanElement | null>>({})
+  const arcRefs = useRef<Record<string, SVGPathElement | null>>({})
+  const orbRefs = useRef<Record<string, SVGCircleElement | null>>({})
+  const arcGroupRef = useRef<SVGSVGElement>(null)
 
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null)
   const currentSelectedId = selectedCountryId !== undefined ? selectedCountryId : internalSelectedId
@@ -279,10 +293,12 @@ export function Globe({
         const size = widthRef.current
         if (size > 0 && countryNodes && countryNodes.length > 0) {
           const radius = size * 0.4
-          for (const node of countryNodes) {
-            const el = markerRefs.current[node.id]
-            if (!el) continue
+          const projected: Record<
+            string,
+            { x2: number; y2: number; z2: number; sx: number; sy: number; alpha: number }
+          > = {}
 
+          for (const node of countryNodes) {
             const [lat, lon] = node.location
             const latRad = (lat * Math.PI) / 180
             const lonRad = (lon * Math.PI) / 180 - Math.PI
@@ -306,15 +322,80 @@ export function Globe({
 
             const sx = size / 2 + x2 * radius
             const sy = size / 2 - y2 * radius
+            const alpha = z2 > 0.1 ? Math.min(1, (z2 - 0.1) * 3) : 0
+
+            projected[node.id] = { x2, y2, z2, sx, sy, alpha }
+
+            const el = markerRefs.current[node.id]
+            if (!el) continue
 
             if (z2 > 0.1) {
-              const alpha = Math.min(1, (z2 - 0.1) * 3)
               el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`
               el.style.opacity = `${alpha}`
               el.style.pointerEvents = "auto"
             } else {
               el.style.opacity = "0"
               el.style.pointerEvents = "none"
+            }
+          }
+
+          if (arcGroupRef.current && paymentRoutes && paymentRoutes.length > 0) {
+            arcGroupRef.current.setAttribute("viewBox", `0 0 ${size} ${size}`)
+            const now = performance.now()
+            const arrivedNodes: Record<string, boolean> = {}
+
+            paymentRoutes.forEach((route, idx) => {
+              const pathEl = arcRefs.current[route.id]
+              const orbEl = orbRefs.current[route.id]
+              const a = projected[route.from]
+              const b = projected[route.to]
+              if (!pathEl || !orbEl) return
+
+              if (!a || !b || a.z2 <= 0.02 || b.z2 <= 0.02) {
+                pathEl.style.opacity = "0"
+                orbEl.style.opacity = "0"
+                return
+              }
+
+              const mx = a.x2 + b.x2
+              const my = a.y2 + b.y2
+              const mz = a.z2 + b.z2
+              const len = Math.hypot(mx, my, mz) || 1
+              const arcHeight = 1.32
+              const cx = size / 2 + (mx / len) * radius * arcHeight
+              const cy = size / 2 - (my / len) * radius * arcHeight
+
+              const d = `M ${a.sx} ${a.sy} Q ${cx} ${cy} ${b.sx} ${b.sy}`
+              pathEl.setAttribute("d", d)
+
+              const routeAlpha = Math.min(a.alpha || 0.25, b.alpha || 0.25)
+              pathEl.style.opacity = `${routeAlpha * 0.7}`
+
+              const t = (now / 2600 + idx * 0.31) % 1
+              const inv = 1 - t
+              const px = inv * inv * a.sx + 2 * inv * t * cx + t * t * b.sx
+              const py = inv * inv * a.sy + 2 * inv * t * cy + t * t * b.sy
+              orbEl.setAttribute("cx", `${px}`)
+              orbEl.setAttribute("cy", `${py}`)
+              orbEl.style.opacity = `${routeAlpha}`
+
+              if (t >= 0.84) {
+                arrivedNodes[route.to] = true
+              }
+            })
+
+            for (const node of countryNodes) {
+              const flagEl = flagRefs.current[node.id]
+              const checkEl = checkRefs.current[node.id]
+              const arrived = Boolean(arrivedNodes[node.id])
+              if (flagEl) {
+                flagEl.style.opacity = arrived ? "0" : "1"
+                flagEl.style.transform = arrived ? "scale(0.6)" : "scale(1)"
+              }
+              if (checkEl) {
+                checkEl.style.opacity = arrived ? "1" : "0"
+                checkEl.style.transform = arrived ? "scale(1)" : "scale(0.6)"
+              }
             }
           }
         }
@@ -329,7 +410,7 @@ export function Globe({
       globe.destroy()
       window.removeEventListener("resize", onResize)
     }
-  }, [rs, activeConfig, countryNodes])
+  }, [rs, activeConfig, countryNodes, paymentRoutes])
 
   return (
     <div
@@ -354,6 +435,37 @@ export function Globe({
         }}
       />
 
+      {paymentRoutes && paymentRoutes.length > 0 && (
+        <svg
+          ref={arcGroupRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          {paymentRoutes.map((route) => (
+            <g key={route.id}>
+              <path
+                ref={(el) => {
+                  arcRefs.current[route.id] = el
+                }}
+                fill="none"
+                stroke="var(--primary)"
+                strokeWidth={1.5}
+                strokeDasharray="4 4"
+                style={{ opacity: 0 }}
+              />
+              <circle
+                ref={(el) => {
+                  orbRefs.current[route.id] = el
+                }}
+                r={3.5}
+                fill="var(--primary)"
+                style={{ opacity: 0 }}
+              />
+            </g>
+          ))}
+        </svg>
+      )}
+
       {/* Synchronized 3D Overlay Country Flag Nodes */}
       {countryNodes.map((node) => {
         const isSelected = currentSelectedId === node.id
@@ -371,19 +483,38 @@ export function Globe({
               type="button"
               onClick={() => focusCountry(node)}
               className={cn(
-                "group flex items-center gap-1.5 rounded-full border bg-card/95 p-1 shadow-md backdrop-blur-md transition-all duration-200 hover:scale-115 hover:border-primary cursor-pointer",
+                "group relative flex items-center gap-1.5 rounded-full border bg-card/95 p-1 shadow-md backdrop-blur-md transition-all duration-200 hover:scale-115 hover:border-primary cursor-pointer",
                 isSelected
                   ? "border-primary ring-2 ring-primary/50 scale-110 shadow-primary/20"
                   : "border-border/80 hover:bg-card"
               )}
               title={`${node.name} · ${node.region}`}
             >
-              <LocaleFlag
-                country={node.country}
-                label={node.name}
-                size="sm"
-                className="size-3.5 rounded-full object-cover shrink-0"
-              />
+              <span className="relative flex size-4 shrink-0 items-center justify-center">
+                <span
+                  ref={(el) => {
+                    flagRefs.current[node.id] = el
+                  }}
+                  style={{ opacity: 1, transform: "scale(1)" }}
+                  className="flex items-center justify-center transition-all duration-150"
+                >
+                  <LocaleFlag
+                    country={node.country}
+                    label={node.name}
+                    size="sm"
+                    className="size-3.5 rounded-full object-cover shrink-0"
+                  />
+                </span>
+                <span
+                  ref={(el) => {
+                    checkRefs.current[node.id] = el
+                  }}
+                  style={{ opacity: 0, transform: "scale(0.6)" }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center text-success transition-all duration-150"
+                >
+                  <CircleCheckGlassIcon size={16} />
+                </span>
+              </span>
               <span className="hidden font-mono text-[9px] font-medium text-foreground tracking-tight sm:group-hover:inline pr-1">
                 {node.country.toUpperCase()}
               </span>

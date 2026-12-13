@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"how-icp-canisters-work","title":"How Internet Computer Canisters Work","description":"The Wasm-based smart contracts that hold code and state on ICP — subnets, stable memory, cycles, and the path a call takes from browser to consensus.","publishedAt":"2026-08-16","readingMinutes":7})
+
 export default function HowCanistersWorkPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Technology</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

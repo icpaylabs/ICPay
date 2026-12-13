@@ -3,66 +3,52 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { motion } from "motion/react"
-import { Icon } from "@/components/ui/icon"
+import { motion, type Variants } from "motion/react"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
-import {
-  CutoutCard,
-  CutoutCardAction,
-  CutoutCardContent,
-  CutoutCardFooter,
-  CutoutCardImage,
-  CutoutCardInsetLabel,
-  CutoutCardMedia,
-  CutoutCardOverlay,
-  CutoutCardPin,
-  cutoutCardSurfaceClassName,
-  CutoutCorner,
-  useCutoutContentStaggerVariants,
-} from "@/components/ui/cutout-card"
-import { LANDING_MEDIA } from "@/lib/public/landing-media"
-import { cn } from "@/lib/ui/utils"
+import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
+import { TextureOverlay } from "@/components/ui/texture-overlay"
+
+const PRODUCT_GRID_VARIANTS: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06, delayChildren: 0.02 },
+  },
+}
+
+const PRODUCT_CARD_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 340, damping: 28 },
+  },
+}
 
 export function LandingProducts() {
   const t = useTranslations("publicSite.landing.products")
-  const stagger = useCutoutContentStaggerVariants()
 
   const products = [
     {
       id: "wallet",
       href: "/login",
-      image: LANDING_MEDIA.heroBanner,
-      avatar: "/images/logo/logo-64.webp",
-      avatarClassName: "object-cover",
-      badge: "Wallet",
-      pin: "Official",
-      footerTitle: "Internet Computer",
-      footerSubtitle: "Custodial Subaccounts",
-      footerTag: "Gasless",
+      image: "/images/logo/logo-256.webp",
     },
     {
       id: "icbucket",
       href: "/icbucket",
-      image: LANDING_MEDIA.icbucket,
-      avatar: "/images/logo/icbucket/icbucket-64.webp",
-      avatarClassName: "object-contain rounded-xl p-0.5",
-      badge: "Cloud Storage",
-      pin: "On-Chain",
-      footerTitle: "Decentralized S3",
-      footerSubtitle: "Canister Storage",
-      footerTag: "Pay in ICP",
+      image: "/images/logo/icbucket/icbucket.png",
     },
     {
       id: "icfalcon",
       href: "/icfalcon",
-      image: LANDING_MEDIA.icfalcon,
-      avatar: "/images/logo/icfalcon/icfalcon-64.webp",
-      avatarClassName: "object-contain rounded-xl p-0.5",
-      badge: "Framework",
-      pin: "Developer",
-      footerTitle: "Motoko Stack",
-      footerSubtitle: "CLI & Templates",
-      footerTag: "v1.0",
+      image: "/images/logo/icfalcon/icfalcon.png",
+    },
+    {
+      id: "iccron",
+      href: "/iccron",
+      image: "/images/logo/iccron/iccron.png",
     },
   ] as const
 
@@ -83,114 +69,71 @@ export function LandingProducts() {
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          variants={PRODUCT_GRID_VARIANTS}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+          className="grid gap-6 md:grid-cols-2"
+        >
           {products.map((product) => {
-            const imageLabel = t(`items.${product.id}.title`)
+            const title = t(`items.${product.id}.title`)
+            const description = t(`items.${product.id}.description`)
+            const cta = t(`items.${product.id}.cta`)
 
             return (
-              <CutoutCard
+              <motion.div
                 key={product.id}
-                className={cn(cutoutCardSurfaceClassName, "flex flex-col")}
+                variants={PRODUCT_CARD_VARIANTS}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/75 bg-card p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg md:p-6"
               >
-                <CutoutCardMedia className="relative h-60 sm:h-64 w-full">
-                  <CutoutCardImage
-                    alt={imageLabel}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                <TextureOverlay
+                  texture="dots"
+                  opacity={0.55}
+                  className="[mask-image:radial-gradient(ellipse_90%_85%_at_65%_35%,black_25%,transparent_100%)]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-12 -right-12 size-48 rounded-full bg-primary/8 opacity-60 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+                />
+
+                <div className="relative z-10 flex justify-center py-2">
+                  <Image
                     src={product.image}
+                    alt={title}
+                    width={112}
+                    height={112}
+                    className="size-20 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105 md:size-24"
                   />
-                  <CutoutCardOverlay />
-                  <CutoutCardInsetLabel className="bg-card bottom-0 left-0 rounded-tr-[20px] px-5 py-3">
-                    <span className="text-muted-foreground text-[11px] font-semibold tracking-widest uppercase">
-                      {product.badge}
+                </div>
+
+                <div className="relative z-10 mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-sm space-y-1.5">
+                    <h3 className="text-lg font-bold tracking-tight text-card-foreground">
+                      {title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {description}
+                    </p>
+                  </div>
+
+                  <Button
+                    size="default"
+                    nativeButton={false}
+                    render={<Link href={product.href} />}
+                    className="h-11 shrink-0 gap-3 rounded-full pl-5 pr-1.5 text-xs font-medium"
+                  >
+                    <span>{cta}</span>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-primary transition-transform duration-200 group-hover/button:translate-x-0.5">
+                      <Icon icon={ArrowRightGlassIcon} className="size-3.5" />
                     </span>
-                    <CutoutCorner className="text-card absolute -right-[31px] -bottom-px rotate-90" />
-                    <CutoutCorner className="text-card absolute -top-[31px] -left-px rotate-90" />
-                  </CutoutCardInsetLabel>
-                  <CutoutCardPin className="bg-primary text-primary-foreground shadow-foreground/10 ring-border/30 top-0 right-0 rounded-bl-[16px] px-4 py-2 text-xs font-semibold shadow-md ring-1">
-                    {product.pin}
-                    <CutoutCorner
-                      className="text-primary absolute top-0 -left-[23px] -rotate-90"
-                      size={24}
-                    />
-                    <CutoutCorner
-                      className="text-primary absolute right-0 -bottom-[23px] -rotate-90"
-                      size={24}
-                    />
-                  </CutoutCardPin>
-                </CutoutCardMedia>
-
-                <CutoutCardContent className="flex flex-1 flex-col justify-between">
-                  <motion.div
-                    animate="show"
-                    className="contents"
-                    initial="hidden"
-                    variants={stagger.container}
-                  >
-                    <div>
-                      <motion.h3
-                        className="text-card-foreground mb-2 text-xl font-bold leading-snug tracking-tight text-balance"
-                        variants={stagger.item}
-                      >
-                        <Link href={product.href} className="hover:underline">
-                          {t(`items.${product.id}.title`)}
-                        </Link>
-                      </motion.h3>
-                      <motion.p
-                        className="text-muted-foreground mb-6 text-sm leading-relaxed text-pretty"
-                        variants={stagger.item}
-                      >
-                        {t(`items.${product.id}.description`)}
-                      </motion.p>
-                    </div>
-
-                    <motion.div variants={stagger.item}>
-                      <CutoutCardFooter className="border-border/80 border-t pt-4">
-                        <div className="flex items-center gap-3">
-                          <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-muted/80 ring-2 ring-card shadow-sm">
-                            <Image
-                              src={product.avatar}
-                              alt={product.footerTitle}
-                              fill
-                              sizes="32px"
-                              className={cn(
-                                "h-full w-full",
-                                product.avatarClassName
-                              )}
-                            />
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-card-foreground text-xs font-semibold leading-none mb-1">
-                              {product.footerTitle}
-                            </span>
-                            <span className="text-muted-foreground text-[11px] leading-none">
-                              {product.footerSubtitle}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-muted-foreground rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-[11px] font-mono transition-opacity duration-200 group-hover/cutout:opacity-0">
-                          {product.footerTag}
-                        </span>
-                      </CutoutCardFooter>
-                    </motion.div>
-                  </motion.div>
-                </CutoutCardContent>
-
-                <CutoutCardAction className="right-5 bottom-4">
-                  <Link
-                    href={product.href}
-                    className="bg-primary text-primary-foreground rounded-full px-4 py-2 text-xs font-semibold shadow-md transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-primary/90 active:scale-[0.97] inline-flex items-center gap-1.5"
-                  >
-                    <span>{t(`items.${product.id}.cta`)}</span>
-                    <Icon icon={ArrowRightGlassIcon} className="size-3.5" strokeWidth={2} />
-                  </Link>
-                </CutoutCardAction>
-              </CutoutCard>
+                  </Button>
+                </div>
+              </motion.div>
             )
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   )
 }
-
-

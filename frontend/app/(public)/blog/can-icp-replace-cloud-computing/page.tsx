@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"can-icp-replace-cloud-computing","title":"Can ICP Replace the Cloud? AWS vs the Internet Computer","description":"What canisters genuinely replace from the traditional cloud, what they cannot, and where the line sits for real applications.","publishedAt":"2026-08-16","readingMinutes":7})
+
 export default function CanIcpReplaceCloudPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Technology</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

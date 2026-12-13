@@ -187,7 +187,7 @@ export default function TransparencyPage() {
             rel="noopener noreferrer"
             className="underline underline-offset-2"
           >
-            GitLab issues
+            GitHub issues
           </a>
           . There is no bug bounty and no private disclosure channel — if a
           finding would put user funds at immediate risk, please consider that an

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"ckbtc-cketh-chain-key-security","title":"ckBTC & ckETH Explained: How Chain-Key Tech Eliminates Cross-Chain Bridge Hacks","description":"ckBTC vs wBTC — chain-key cryptography makes cross-chain assets safer than wrapped tokens. Secure crypto bridges without custodians.","publishedAt":"2026-08-28","readingMinutes":7})
+
 export default function CkbtcCkethSecurityPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Chain Fusion</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

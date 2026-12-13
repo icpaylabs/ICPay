@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "icCron - Autonomous On-Chain Cron & Webhook Dispatcher",
     description:
-      "Sub-second cron scheduling without servers or keeper bots. Run hourly webhooks for $4.32/yr instead of paying Vercel $240/yr.",
+      "Sub-second cron scheduling without servers or keeper bots. Run hourly webhooks for $2.16/yr (50% off) instead of paying Vercel $240/yr.",
     url: "https://icpay.app/iccron",
     siteName: "ICPay",
     images: [
@@ -71,13 +71,13 @@ const jsonLd = {
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "All, Web, Internet Computer",
       "description":
-        "Autonomous on-chain cron scheduler and webhook dispatcher on the Internet Computer with sub-second precision and Dead Letter Queues. 60 free monthly runs, $0.0005 per run.",
+        "Autonomous on-chain cron scheduler and webhook dispatcher on the Internet Computer with sub-second precision and Dead Letter Queues. 60 free monthly runs, $0.00025 per run (50% off).",
       "url": "https://icpay.app/iccron",
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "USD",
         "lowPrice": "0.00",
-        "highPrice": "0.0005",
+        "highPrice": "0.00025",
         "offerCount": "2",
       },
     },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 import { IcpLiveData } from "@/components/blog/icp-live-data"
 
@@ -17,9 +18,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"jackson-hole-2026-crypto-payments","title":"Jackson Hole 2026: What Kevin Warsh's Fed Speech Means for Bitcoin, Stablecoins and Crypto Payments","description":"Fed Chair Kevin Warsh's Jackson Hole 2026 keynote puts stablecoins and crypto payments on the agenda. What it means for Bitcoin, rate expectations, and on-chain wallets.","publishedAt":"2026-08-28","readingMinutes":6})
+
 export default function JacksonHole2026Page() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Market watch</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"icp-https-outcalls","title":"ICP HTTPS Outcalls Explained: How Canisters Talk to the Outside World","description":"How canisters make HTTP requests to external APIs directly from on-chain code, what it costs, and why it removes the oracle.","publishedAt":"2026-08-16","readingMinutes":5})
+
 export default function HttpsOutcallsPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Technology</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">ICP HTTPS Outcalls Explained</h1>

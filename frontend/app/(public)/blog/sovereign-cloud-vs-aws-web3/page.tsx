@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"sovereign-cloud-vs-aws-web3","title":"Sovereign Cloud vs. AWS: Why Next-Gen Web3 DApps Are Built 100% On-Chain","description":"Decentralized cloud vs AWS for Web3 hosting — why ICPay and other DApps run frontend, backend, and data on-chain instead of centralized servers.","publishedAt":"2026-08-28","readingMinutes":7})
+
 export default function SovereignCloudVsAwsPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Infrastructure</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

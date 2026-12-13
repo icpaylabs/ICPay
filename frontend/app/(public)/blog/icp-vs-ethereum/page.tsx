@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"icp-vs-ethereum","title":"ICP vs Ethereum: What Is the Difference?","description":"Architecture, execution, storage, fees, and finality — an honest side-by-side of the Internet Computer and Ethereum.","publishedAt":"2026-08-16","readingMinutes":7})
+
 export default function IcpVsEthereumPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Comparison</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">ICP vs Ethereum: What Is the Difference?</h1>

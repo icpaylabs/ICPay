@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -11,13 +12,11 @@ import {
   ExternalLinkGlassIcon,
 } from "@thesvg/ui-react"
 
-const CTA_PERKS = [
-  "No credit card required",
-  "$0.0005 per execution",
-  "1-second precision",
-]
+const CTA_PERK_KEYS = ["0", "1", "2"] as const
 
 export function CtaSection() {
+  const t = useTranslations("publicSite.iccron.cta")
+
   return (
     <section className="bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -30,11 +29,11 @@ export function CtaSection() {
 
           <div className="mx-auto max-w-2xl space-y-6">
             <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
-              Schedule your first job in 30 seconds
+              {t("title")}
             </h2>
 
             <p className="text-sm leading-relaxed text-pretty text-muted-foreground sm:text-base">
-              Sign in with Internet Identity and get 60 free runs every month.
+              {t("subtitle")}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -45,7 +44,7 @@ export function CtaSection() {
                   nativeButton={false}
                   render={<Link href="/cron" />}
                 >
-                  <span>Start free</span>
+                  <span>{t("startFree")}</span>
                   <ArrowRightIcon className="size-4" />
                 </Button>
               </motion.div>
@@ -64,14 +63,14 @@ export function CtaSection() {
                   }
                 >
                   <Icon icon={ExternalLinkGlassIcon} className="size-4" />
-                  <span>View canister</span>
+                  <span>{t("viewCanister")}</span>
                 </Button>
               </motion.div>
             </div>
 
             <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-3 text-xs text-muted-foreground">
-              {CTA_PERKS.map((perk) => (
-                <li key={perk}>{perk}</li>
+              {CTA_PERK_KEYS.map((key) => (
+                <li key={key}>{t(`perks.${key}`)}</li>
               ))}
             </ul>
           </div>

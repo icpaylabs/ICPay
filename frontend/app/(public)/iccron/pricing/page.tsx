@@ -9,9 +9,9 @@ import { ArrowLeftGlassIcon, ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { PAGE_IMAGES, pageImageUrl } from "@/lib/public/page-images"
 
 export const metadata: Metadata = {
-  title: "icCron Pricing: 60 Free Monthly Runs & $0.0005 Pay-As-You-Go | ICPay",
+  title: "icCron Pricing: 60 Free Monthly Runs & $0.00025 Pay-As-You-Go | ICPay",
   description:
-    "Transparent on-chain cron pricing: 60 free executions every month plus $0.0005 per execution run via ICP credit packs. Zero monthly subscriptions or server fees.",
+    "Transparent on-chain cron pricing: 60 free executions every month plus $0.00025 per execution run (50% off) via ICP credit packs. Zero monthly subscriptions or server fees.",
   keywords: [
     "icCron pricing",
     "decentralized cron pricing",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "icCron Pricing: 60 Free Monthly Runs & $0.0005 Pay-As-You-Go",
+    title: "icCron Pricing: 60 Free Monthly Runs & $0.00025 Pay-As-You-Go",
     description:
       "Run hourly cron jobs for $4.32/year instead of $240/year. 60 free monthly runs included, zero monthly subscriptions.",
     images: [pageImageUrl(PAGE_IMAGES.iccron.og)],
@@ -58,13 +58,13 @@ const jsonLd = {
       "@type": "Product",
       "name": "icCron Autonomous Scheduler",
       "description":
-        "Autonomous on-chain cron scheduler and webhook dispatcher on the Internet Computer with sub-second precision. 60 free monthly runs, $0.0005 per execution run.",
+        "Autonomous on-chain cron scheduler and webhook dispatcher on the Internet Computer with sub-second precision. 60 free monthly runs, $0.00025 per execution run (50% off).",
       "url": "https://icpay.app/iccron/pricing",
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "USD",
         "lowPrice": "0.00",
-        "highPrice": "0.0005",
+        "highPrice": "0.00025",
         "offerCount": "2",
       },
     },
@@ -125,14 +125,14 @@ export default function IcCronPricingPage() {
             </Button>
           </div>
           <div className="mx-auto max-w-3xl text-center space-y-3">
-            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-              Pay-Per-Execution Pricing
+            <Badge variant="outline" className="border-success/30 bg-success/10 text-success">
+              50% Off Launch Offer · Pay-Per-Execution Pricing
             </Badge>
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
               Zero Monthly Tax. Pay Only Per Run.
             </h1>
             <p className="text-base text-muted-foreground">
-              Start with 60 free monthly executions, then scale at $0.0005 per execution run with ICP credit packs.
+              Start with 60 free monthly executions, then scale at $0.00025 per execution run (50% off $0.0005) with ICP credit packs.
             </p>
           </div>
         </div>

@@ -14,7 +14,7 @@ export function cloudinaryVideo(url: string, transforms: string): string {
 }
 
 export const CLOUDINARY_TRANSFORMS = {
-  productCard: "f_auto,q_auto,w_480,c_limit",
+  productCard: "c_crop,x_900,y_300,w_1020,h_637/f_auto,q_auto,w_640,c_limit",
   og: "f_auto,q_auto,w_1200,h_630,c_fill",
   video: "q_auto,vc_auto,w_1280,c_limit",
 } as const

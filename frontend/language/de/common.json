@@ -1517,7 +1517,7 @@
         "ecosystem": "Explorer"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "ICPay Wallet auf dem Desktop",
         "previewMobile": "Mobil",
         "previewDesktop": "Desktop",
-        "previewTabsLabel": "App-Vorschau"
+        "previewTabsLabel": "App-Vorschau",
+        "offerBadge": "50% Rabatt",
+        "offerTitle": "icCron",
+        "offerSubtitle": "On-Chain-Planer & Webhooks",
+        "watchOverview": "Übersicht ansehen"
       },
       "cta": {
         "signedInTitle": "Du bist angemeldet",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "Produktionsreifes Motoko-Framework mit Schichtenarchitektur und globaler CLI.",
             "cta": "Auf ICP bauen"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Autonomer On-Chain-Cron-Planer und HTTP-Webhook-Dispatcher nativ auf dem Internet Computer.",
+            "cta": "icCron entdecken"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "Mehr lesen →",
         "items": {
           "github": {
-            "label": "Open Source auf GitLab",
+            "label": "Open Source auf GitHub",
             "description": "Motoko-Backend und Next.js-Frontend sind öffentlich. Prüfe Geldflüsse, Auth und Upgrade-Pfade selbst."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "Alle Desktop-Downloads & Prüfsummen ansehen"
+      },
+      "transparency": {
+        "eyebrow": "On-Chain-Architektur",
+        "title": "Canister",
+        "subtitle": "Jede Transaktion, jedes Guthaben und jeder dezentrale Dienst läuft auf verifizierbaren Internet Computer Canistern unter globalem Konsens.",
+        "reportCta": "Transparenzbericht ansehen",
+        "dashboardCta": "ICP-Dashboard",
+        "live": "Live",
+        "explorer": "Explorer",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Motoko-Kerncanister für deterministische Unterkonten, Registry und offizielle ICP-Ledger-Transfers."
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Asset-Canister für das Anwendungs-Bundle und den offiziellen Internet-Identity-Origin."
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "On-Chain-Handelsausführung, Swap-Routing und dezentrale Marktvalidierung."
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Dezentraler On-Chain-Speichercanister für S3-kompatible Dateispeicherung und Blob-Prüfung."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay im Klartext",
+        "cta": "Transparenz ansehen",
+        "activeUsers": "Aktive Nutzer",
+        "storageSold": "Verkaufter Speicher",
+        "mainnetCanisters": "Mainnet-Canister",
+        "seedPhrases": "Gespeicherte Seed-Phrasen"
+      },
+      "cookie": {
+        "title": "Cookies auswählen",
+        "description": "Cookies helfen uns, Ihr Erlebnis zu verbessern und unsere Website zu optimieren.",
+        "learnMore": "Mehr erfahren und verwalten",
+        "acceptAll": "Alle akzeptieren",
+        "rejectNonEssential": "Nicht notwendige ablehnen"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "Dateien On-Chain speichern mit einer S3-kompatiblen API. Keine Server, keine AWS-Rechnungen — einfache 30-Tage-Tarife in ICP aus deinem ICPay-Guthaben.",
         "tryIcBucket": "ICBucket testen",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "ICBucket auf dem Smartphone"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "Befehl kopieren",
         "installHint": "Installiert Abhängigkeiten, deployed lokal und startet den Dev-Server unter localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages"
       },
       "problemSolution": {
@@ -2241,6 +2293,167 @@
         "perfDesc": "Hardwarebeschleunigtes Rendering und Kryptografie powered by Electron 33 mit minimalem Speicherverbrauch.",
         "edgeTitle": "Cloudflare Edge Auslieferung",
         "edgeDesc": "Globaler R2-Objektspeicher mit Multi-Regionen-Edge-Caching an über 330 Standorten ohne Egress-Drosselung."
+      }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "Live",
+        "badgeTitle": "Mainnet-Canister",
+        "badgeFree": "60 kostenlose Läufe/Monat",
+        "title": "On-Chain Cron- und Webhook-Scheduler",
+        "subtitle": "Planen Sie HTTP-Webhooks und Canister-Aufrufe auf dem Internet Computer. Deterministische 1-Sekunden-Timer mit automatischen Wiederholungen — ohne Server und ohne private Schlüssel.",
+        "startFree": "Kostenlos starten",
+        "readDocs": "Doku lesen",
+        "statPerRun": "Pro Lauf",
+        "statFree": "60 gratis",
+        "statFreeLabel": "Läufe / Monat",
+        "statTick": "1s-Takt",
+        "statSubnet": "13-Knoten-Subnetz"
+      },
+      "benchmark": {
+        "title": "SDK-Abfragelatenz",
+        "subtitle": "Drei listJobs-Abfragen pro SDK, gemessen aus US-Ost im November 2026.",
+        "caption": "Drei listJobs-Latenzmessungen pro SDK in Millisekunden",
+        "warmest": "Schnellster",
+        "call1": "Aufruf 1",
+        "call2": "Aufruf 2",
+        "call3": "Aufruf 3",
+        "avg": "Ø",
+        "colSdk": "SDK",
+        "colTransport": "Transport",
+        "colCall1": "Aufruf 1 (ms)",
+        "colCall2": "Aufruf 2 (ms)",
+        "colCall3": "Aufruf 3 (ms)",
+        "colAvg": "Durchschnitt (ms)",
+        "colWarmest": "Schnellster (ms)"
+      },
+      "problemSolution": {
+        "title": "Warum wir icCron gebaut haben",
+        "subtitle": "Entwickler sollten keine hohen SaaS-Aufschläge zahlen oder fragile Server verwalten müssen, nur um geplante Aufgaben auszuführen.",
+        "items": {
+          "0": {
+            "category": "Kosten & Aufschläge",
+            "title": "Die $20/Monat Vercel-Cron-Steuer",
+            "summary": "Stündliche Cronjobs auf Vercel erfordern Pro für $240/Jahr. icCron kostet nur $4,32/Jahr.",
+            "savings": "98,2 % weniger"
+          },
+          "1": {
+            "category": "Zuverlässigkeit",
+            "title": "Fragile 24/7-Keeper-Bots",
+            "summary": "Keine Server zu überwachen. Jobs laufen in einem auf 13 Subnetzknoten replizierten Canister.",
+            "savings": "Keine Ausfallzeit"
+          },
+          "2": {
+            "category": "Sicherheit",
+            "title": "Risiko durch Hot Keys",
+            "summary": "Keine privaten Schlüssel in .env-Dateien. icCron ruft Canister mit eigenem Principal auf.",
+            "savings": "Keine Hot Keys"
+          },
+          "3": {
+            "category": "Einfachheit",
+            "title": "AWS-Komplexität & IAM",
+            "summary": "Kein EventBridge, IAM oder SQS. URL oder Canister-ID einfügen, Zeitplan festlegen, fertig.",
+            "savings": "30s Setup"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "So funktioniert icCron",
+        "subtitle": "icCron führt Ihren Zeitplan in einem Canister auf dem Internet Computer aus und ruft Ihren Endpunkt pünktlich auf.",
+        "step": "Schritt {number}",
+        "steps": {
+          "0": {
+            "title": "Job erstellen",
+            "description": "Cron-Ausdruck und HTTPS-Endpunkt oder Canister-Methode festlegen."
+          },
+          "1": {
+            "title": "Warten",
+            "description": "Ein Canister-Timer ruht bei 0 Cycles und wacht zur geplanten Zeit auf."
+          },
+          "2": {
+            "title": "Aufrufen",
+            "description": "icCron sendet einen schwellenwertsignierten HTTPS-Outcall oder Inter-Canister-Call."
+          },
+          "3": {
+            "title": "Prüfen",
+            "description": "Latenz, Rückgabewerte, Wiederholungen und Dead-Letter-Queue-Logs einsehen."
+          }
+        }
+      },
+      "architecture": {
+        "title": "Architektur",
+        "subtitle": "Was Ihre Jobs ausführt und warum sie weiterlaufen, selbst wenn ein Knoten ausfällt.",
+        "specs": {
+          "0": {
+            "title": "Rust-Canister",
+            "description": "In speichersicherem Rust mit stabilen Strukturen gebaut. Zeitpläne und Logs überstehen jedes Upgrade."
+          },
+          "1": {
+            "title": "Canister-Timer",
+            "description": "Native IC-Timer verbrauchen zwischen Läufen null Cycles und starten sekundengenau."
+          },
+          "2": {
+            "title": "HTTPS-Outcalls",
+            "description": "Schwellenwertsignierte HTTP- und Canister-Aufrufe laufen über 13 Knoten ohne Keeper-Bots."
+          },
+          "3": {
+            "title": "Retries & DLQ",
+            "description": "Exponentielles Backoff schützt Ziele; fehlgeschlagene Jobs landen sauber in der DLQ."
+          }
+        }
+      },
+      "pricing": {
+        "title": "Preisrechner",
+        "subtitle": "Stündliche Jobs für $0,0005 pro Ausführung.",
+        "hourlyJobs": "Stündliche Jobs",
+        "perMonthRuns": "/ Monat · {runs} Läufe"
+      },
+      "quickstart": {
+        "title": "Schnellstart",
+        "subtitle": "Erstellen Sie Ihren ersten Job in wenigen Codezeilen. Wählen Sie Ihren Stack.",
+        "copy": "Kopieren",
+        "copied": "Kopiert"
+      },
+      "faq": {
+        "title": "Häufig gestellte Fragen",
+        "subtitle": "Antworten zu Timing, Fehlern, Sicherheit und Kosten.",
+        "items": {
+          "0": {
+            "q": "Wie unterscheidet sich icCron von Linux cron oder node-cron auf einem VPS?",
+            "a": "Linux cron läuft auf einem einzigen Host und fällt bei Neustarts aus. icCron läuft repliziert auf 13 unabhängigen Knoten mit 100 % Verfügbarkeit."
+          },
+          "1": {
+            "q": "Kann icCron HTTPS-Anfragen an jeden öffentlichen Endpunkt senden?",
+            "a": "Ja. Über IC-HTTPS-Outcalls erreicht icCron jede öffentliche URL (Vercel, AWS, Cloudflare, Supabase usw.) mit Subnetz-Signatur."
+          },
+          "2": {
+            "q": "Was passiert, wenn mein Zielendpunkt offline ist oder 500 zurückgibt?",
+            "a": "icCron wiederholt mit exponentiellem Backoff und verschiebt den Job nach dem Limit in die Dead Letter Queue (DLQ)."
+          },
+          "3": {
+            "q": "Muss ich Kryptowährungen oder ICP-Token besitzen?",
+            "a": "Nein. Mit Internet Identity erhalten Sie jeden Monat 60 kostenlose Ausführungen."
+          },
+          "4": {
+            "q": "Wie genau ist das Ausführungs-Timing?",
+            "a": "icCron nutzt native 64-Bit-Canister-Timer mit deterministischer 1-Sekunden-Konsenspräzision."
+          },
+          "5": {
+            "q": "Wie prüft mein Backend, ob ein Webhook wirklich von icCron stammt?",
+            "a": "Sie können geheime Header festlegen, und ausgehende Anfragen tragen die authentische Canister-Principal-Identität."
+          }
+        }
+      },
+      "cta": {
+        "title": "Planen Sie Ihren ersten Job in 30 Sekunden",
+        "subtitle": "Melden Sie sich mit Internet Identity an und erhalten Sie 60 kostenlose Läufe pro Monat.",
+        "startFree": "Kostenlos starten",
+        "viewCanister": "Canister ansehen",
+        "perks": {
+          "0": "Keine Kreditkarte nötig",
+          "1": "$0,0005 pro Ausführung",
+          "2": "1-Sekunden-Präzision"
+        }
       }
     }
   },

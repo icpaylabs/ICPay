@@ -1517,7 +1517,7 @@
         "ecosystem": "เอ็กซ์พลอเรอร์"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "กระเป๋า ICPay บนเดสก์ท็อป",
         "previewMobile": "มือถือ",
         "previewDesktop": "เดสก์ท็อป",
-        "previewTabsLabel": "ตัวอย่างแอป"
+        "previewTabsLabel": "ตัวอย่างแอป",
+        "offerBadge": "ลด 50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "ตัวตั้งเวลาออนเชน & Webhook",
+        "watchOverview": "ดูภาพรวม"
       },
       "cta": {
         "signedInTitle": "คุณเข้าสู่ระบบแล้ว",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "เฟรมเวิร์ก Motoko สำหรับโปรดักชันพร้อมสถาปัตยกรรมเลเยอร์และ CLI สากล",
             "cta": "สร้างบน ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "ตัวตั้งเวลา cron ออนเชนอัตโนมัติและตัวส่ง HTTP webhook ที่ทำงานบน Internet Computer โดยตรง",
+            "cta": "สำรวจ icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "อ่านเพิ่มเติม →",
         "items": {
           "github": {
-            "label": "โอเพนซอร์สบน GitLab",
+            "label": "โอเพนซอร์สบน GitHub",
             "description": "Motoko แบ็กเอนด์และ Next.js ฟรอนต์เอนด์เป็นสาธารณะ ตรวจสอบการเคลื่อนไหวของเงิน auth และเส้นทางอัปเกรดด้วยตนเอง"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "ดูดาวน์โหลดเดสก์ท็อปและเช็คซัมทั้งหมด"
+      },
+      "transparency": {
+        "eyebrow": "สถาปัตยกรรมออนเชน",
+        "title": "Canisters",
+        "subtitle": "ทุกธุรกรรม ยอดคงเหลือ และบริการแบบกระจายศูนย์ทำงานบน Canister ของ Internet Computer ที่ตรวจสอบได้",
+        "reportCta": "ดูรายงานความโปร่งใส",
+        "dashboardCta": "แดชบอร์ด ICP",
+        "live": "ทำงานอยู่",
+        "explorer": "Explorer",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Motoko Canister หลักที่จัดการบัญชีย่อย รีจิสทรี และการโอนบนบัญชีแยกประเภท ICP อย่างเป็นทางการ"
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Asset Canister ที่โฮสต์แอปและให้บริการต้นทาง Internet Identity อย่างเป็นทางการ"
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "การดำเนินการเทรดออนเชน การกำหนดเส้นทาง swap และการตรวจสอบแบบกระจายศูนย์"
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Canister จัดเก็บข้อมูลออนเชนแบบกระจายศูนย์ที่รองรับการจัดเก็บไฟล์แบบ S3"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay อย่างเปิดเผย",
+        "cta": "ดูความโปร่งใส",
+        "activeUsers": "ผู้ใช้งานที่ใช้งานอยู่",
+        "storageSold": "พื้นที่จัดเก็บที่ขายแล้ว",
+        "mainnetCanisters": "Mainnet Canisters",
+        "seedPhrases": "Seed Phrase ที่จัดเก็บ"
+      },
+      "cookie": {
+        "title": "เลือกคุกกี้ของคุณ",
+        "description": "คุกกี้ช่วยให้เราปรับปรุงประสบการณ์ของคุณและพัฒนาเว็บไซต์ให้ดียิ่งขึ้น",
+        "learnMore": "เรียนรู้เพิ่มเติมและจัดการ",
+        "acceptAll": "ยอมรับทั้งหมด",
+        "rejectNonEssential": "ปฏิเสธคุกกี้ที่ไม่จำเป็น"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "เก็บไฟล์ on-chain ด้วย API ที่เข้ากันได้กับ S3 ไม่มีเซิร์ฟเวอร์ ไม่มีบิล AWS — แผน 30 วันง่ายๆ จ่าย ICP จากยอด ICPay",
         "tryIcBucket": "ลอง ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "แพ็กเกจ",
         "imageAlt": "ICBucket บนมือถือ"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "คัดลอกคำสั่ง",
         "installHint": "ติดตั้ง dependencies deploy ในเครื่อง และเริ่ม dev server ที่ localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "แพ็กเกจ"
       },
       "problemSolution": {
@@ -2241,6 +2293,167 @@
         "perfDesc": "การเรนเดอร์และการเข้ารหัสด้วยฮาร์ดแวร์โดย Electron 33 พร้อมการใช้หน่วยความจำต่ำ",
         "edgeTitle": "การส่งผ่าน Cloudflare Edge",
         "edgeDesc": "ที่เก็บข้อมูลอ็อบเจกต์ R2 ระดับโลกพร้อมการแคช Edge ในกว่า 330 แห่งทั่วโลก"
+      }
+    },
+    "iccron": {
+      "hero": {
+        "badgeLive": "ใช้งานจริง",
+        "badgeTitle": "แคนิสเตอร์บนเมนเน็ต",
+        "badgeFree": "รันฟรี 60 ครั้ง/เดือน",
+        "title": "ตัวตั้งเวลา Cron และ Webhook บนเชน",
+        "subtitle": "ตั้งเวลา HTTP Webhook และการเรียกแคนิสเตอร์บน Internet Computer ตัวจับเวลา 1 วินาทีพร้อมการลองใหม่อัตโนมัติ — ไม่ต้องดูแลเซิร์ฟเวอร์และไม่เก็บ Private Key",
+        "startFree": "เริ่มใช้งานฟรี",
+        "readDocs": "อ่านเอกสาร",
+        "statPerRun": "ต่อครั้ง",
+        "statFree": "ฟรี 60 ครั้ง",
+        "statFreeLabel": "ครั้ง / เดือน",
+        "statTick": "แม่นยำ 1 วิ",
+        "statSubnet": "ซับเน็ต 13 โหนด"
+      },
+      "benchmark": {
+        "title": "ความหน่วงการคิวรีของ SDK",
+        "subtitle": "การเรียก listJobs สามครั้งต่อ SDK วัดจาก US East ในเดือนพฤศจิกายน 2026",
+        "caption": "ผลการวัดความหน่วง listJobs สามครั้งต่อ SDK หน่วยมิลลิวินาที",
+        "warmest": "เร็วที่สุด",
+        "call1": "ครั้งที่ 1",
+        "call2": "ครั้งที่ 2",
+        "call3": "ครั้งที่ 3",
+        "avg": "เฉลี่ย",
+        "colSdk": "SDK",
+        "colTransport": "การเชื่อมต่อ",
+        "colCall1": "ครั้งที่ 1 (ms)",
+        "colCall2": "ครั้งที่ 2 (ms)",
+        "colCall3": "ครั้งที่ 3 (ms)",
+        "colAvg": "เฉลี่ย (ms)",
+        "colWarmest": "เร็วที่สุด (ms)"
+      },
+      "problemSolution": {
+        "title": "ทำไมเราถึงสร้าง icCron",
+        "subtitle": "นักพัฒนาไม่ควรต้องจ่ายค่า SaaS แพง ๆ หรือดูแลเซิร์ฟเวอร์ที่เปราะบางเพียงเพื่อรันงานตามกำหนดเวลา",
+        "items": {
+          "0": {
+            "category": "ต้นทุน",
+            "title": "ภาษี Cron ของ Vercel $20/เดือน",
+            "summary": "Cron รายชั่วโมงบน Vercel ต้องใช้ Pro $240/ปี แต่ icCron ใช้เพียง $4.32/ปี",
+            "savings": "ประหยัด 98.2%"
+          },
+          "1": {
+            "category": "ความเสถียร",
+            "title": "Keeper Bot 24/7 ที่เปราะบาง",
+            "summary": "ไม่ต้องดูแลเซิร์ฟเวอร์ งานรันในแคนิสเตอร์ที่ทำสำเนาบน 13 โหนด",
+            "savings": "ไม่มีดาวน์ไทม์"
+          },
+          "2": {
+            "category": "ความปลอดภัย",
+            "title": "ความเสี่ยงจาก Hot Private Key",
+            "summary": "ไม่ต้องเก็บ Private Key ใน .env icCron เรียกแคนิสเตอร์ด้วย Principal ของตนเอง",
+            "savings": "ไร้ Hot Key"
+          },
+          "3": {
+            "category": "ความเรียบง่าย",
+            "title": "ความซับซ้อนของ AWS และ IAM",
+            "summary": "ไม่ต้องตั้งค่า EventBridge, IAM หรือ SQS แค่ใส่ URL หรือ Canister ID แล้วตั้งเวลา",
+            "savings": "ตั้งค่าใน 30 วิ"
+          }
+        }
+      },
+      "whatIs": {
+        "title": "icCron ทำงานอย่างไร",
+        "subtitle": "icCron รันตารางเวลาของคุณในแคนิสเตอร์บน Internet Computer และเรียกปลายทางเมื่อถึงเวลา",
+        "step": "ขั้นตอน {number}",
+        "steps": {
+          "0": {
+            "title": "สร้างงาน",
+            "description": "ตั้งค่า Cron expression และ HTTPS URL หรือเมธอดของแคนิสเตอร์"
+          },
+          "1": {
+            "title": "รอเวลา",
+            "description": "ตัวจับเวลาพักโดยใช้ 0 Cycles และตื่นขึ้นเมื่อถึงเวลาที่กำหนด"
+          },
+          "2": {
+            "title": "เรียกใช้งาน",
+            "description": "icCron ส่ง HTTPS outcall ที่ลงนามแล้วหรือเรียกข้ามแคนิสเตอร์"
+          },
+          "3": {
+            "title": "ตรวจสอบ",
+            "description": "ดูความหน่วง ผลลัพธ์ การลองใหม่ และบันทึก Dead Letter Queue"
+          }
+        }
+      },
+      "architecture": {
+        "title": "สถาปัตยกรรม",
+        "subtitle": "เบื้องหลังการทำงานและเหตุผลที่งานยังรันต่อได้แม้โหนดล่ม",
+        "specs": {
+          "0": {
+            "title": "แคนิสเตอร์ Rust",
+            "description": "สร้างด้วย Rust ที่ปลอดภัยต่อหน่วยความจำ เก็บตารางและบันทึกข้ามทุกการอัปเกรด"
+          },
+          "1": {
+            "title": "Canister Timers",
+            "description": "ตัวจับเวลาของ IC ใช้ 0 Cycles ระหว่างพัก และทำงานแม่นยำระดับ 1 วินาที"
+          },
+          "2": {
+            "title": "HTTPS Outcalls",
+            "description": "13 โหนดซับเน็ตลงนามและส่งคำขอ HTTP และแคนิสเตอร์โดยไม่ต้องใช้บอท"
+          },
+          "3": {
+            "title": "Retries และ DLQ",
+            "description": "ระบบ Exponential Backoff ป้องกันปลายทางและย้ายงานที่ล้มเหลวเข้า DLQ"
+          }
+        }
+      },
+      "pricing": {
+        "title": "เครื่องคำนวณราคา",
+        "subtitle": "งานรายชั่วโมงที่ $0.00025 ต่อการรัน",
+        "hourlyJobs": "จำนวนงานรายชั่วโมง",
+        "perMonthRuns": "/ เดือน · {runs} ครั้ง"
+      },
+      "quickstart": {
+        "title": "เริ่มต้นอย่างรวดเร็ว",
+        "subtitle": "สร้างงานแรกจากโค้ดไม่กี่บรรทัด เลือกสแตกของคุณได้เลย",
+        "copy": "คัดลอก",
+        "copied": "คัดลอกแล้ว"
+      },
+      "faq": {
+        "title": "คำถามที่พบบ่อย",
+        "subtitle": "คำตอบเรื่องเวลา ความผิดพลาด ความปลอดภัย และค่าใช้จ่าย",
+        "items": {
+          "0": {
+            "q": "icCron ต่างจาก Linux cron หรือ node-cron บน VPS อย่างไร?",
+            "a": "Cron บน VPS รันบนเครื่องเดียว หากรีบูตงานจะหยุด แต่ icCron รันบน 13 โหนดของ Internet Computer โดยไม่ต้องดูแลเซิร์ฟเวอร์"
+          },
+          "1": {
+            "q": "icCron ส่ง HTTPS ไปยังปลายทางสาธารณะใดก็ได้หรือไม่?",
+            "a": "ได้ ด้วย IC HTTPS outcalls สามารถเรียก URL สาธารณะใดก็ได้พร้อมลายเซ็นฉันทามติของซับเน็ต"
+          },
+          "2": {
+            "q": "หากปลายทางล่มหรือตอบกลับ 500 จะเกิดอะไรขึ้น?",
+            "a": "icCron จะลองใหม่แบบ Exponential Backoff และย้ายงานเข้า DLQ พร้อมบันทึกครบถ้วน"
+          },
+          "3": {
+            "q": "ต้องถือคริปโตหรือ ICP เพื่อใช้งาน icCron หรือไม่?",
+            "a": "ไม่ต้อง เพียงเข้าสู่ระบบด้วย Internet Identity ก็รับสิทธิ์รันฟรี 60 ครั้งต่อเดือน"
+          },
+          "4": {
+            "q": "เวลาทำงานแม่นยำแค่ไหน?",
+            "a": "ใช้ตัวจับเวลา 64-บิตของ IC ที่แม่นยำระดับ 1 วินาทีตามฉันทามติ"
+          },
+          "5": {
+            "q": "เซิร์ฟเวอร์จะตรวจสอบได้อย่างไรว่า Webhook มาจาก icCron จริง?",
+            "a": "คุณสามารถตั้ง Header ลับได้ และคำขอจะระบุ Principal ของแคนิสเตอร์จริง"
+          }
+        }
+      },
+      "cta": {
+        "title": "ตั้งเวลางานแรกของคุณใน 30 วินาที",
+        "subtitle": "เข้าสู่ระบบด้วย Internet Identity และรับสิทธิ์รันฟรี 60 ครั้งทุกเดือน",
+        "startFree": "เริ่มใช้งานฟรี",
+        "viewCanister": "ดูแคนิสเตอร์",
+        "perks": {
+          "0": "ไม่ต้องใช้บัตรเครดิต",
+          "1": "$0.00025 ต่อครั้ง",
+          "2": "ความแม่นยำ 1 วินาที"
+        }
       }
     }
   },

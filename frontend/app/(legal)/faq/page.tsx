@@ -113,7 +113,7 @@ export default function FaqPage() {
           rel="noopener noreferrer"
           className="underline underline-offset-2"
         >
-          GitLab
+          GitHub
         </a>
         , or read the{" "}
         <Link href="/transparency" className="underline underline-offset-2">

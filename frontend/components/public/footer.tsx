@@ -6,13 +6,9 @@ import { APP_LOGO, APP_LOGO_ALT } from "@/lib/ui/brand-images"
 import type { SiteLink } from "@/lib/public/site-links"
 import { ThemeToggle } from "@/components/public/theme-toggle"
 import { usePublicSiteLinks } from "@/hooks/i18n/use-public-site-links"
-import { Gitlab } from "@dev.icons/react"
 
 function getCommunityIcon(label: string, href: string) {
   const l = (label + href).toLowerCase()
-  if (l.includes("gitlab")) {
-    return <Gitlab size={15} className="shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
-  }
   if (l.includes("github")) {
     return (
       <svg viewBox="0 0 438.549 438.549" className="size-3.5 shrink-0 fill-current opacity-70 group-hover:opacity-100 transition-opacity">

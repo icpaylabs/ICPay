@@ -234,9 +234,9 @@ export default function PrivacyPage() {
             rel="noopener noreferrer"
             className="underline underline-offset-2"
           >
-            GitLab issues
+            GitHub issues
           </a>
-          . Note that GitLab issues are public.
+          . Note that GitHub issues are public.
         </p>
       </Section>
 

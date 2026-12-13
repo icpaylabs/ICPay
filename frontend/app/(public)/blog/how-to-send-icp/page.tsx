@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"how-to-send-icp","title":"How to Send ICP: Step by Step","description":"Send ICP by account ID or username, transfer fees, and the mistakes that lose funds.","publishedAt":"2026-08-10","readingMinutes":5})
+
 export default function HowToSendIcpPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">How-to</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

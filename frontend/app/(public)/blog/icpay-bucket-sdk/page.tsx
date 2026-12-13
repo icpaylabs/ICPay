@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -38,9 +39,12 @@ const PACKAGES = [
   },
 ] as const
 
+const articleJsonLd = blogArticleJsonLd({"slug":"icpay-bucket-sdk","title":"ICPay Bucket SDK: npm, Python & Go Clients","description":"Official packages for ICPay Cloud — install links, quick starts, and when to use each language client.","publishedAt":"2026-08-16","readingMinutes":5})
+
 export default function IcpayBucketSdkPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium uppercase tracking-widest text-primary">Developers</p>
         <h1 className="text-2xl font-bold leading-snug tracking-tight">

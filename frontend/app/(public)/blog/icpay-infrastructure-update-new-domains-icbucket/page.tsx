@@ -81,7 +81,7 @@ const faqJsonLd = {
       name: "How can I contact ICPay for support or enterprise partnerships?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "You can email contact@icpay.cloud directly for questions, partnerships, and support, or submit open bug reports and technical proposals via our public GitLab repository issues.",
+        text: "You can email contact@icpay.cloud directly for questions, partnerships, and support, or submit open bug reports and technical proposals via our public GitHub repository issues.",
       },
     },
   ],

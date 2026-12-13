@@ -3,8 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Icon } from "@/components/ui/icon"
-import { SearchGlassIcon } from "@thesvg/ui-react"
-import { Gitlab } from "@dev.icons/react"
+import { SearchGlassIcon, SocialGithubGlassIcon } from "@thesvg/ui-react"
 import { DocsProductSwitcher } from "@/components/docs/docs-product-switcher"
 import {
   Sidebar,
@@ -104,7 +103,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
             }
             className="text-xs text-muted-foreground hover:text-foreground gap-1.5"
           >
-            <Gitlab size={13} />
+            <SocialGithubGlassIcon className="size-3.5" />
             <span>Packages</span>
           </Button>
           <Button

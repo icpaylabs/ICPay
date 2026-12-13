@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"un-sovereign-ai-crypto-infrastructure","title":"Why the UN's Sovereign AI Push Validates Crypto Infrastructure","description":"The UN is piloting decentralized AI to help governments escape Big Tech cloud dependency. For crypto projects built on sovereign infrastructure like the Internet Computer, this validates the architectural bet made years ago.","publishedAt":"2026-08-25","readingMinutes":6})
+
 export default function UnSovereignAiPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Infrastructure</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">
