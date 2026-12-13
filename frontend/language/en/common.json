@@ -1575,7 +1575,7 @@
         "ecosystem": "Explorer"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1600,7 +1600,11 @@
         "imageAltDesktop": "ICPay wallet on desktop",
         "previewMobile": "Mobile",
         "previewDesktop": "Desktop",
-        "previewTabsLabel": "App preview"
+        "previewTabsLabel": "App preview",
+        "offerBadge": "50% Off",
+        "offerTitle": "icCron",
+        "offerSubtitle": "On-chain Scheduler & Webhooks",
+        "watchOverview": "Watch overview"
       },
       "cta": {
         "signedInTitle": "You are signed in",
@@ -1733,7 +1737,8 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
-        }
+        },
+        "viewAll": "View all desktop downloads & checksums"
       },
       "products": {
         "eyebrow": "Ecosystem",
@@ -1754,6 +1759,11 @@
             "title": "ICFalcon",
             "description": "Production Motoko framework with layered architecture and a global CLI.",
             "cta": "Build on ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Autonomous on-chain cron scheduler and HTTP webhook dispatcher running natively on the Internet Computer.",
+            "cta": "Explore icCron"
           }
         }
       },
@@ -1765,7 +1775,7 @@
         "readMore": "Read more →",
         "items": {
           "github": {
-            "label": "Open source on GitLab",
+            "label": "Open source on GitHub",
             "description": "Backend Motoko and the Next.js frontend are public. Inspect fund movement, auth, and upgrade paths yourself."
           },
           "backendCanister": {
@@ -1789,6 +1799,48 @@
             "description": "Static assets and II derivation origin served from {canisterId}."
           }
         }
+      },
+      "transparency": {
+        "eyebrow": "On-Chain Architecture",
+        "title": "Canisters",
+        "subtitle": "Every transaction, user balance, and decentralized service runs on verifiable Internet Computer canisters under global consensus.",
+        "reportCta": "View Transparency Report",
+        "dashboardCta": "ICP Dashboard",
+        "live": "Live",
+        "explorer": "Explorer",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Core Motoko canister managing deterministic user subaccounts, registry, and official ICP ledger transfers."
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Asset canister hosting the application bundle and serving the official Internet Identity derivation origin."
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "On-chain trade execution, swap routing, and decentralized market preflight validation."
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Decentralized on-chain storage canister powering S3-compatible file storage and blob verification."
+          }
+        }
+      },
+      "stats": {
+        "eyebrow": "ICPay in the open",
+        "cta": "View transparency",
+        "activeUsers": "Active users",
+        "storageSold": "Storage sold",
+        "mainnetCanisters": "Mainnet canisters",
+        "seedPhrases": "Seed phrases stored"
+      },
+      "cookie": {
+        "title": "Choose your cookies",
+        "description": "Cookies help us to enhance your experience and improve our website.",
+        "learnMore": "Learn more and manage",
+        "acceptAll": "Accept all",
+        "rejectNonEssential": "Reject non-essential cookies"
       }
     },
     "icbucket": {
@@ -1797,7 +1849,7 @@
         "title": "ICBucket",
         "tagline": "Store files on-chain with an S3-compatible API. No servers, no AWS bills — simple 30-day plans paid in ICP from your ICPay balance.",
         "tryIcBucket": "Try ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "ICBucket on mobile"
       },
@@ -2089,7 +2141,7 @@
         "copyCommand": "Copy command",
         "installHint": "Installs dependencies, deploys locally, and starts dev server at localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages"
       },
       "problemSolution": {
@@ -2408,7 +2460,7 @@
       },
       "pricing": {
         "title": "Pricing calculator",
-        "subtitle": "Hourly jobs at $0.0005 per run.",
+        "subtitle": "Hourly jobs at $0.00025 per run.",
         "hourlyJobs": "Hourly jobs",
         "perMonthRuns": "/ month · {runs} runs"
       },
@@ -2444,7 +2496,7 @@
           },
           "5": {
             "q": "How does my backend verify that an incoming webhook was really sent by icCron?",
-            "a": "You can configure custom secret headers (such as Authorization: Bearer <your_secret>) when creating your job. Additionally, icCron outbound requests carry the authentic canister principal caller identity, enabling verifiable trustless authentication."
+            "a": "You can configure custom secret headers (such as Authorization: Bearer YOUR_SECRET) when creating your job. Additionally, icCron outbound requests carry the authentic canister principal caller identity, enabling verifiable trustless authentication."
           }
         }
       },
@@ -2455,7 +2507,7 @@
         "viewCanister": "View canister",
         "perks": {
           "0": "No credit card required",
-          "1": "$0.0005 per execution",
+          "1": "$0.00025 per execution",
           "2": "1-second precision"
         }
       }

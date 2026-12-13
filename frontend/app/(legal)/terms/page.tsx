@@ -193,7 +193,7 @@ export default function TermsPage() {
             rel="noopener noreferrer"
             className="underline underline-offset-2"
           >
-            GitLab issues
+            GitHub issues
           </a>
           .
         </p>

@@ -1517,7 +1517,7 @@
         "ecosystem": "Trình khám phá"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "Ví ICPay trên máy tính",
         "previewMobile": "Di động",
         "previewDesktop": "Máy tính",
-        "previewTabsLabel": "Xem trước ứng dụng"
+        "previewTabsLabel": "Xem trước ứng dụng",
+        "offerBadge": "Giảm 50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "Bộ lập lịch on-chain & Webhook",
+        "watchOverview": "Xem tổng quan"
       },
       "cta": {
         "signedInTitle": "Bạn đã đăng nhập",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "Framework Motoko sản xuất với kiến trúc phân lớp và CLI toàn cục.",
             "cta": "Xây dựng trên ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Bộ lập lịch cron on-chain tự động và trình gửi HTTP webhook chạy gốc trên Internet Computer.",
+            "cta": "Khám phá icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "Đọc thêm →",
         "items": {
           "github": {
-            "label": "Mã nguồn mở trên GitLab",
+            "label": "Mã nguồn mở trên GitHub",
             "description": "Motoko backend và frontend Next.js công khai. Tự kiểm tra luồng tiền, xác thực và đường nâng cấp."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "Xem tất cả bản tải xuống máy tính & mã kiểm tra"
+      },
+      "transparency": {
+        "eyebrow": "Kiến trúc On-Chain",
+        "title": "Canister",
+        "subtitle": "Mọi giao dịch, số dư và dịch vụ phi tập trung đều chạy trên các canister Internet Computer có thể xác minh.",
+        "reportCta": "Xem báo cáo minh bạch",
+        "dashboardCta": "Bảng điều khiển ICP",
+        "live": "Hoạt động",
+        "explorer": "Trình khám phá",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Canister Motoko cốt lõi quản lý tài khoản phụ, sổ đăng ký và chuyển khoản sổ cái ICP chính thức."
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Canister tài nguyên lưu trữ ứng dụng và cung cấp nguồn Internet Identity chính thức."
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "Thực thi giao dịch on-chain, định tuyến hoán đổi và xác thực phi tập trung."
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Canister lưu trữ on-chain phi tập trung hỗ trợ lưu trữ tệp tương thích S3."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay công khai",
+        "cta": "Xem minh bạch",
+        "activeUsers": "Người dùng hoạt động",
+        "storageSold": "Dung lượng đã bán",
+        "mainnetCanisters": "Canister mainnet",
+        "seedPhrases": "Cụm từ khôi phục đã lưu"
+      },
+      "cookie": {
+        "title": "Chọn cookie của bạn",
+        "description": "Cookie giúp chúng tôi nâng cao trải nghiệm của bạn và cải thiện trang web.",
+        "learnMore": "Tìm hiểu và quản lý",
+        "acceptAll": "Chấp nhận tất cả",
+        "rejectNonEssential": "Từ chối cookie không thiết yếu"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "Lưu file on-chain với API tương thích S3. Không server, không hóa đơn AWS — gói 30 ngày đơn giản trả bằng ICP từ số dư ICPay.",
         "tryIcBucket": "Dùng thử ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Gói",
         "imageAlt": "ICBucket trên di động"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "Sao chép lệnh",
         "installHint": "Cài phụ thuộc, triển khai cục bộ và khởi động dev server tại localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Gói"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "Công cụ tính chi phí",
-        "subtitle": "Tác vụ hàng giờ với $0.0005 mỗi lượt chạy.",
+        "subtitle": "Tác vụ hàng giờ với $0.00025 mỗi lượt chạy.",
         "hourlyJobs": "Tác vụ hàng giờ",
         "perMonthRuns": "/ tháng · {runs} lượt chạy"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "Xem canister",
         "perks": {
           "0": "Không cần thẻ tín dụng",
-          "1": "$0.0005 mỗi lần chạy",
+          "1": "$0.00025 mỗi lần chạy",
           "2": "Độ chính xác 1 giây"
         }
       }

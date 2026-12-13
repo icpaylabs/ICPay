@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"depin-on-internet-computer","title":"DePIN on Internet Computer: Decentralized Physical Infrastructure Networks Explained","description":"DePIN crypto on ICP — how decentralized physical infrastructure networks use canisters for coordination, ICRC payments, and on-chain data.","publishedAt":"2026-08-28","readingMinutes":6})
+
 export default function DepinOnIcpPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Ecosystem</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

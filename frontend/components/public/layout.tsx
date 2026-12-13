@@ -1,16 +1,10 @@
-import { Suspense } from "react"
 import { PublicFooterGate } from "@/components/public/footer-gate"
 import { PublicNav } from "@/components/public/nav"
 import { WinterSnow } from "@/components/public/winter-snow"
+import { IccronOfferBanner } from "@/components/products/iccron/offer-banner"
 import { cn } from "@/lib/ui/utils"
 
 export type PublicLayoutVariant = "content" | "wide"
-
-function PublicNavFallback() {
-  return (
-    <header className="sticky top-0 z-50 h-14 bg-background/80 backdrop-blur-md md:h-16" />
-  )
-}
 
 export function PublicLayout({
   children,
@@ -22,9 +16,8 @@ export function PublicLayout({
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <WinterSnow />
-      <Suspense fallback={<PublicNavFallback />}>
-        <PublicNav />
-      </Suspense>
+      <IccronOfferBanner />
+      <PublicNav />
       <main
         className={cn(
           "flex-1",

@@ -8,7 +8,7 @@ import { BUCKET_API_METHODS } from "@/lib/bucket/docsMethodList"
 import { WALLET_CANISTER_ID } from "@/services/icp"
 import { DocHubCards } from "@/lib/bucket/docs/doc-hub-cards"
 import { cn } from "@/lib/ui/utils"
-import { Gitlab } from "@dev.icons/react"
+import { SocialGithubGlassIcon } from "@thesvg/ui-react"
 
 type CodeTabsProps = { section: string }
 
@@ -143,7 +143,7 @@ export const bucketMdxComponents = {
   DocCardGrid,
   DocHubCards,
   Callout,
-  Gitlab,
+  Gitlab: SocialGithubGlassIcon,
   h2: ({ children, id }: { children?: ReactNode; id?: string }) => (
     <h2
       id={id}

@@ -21,7 +21,7 @@ export function LandingFaq() {
             {t("eyebrow")}
           </p>
           <h2 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">{t("title")}</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t("subtitle")}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{t("subtitle")}</p>
         </div>
 
         <Accordion className="rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">

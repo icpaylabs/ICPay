@@ -1517,7 +1517,7 @@
         "ecosystem": "เอ็กซ์พลอเรอร์"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "กระเป๋า ICPay บนเดสก์ท็อป",
         "previewMobile": "มือถือ",
         "previewDesktop": "เดสก์ท็อป",
-        "previewTabsLabel": "ตัวอย่างแอป"
+        "previewTabsLabel": "ตัวอย่างแอป",
+        "offerBadge": "ลด 50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "ตัวตั้งเวลาออนเชน & Webhook",
+        "watchOverview": "ดูภาพรวม"
       },
       "cta": {
         "signedInTitle": "คุณเข้าสู่ระบบแล้ว",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "เฟรมเวิร์ก Motoko สำหรับโปรดักชันพร้อมสถาปัตยกรรมเลเยอร์และ CLI สากล",
             "cta": "สร้างบน ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "ตัวตั้งเวลา cron ออนเชนอัตโนมัติและตัวส่ง HTTP webhook ที่ทำงานบน Internet Computer โดยตรง",
+            "cta": "สำรวจ icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "อ่านเพิ่มเติม →",
         "items": {
           "github": {
-            "label": "โอเพนซอร์สบน GitLab",
+            "label": "โอเพนซอร์สบน GitHub",
             "description": "Motoko แบ็กเอนด์และ Next.js ฟรอนต์เอนด์เป็นสาธารณะ ตรวจสอบการเคลื่อนไหวของเงิน auth และเส้นทางอัปเกรดด้วยตนเอง"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "ดูดาวน์โหลดเดสก์ท็อปและเช็คซัมทั้งหมด"
+      },
+      "transparency": {
+        "eyebrow": "สถาปัตยกรรมออนเชน",
+        "title": "Canisters",
+        "subtitle": "ทุกธุรกรรม ยอดคงเหลือ และบริการแบบกระจายศูนย์ทำงานบน Canister ของ Internet Computer ที่ตรวจสอบได้",
+        "reportCta": "ดูรายงานความโปร่งใส",
+        "dashboardCta": "แดชบอร์ด ICP",
+        "live": "ทำงานอยู่",
+        "explorer": "Explorer",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Motoko Canister หลักที่จัดการบัญชีย่อย รีจิสทรี และการโอนบนบัญชีแยกประเภท ICP อย่างเป็นทางการ"
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Asset Canister ที่โฮสต์แอปและให้บริการต้นทาง Internet Identity อย่างเป็นทางการ"
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "การดำเนินการเทรดออนเชน การกำหนดเส้นทาง swap และการตรวจสอบแบบกระจายศูนย์"
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Canister จัดเก็บข้อมูลออนเชนแบบกระจายศูนย์ที่รองรับการจัดเก็บไฟล์แบบ S3"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay อย่างเปิดเผย",
+        "cta": "ดูความโปร่งใส",
+        "activeUsers": "ผู้ใช้งานที่ใช้งานอยู่",
+        "storageSold": "พื้นที่จัดเก็บที่ขายแล้ว",
+        "mainnetCanisters": "Mainnet Canisters",
+        "seedPhrases": "Seed Phrase ที่จัดเก็บ"
+      },
+      "cookie": {
+        "title": "เลือกคุกกี้ของคุณ",
+        "description": "คุกกี้ช่วยให้เราปรับปรุงประสบการณ์ของคุณและพัฒนาเว็บไซต์ให้ดียิ่งขึ้น",
+        "learnMore": "เรียนรู้เพิ่มเติมและจัดการ",
+        "acceptAll": "ยอมรับทั้งหมด",
+        "rejectNonEssential": "ปฏิเสธคุกกี้ที่ไม่จำเป็น"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "เก็บไฟล์ on-chain ด้วย API ที่เข้ากันได้กับ S3 ไม่มีเซิร์ฟเวอร์ ไม่มีบิล AWS — แผน 30 วันง่ายๆ จ่าย ICP จากยอด ICPay",
         "tryIcBucket": "ลอง ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "แพ็กเกจ",
         "imageAlt": "ICBucket บนมือถือ"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "คัดลอกคำสั่ง",
         "installHint": "ติดตั้ง dependencies deploy ในเครื่อง และเริ่ม dev server ที่ localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "แพ็กเกจ"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "เครื่องคำนวณราคา",
-        "subtitle": "งานรายชั่วโมงที่ $0.0005 ต่อการรัน",
+        "subtitle": "งานรายชั่วโมงที่ $0.00025 ต่อการรัน",
         "hourlyJobs": "จำนวนงานรายชั่วโมง",
         "perMonthRuns": "/ เดือน · {runs} ครั้ง"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "ดูแคนิสเตอร์",
         "perks": {
           "0": "ไม่ต้องใช้บัตรเครดิต",
-          "1": "$0.0005 ต่อครั้ง",
+          "1": "$0.00025 ต่อครั้ง",
           "2": "ความแม่นยำ 1 วินาที"
         }
       }

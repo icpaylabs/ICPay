@@ -1517,7 +1517,7 @@
         "ecosystem": "المستكشف"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "محفظة ICPay على سطح المكتب",
         "previewMobile": "الجوال",
         "previewDesktop": "سطح المكتب",
-        "previewTabsLabel": "معاينة التطبيق"
+        "previewTabsLabel": "معاينة التطبيق",
+        "offerBadge": "خصم 50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "مجدول على السلسلة وويب هوك",
+        "watchOverview": "مشاهدة النظرة العامة"
       },
       "cta": {
         "signedInTitle": "أنت مسجّل الدخول",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "إطار Motoko للإنتاج مع بنية طبقات وCLI عالمي.",
             "cta": "ابنِ على ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "مجدول مهام مستقل على السلسلة ومرسل HTTP webhooks يعمل أصليًا على Internet Computer.",
+            "cta": "استكشف icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "اقرأ المزيد ←",
         "items": {
           "github": {
-            "label": "مفتوح المصدر على GitLab",
+            "label": "مفتوح المصدر على GitHub",
             "description": "Motoko للخلفية وNext.js للواجهة عامان. افحص حركة الأموال والمصادقة ومسارات الترقية بنفسك."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "عرض جميع تنزيلات سطح المكتب وقيم التحقق"
+      },
+      "transparency": {
+        "eyebrow": "بنية على السلسلة",
+        "title": "الكانيسترز",
+        "subtitle": "كل معاملة ورصيد وخدمة لامركزية تعمل على كانيسترز Internet Computer قابلة للتحقق تحت إجماع عالمي.",
+        "reportCta": "عرض تقرير الشفافية",
+        "dashboardCta": "لوحة ICP",
+        "live": "مباشر",
+        "explorer": "المستكشف",
+        "items": {
+          "backend": {
+            "name": "الخادم الخلفي",
+            "description": "كانيستر Motoko الأساسي لإدارة الحسابات الفرعية والسجل وتحويلات دفتر ICP الرسمي."
+          },
+          "frontend": {
+            "name": "الواجهة الأمامية",
+            "description": "كانيستر الأصول الذي يستضيف التطبيق ويوفر أصل Internet Identity الرسمي."
+          },
+          "trade": {
+            "name": "التداول",
+            "description": "تنفيذ الصفقات على السلسلة وتوجيه المبادلات والتحقق اللامركزي."
+          },
+          "bucket": {
+            "name": "التخزين",
+            "description": "كانيستر تخزين لامركزي متوافق مع S3 للتحقق من الملفات."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay بشفافية",
+        "cta": "عرض الشفافية",
+        "activeUsers": "مستخدم نشط",
+        "storageSold": "مساحة مباعة",
+        "mainnetCanisters": "كانيسترز الشبكة الرئيسية",
+        "seedPhrases": "عبارات استرداد مخزنة"
+      },
+      "cookie": {
+        "title": "اختر ملفات تعريف الارتباط",
+        "description": "تساعدنا ملفات تعريف الارتباط على تحسين تجربتك وتطوير موقعنا.",
+        "learnMore": "اعرف المزيد وأدر الخيارات",
+        "acceptAll": "قبول الكل",
+        "rejectNonEssential": "رفض غير الضرورية"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "خزّن الملفات على السلسلة بواجهة متوافقة مع S3. بدون خوادم وبدون فواتير AWS — خطط 30 يوماً بسيطة تُدفع بـ ICP من رصيد ICPay.",
         "tryIcBucket": "جرّب ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "الحزم",
         "imageAlt": "ICBucket على الجوال"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "نسخ الأمر",
         "installHint": "يثبّت التبعيات وينشر محلياً ويشغّل خادم التطوير على localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "الحزم"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "حاسبة الأسعار",
-        "subtitle": "مهام كل ساعة بتكلفة $0.0005 لكل تشغيل.",
+        "subtitle": "مهام كل ساعة بتكلفة $0.00025 لكل تشغيل.",
         "hourlyJobs": "المهام الساعية",
         "perMonthRuns": "/ شهر · {runs} تشغيل"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "عرض الحاوية",
         "perks": {
           "0": "بدون بطاقة ائتمان",
-          "1": "$0.0005 لكل تنفيذ",
+          "1": "$0.00025 لكل تنفيذ",
           "2": "دقة ثانية واحدة"
         }
       }

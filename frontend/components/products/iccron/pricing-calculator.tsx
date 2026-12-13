@@ -3,10 +3,12 @@
 import { useId, useState } from "react"
 import { useTranslations } from "next-intl"
 import { AnimatePresence, motion } from "motion/react"
+import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"
 
-const PRICE_PER_RUN = 0.0005
+const LIST_PRICE_PER_RUN = 0.0005
+const PRICE_PER_RUN = 0.00025
 const HOURLY_RUNS_PER_MONTH = 720
 
 export function PricingCalculator() {
@@ -17,6 +19,7 @@ export function PricingCalculator() {
   const jobs = jobCount[0] ?? 1
   const monthlyRuns = jobs * HOURLY_RUNS_PER_MONTH
   const monthlyCost = (monthlyRuns * PRICE_PER_RUN).toFixed(2)
+  const monthlyListCost = (monthlyRuns * LIST_PRICE_PER_RUN).toFixed(2)
 
   return (
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
@@ -63,7 +66,15 @@ export function PricingCalculator() {
               />
             </div>
 
-            <div className="shrink-0 sm:min-w-40 sm:text-right">
+            <div className="shrink-0 sm:min-w-44 sm:text-right">
+              <div className="mb-1 flex items-center gap-2 sm:justify-end">
+                <Badge variant="outline" className="border-success/30 bg-success/10 text-[10px] font-semibold text-success">
+                  50% OFF
+                </Badge>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground line-through">
+                  ${monthlyListCost}
+                </span>
+              </div>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p
                   key={monthlyCost}

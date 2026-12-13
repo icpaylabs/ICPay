@@ -1517,7 +1517,7 @@
         "ecosystem": "エクスプローラー"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "デスクトップのICPayウォレット",
         "previewMobile": "モバイル",
         "previewDesktop": "デスクトップ",
-        "previewTabsLabel": "アプリプレビュー"
+        "previewTabsLabel": "アプリプレビュー",
+        "offerBadge": "50% オフ",
+        "offerTitle": "icCron",
+        "offerSubtitle": "オンチェーンスケジューラ & Webhook",
+        "watchOverview": "概要を見る"
       },
       "cta": {
         "signedInTitle": "サインイン済みです",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "レイヤードアーキテクチャとグローバル CLI を備えた本番向け Motoko フレームワーク。",
             "cta": "ICP で構築"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Internet Computer 上でネイティブに動作する自律型オンチェーン cron スケジューラおよび HTTP Webhook ディスパッチャ。",
+            "cta": "icCron を探る"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "詳しく見る →",
         "items": {
           "github": {
-            "label": "GitLab でオープンソース",
+            "label": "GitHub でオープンソース",
             "description": "バックエンド Motoko と Next.js フロントエンドは公開されています。資金移動、認証、アップグレードパスを自分で確認できます。"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "すべてのデスクトップダウンロードとチェックサムを表示"
+      },
+      "transparency": {
+        "eyebrow": "オンチェーンアーキテクチャ",
+        "title": "キャニスター",
+        "subtitle": "すべての取引、残高、分散型サービスはグローバルコンセンサス下の検証可能な Internet Computer キャニスター上で動作します。",
+        "reportCta": "透明性レポートを見る",
+        "dashboardCta": "ICP ダッシュボード",
+        "live": "稼働中",
+        "explorer": "エクスプローラー",
+        "items": {
+          "backend": {
+            "name": "バックエンド",
+            "description": "サブアカウント、レジストリ、公式 ICP 台帳送金を管理するコア Motoko キャニスター。"
+          },
+          "frontend": {
+            "name": "フロントエンド",
+            "description": "アプリバンドルをホストし、公式 Internet Identity オリジンを提供するアセットキャニスター。"
+          },
+          "trade": {
+            "name": "トレード",
+            "description": "オンチェーン取引実行、スワップルーティング、分散市場の事前検証。"
+          },
+          "bucket": {
+            "name": "バケット",
+            "description": "S3 互換ファイルストレージとブロブ検証を支える分散オンチェーンストレージキャニスター。"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "オープンな ICPay",
+        "cta": "透明性を見る",
+        "activeUsers": "アクティブユーザー",
+        "storageSold": "販売済みストレージ",
+        "mainnetCanisters": "メインネットキャニスター",
+        "seedPhrases": "保存シードフレーズ"
+      },
+      "cookie": {
+        "title": "Cookie を選択",
+        "description": "Cookie は体験の向上とウェブサイトの改善に役立ちます。",
+        "learnMore": "詳細と管理",
+        "acceptAll": "すべて許可",
+        "rejectNonEssential": "必須以外を拒否"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "S3 互換 API でファイルをオンチェーンに保存。サーバー不要、AWS の請求も不要 — ICPay 残高から ICP で支払うシンプルな 30 日プラン。",
         "tryIcBucket": "ICBucket を試す",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "パッケージ",
         "imageAlt": "モバイル版 ICBucket"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "コマンドをコピー",
         "installHint": "依存関係のインストール、ローカルデプロイ、localhost:3000 での開発サーバー起動まで実行",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "パッケージ"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "料金計算機",
-        "subtitle": "毎時ジョブは 1回あたり $0.0005。",
+        "subtitle": "毎時ジョブは 1回あたり $0.00025。",
         "hourlyJobs": "毎時ジョブ数",
         "perMonthRuns": "/ 月 · {runs} 回実行"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "キャニスターを見る",
         "perks": {
           "0": "クレジットカード不要",
-          "1": "1回あたり $0.0005",
+          "1": "1回あたり $0.00025",
           "2": "1秒精度"
         }
       }

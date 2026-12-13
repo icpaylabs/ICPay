@@ -1517,7 +1517,7 @@
         "ecosystem": "生态浏览器"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "桌面版 ICPay 钱包",
         "previewMobile": "移动端",
         "previewDesktop": "桌面端",
-        "previewTabsLabel": "应用预览"
+        "previewTabsLabel": "应用预览",
+        "offerBadge": "5 折优惠",
+        "offerTitle": "icCron",
+        "offerSubtitle": "链上定时任务与 Webhook",
+        "watchOverview": "观看概览"
       },
       "cta": {
         "signedInTitle": "您已登录",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "生产级 Motoko 框架，分层架构和全局 CLI。",
             "cta": "在 ICP 上构建"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "原生运行于互联网计算机的自主链上定时调度器与 HTTP Webhook 分发器。",
+            "cta": "探索 icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "了解更多 →",
         "items": {
           "github": {
-            "label": "GitLab 开源",
+            "label": "GitHub 开源",
             "description": "后端 Motoko 和 Next.js 前端均为公开。可自行审查资金流转、身份验证和升级路径。"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "查看所有桌面下载和校验和"
+      },
+      "transparency": {
+        "eyebrow": "链上架构",
+        "title": "容器",
+        "subtitle": "每笔交易、用户余额和去中心化服务都在全球共识下运行于可验证的互联网计算机容器中。",
+        "reportCta": "查看透明度报告",
+        "dashboardCta": "ICP 仪表板",
+        "live": "运行中",
+        "explorer": "浏览器",
+        "items": {
+          "backend": {
+            "name": "后端",
+            "description": "管理确定性用户子账户、注册表及官方 ICP 账本转账的核心 Motoko 容器。"
+          },
+          "frontend": {
+            "name": "前端",
+            "description": "托管应用包并提供官方互联网身份衍生源的资产容器。"
+          },
+          "trade": {
+            "name": "交易",
+            "description": "链上交易执行、兑换路由及去中心化市场预检验证。"
+          },
+          "bucket": {
+            "name": "存储桶",
+            "description": "支持 S3 兼容文件存储与数据验证的去中心化链上存储容器。"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "公开透明的 ICPay",
+        "cta": "查看透明度",
+        "activeUsers": "活跃用户",
+        "storageSold": "已售存储",
+        "mainnetCanisters": "主网容器",
+        "seedPhrases": "存储的助记词"
+      },
+      "cookie": {
+        "title": "选择您的 Cookie",
+        "description": "Cookie 帮助我们提升您的体验并改进我们的网站。",
+        "learnMore": "了解更多并管理",
+        "acceptAll": "全部接受",
+        "rejectNonEssential": "拒绝非必要 Cookie"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "通过 S3 兼容 API 在链上存储文件。无需服务器，无需 AWS 账单——从 ICPay 余额用 ICP 购买简单的 30 天套餐。",
         "tryIcBucket": "试用 ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "软件包",
         "imageAlt": "移动端 ICBucket"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "复制命令",
         "installHint": "安装依赖、本地部署并在 localhost:3000 启动开发服务器",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "软件包"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "价格计算器",
-        "subtitle": "每小时任务按每次运行 $0.0005 计费。",
+        "subtitle": "每小时任务按每次运行 $0.00025 计费。",
         "hourlyJobs": "每小时任务数",
         "perMonthRuns": "/ 月 · {runs} 次运行"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "查看容器",
         "perks": {
           "0": "无需信用卡",
-          "1": "每次执行 $0.0005",
+          "1": "每次执行 $0.00025",
           "2": "1 秒级精度"
         }
       }

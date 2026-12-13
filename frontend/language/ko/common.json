@@ -1517,7 +1517,7 @@
         "ecosystem": "익스플로러"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "데스크톱의 ICPay 지갑",
         "previewMobile": "모바일",
         "previewDesktop": "데스크톱",
-        "previewTabsLabel": "앱 미리보기"
+        "previewTabsLabel": "앱 미리보기",
+        "offerBadge": "50% 할인",
+        "offerTitle": "icCron",
+        "offerSubtitle": "온체인 스케줄러 & 웹훅",
+        "watchOverview": "개요 보기"
       },
       "cta": {
         "signedInTitle": "로그인되었습니다",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "레이어드 아키텍처와 글로벌 CLI를 갖춘 프로덕션 Motoko 프레임워크.",
             "cta": "ICP에서 구축"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Internet Computer에서 네이티브로 실행되는 자율 온체인 크론 스케줄러 및 HTTP 웹훅 디스패처입니다.",
+            "cta": "icCron 살펴보기"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "더 보기 →",
         "items": {
           "github": {
-            "label": "GitLab 오픈소스",
+            "label": "GitHub 오픈소스",
             "description": "백엔드 Motoko와 Next.js 프론트엔드가 공개되어 있습니다. 자금 이동, 인증, 업그레이드 경로를 직접 확인하세요."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "모든 데스크톱 다운로드 및 체크섬 보기"
+      },
+      "transparency": {
+        "eyebrow": "온체인 아키텍처",
+        "title": "캐니스터",
+        "subtitle": "모든 거래, 사용자 잔액 및 탈중앙화 서비스는 글로벌 합의 아래 검증 가능한 Internet Computer 캐니스터에서 실행됩니다.",
+        "reportCta": "투명성 보고서 보기",
+        "dashboardCta": "ICP 대시보드",
+        "live": "라이브",
+        "explorer": "탐색기",
+        "items": {
+          "backend": {
+            "name": "백엔드",
+            "description": "사용자 서브계정, 레지스트리 및 공식 ICP 원장 전송을 관리하는 핵심 Motoko 캐니스터."
+          },
+          "frontend": {
+            "name": "프론트엔드",
+            "description": "앱 번들을 호스팅하고 공식 Internet Identity 출처를 제공하는 에셋 캐니스터."
+          },
+          "trade": {
+            "name": "트레이드",
+            "description": "온체인 거래 실행, 스왑 라우팅 및 탈중앙화 시장 사전 검증."
+          },
+          "bucket": {
+            "name": "버킷",
+            "description": "S3 호환 파일 스토리지와 블롭 검증을 지원하는 탈중앙화 온체인 스토리지 캐니스터."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "투명한 ICPay",
+        "cta": "투명성 보기",
+        "activeUsers": "활성 사용자",
+        "storageSold": "판매된 스토리지",
+        "mainnetCanisters": "메인넷 캐니스터",
+        "seedPhrases": "저장된 시드 구문"
+      },
+      "cookie": {
+        "title": "쿠키 선택",
+        "description": "쿠키는 사용자 경험을 향상하고 웹사이트를 개선하는 데 도움이 됩니다.",
+        "learnMore": "자세히 알아보기 및 관리",
+        "acceptAll": "모두 수락",
+        "rejectNonEssential": "필수 외 쿠키 거부"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "S3 호환 API로 파일을 온체인에 저장하세요. 서버도, AWS 요금도 없습니다 — ICPay 잔액의 ICP로 결제하는 간단한 30일 요금제.",
         "tryIcBucket": "ICBucket 사용해 보기",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "패키지",
         "imageAlt": "모바일의 ICBucket"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "명령 복사",
         "installHint": "의존성 설치, 로컬 배포, localhost:3000에서 개발 서버 시작",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "패키지"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "요금 계산기",
-        "subtitle": "시간별 작업은 실행당 $0.0005입니다.",
+        "subtitle": "시간별 작업은 실행당 $0.00025입니다.",
         "hourlyJobs": "시간별 작업 수",
         "perMonthRuns": "/ 월 · {runs}회 실행"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "캐니스터 보기",
         "perks": {
           "0": "신용카드 불필요",
-          "1": "실행당 $0.0005",
+          "1": "실행당 $0.00025",
           "2": "1초 정밀도"
         }
       }

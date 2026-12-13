@@ -1517,7 +1517,7 @@
         "ecosystem": "एक्सप्लोरर"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "डेस्कटपमा ICPay वालेट",
         "previewMobile": "मोबाइल",
         "previewDesktop": "डेस्कटप",
-        "previewTabsLabel": "एप पूर्वावलोकन"
+        "previewTabsLabel": "एप पूर्वावलोकन",
+        "offerBadge": "५०% छुट",
+        "offerTitle": "icCron",
+        "offerSubtitle": "अन-चेन शेड्यूलर र वेबहुक",
+        "watchOverview": "अवलोकन हेर्नुहोस्"
       },
       "cta": {
         "signedInTitle": "तपाईं साइन इन हुनुहुन्छ",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "लेयर्ड आर्किटेक्चर र ग्लोबल CLI सहित प्रोडक्शन Motoko फ्रेमवर्क।",
             "cta": "ICP मा बनाउनुहोस्"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "इन्टरनेट कम्प्युटरमा नेटिभ रूपमा चल्ने स्वायत्त अन-चेन क्रन शेड्यूलर र HTTP वेबहुक डिस्प्याचर।",
+            "cta": "icCron हेर्नुहोस्"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "थप पढ्नुहोस् →",
         "items": {
           "github": {
-            "label": "GitLab मा खुला-स्रोत",
+            "label": "GitHub मा खुला-स्रोत",
             "description": "ब्याकएन्ड Motoko र Next.js फ्रन्टएन्ड सार्वजनिक। कोष चलाउन, auth र upgrade पथ आफैं जाँच गर्नुहोस्।"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "सबै डेस्कटप डाउनलोड र चेकसम हेर्नुहोस्"
+      },
+      "transparency": {
+        "eyebrow": "अन-चेन आर्किटेक्चर",
+        "title": "क्यानिस्टरहरू",
+        "subtitle": "प्रत्येक कारोबार, प्रयोगकर्ता ब्यालेन्स र विकेन्द्रीकृत सेवा विश्वव्यापी सहमतिमा प्रमाणित इन्टरनेट कम्प्युटर क्यानिस्टरहरूमा चल्छ।",
+        "reportCta": "पारदर्शिता रिपोर्ट हेर्नुहोस्",
+        "dashboardCta": "ICP ड्यासबोर्ड",
+        "live": "लाइभ",
+        "explorer": "एक्सप्लोरर",
+        "items": {
+          "backend": {
+            "name": "ब्याकएन्ड",
+            "description": "प्रयोगकर्ता सब-अकाउन्ट, रजिस्ट्री र आधिकारिक ICP लेजर ट्रान्सफर व्यवस्थापन गर्ने मुख्य मोटोको क्यानिस्टर।"
+          },
+          "frontend": {
+            "name": "फ्रन्टएन्ड",
+            "description": "एप्लिकेसन बन्डल होस्ट गर्ने र आधिकारिक इन्टरनेट आइडेन्टिटी स्रोत प्रदान गर्ने एसेट क्यानिस्टर।"
+          },
+          "trade": {
+            "name": "ट्रेड",
+            "description": "अन-चेन ट्रेड कार्यान्वयन, स्वाप राउटिङ र विकेन्द्रीकृत बजार प्रमाणीकरण।"
+          },
+          "bucket": {
+            "name": "बकेट",
+            "description": "S3-अनुकूल फाइल भण्डारण र ब्लब प्रमाणीकरण प्रदान गर्ने विकेन्द्रीकृत अन-चेन भण्डारण क्यानिस्टर।"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "खुलामा ICPay",
+        "cta": "पारदर्शिता हेर्नुहोस्",
+        "activeUsers": "सक्रिय प्रयोगकर्ताहरू",
+        "storageSold": "बिक्री भएको भण्डारण",
+        "mainnetCanisters": "मेननेट क्यानिस्टरहरू",
+        "seedPhrases": "भण्डारण गरिएका सिड वाक्यांश"
+      },
+      "cookie": {
+        "title": "आफ्नो कुकीहरू छान्नुहोस्",
+        "description": "कुकीहरूले हामीलाई तपाईंको अनुभव सुधार गर्न र वेबसाइट राम्रो बनाउन मद्दत गर्छन्।",
+        "learnMore": "थप जान्नुहोस् र व्यवस्थापन गर्नुहोस्",
+        "acceptAll": "सबै स्वीकार गर्नुहोस्",
+        "rejectNonEssential": "अनावश्यक कुकीहरू अस्वीकार गर्नुहोस्"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "S3-compatible API सहित फाइलहरू अन-चेन स्टोर गर्नुहोस्। सर्वर छैन, AWS बिल छैन — ICPay ब्यालेन्सबाट ICP मा सरल ३०-दिन योजनाहरू।",
         "tryIcBucket": "ICBucket प्रयास गर्नुहोस्",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "मोबाइलमा ICBucket"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "आदेश प्रतिलिपि गर्नुहोस्",
         "installHint": "dependencies इन्स्टल, locally deploy र dev server localhost:3000 मा सुरु",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "मूल्य क्याल्कुलेटर",
-        "subtitle": "प्रतिघण्टा कामहरू $0.0005 प्रति रनमा।",
+        "subtitle": "प्रतिघण्टा कामहरू $0.00025 प्रति रनमा।",
         "hourlyJobs": "प्रतिघण्टा कामहरू",
         "perMonthRuns": "/ महिना · {runs} रन"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "क्यानिस्टर हेर्नुहोस्",
         "perks": {
           "0": "क्रेडिट कार्ड आवश्यक छैन",
-          "1": "प्रति रन $0.0005",
+          "1": "प्रति रन $0.00025",
           "2": "१-सेकेन्ड सटीकता"
         }
       }

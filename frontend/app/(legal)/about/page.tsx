@@ -125,7 +125,7 @@ export default function AboutPage() {
             rel="noopener noreferrer"
             className="underline underline-offset-2"
           >
-            GitLab issues
+            GitHub issues
           </a>
           , in public.
         </p>

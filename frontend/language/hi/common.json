@@ -1517,7 +1517,7 @@
         "ecosystem": "एक्सप्लोरर"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "डेस्कटॉप पर ICPay वॉलेट",
         "previewMobile": "मोबाइल",
         "previewDesktop": "डेस्कटॉप",
-        "previewTabsLabel": "ऐप पूर्वावलोकन"
+        "previewTabsLabel": "ऐप पूर्वावलोकन",
+        "offerBadge": "50% छूट",
+        "offerTitle": "icCron",
+        "offerSubtitle": "ऑन-चेन शेड्यूलर और वेबहुक",
+        "watchOverview": "अवलोकन देखें"
       },
       "cta": {
         "signedInTitle": "आप साइन इन हैं",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "लेयर्ड आर्किटेक्चर और ग्लोबल CLI के साथ प्रोडक्शन Motoko फ्रेमवर्क।",
             "cta": "ICP पर बनाएँ"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "इंटरनेट कंप्यूटर पर मूल रूप से चलने वाला स्वायत्त ऑन-चेन क्रॉन शेड्यूलर और HTTP वेबहुक डिस्पैचर।",
+            "cta": "icCron देखें"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "और पढ़ें →",
         "items": {
           "github": {
-            "label": "GitLab पर ओपन सोर्स",
+            "label": "GitHub पर ओपन सोर्स",
             "description": "बैकएंड Motoko और Next.js फ्रंटएंड सार्वजनिक हैं। फंड मूवमेंट, auth और upgrade पथ खुद जाँचें।"
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "सभी डेस्कटॉप डाउनलोड और चेकसम देखें"
+      },
+      "transparency": {
+        "eyebrow": "ऑन-चेन आर्किटेक्चर",
+        "title": "कैनिस्टर",
+        "subtitle": "हर लेन-देन, उपयोगकर्ता बैलेंस और विकेंद्रीकृत सेवा वैश्विक सहमति के तहत सत्यापन योग्य इंटरनेट कंप्यूटर कैनिस्टर पर चलती है।",
+        "reportCta": "पारदर्शिता रिपोर्ट देखें",
+        "dashboardCta": "ICP डैशबोर्ड",
+        "live": "लाइव",
+        "explorer": "एक्सप्लोरर",
+        "items": {
+          "backend": {
+            "name": "बैकएंड",
+            "description": "उपयोगकर्ता सब-अकाउंट, रजिस्ट्री और आधिकारिक ICP लेजर ट्रांसफर प्रबंधित करने वाला मुख्य मोटोको कैनिस्टर।"
+          },
+          "frontend": {
+            "name": "फ्रंटएंड",
+            "description": "एप्लिकेशन बंडल होस्ट करने और आधिकारिक इंटरनेट आइडेंटिटी मूल प्रदान करने वाला एसेट कैनिस्टर।"
+          },
+          "trade": {
+            "name": "ट्रेड",
+            "description": "ऑन-चेन ट्रेड निष्पादन, स्वैप रूटिंग और विकेंद्रीकृत बाज़ार प्रीफ्लाइट सत्यापन।"
+          },
+          "bucket": {
+            "name": "बकेट",
+            "description": "S3-संगत फ़ाइल स्टोरेज और ब्लॉब सत्यापन प्रदान करने वाला विकेंद्रीकृत ऑन-चेन स्टोरेज कैनिस्टर।"
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "खुले में ICPay",
+        "cta": "पारदर्शिता देखें",
+        "activeUsers": "सक्रिय उपयोगकर्ता",
+        "storageSold": "बेचा गया स्टोरेज",
+        "mainnetCanisters": "मेननेट कैनिस्टर",
+        "seedPhrases": "सहेजे गए सीड फ़्रेज़"
+      },
+      "cookie": {
+        "title": "अपनी कुकीज़ चुनें",
+        "description": "कुकीज़ हमें आपके अनुभव को बेहतर बनाने और हमारी वेबसाइट को सुधारने में मदद करती हैं।",
+        "learnMore": "अधिक जानें और प्रबंधित करें",
+        "acceptAll": "सभी स्वीकार करें",
+        "rejectNonEssential": "गैर-ज़रूरी कुकीज़ अस्वीकार करें"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "S3-compatible API से फ़ाइलें ऑन-चेन स्टोर करें। कोई सर्वर नहीं, कोई AWS बिल नहीं — ICPay बैलेंस से ICP में सरल 30-दिन के प्लान।",
         "tryIcBucket": "ICBucket आज़माएँ",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "मोबाइल पर ICBucket"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "कमांड कॉपी करें",
         "installHint": "dependencies इंस्टॉल, locally deploy और dev server localhost:3000 पर शुरू",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "मूल्य कैलकुलेटर",
-        "subtitle": "$0.0005 प्रति रन पर प्रति घंटा जॉब्स।",
+        "subtitle": "$0.00025 प्रति रन पर प्रति घंटा जॉब्स।",
         "hourlyJobs": "प्रति घंटा जॉब्स",
         "perMonthRuns": "/ माह · {runs} रन"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "कैनिस्टर देखें",
         "perks": {
           "0": "क्रेडिट कार्ड की आवश्यकता नहीं",
-          "1": "$0.0005 प्रति निष्पादन",
+          "1": "$0.00025 प्रति निष्पादन",
           "2": "1-सेकंड सटीकता"
         }
       }

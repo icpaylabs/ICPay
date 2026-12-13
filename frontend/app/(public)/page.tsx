@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import {
   LandingAuthRedirect,
+  LandingCookieConsent,
   LandingFeatures,
   LandingHero,
 } from "@/components/public/landing"
@@ -27,6 +28,9 @@ const LandingFaq = dynamic(() =>
 )
 const LandingCta = dynamic(() =>
   import("@/components/public/landing/landing-cta").then((m) => m.LandingCta)
+)
+const LandingStats = dynamic(() =>
+  import("@/components/public/landing/landing-stats").then((m) => m.LandingStats)
 )
 
 export const metadata: Metadata = {
@@ -57,6 +61,7 @@ export default function LandingPage() {
     <>
       <LandingAuthRedirect />
       <LandingHero />
+      <LandingStats />
       <LandingFeatures />
       <LandingProducts />
       <LandingHowItWorks />
@@ -65,6 +70,7 @@ export default function LandingPage() {
       <LandingDownloads />
       <LandingFaq />
       <LandingCta />
+      <LandingCookieConsent />
     </>
   )
 }

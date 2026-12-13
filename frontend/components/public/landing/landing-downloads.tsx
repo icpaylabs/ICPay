@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icon"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { LANDING_MEDIA } from "@/lib/public/landing-media"
+import { LandingHeroPreview } from "./landing-hero-preview"
 import { PAGE_IMAGES } from "@/lib/public/page-images"
 import { DESKTOP_DOWNLOADS } from "@/lib/public/downloads"
 import { cn } from "@/lib/ui/utils"
@@ -147,27 +147,15 @@ export function LandingDownloads() {
                 nativeButton={false}
                 render={<Link href="/downloads" />}
               >
-                <span>View all desktop downloads & checksums</span>
+                <span>{t("viewAll")}</span>
                 <Icon icon={ArrowRightGlassIcon} className="size-4" />
               </Button>
             </div>
           </div>
         </div>
 
-        <div className="flex w-full items-center justify-center">
-          <div className="relative mx-auto w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[360px]">
-            <Image
-              src={LANDING_MEDIA.laptopMockup}
-              alt={t("imageAlt")}
-              title={t("imageAlt")}
-              width={2000}
-              height={2000}
-              loading="lazy"
-              sizes="(max-width: 640px) 260px, (max-width: 1024px) 320px, 360px"
-              className="mx-auto w-full object-contain"
-              style={{ height: "auto" }}
-            />
-          </div>
+        <div className="w-full lg:max-w-none">
+          <LandingHeroPreview />
         </div>
       </div>
     </section>

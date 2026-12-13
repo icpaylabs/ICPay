@@ -1517,7 +1517,7 @@
         "ecosystem": "Explorateur"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "Portefeuille ICPay sur ordinateur",
         "previewMobile": "Mobile",
         "previewDesktop": "Bureau",
-        "previewTabsLabel": "Aperçu de l'application"
+        "previewTabsLabel": "Aperçu de l'application",
+        "offerBadge": "-50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "Planificateur on-chain & Webhooks",
+        "watchOverview": "Voir l’aperçu"
       },
       "cta": {
         "signedInTitle": "Vous êtes connecté",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "Framework Motoko de production avec architecture en couches et un CLI global.",
             "cta": "Construire sur ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Planificateur cron autonome on-chain et répartiteur de webhooks HTTP natif sur Internet Computer.",
+            "cta": "Découvrir icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "En savoir plus →",
         "items": {
           "github": {
-            "label": "Open source sur GitLab",
+            "label": "Open source sur GitHub",
             "description": "Le backend Motoko et le frontend Next.js sont publics. Inspectez vous-même les mouvements de fonds, l'authentification et les chemins de mise à jour."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "Voir tous les téléchargements et sommes de contrôle"
+      },
+      "transparency": {
+        "eyebrow": "Architecture on-chain",
+        "title": "Canisters",
+        "subtitle": "Chaque transaction, solde et service décentralisé s’exécute sur des canisters Internet Computer vérifiables sous consensus mondial.",
+        "reportCta": "Voir le rapport de transparence",
+        "dashboardCta": "Tableau de bord ICP",
+        "live": "En ligne",
+        "explorer": "Explorateur",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Canister Motoko principal gérant les sous-comptes déterministes, le registre et les transferts ICP officiels."
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Canister d’actifs hébergeant l’application et servant l’origine officielle d’Internet Identity."
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "Exécution d’échanges on-chain, routage de swaps et validation décentralisée."
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Canister de stockage décentralisé compatible S3 avec vérification de blobs."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay en toute transparence",
+        "cta": "Voir la transparence",
+        "activeUsers": "Utilisateurs actifs",
+        "storageSold": "Stockage vendu",
+        "mainnetCanisters": "Canisters mainnet",
+        "seedPhrases": "Phrases secrètes stockées"
+      },
+      "cookie": {
+        "title": "Choisissez vos cookies",
+        "description": "Les cookies nous aident à améliorer votre expérience et notre site web.",
+        "learnMore": "En savoir plus et gérer",
+        "acceptAll": "Tout accepter",
+        "rejectNonEssential": "Refuser les non essentiels"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "Stockez des fichiers on-chain avec une API compatible S3. Pas de serveurs, pas de factures AWS — des forfaits simples de 30 jours payés en ICP depuis votre solde ICPay.",
         "tryIcBucket": "Essayer ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "ICBucket sur mobile"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "Copier la commande",
         "installHint": "Installe les dépendances, déploie localement et démarre le serveur de développement sur localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Packages"
       },
       "problemSolution": {

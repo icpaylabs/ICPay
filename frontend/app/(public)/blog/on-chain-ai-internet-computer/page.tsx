@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"on-chain-ai-internet-computer","title":"On-Chain AI on Internet Computer: How AI Models Run Directly Inside Canisters","description":"On-chain AI crypto on ICP — AI smart contracts in canisters without AWS. Decentralized AI infrastructure with verified outputs and cycle-based billing.","publishedAt":"2026-08-28","readingMinutes":7})
+
 export default function OnChainAiPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Technology</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"best-crypto-wallet","title":"Best Crypto Wallet in 2026: How to Choose One","description":"Custodial vs self-custody, hot vs cold storage. A practical guide to picking a crypto wallet in 2026.","publishedAt":"2026-08-10","readingMinutes":8})
+
 export default function BestCryptoWalletPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Wallet guide</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

@@ -23,6 +23,7 @@ export function blogArticleJsonLd({
     "@type": "Article",
     headline: title,
     description,
+    image: `${siteUrl}/og.png`,
     datePublished: publishedAt,
     dateModified: publishedAt,
     author: { "@type": "Organization", name: "ICPay", url: siteUrl },

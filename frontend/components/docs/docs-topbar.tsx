@@ -2,8 +2,7 @@
 
 import Link from "next/link"
 import { Icon } from "@/components/ui/icon"
-import { SearchGlassIcon } from "@thesvg/ui-react"
-import { Gitlab } from "@dev.icons/react"
+import { SearchGlassIcon, SocialGithubGlassIcon } from "@thesvg/ui-react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -86,12 +85,12 @@ export function DocsTopbar({ doc, onOpenSearch }: DocsTopbarProps) {
               href="https://github.com/icpaylabs/icpay-pkg/tree/main/icbucket"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="ICBucket on GitLab"
+              aria-label="ICBucket on GitHub"
             />
           }
           className="size-8 text-muted-foreground hover:text-foreground cursor-pointer"
         >
-          <Gitlab size={15} />
+          <SocialGithubGlassIcon className="size-4" />
         </Button>
         <ThemeToggle />
       </div>

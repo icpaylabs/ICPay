@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 import { IcpLiveData } from "@/components/blog/icp-live-data"
 
@@ -16,9 +17,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"icp-price","title":"ICP Price Today: Live Price, Technical Analysis & News","description":"Live ICP price, 7-day chart, technical read, and this week's Internet Computer news.","publishedAt":"2026-08-11","readingMinutes":5})
+
 export default function IcpPricePage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Market watch</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

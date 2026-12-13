@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"instant-crypto-payments-icpay","title":"Instant Crypto Payments with ICPay: Send ICP in Seconds, Not Minutes","description":"Instant crypto payments with ICPay — sub-second ICP transfers, username sends, 0.0001 ICP fees, and passkey login. The fastest way to pay on the Internet Computer.","publishedAt":"2026-08-28","readingMinutes":5})
+
 export default function InstantCryptoPaymentsPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Product</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

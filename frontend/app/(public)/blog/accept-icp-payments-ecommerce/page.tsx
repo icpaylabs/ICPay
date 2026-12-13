@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"accept-icp-payments-ecommerce","title":"How to Accept ICP and ICRC-1 Tokens on Your E-Commerce Store","description":"Accept crypto payments with ICP payment gateway setup — payment links, QR codes, and ICRC-1 token integration for merchants.","publishedAt":"2026-08-28","readingMinutes":7})
+
 export default function AcceptIcpPaymentsPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Merchants</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

@@ -1517,7 +1517,7 @@
         "ecosystem": "Обозреватель"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "Кошелёк ICPay на компьютере",
         "previewMobile": "Мобильный",
         "previewDesktop": "Десктоп",
-        "previewTabsLabel": "Предпросмотр приложения"
+        "previewTabsLabel": "Предпросмотр приложения",
+        "offerBadge": "Скидка 50%",
+        "offerTitle": "icCron",
+        "offerSubtitle": "Ончейн-планировщик и вебхуки",
+        "watchOverview": "Смотреть обзор"
       },
       "cta": {
         "signedInTitle": "Вы вошли в систему",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "Продакшен-фреймворк Motoko со слоистой архитектурой и глобальным CLI.",
             "cta": "Создавать на ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Автономный ончейн-планировщик cron и диспетчер HTTP-вебхуков, работающий нативно в Internet Computer.",
+            "cta": "Изучить icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "Подробнее →",
         "items": {
           "github": {
-            "label": "Открытый исходный код на GitLab",
+            "label": "Открытый исходный код на GitHub",
             "description": "Бэкенд Motoko и фронтенд Next.js открыты. Проверьте движение средств, аутентификацию и пути обновления самостоятельно."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "Все загрузки для ПК и контрольные суммы"
+      },
+      "transparency": {
+        "eyebrow": "Ончейн-архитектура",
+        "title": "Канистры",
+        "subtitle": "Каждая транзакция, баланс и децентрализованный сервис работают в проверяемых канистрах Internet Computer под глобальным консенсусом.",
+        "reportCta": "Отчёт о прозрачности",
+        "dashboardCta": "Панель ICP",
+        "live": "Онлайн",
+        "explorer": "Обозреватель",
+        "items": {
+          "backend": {
+            "name": "Бэкенд",
+            "description": "Основная Motoko-канистра, управляющая субсчетами, реестром и переводами в официальном реестре ICP."
+          },
+          "frontend": {
+            "name": "Фронтенд",
+            "description": "Канистра ассетов, размещающая приложение и официальный источник Internet Identity."
+          },
+          "trade": {
+            "name": "Трейд",
+            "description": "Ончейн-исполнение сделок, маршрутизация обменов и децентрализованная проверка."
+          },
+          "bucket": {
+            "name": "Бакет",
+            "description": "Децентрализованная канистра хранения с поддержкой S3 и проверкой блобов."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "Открытый ICPay",
+        "cta": "Прозрачность",
+        "activeUsers": "Активных пользователей",
+        "storageSold": "Продано хранилища",
+        "mainnetCanisters": "Канистр в мейннете",
+        "seedPhrases": "Сид-фраз сохранено"
+      },
+      "cookie": {
+        "title": "Настройка файлов cookie",
+        "description": "Файлы cookie помогают нам улучшать ваш опыт и работу нашего сайта.",
+        "learnMore": "Подробнее и управление",
+        "acceptAll": "Принять все",
+        "rejectNonEssential": "Отклонить необязательные"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "Храните файлы в блокчейне через S3-совместимый API. Без серверов, без счетов AWS — простые 30-дневные тарифы, оплачиваемые в ICP с баланса ICPay.",
         "tryIcBucket": "Попробовать ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Пакеты",
         "imageAlt": "ICBucket на мобильном устройстве"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "Копировать команду",
         "installHint": "Устанавливает зависимости, разворачивает локально и запускает dev-сервер на localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Пакеты"
       },
       "problemSolution": {
@@ -2352,7 +2404,7 @@
       },
       "pricing": {
         "title": "Калькулятор стоимости",
-        "subtitle": "Ежечасные задачи по $0.0005 за запуск.",
+        "subtitle": "Ежечасные задачи по $0.00025 за запуск.",
         "hourlyJobs": "Ежечасных задач",
         "perMonthRuns": "/ мес · {runs} запусков"
       },
@@ -2399,7 +2451,7 @@
         "viewCanister": "Открыть канистру",
         "perks": {
           "0": "Без банковской карты",
-          "1": "$0.0005 за запуск",
+          "1": "$0.00025 за запуск",
           "2": "Точность 1 секунда"
         }
       }

@@ -1517,7 +1517,7 @@
         "ecosystem": "Explorador"
       },
       "community": {
-        "github": "GitLab",
+        "github": "GitHub",
         "x": "X",
         "linkedin": "LinkedIn",
         "discord": "Discord",
@@ -1544,7 +1544,11 @@
         "imageAltDesktop": "Carteira ICPay no desktop",
         "previewMobile": "Mobile",
         "previewDesktop": "Desktop",
-        "previewTabsLabel": "Pré-visualização do app"
+        "previewTabsLabel": "Pré-visualização do app",
+        "offerBadge": "50% OFF",
+        "offerTitle": "icCron",
+        "offerSubtitle": "Agendador on-chain e Webhooks",
+        "watchOverview": "Ver visão geral"
       },
       "cta": {
         "signedInTitle": "Você está conectado",
@@ -1674,6 +1678,11 @@
             "title": "ICFalcon",
             "description": "Framework Motoko de produção com arquitetura em camadas e uma CLI global.",
             "cta": "Construir no ICP"
+          },
+          "iccron": {
+            "title": "icCron",
+            "description": "Agendador cron autônomo on-chain e despachante de webhooks HTTP nativo no Internet Computer.",
+            "cta": "Explorar icCron"
           }
         }
       },
@@ -1685,7 +1694,7 @@
         "readMore": "Ler mais →",
         "items": {
           "github": {
-            "label": "Código aberto no GitLab",
+            "label": "Código aberto no GitHub",
             "description": "O backend Motoko e o frontend Next.js são públicos. Inspecione a movimentação de fundos, a autenticação e os caminhos de upgrade você mesmo."
           },
           "backendCanister": {
@@ -1732,7 +1741,50 @@
             "title": "macOS",
             "body": "Native Mac app is on the way."
           }
+        },
+        "viewAll": "Ver todos os downloads e checksums"
+      },
+      "transparency": {
+        "eyebrow": "Arquitetura on-chain",
+        "title": "Canisters",
+        "subtitle": "Cada transação, saldo e serviço descentralizado roda em canisters verificáveis do Internet Computer sob consenso global.",
+        "reportCta": "Ver relatório de transparência",
+        "dashboardCta": "Painel ICP",
+        "live": "Ativo",
+        "explorer": "Explorador",
+        "items": {
+          "backend": {
+            "name": "Backend",
+            "description": "Canister Motoko principal que gerencia subcontas, registro e transferências oficiais no ledger ICP."
+          },
+          "frontend": {
+            "name": "Frontend",
+            "description": "Canister de ativos que hospeda o app e serve a origem oficial do Internet Identity."
+          },
+          "trade": {
+            "name": "Trade",
+            "description": "Execução de trocas on-chain, roteamento de swaps e validação descentralizada."
+          },
+          "bucket": {
+            "name": "Bucket",
+            "description": "Canister de armazenamento on-chain compatível com S3 e verificação de blobs."
+          }
         }
+      },
+      "stats": {
+        "eyebrow": "ICPay aberto",
+        "cta": "Ver transparência",
+        "activeUsers": "Usuários ativos",
+        "storageSold": "Armazenamento vendido",
+        "mainnetCanisters": "Canisters na mainnet",
+        "seedPhrases": "Frases-semente salvas"
+      },
+      "cookie": {
+        "title": "Escolha seus cookies",
+        "description": "Os cookies nos ajudam a melhorar sua experiência e aprimorar nosso site.",
+        "learnMore": "Saiba mais e gerenciar",
+        "acceptAll": "Aceitar todos",
+        "rejectNonEssential": "Rejeitar não essenciais"
       }
     },
     "icbucket": {
@@ -1741,7 +1793,7 @@
         "title": "ICBucket",
         "tagline": "Armazene arquivos on-chain com uma API compatível com S3. Sem servidores, sem faturas AWS — planos simples de 30 dias pagos em ICP do seu saldo ICPay.",
         "tryIcBucket": "Experimentar ICBucket",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Pacotes",
         "imageAlt": "ICBucket no celular"
       },
@@ -2033,7 +2085,7 @@
         "copyCommand": "Copiar comando",
         "installHint": "Instala dependências, implanta localmente e inicia o servidor de desenvolvimento em localhost:3000",
         "npm": "npm",
-        "github": "GitLab",
+        "github": "GitHub",
         "packages": "Pacotes"
       },
       "problemSolution": {

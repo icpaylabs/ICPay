@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { blogArticleJsonLd } from "@/lib/blog/seo"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -15,9 +16,12 @@ export const metadata: Metadata = {
   },
 }
 
+const articleJsonLd = blogArticleJsonLd({"slug":"icp-subnets-explained","title":"ICP Subnets and Nodes Explained: How the Network Replicates State","description":"Nodes, subnets, replicas, and consensus — the physical layer that makes the Internet Computer tamper-proof.","publishedAt":"2026-08-16","readingMinutes":6})
+
 export default function IcpSubnetsPage() {
   return (
     <article className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <header className="space-y-2">
         <p className="text-xs font-medium text-primary uppercase tracking-widest">Technology</p>
         <h1 className="text-2xl font-bold tracking-tight leading-snug">

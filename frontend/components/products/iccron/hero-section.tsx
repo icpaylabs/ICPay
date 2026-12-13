@@ -111,7 +111,10 @@ export function HeroSection() {
             <MotionListItem>
               <div className="grid grid-cols-3 gap-4 border-t border-border/60 pt-6 text-left sm:gap-6">
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">$0.0005</p>
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">$0.00025</p>
+                    <span className="text-xs tabular-nums text-muted-foreground line-through">$0.0005</span>
+                  </div>
                   <p className="text-xs text-muted-foreground">{t("statPerRun")}</p>
                 </div>
                 <div className="min-w-0 space-y-0.5">
