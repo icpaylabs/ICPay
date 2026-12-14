@@ -26,10 +26,15 @@ module {
   };
 
   public func calculatePrice(capacityBytes: Nat) : Nat {
+    calculatePriceWithRate(capacityBytes, CYCLES_PER_ICP)
+  };
+
+  public func calculatePriceWithRate(capacityBytes: Nat, cyclesPerIcp: Nat) : Nat {
+    let rate = if (cyclesPerIcp == 0) CYCLES_PER_ICP else cyclesPerIcp;
     let capacityGB = capacityBytes / 1_000_000_000;
     let cyclesNeeded = capacityGB * CYCLES_PER_GB_MONTH;
     let cyclesWithMargin = cyclesNeeded * (100 + MARGIN_PERCENT) / 100;
-    let priceE8s = cyclesWithMargin * 100_000_000 / CYCLES_PER_ICP;
+    let priceE8s = cyclesWithMargin * 100_000_000 / rate;
     roundToHalfICP(priceE8s)
   };
 
@@ -38,10 +43,22 @@ module {
     calculatePrice(capacityBytes) * 10
   };
 
+  public func calculateYearlyPriceWithRate(capacityBytes: Nat, cyclesPerIcp: Nat) : Nat {
+    calculatePriceWithRate(capacityBytes, cyclesPerIcp) * 10
+  };
+
   public func calculatePriceForPeriod(capacityBytes: Nat, period: Types.BucketBillingPeriod) : Nat {
+    calculatePriceForPeriodWithRate(capacityBytes, period, CYCLES_PER_ICP)
+  };
+
+  public func calculatePriceForPeriodWithRate(
+    capacityBytes: Nat,
+    period: Types.BucketBillingPeriod,
+    cyclesPerIcp: Nat,
+  ) : Nat {
     switch (period) {
-      case (#Monthly) calculatePrice(capacityBytes);
-      case (#Yearly) calculateYearlyPrice(capacityBytes);
+      case (#Monthly) calculatePriceWithRate(capacityBytes, cyclesPerIcp);
+      case (#Yearly) calculateYearlyPriceWithRate(capacityBytes, cyclesPerIcp);
     }
   };
 

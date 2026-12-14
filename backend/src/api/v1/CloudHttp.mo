@@ -34,8 +34,12 @@ mixin (buckets: BucketService.BucketService) {
         switch (await remote.fetchBlobSlice(file.id, token.offset, chunkLimit)) {
           case (null) { { body = Blob.fromArray([]); token = null } };
           case (?encSlice) {
-            let key = BucketCrypto.deriveKey(bucket.owner, token.bucketId);
-            let decrypted = BucketCrypto.decryptChunk(encSlice, key, token.offset);
+            let decrypted = if (file.checksum == "direct-raw") {
+              encSlice
+            } else {
+              let key = BucketCrypto.deriveKey(bucket.owner, token.bucketId);
+              BucketCrypto.decryptChunk(encSlice, key, token.offset)
+            };
             let next = token.offset + decrypted.size();
             let nextToken = if (next >= file.size) {
               null
@@ -110,8 +114,12 @@ mixin (buckets: BucketService.BucketService) {
                 #err(CloudHttpService.textResponse(404, "text/plain", "File not found"))
               };
               case (?encSlice) {
-                let key = BucketCrypto.deriveKey(bucket.owner, bucketId);
-                let decrypted = BucketCrypto.decryptChunk(encSlice, key, 0);
+                let decrypted = if (file.checksum == "direct-raw") {
+                  encSlice
+                } else {
+                  let key = BucketCrypto.deriveKey(bucket.owner, bucketId);
+                  BucketCrypto.decryptChunk(encSlice, key, 0)
+                };
                 if (totalSize <= Config.HTTP_MAX_BODY_BYTES) {
                   #ok(CloudHttpService.buildDirectResponse(file.contentType, decrypted))
                 } else {

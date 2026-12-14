@@ -254,6 +254,23 @@ module {
     createdAt: Int;
   };
 
+  public type DirectUploadSession = {
+    owner: Principal;
+    caller: Principal;
+    bucketId: BucketId;
+    path: Text;
+    contentType: Text;
+    totalSize: Nat;
+    chunkCount: Nat;
+    createdAt: Int;
+  };
+
+  public type DirectUploadInit = {
+    uploadId: Text;
+    blobStoreId: Text;
+    chunkSize: Nat;
+  };
+
   public type ApiKeyPermissions = {
     read: Bool;
     write: Bool;

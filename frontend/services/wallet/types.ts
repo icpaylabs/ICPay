@@ -119,6 +119,21 @@ export interface WalletActor {
     apiKey: [] | [string]
   ) => Promise<{ ok: string; err?: never } | { err: string; ok?: never }>
   cancelUpload: (uploadId: string) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
+  beginDirectUpload: (
+    bucketId: string,
+    path: string,
+    contentType: string,
+    totalSize: bigint,
+    apiKey: [] | [string]
+  ) => Promise<
+    | { ok: { uploadId: string; blobStoreId: string; chunkSize: bigint }; err?: never }
+    | { err: string; ok?: never }
+  >
+  completeDirectUpload: (
+    uploadId: string,
+    apiKey: [] | [string]
+  ) => Promise<{ ok: string; err?: never } | { err: string; ok?: never }>
+  cancelDirectUpload: (uploadId: string) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
   downloadFile: (
     bucketId: string,
     path: string,

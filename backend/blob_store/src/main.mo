@@ -3,8 +3,6 @@ import Blob "mo:core/Blob";
 import Text "mo:core/Text";
 import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
-import Nat8 "mo:core/Nat8";
-import Int "mo:core/Int";
 import Array "mo:core/Array";
 import VarArray "mo:core/VarArray";
 import Time "mo:core/Time";
@@ -55,10 +53,30 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     createdAt: Int;
   };
 
+  public type ChunkedBlob = {
+    totalBytes: Nat;
+    chunkSize: Nat;
+    chunks: Map.Map<Nat, Blob>;
+  };
+
   let CHUNK_SIZE: Nat = 1_500_000; // 1.5 MB streaming chunk
+  let SESSION_TTL_NS: Int = 86_400_000_000_000; // 24 hours
+  let EMPTY_BLOB: Blob = Text.encodeUtf8("");
+  let CORS_HEADERS: [HeaderField] = [
+    ("Access-Control-Allow-Origin", "*"),
+    ("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS"),
+    ("Access-Control-Allow-Headers", "*"),
+    ("Access-Control-Expose-Headers", "ETag, Content-Length, Content-Type, Content-Range, Accept-Ranges"),
+    ("X-Content-Type-Options", "nosniff"),
+  ];
+  let NOT_FOUND_HEADERS: [HeaderField] = Array.concat(CORS_HEADERS, [
+    ("Content-Type", "text/plain; charset=utf-8"),
+  ]);
 
   var authorized = initAuthorized;
+  // Kept for upgrade compatibility with existing single-blob records.
   let blobs = Map.empty<Text, Blob>();
+  let chunkedBlobs = Map.empty<Text, ChunkedBlob>();
   let contentTypes = Map.empty<Text, Text>();
   let sessions = Map.empty<Text, UploadSession>();
   var capacityLimitBytes: Nat = 400_000_000_000; // 400 GB maximum per canister
@@ -75,16 +93,61 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     Principal.equal(caller, authorized) or Principal.equal(caller, session.caller)
   };
 
-  func recordBlob(id: Text, data: Blob, contentType: ?Text) {
+  func existingBlobSize(id: Text) : ?Nat {
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) ?cb.totalBytes;
+      case (null) {
+        switch (blobs.get(id)) {
+          case (?b) ?b.size();
+          case (null) null;
+        }
+      };
+    }
+  };
+
+  func hasCapacityFor(id: Text, newBytes: Nat) : Bool {
+    let oldBytes = switch (existingBlobSize(id)) {
+      case (?n) n;
+      case (null) 0;
+    };
+    let nextTotal = if (totalStoredBytes >= oldBytes) {
+      (totalStoredBytes - oldBytes) + newBytes
+    } else {
+      newBytes
+    };
+    nextTotal <= capacityLimitBytes
+  };
+
+  func removeExistingAccounting(id: Text) : Bool {
+    var existed = false;
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) {
+        existed := true;
+        if (totalStoredBytes >= cb.totalBytes) {
+          totalStoredBytes -= cb.totalBytes;
+        };
+        chunkedBlobs.remove(id);
+      };
+      case (null) {};
+    };
     switch (blobs.get(id)) {
       case (?old) {
+        existed := true;
         if (totalStoredBytes >= old.size()) {
           totalStoredBytes -= old.size();
         };
+        blobs.remove(id);
       };
-      case (null) {
-        totalStoredCount += 1;
-      };
+      case (null) {};
+    };
+    existed
+  };
+
+  func recordBlob(id: Text, data: Blob, contentType: ?Text) {
+    assert hasCapacityFor(id, data.size());
+    let existed = removeExistingAccounting(id);
+    if (not existed) {
+      totalStoredCount += 1;
     };
     totalStoredBytes += data.size();
     blobs.add(id, data);
@@ -92,6 +155,18 @@ persistent actor class BlobStore(initAuthorized: Principal) {
       case (?ct) { contentTypes.add(id, ct) };
       case (null) {};
     };
+  };
+
+  func recordChunkedBlob(id: Text, cb: ChunkedBlob, contentType: Text) : Bool {
+    if (not hasCapacityFor(id, cb.totalBytes)) return false;
+    let existed = removeExistingAccounting(id);
+    if (not existed) {
+      totalStoredCount += 1;
+    };
+    totalStoredBytes += cb.totalBytes;
+    chunkedBlobs.add(id, cb);
+    contentTypes.add(id, contentType);
+    true
   };
 
   // Direct put (used by backend inter-canister calls and single-shot uploads)
@@ -105,25 +180,125 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     recordBlob(id, data, ?contentType);
   };
 
+  func assembleChunkedBlob(cb: ChunkedBlob) : Blob {
+    let buffer = VarArray.repeat<Nat8>(0, cb.totalBytes);
+    var destOffset: Nat = 0;
+    var i: Nat = 0;
+    while (destOffset < cb.totalBytes) {
+      switch (cb.chunks.get(i)) {
+        case (null) {
+          destOffset := cb.totalBytes;
+        };
+        case (?c) {
+          let src = Blob.toVarArray(c);
+          let len = src.size();
+          var j = 0;
+          while (j < len and (destOffset + j) < cb.totalBytes) {
+            buffer[destOffset + j] := src[j];
+            j += 1;
+          };
+          destOffset += len;
+          i += 1;
+        };
+      };
+    };
+    VarArray.toBlob(buffer)
+  };
+
+  func readChunkedRange(cb: ChunkedBlob, start: Nat, end: Nat) : Blob {
+    if (start >= cb.totalBytes or end <= start) return EMPTY_BLOB;
+    let actualEnd = if (end > cb.totalBytes) cb.totalBytes else end;
+    let firstIdx = start / cb.chunkSize;
+    let offsetInFirst = start % cb.chunkSize;
+    let wantLen = actualEnd - start;
+
+    switch (cb.chunks.get(firstIdx)) {
+      case (null) EMPTY_BLOB;
+      case (?firstChunk) {
+        let firstLen = firstChunk.size();
+        if (offsetInFirst == 0 and wantLen == firstLen) {
+          return firstChunk;
+        };
+        if (offsetInFirst + wantLen <= firstLen) {
+          return blobSlice(firstChunk, offsetInFirst, offsetInFirst + wantLen);
+        };
+        let out = VarArray.repeat<Nat8>(0, wantLen);
+        var copied: Nat = 0;
+        var idx = firstIdx;
+        var localStart = offsetInFirst;
+        while (copied < wantLen) {
+          switch (cb.chunks.get(idx)) {
+            case (null) {
+              copied := wantLen;
+            };
+            case (?c) {
+              let src = Blob.toVarArray(c);
+              var j = localStart;
+              while (j < src.size() and copied < wantLen) {
+                out[copied] := src[j];
+                copied += 1;
+                j += 1;
+              };
+              idx += 1;
+              localStart := 0;
+            };
+          };
+        };
+        VarArray.toBlob(out)
+      };
+    }
+  };
+
   public shared query func getBlob(id: Text) : async ?Blob {
-    blobs.get(id)
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) ?assembleChunkedBlob(cb);
+      case (null) blobs.get(id);
+    }
   };
 
   public shared query func getBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
-    switch (blobs.get(id)) {
-      case (null) null;
-      case (?data) ?blobSlice(data, offset, offset + limit);
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+      case (null) {
+        switch (blobs.get(id)) {
+          case (null) null;
+          case (?data) ?blobSlice(data, offset, offset + limit);
+        }
+      };
     }
   };
 
   public shared composite query func fetchBlob(id: Text) : async ?Blob {
-    blobs.get(id)
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) ?assembleChunkedBlob(cb);
+      case (null) blobs.get(id);
+    }
   };
 
   public shared composite query func fetchBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
-    switch (blobs.get(id)) {
-      case (null) null;
-      case (?data) ?blobSlice(data, offset, offset + limit);
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+      case (null) {
+        switch (blobs.get(id)) {
+          case (null) null;
+          case (?data) ?blobSlice(data, offset, offset + limit);
+        }
+      };
+    }
+  };
+
+  public shared query func getBlobChunk(id: Text, chunkIndex: Nat) : async ?Blob {
+    switch (chunkedBlobs.get(id)) {
+      case (?cb) cb.chunks.get(chunkIndex);
+      case (null) {
+        switch (blobs.get(id)) {
+          case (null) null;
+          case (?data) {
+            let start = chunkIndex * CHUNK_SIZE;
+            if (start >= data.size()) null else ?blobSlice(data, start, start + CHUNK_SIZE)
+          };
+        }
+      };
     }
   };
 
@@ -134,34 +309,63 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   public shared ({ caller }) func deleteBlob(id: Text) : async Bool {
     assertWriter(caller);
     contentTypes.remove(id);
-    switch (blobs.get(id)) {
-      case (null) false;
-      case (?old) {
-        if (totalStoredBytes >= old.size()) {
-          totalStoredBytes -= old.size();
-        };
-        if (totalStoredCount > 0) {
-          totalStoredCount -= 1;
-        };
-        blobs.remove(id);
-        true
-      };
-    }
+    let existed = removeExistingAccounting(id);
+    if (existed and totalStoredCount > 0) {
+      totalStoredCount -= 1;
+    };
+    existed
   };
 
-  // Direct client chunk upload protocol (bypasses main wallet backend)
+  func pruneExpiredSessions() {
+    let now = Time.now();
+    var expired: [Text] = [];
+    for ((sid, session) in sessions.entries()) {
+      if (now - session.createdAt > SESSION_TTL_NS) {
+        expired := Array.concat(expired, [sid]);
+      };
+    };
+    for (sid in expired.values()) {
+      sessions.remove(sid);
+    };
+  };
+
+  // Chunk upload protocol (restricted to authorized writer)
   public shared ({ caller }) func beginSession(
     uploadId: Text,
     totalBytes: Nat,
     totalChunks: Nat,
     contentType: Text,
   ) : async Bool {
+    assertWriter(caller);
+    initSession(uploadId, caller, totalBytes, totalChunks, contentType)
+  };
+
+  public shared ({ caller }) func authorizeUpload(
+    uploadId: Text,
+    userPrincipal: Principal,
+    totalBytes: Nat,
+    totalChunks: Nat,
+    contentType: Text,
+  ) : async Bool {
+    assertWriter(caller);
+    initSession(uploadId, userPrincipal, totalBytes, totalChunks, contentType)
+  };
+
+  func initSession(
+    uploadId: Text,
+    owner: Principal,
+    totalBytes: Nat,
+    totalChunks: Nat,
+    contentType: Text,
+  ) : Bool {
+    pruneExpiredSessions();
+    if (totalStoredBytes + totalBytes > capacityLimitBytes) return false;
     switch (sessions.get(uploadId)) {
       case (?_) return false;
       case (null) {};
     };
     let session: UploadSession = {
-      caller = caller;
+      caller = owner;
       totalChunks = totalChunks;
       totalBytes = totalBytes;
       contentType = contentType;
@@ -182,6 +386,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
       case (?session) {
         if (not canAccessSession(caller, session)) return false;
         if (chunkIndex >= session.totalChunks) return false;
+        if (chunkData.size() == 0 or chunkData.size() > CHUNK_SIZE) return false;
         session.chunks.add(chunkIndex, chunkData);
         true
       };
@@ -198,29 +403,37 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         if (not canAccessSession(caller, session)) return false;
         if (session.chunks.size() < session.totalChunks) return false;
 
-        let totalBytes = session.totalBytes;
-        let buffer = VarArray.repeat<Nat8>(0, totalBytes);
-        var destOffset : Nat = 0;
-        var i: Nat = 0;
-        while (i < session.totalChunks) {
-          switch (session.chunks.get(i)) {
+        var actualBytes: Nat = 0;
+        var idx: Nat = 0;
+        while (idx < session.totalChunks) {
+          switch (session.chunks.get(idx)) {
             case (null) return false;
-            case (?c) {
-              let src = Blob.toVarArray(c);
-              let len = src.size();
-              var j = 0;
-              while (j < len and (destOffset + j) < totalBytes) {
-                buffer[destOffset + j] := src[j];
-                j += 1;
-              };
-              destOffset += len;
+            case (?c) { actualBytes += c.size() };
+          };
+          idx += 1;
+        };
+        if (actualBytes != session.totalBytes) return false;
+
+        var inferredChunkSize: Nat = CHUNK_SIZE;
+        switch (session.chunks.get(0)) {
+          case (null) { if (session.totalChunks > 0) return false };
+          case (?first) {
+            if (first.size() > 0) {
+              inferredChunkSize := first.size();
             };
           };
-          i += 1;
         };
 
-        let finalBlob = Blob.fromVarArray(buffer);
-        recordBlob(targetBlobId, finalBlob, ?session.contentType);
+        let ok = recordChunkedBlob(
+          targetBlobId,
+          {
+            totalBytes = session.totalBytes;
+            chunkSize = inferredChunkSize;
+            chunks = session.chunks;
+          },
+          session.contentType
+        );
+        if (not ok) return false;
         sessions.remove(uploadId);
         true
       };
@@ -251,22 +464,45 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     null
   };
 
-  func parseRangeHeader(headerOpt: ?Text, totalSize: Nat) : (Nat, Bool) {
+  func parseRangeHeader(headerOpt: ?Text, totalSize: Nat) : (Nat, Nat, Bool) {
+    if (totalSize == 0) return (0, 0, false);
     switch (headerOpt) {
-      case (null) (0, false);
+      case (null) (0, totalSize, false);
       case (?header) {
-        if (not Text.startsWith(header, #text "bytes=")) return (0, false);
-        let spec = Text.trimStart(header, #text "bytes=");
-        switch (Text.split(spec, #char '-').next()) {
-          case (null) (0, false);
-          case (?startStr) {
-            switch (Nat.fromText(startStr)) {
-              case (null) (0, false);
-              case (?n) {
-                if (n < totalSize) {
-                  (n, true)
-                } else {
-                  (0, false)
+        switch (Text.stripStart(header, #text "bytes=")) {
+          case (null) (0, totalSize, false);
+          case (?spec) {
+            let parts = Text.split(spec, #char '-');
+            switch (parts.next()) {
+              case (null) (0, totalSize, false);
+              case (?startStr) {
+                switch (Nat.fromText(Text.trim(startStr, #char ' '))) {
+                  case (null) (0, totalSize, false);
+                  case (?start) {
+                    if (start >= totalSize) return (0, totalSize, false);
+                    let endExclusive = switch (parts.next()) {
+                      case (null) totalSize;
+                      case (?endStr) {
+                        let cleanEnd = Text.trim(endStr, #char ' ');
+                        if (cleanEnd == "") {
+                          totalSize
+                        } else {
+                          switch (Nat.fromText(cleanEnd)) {
+                            case (null) totalSize;
+                            case (?endIncl) {
+                              let candidate = endIncl + 1;
+                              if (candidate > totalSize) totalSize else candidate
+                            };
+                          }
+                        }
+                      };
+                    };
+                    if (endExclusive <= start) {
+                      (0, totalSize, false)
+                    } else {
+                      (start, endExclusive, true)
+                    }
+                  };
                 }
               };
             }
@@ -278,9 +514,10 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   func blobSlice(data: Blob, start: Nat, end: Nat) : Blob {
     let total = data.size();
-    if (start >= total) return Blob.fromArray([]);
+    if (start >= total) return EMPTY_BLOB;
     let actualEnd = if (end > total) total else end;
-    let len = Nat.sub(actualEnd, start);
+    if (actualEnd <= start) return EMPTY_BLOB;
+    let len = actualEnd - start;
     let src = Blob.toVarArray(data);
     let dest = VarArray.repeat<Nat8>(0, len);
     var i = 0;
@@ -288,24 +525,28 @@ persistent actor class BlobStore(initAuthorized: Principal) {
       dest[i] := src[start + i];
       i += 1;
     };
-    Blob.fromVarArray(dest)
+    VarArray.toBlob(dest)
+  };
+
+  func readPayloadRange(blobId: Text, start: Nat, end: Nat) : Blob {
+    switch (chunkedBlobs.get(blobId)) {
+      case (?cb) readChunkedRange(cb, start, end);
+      case (null) {
+        switch (blobs.get(blobId)) {
+          case (?data) blobSlice(data, start, end);
+          case (null) EMPTY_BLOB;
+        }
+      };
+    }
   };
 
   // Direct HTTP Gateway: enables public streaming directly from this canister
   public shared query func http_request(request: HttpRequest) : async HttpResponse {
-    let corsHeaders: [HeaderField] = [
-      ("Access-Control-Allow-Origin", "*"),
-      ("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS"),
-      ("Access-Control-Allow-Headers", "*"),
-      ("Access-Control-Expose-Headers", "ETag, Content-Length, Content-Type, Content-Range, Accept-Ranges"),
-      ("X-Content-Type-Options", "nosniff"),
-    ];
-
     if (request.method == "OPTIONS") {
       return {
         status_code = 204;
-        headers = corsHeaders;
-        body = Blob.fromArray([]);
+        headers = CORS_HEADERS;
+        body = EMPTY_BLOB;
         streaming_strategy = null;
       };
     };
@@ -313,19 +554,16 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     let rawPath = stripQuery(request.url);
     let blobId = cleanBlobId(rawPath);
 
-    switch (blobs.get(blobId)) {
+    switch (existingBlobSize(blobId)) {
       case (null) {
-        let notFoundHeaders: [HeaderField] = Array.concat(corsHeaders, [
-          ("Content-Type", "text/plain; charset=utf-8"),
-        ]);
         {
           status_code = 404;
-          headers = notFoundHeaders;
-          body = Blob.fromArray([]);
+          headers = NOT_FOUND_HEADERS;
+          body = EMPTY_BLOB;
           streaming_strategy = null;
         }
       };
-      case (?data) {
+      case (?totalSize) {
         let etag = "\"" # blobId # "\"";
         let mime = switch (contentTypes.get(blobId)) {
           case (?m) m;
@@ -343,24 +581,23 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         if (isMatch) {
           return {
             status_code = 304;
-            headers = Array.concat(corsHeaders, [
+            headers = Array.concat(CORS_HEADERS, [
               ("ETag", etag),
               ("Cache-Control", "public, max-age=31536000, immutable"),
               ("CDN-Cache-Control", "public, max-age=31536000, immutable"),
             ]);
-            body = Blob.fromArray([]);
+            body = EMPTY_BLOB;
             streaming_strategy = null;
           };
         };
 
-        let totalSize = data.size();
         let rangeHeader = getHeader(request.headers, "range");
-        let (startOffset, isRange) = parseRangeHeader(rangeHeader, totalSize);
+        let (startOffset, endOffset, isRange) = parseRangeHeader(rangeHeader, totalSize);
 
-        let initialEnd = if (startOffset + CHUNK_SIZE > totalSize) { totalSize } else { startOffset + CHUNK_SIZE };
-        let bodyChunk = blobSlice(data, startOffset, initialEnd);
+        let initialEnd = if (startOffset + CHUNK_SIZE > endOffset) { endOffset } else { startOffset + CHUNK_SIZE };
+        let bodyChunk = readPayloadRange(blobId, startOffset, initialEnd);
 
-        var responseHeaders: [HeaderField] = Array.concat(corsHeaders, [
+        var responseHeaders: [HeaderField] = Array.concat(CORS_HEADERS, [
           ("Content-Type", mime),
           ("ETag", etag),
           ("Cache-Control", "public, max-age=31536000, immutable"),
@@ -370,8 +607,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
         let statusCode: Nat16 = if (isRange) {
           responseHeaders := Array.concat(responseHeaders, [
-            ("Content-Range", "bytes " # Nat.toText(startOffset) # "-" # Nat.toText(if (totalSize > 0) totalSize - 1 else 0) # "/" # Nat.toText(totalSize)),
-            ("Content-Length", Nat.toText(if (totalSize >= startOffset) totalSize - startOffset else 0)),
+            ("Content-Range", "bytes " # Nat.toText(startOffset) # "-" # Nat.toText(endOffset - 1) # "/" # Nat.toText(totalSize)),
+            ("Content-Length", Nat.toText(endOffset - startOffset)),
           ]);
           206
         } else {
@@ -385,17 +622,23 @@ persistent actor class BlobStore(initAuthorized: Principal) {
           return {
             status_code = statusCode;
             headers = responseHeaders;
-            body = Blob.fromArray([]);
+            body = EMPTY_BLOB;
             streaming_strategy = null;
           };
         };
 
-        let strategy: ?StreamingStrategy = if (initialEnd >= totalSize) {
+        let tokenBlobId = if (isRange and endOffset < totalSize) {
+          blobId # "?end=" # Nat.toText(endOffset)
+        } else {
+          blobId
+        };
+
+        let strategy: ?StreamingStrategy = if (initialEnd >= endOffset) {
           null
         } else {
           ?#Callback({
             callback = http_streaming;
-            token = { blobId = blobId; offset = initialEnd };
+            token = { blobId = tokenBlobId; offset = initialEnd };
           })
         };
 
@@ -409,16 +652,33 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared query func http_streaming(token: StreamToken) : async StreamingCallbackHttpResponse {
-    switch (blobs.get(token.blobId)) {
-      case (null) {
-        { body = Blob.fromArray([]); token = null }
+  func parseStreamTokenId(rawId: Text) : (Text, ?Nat) {
+    let parts = Text.split(rawId, #text "?end=");
+    switch (parts.next()) {
+      case (null) (rawId, null);
+      case (?id) {
+        switch (parts.next()) {
+          case (null) (id, null);
+          case (?endStr) (id, Nat.fromText(endStr));
+        }
       };
-      case (?data) {
-        let total = data.size();
-        let nextOffset = token.offset + CHUNK_SIZE;
-        let chunk = blobSlice(data, token.offset, nextOffset);
-        let nextToken = if (nextOffset >= total) {
+    }
+  };
+
+  public shared query func http_streaming(token: StreamToken) : async StreamingCallbackHttpResponse {
+    let (realBlobId, rangeEndOpt) = parseStreamTokenId(token.blobId);
+    switch (existingBlobSize(realBlobId)) {
+      case (null) {
+        { body = EMPTY_BLOB; token = null }
+      };
+      case (?total) {
+        let limit = switch (rangeEndOpt) {
+          case (?endVal) if (endVal < total) endVal else total;
+          case (null) total;
+        };
+        let nextOffset = if (token.offset + CHUNK_SIZE > limit) limit else token.offset + CHUNK_SIZE;
+        let chunk = readPayloadRange(realBlobId, token.offset, nextOffset);
+        let nextToken = if (nextOffset >= limit) {
           null
         } else {
           ?{ blobId = token.blobId; offset = nextOffset }
@@ -429,23 +689,21 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   };
 
   func stripQuery(url: Text) : Text {
-    switch (Text.split(url, #char '?')) {
-      case (iter) {
-        switch (iter.next()) {
-          case (?first) first;
-          case (null) url;
-        }
-      };
+    switch (Text.split(url, #char '?').next()) {
+      case (?first) first;
+      case (null) url;
     }
   };
 
   func cleanBlobId(path: Text) : Text {
     var p = path;
-    if (Text.startsWith(p, #text "/")) {
-      p := Text.trimStart(p, #text "/");
+    switch (Text.stripStart(p, #text "/")) {
+      case (?rest) { p := rest };
+      case (null) {};
     };
-    if (Text.startsWith(p, #text "files/")) {
-      p := Text.trimStart(p, #text "files/");
+    switch (Text.stripStart(p, #text "files/")) {
+      case (?rest) { p := rest };
+      case (null) {};
     };
     p
   };

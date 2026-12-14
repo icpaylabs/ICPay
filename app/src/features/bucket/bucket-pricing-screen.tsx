@@ -39,14 +39,14 @@ export function BucketPricingScreen() {
     <View className="gap-5 pt-2 pb-16">
       {/* Header */}
       <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1">
+        <View className="min-w-0 flex-1">
           <Text className="text-2xl font-bold tracking-tight text-foreground">{t('pricingTitle')}</Text>
           <Text className="mt-1 text-sm text-muted-foreground">{t('pricingSubtitle')}</Text>
         </View>
         <Button
           variant="outline"
           size="sm"
-          className="rounded-full px-3.5"
+          className="shrink-0 rounded-full px-3.5"
           onPress={() => router.push('/bucket')}
         >
           {t('myBuckets')}
@@ -66,8 +66,8 @@ export function BucketPricingScreen() {
         </View>
 
         {/* Rows */}
-        <View className="divide-y divide-border/40">
-          {tierRows.map(({ gb, tier, popular }) => {
+        <View>
+          {tierRows.map(({ gb, tier, popular }, idx) => {
             const usdFormatted =
               tier && icpPrice?.usd
                 ? formatUsd((Number(tier.priceE8s) / 1e8) * icpPrice.usd)
@@ -78,6 +78,7 @@ export function BucketPricingScreen() {
                 key={gb}
                 className={cn(
                   'flex-row items-center justify-between px-4 py-3.5',
+                  idx > 0 && 'border-t border-border/40',
                   popular && 'bg-primary/5',
                 )}
               >
@@ -137,9 +138,9 @@ export function BucketPricingScreen() {
         </Text>
         <View className="gap-2">
           {FEATURE_KEYS.map((key) => (
-            <View key={key} className="flex-row items-center gap-2">
+            <View key={key} className="flex-row items-start gap-2">
               <Text className="text-xs font-bold text-primary">·</Text>
-              <Text className="text-xs text-muted-foreground">{t(key)}</Text>
+              <Text className="flex-1 text-xs text-muted-foreground">{t(key)}</Text>
             </View>
           ))}
         </View>

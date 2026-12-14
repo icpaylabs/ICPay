@@ -31,7 +31,7 @@ module {
         case (#ACTIVE) { activeBuckets += 1 };
         case (#EXPIRED) { expiredBuckets += 1 };
       };
-      revenueE8s += BillingService.calculatePrice(bucket.capacity);
+      revenueE8s += BillingService.calculatePriceWithRate(bucket.capacity, service.cyclesPerIcp);
     };
 
     let cycleStatus = BillingService.getCycleStatus(storageUsed);
@@ -68,6 +68,14 @@ module {
   };
 
   public func buildStats(store: BucketStorage.BucketStore, bucket: Types.Bucket) : Types.BucketStats {
+    buildStatsWithRate(store, bucket, 1_000_000_000_000)
+  };
+
+  public func buildStatsWithRate(
+    store: BucketStorage.BucketStore,
+    bucket: Types.Bucket,
+    cyclesPerIcp: Nat,
+  ) : Types.BucketStats {
     let now = Time.now();
     let fileCount = BucketRepo.countFilesByBucket(store, bucket.id);
     let daysLeft = Duration.daysRemaining(bucket.expiresAt, now);
@@ -87,7 +95,7 @@ module {
       expiresAt = bucket.expiresAt;
       daysRemaining = daysLeft;
       isExpiringSoon = daysLeft <= Config.BUCKET_EXPIRING_SOON_DAYS;
-      renewPriceE8s = BillingService.calculatePrice(bucket.capacity);
+      renewPriceE8s = BillingService.calculatePriceWithRate(bucket.capacity, cyclesPerIcp);
       periodDays = Config.BUCKET_PERIOD_DAYS;
       publicBaseUrl = publicBase;
     }

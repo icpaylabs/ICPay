@@ -33,11 +33,23 @@ module {
     #TransactionTooOld: Nat64;
   };
 
+  public type IcpXdrConversionRate = {
+    xdr_permyriad_per_icp: Nat64;
+    timestamp_seconds: Nat64;
+  };
+
+  public type IcpXdrConversionRateResponse = {
+    data: IcpXdrConversionRate;
+    certificate: Blob;
+    hash_tree: Blob;
+  };
+
   public type CmcService = actor {
     notify_create_canister: shared NotifyCreateCanisterArg
       -> async { #Ok: Principal; #Err: NotifyError };
     notify_top_up: shared NotifyTopUpArg
       -> async { #Ok: Nat; #Err: NotifyError };
+    get_icp_xdr_conversion_rate: shared query () -> async IcpXdrConversionRateResponse;
   };
 
   // ASCII read little-endian, which is how the CMC decodes the legacy memo

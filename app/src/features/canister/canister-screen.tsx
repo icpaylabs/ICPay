@@ -169,7 +169,7 @@ export function CanisterScreen() {
                     <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
                       {item.name}
                     </Text>
-                    <View className="size-2 rounded-full bg-emerald-500" />
+                    <View className="size-2 rounded-full bg-success" />
                   </View>
                   <Text className="mt-1 font-mono text-xs text-muted-foreground" numberOfLines={1}>
                     {item.id}

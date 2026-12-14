@@ -294,6 +294,22 @@ module {
     }
   };
 
+  func resolveSessionWriteAuth(
+    service: Context.BucketService,
+    caller: Principal,
+    session: Types.FileUploadSession,
+    apiKey: ?Text,
+  ) : { #err: Text; #ok: Principal } {
+    let auth = switch (Auth.resolveWriteAuth(service, caller, session.bucketId, apiKey, #write)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(a)) a;
+    };
+    if (session.owner != auth.owner) {
+      return #err("Permission denied");
+    };
+    #ok(auth.owner)
+  };
+
   public func uploadFileChunkIndexed(
     service: Context.BucketService,
     caller: Principal,
@@ -301,18 +317,29 @@ module {
     chunkIndex: Nat,
     data: Blob,
   ) : async Types.ApiResult<Nat> {
-    purgeStaleUploadSessions(service);
+    await uploadFileChunkIndexedWithKey(service, caller, uploadId, chunkIndex, data, null)
+  };
 
-    switch (Limits.allowUploadChunk(service, caller)) {
-      case (?msg) { return #err(msg) };
-      case (null) {};
-    };
+  public func uploadFileChunkIndexedWithKey(
+    service: Context.BucketService,
+    caller: Principal,
+    uploadId: Text,
+    chunkIndex: Nat,
+    data: Blob,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Nat> {
+    purgeStaleUploadSessions(service);
 
     switch (Map.get(service.uploadSessions.map, Text.compare, uploadId)) {
       case (null) { return #err("Upload session not found or expired") };
       case (?session) {
-        if (session.owner != caller) {
-          return #err("Permission denied");
+        let authOwner = switch (resolveSessionWriteAuth(service, caller, session, apiKey)) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(o)) o;
+        };
+        switch (Limits.allowUploadChunk(service, authOwner)) {
+          case (?msg) { return #err(msg) };
+          case (null) {};
         };
         applyUploadChunk(session, chunkIndex, data)
       };
@@ -341,8 +368,9 @@ module {
     switch (Map.get(service.uploadSessions.map, Text.compare, uploadId)) {
       case (null) { return #err("Upload session not found or expired") };
       case (?session) {
-        if (session.owner != caller) {
-          return #err("Permission denied");
+        let authOwner = switch (resolveSessionWriteAuth(service, caller, session, apiKey)) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(o)) o;
         };
         if (session.received != session.totalSize or session.filled != session.chunkCount) {
           return #err("Upload incomplete");
@@ -351,7 +379,7 @@ module {
         let chunks = assembleChunks(session.chunkParts, session.chunkCount);
         await uploadChunksValidated(
           service,
-          caller,
+          authOwner,
           session.bucketId,
           session.path,
           chunks,
@@ -407,6 +435,189 @@ module {
           return #err("Access denied");
         };
         Map.remove(service.uploadSessions.map, Text.compare, uploadId);
+        #ok()
+      };
+    }
+  };
+
+  func purgeStaleDirectSessions(service: Context.BucketService) {
+    let cutoff = Time.now() - Config.BUCKET_UPLOAD_SESSION_TTL_NS;
+    let next = Map.empty<Text, Types.DirectUploadSession>();
+    for ((id, session) in service.uploadSessions.directMap.entries()) {
+      if (session.createdAt >= cutoff) {
+        Map.add(next, Text.compare, id, session);
+      };
+    };
+    service.uploadSessions.directMap := next;
+  };
+
+  public func beginDirectUpload(
+    service: Context.BucketService,
+    caller: Principal,
+    bucketId: Types.BucketId,
+    path: Text,
+    contentType: Text,
+    totalSize: Nat,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Types.DirectUploadInit> {
+    purgeStaleDirectSessions(service);
+    let remote = switch (service.remoteBlobActor) {
+      case (null) { return #err("Direct upload unavailable") };
+      case (?r) r;
+    };
+    let auth = switch (Auth.resolveWriteAuth(service, caller, bucketId, apiKey, #write)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(a)) a;
+    };
+    switch (Limits.allowMutate(service, auth.owner)) {
+      case (?msg) { return #err(msg) };
+      case (null) {};
+    };
+    switch (Auth.validatePath(path)) {
+      case (?err) { return #err(err) };
+      case (null) {};
+    };
+    let normalized = switch (FileValidator.mimeFromExtension(FileValidator.pathExtension(path))) {
+      case (null) { return #err("Invalid file format — file type not allowed or video blocked") };
+      case (?ct) ct;
+    };
+    ignore contentType;
+    if (not FileValidator.validateFileSizeForPath(path, totalSize)) {
+      return #err("File too large — max 10 MB");
+    };
+    let bucket = switch (Auth.requireBucket(service, bucketId)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(b)) b;
+    };
+    if (bucket.owner != auth.owner) {
+      return #err("Permission denied");
+    };
+    if (not Auth.canWrite(bucket)) {
+      return #err("Bucket expired — renew to enable uploads");
+    };
+    switch (bucket.visibility) {
+      case (#Private) { return #err("Direct upload only supported for public buckets") };
+      case (#Public) {};
+    };
+    let existing = BucketRepo.getFileByPath(service.store, bucket.id, path);
+    let oldSize = switch (existing) {
+      case (null) 0;
+      case (?f) f.size;
+    };
+    let baseUsed = if (bucket.storageUsed >= oldSize) { Nat.sub(bucket.storageUsed, oldSize) } else { 0 };
+    if (baseUsed + totalSize > bucket.capacity) {
+      return #err("Storage limit reached");
+    };
+    let chunkSize = Config.BUCKET_UPLOAD_CHUNK_BYTES;
+    let totalChunks = if (totalSize == 0) { 1 } else { Nat.sub(totalSize + chunkSize, 1) / chunkSize };
+    let uploadId = "dir-" # service.nextId();
+    let authorized = await remote.authorizeUpload(uploadId, caller, totalSize, totalChunks, normalized);
+    if (not authorized) {
+      return #err("Blob store rejected upload session");
+    };
+    Map.add(service.uploadSessions.directMap, Text.compare, uploadId, {
+      owner = auth.owner;
+      caller = caller;
+      bucketId = bucket.id;
+      path = path;
+      contentType = normalized;
+      totalSize = totalSize;
+      chunkCount = totalChunks;
+      createdAt = Time.now();
+    });
+    #ok({
+      uploadId = uploadId;
+      blobStoreId = Config.BLOB_STORE_CANISTER_ID;
+      chunkSize = chunkSize;
+    })
+  };
+
+  public func completeDirectUpload(
+    service: Context.BucketService,
+    caller: Principal,
+    uploadId: Text,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Types.FileId> {
+    purgeStaleDirectSessions(service);
+    let remote = switch (service.remoteBlobActor) {
+      case (null) { return #err("Direct upload unavailable") };
+      case (?r) r;
+    };
+    let session = switch (Map.get(service.uploadSessions.directMap, Text.compare, uploadId)) {
+      case (null) { return #err("Direct upload session not found or expired") };
+      case (?s) s;
+    };
+    let auth = switch (Auth.resolveWriteAuth(service, caller, session.bucketId, apiKey, #write)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(a)) a;
+    };
+    if (session.owner != auth.owner or session.caller != caller) {
+      return #err("Permission denied");
+    };
+    let bucket = switch (Auth.requireBucket(service, session.bucketId)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(b)) b;
+    };
+    if (not Auth.canWrite(bucket)) {
+      return #err("Bucket expired — renew to enable uploads");
+    };
+    let existing = BucketRepo.getFileByPath(service.store, bucket.id, session.path);
+    let oldSize = switch (existing) {
+      case (null) 0;
+      case (?f) f.size;
+    };
+    let baseUsed = if (bucket.storageUsed >= oldSize) { Nat.sub(bucket.storageUsed, oldSize) } else { 0 };
+    let newUsed = baseUsed + session.totalSize;
+    if (newUsed > bucket.capacity) {
+      return #err("Storage limit reached");
+    };
+    Map.remove(service.uploadSessions.directMap, Text.compare, uploadId);
+    let fileId = service.nextId();
+    let committed = await remote.commitSession(uploadId, fileId);
+    if (not committed) {
+      return #err("Direct upload incomplete or expired");
+    };
+    switch (existing) {
+      case (null) {};
+      case (?f) {
+        ignore await BucketRepo.removeFile(service.store, service.blobs, f.id);
+      };
+    };
+    let file : Types.StoredFile = {
+      id = fileId;
+      bucketId = bucket.id;
+      path = session.path;
+      name = FilePath.fileName(session.path);
+      size = session.totalSize;
+      contentType = session.contentType;
+      checksum = "direct-raw";
+      createdAt = Time.now();
+      updatedAt = null;
+      metadata = null;
+      tags = [];
+    };
+    BucketRepo.saveFileMeta(service.store, file);
+    BucketRepo.updateUsage(service.store, service.names, bucket.id, newUsed);
+    #ok(fileId)
+  };
+
+  public func cancelDirectUpload(
+    service: Context.BucketService,
+    caller: Principal,
+    uploadId: Text,
+  ) : async Types.ApiResult<()> {
+    purgeStaleDirectSessions(service);
+    switch (Map.get(service.uploadSessions.directMap, Text.compare, uploadId)) {
+      case (null) { #err("Direct upload session not found or expired") };
+      case (?session) {
+        if (session.caller != caller and session.owner != caller) {
+          return #err("Access denied");
+        };
+        Map.remove(service.uploadSessions.directMap, Text.compare, uploadId);
+        switch (service.remoteBlobActor) {
+          case (?remote) { ignore await remote.cancelSession(uploadId) };
+          case (null) {};
+        };
         #ok()
       };
     }

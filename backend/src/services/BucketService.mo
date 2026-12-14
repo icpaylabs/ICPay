@@ -30,10 +30,14 @@ module {
   public let beginFileUpload = Bucket.beginFileUpload;
   public let uploadFileChunkLegacy = Bucket.uploadFileChunkLegacy;
   public let uploadFileChunkIndexed = Bucket.uploadFileChunkIndexed;
+  public let uploadFileChunkIndexedWithKey = Bucket.uploadFileChunkIndexedWithKey;
   public let uploadFileChunk = Bucket.uploadFileChunk;
   public let completeFileUpload = Bucket.completeFileUpload;
   public let getUpload = Bucket.getUpload;
   public let cancelUpload = Bucket.cancelUpload;
+  public let beginDirectUpload = Bucket.beginDirectUpload;
+  public let completeDirectUpload = Bucket.completeDirectUpload;
+  public let cancelDirectUpload = Bucket.cancelDirectUpload;
 
   public let downloadFile = Bucket.downloadFile;
   public let servePublicFile = Bucket.servePublicFile;

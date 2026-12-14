@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router'
 import { useTranslations } from '@/components/i18n/locale-provider'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { ShineBorder } from '@/components/ui/shine-border'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Text } from '@/components/ui/text'
 import { AppIcon } from '@/components/ui/app-icon'
 import { useBucketList } from '@/hooks/use-bucket'
@@ -16,17 +18,25 @@ export function BucketScreen() {
   return (
     <View className="gap-6 pt-2 pb-16">
       <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1">
+        <View className="min-w-0 flex-1">
           <Text className="text-2xl font-bold tracking-tight">{t('title')}</Text>
           <Text className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</Text>
         </View>
-        <Button size="sm" className="rounded-full px-4" onPress={() => router.push('/bucket/new')}>
+        <Button size="sm" className="shrink-0 rounded-full px-4" onPress={() => router.push('/bucket/new')}>
           {t('createCta')}
         </Button>
       </View>
 
+      {isLoading && !buckets?.length ? (
+        <View className="gap-3">
+          <Skeleton className="h-20 w-full rounded-2xl" />
+          <Skeleton className="h-20 w-full rounded-2xl" />
+        </View>
+      ) : null}
+
       {!buckets?.length && !isLoading ? (
-        <View className="gap-5 rounded-3xl border border-border/60 bg-card p-6 shadow-sm">
+        <View className="relative gap-5 overflow-hidden rounded-3xl bg-card p-6 shadow-sm">
+          <ShineBorder borderRadius={24} />
           <View className="flex-row items-center gap-3.5">
             <View className="size-12 items-center justify-center rounded-2xl bg-primary/10">
               <AppIcon name="bucket" size={24} />
@@ -60,11 +70,11 @@ export function BucketScreen() {
             </View>
           </View>
 
-          <View className="flex-row gap-2.5">
-            <Button className="flex-1" onPress={() => router.push('/bucket/new')}>
+          <View className="flex-row flex-wrap gap-2.5">
+            <Button className="min-w-0 flex-1" onPress={() => router.push('/bucket/new')}>
               {t('createCta')}
             </Button>
-            <Button variant="outline" className="flex-1" onPress={() => router.push('/bucket/pricing')}>
+            <Button variant="outline" className="min-w-0 flex-1" onPress={() => router.push('/bucket/pricing')}>
               View Plans
             </Button>
           </View>
@@ -91,11 +101,12 @@ export function BucketScreen() {
                     <Text className="mt-0.5 text-xs text-muted-foreground">
                       {formatBytes(bucket.storageUsed)} / {formatBytes(bucket.capacity)} ·{' '}
                       {isPublicVisibility(bucket.visibility) ? t('public') : t('private')} ·{' '}
-                      <Text className={isBucketActive(bucket.status) ? 'text-emerald-500 font-semibold' : 'text-destructive'}>
+                      <Text className={isBucketActive(bucket.status) ? 'font-semibold text-success' : 'font-semibold text-destructive'}>
                         {isBucketActive(bucket.status) ? t('active') : t('expired')}
                       </Text>
                     </Text>
                   </View>
+                  <Text className="text-lg text-muted-foreground">›</Text>
                 </View>
               </Card>
             </Pressable>

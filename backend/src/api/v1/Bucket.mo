@@ -8,11 +8,11 @@ import Principal "mo:core/Principal";
 mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
 
   public shared query func getBucketPrice(capacityGB: Nat) : async Types.ApiResult<Nat> {
-    BucketService.getPrice(capacityGB)
+    BucketService.getPrice(buckets, capacityGB)
   };
 
   public shared query func getBucketYearlyPrice(capacityGB: Nat) : async Types.ApiResult<Nat> {
-    BucketService.getYearlyPrice(capacityGB)
+    BucketService.getYearlyPrice(buckets, capacityGB)
   };
 
   public shared ({ caller }) func createBucket(
@@ -136,6 +136,22 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
     )
   };
 
+  public shared ({ caller }) func uploadFileChunkIndexedWithKey(
+    uploadId: Text,
+    chunkIndex: Nat,
+    data: Blob,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Nat> {
+    await BucketService.uploadFileChunkIndexedWithKey(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      uploadId,
+      chunkIndex,
+      data,
+      apiKey,
+    )
+  };
+
   public shared ({ caller }) func completeFileUpload(
     uploadId: Text,
     apiKey: ?Text,
@@ -145,6 +161,44 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
       MiddlewareAuth.effectiveCaller(mwConfig, caller),
       uploadId,
       apiKey,
+    )
+  };
+
+  public shared ({ caller }) func beginDirectUpload(
+    bucketId: Types.BucketId,
+    path: Text,
+    contentType: Text,
+    totalSize: Nat,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Types.DirectUploadInit> {
+    await BucketService.beginDirectUpload(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      bucketId,
+      path,
+      contentType,
+      totalSize,
+      apiKey,
+    )
+  };
+
+  public shared ({ caller }) func completeDirectUpload(
+    uploadId: Text,
+    apiKey: ?Text,
+  ) : async Types.ApiResult<Types.FileId> {
+    await BucketService.completeDirectUpload(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      uploadId,
+      apiKey,
+    )
+  };
+
+  public shared ({ caller }) func cancelDirectUpload(uploadId: Text) : async Types.ApiResult<()> {
+    await BucketService.cancelDirectUpload(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      uploadId,
     )
   };
 

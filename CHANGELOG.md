@@ -9,8 +9,16 @@
 - Migrated explorer images to `next/image`, clearing all `@next/next/no-img-element` lint warnings.
 
 **ICBucket & CDN**
+- Added **Direct Browser → `icp_blob_store` chunked uploads** (`beginDirectUpload` / `completeDirectUpload` / `cancelDirectUpload` + `authorizeUpload`) for Public buckets, cutting upload write cycle cost by ~50% and removing backend heap buffering while keeping Private buckets `BucketCrypto`-encrypted.
+- Wired the **Xnet Chunking Bridge** in `RemoteBlobStore` (`beginSession` → `putChunk` → `commitSession` + `getBlobSlice`) so inter-canister blobs `> 1.5 MiB` bypass the ~2 MiB Xnet cap, and fixed `"direct-raw"` streaming in `Serve.mo` and `CloudHttp.mo`.
+- Replaced hardcoded `CYCLES_PER_ICP` in `BillingService` with live **CMC (`get_icp_xdr_conversion_rate`)** pricing (1-hour cache + safe fallback).
 - Switched the public CDN base URL from `cloud.icpay.app` to `https://cdn.icpay.cloud` across frontend utilities, copy/connect modals, docs, locales, mobile app, and `pkg/icbucket` SDKs (including `icpay-bucket`).
 - Increased icBucket upload chunk concurrency to 6.
+
+**Frontend, Mobile App & Build Optimization**
+- Offloaded 49 heavy `frontend/public/images/` assets to `aimes` icBucket (`lib/icbucket/bucket.ts`), compressed remaining media `< 1 MB`, removed `public/downloads/` and 6 unused npm packages (`mermaid`, `date-fns`, `shiki`, `@tanstack/react-table`, `zod`, `@types/geojson`), shrinking `frontend/out/` by `26.7%` (`108.5 MB → 79.5 MB`) and `frontend/public/` by `83.4%` (`36.7 MB → 6.1 MB`).
+- Added `preconnect` / `dns-prefetch` for `https://cdn.icpay.cloud`, fixed `onchain-shell.js` with `onchain-shell.test.ts`, and published 11 trending Dec 2026 blog posts.
+- Polished mobile `app/` bucket screens, menu grid, settings drawer, and semantic theme tokens for production responsiveness.
 
 **Wallet, Trade & icCron**
 - Hid the wallet allocation ring on mobile viewports in `WalletBalanceCard` while preserving the two-column layout on laptop/desktop.
