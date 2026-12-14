@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "Có thể dùng ICBucket cho metadata NFT không?",
-            "answer": "Có, trường hợp sử dụng hoàn hảo. Tải metadata.json và file hình ảnh lên. Nhận URL on-chain bất biến (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). Không gateway IPFS, không liên kết hỏng. Bucket công khai phục vụ file ngay lập tức."
+            "answer": "Có, trường hợp sử dụng hoàn hảo. Tải metadata.json và file hình ảnh lên. Nhận URL on-chain bất biến (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). Không gateway IPFS, không liên kết hỏng. Bucket công khai phục vụ file ngay lập tức."
           },
           "7": {
             "question": "Có giới hạn kích thước file không?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "Có thể lưu trữ trang tĩnh trên ICBucket không?",
-            "answer": "Có. Tải HTML, CSS, JS, hình ảnh lên bucket công khai. Truy cập qua URL canister (https://6vbhm-...-cai.icp0.io/bucket/index.html). Đặt loại nội dung đúng. Chưa có auto-serve index.html — chỉ định đường dẫn đầy đủ trong URL."
+            "answer": "Có. Tải HTML, CSS, JS, hình ảnh lên bucket công khai. Truy cập qua URL canister (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). Đặt loại nội dung đúng. Chưa có auto-serve index.html — chỉ định đường dẫn đầy đủ trong URL."
           },
           "11": {
             "question": "ICBucket khác IPFS thế nào?",

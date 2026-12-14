@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "Understand Internet Computer's Mission 70 tokenomics and how real-world cloud storage (icBucket), automated timers (icCron), and canister compute permanently burn ICP into cycles."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 7
-const HERO_IMAGE = "/images/pages/iccron/execution-metrics.jpg"
+const HERO_IMAGE = icbucketUrl("images/pages/iccron/execution-metrics.jpg")
 
 export const metadata: Metadata = {
   title: TITLE,

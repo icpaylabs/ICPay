@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "Learn what onchain means, what an onchain wallet actually does, and why Internet Computer onchain apps (like ICPay) replace seed phrases with Internet Identity passkeys and @username transfers."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 7
-const HERO_IMAGE = "/images/pages/landing/hero-mockup.webp"
+const HERO_IMAGE = icbucketUrl("images/pages/landing/hero-mockup.webp")
 
 export const metadata: Metadata = {
   title: TITLE,

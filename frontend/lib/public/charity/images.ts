@@ -1,4 +1,6 @@
-const charity = (segment: string) => `/images/pages/charity/${segment}` as const
+import { icbucketUrl } from "@/lib/icbucket/bucket"
+
+const charity = (segment: string) => icbucketUrl(`images/pages/charity/${segment}`)
 
 export const CHARITY_IMAGES = {
   nepalFlashFlood: {

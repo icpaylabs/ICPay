@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "Kann ich ICBucket für NFT-Metadaten nutzen?",
-            "answer": "Ja, idealer Anwendungsfall. Lade metadata.json und Bilddateien hoch. Erhalte unveränderliche On-Chain-URLs (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). Keine IPFS-Gateways, keine defekten Links. Öffentliche Buckets liefern Dateien sofort."
+            "answer": "Ja, idealer Anwendungsfall. Lade metadata.json und Bilddateien hoch. Erhalte unveränderliche On-Chain-URLs (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). Keine IPFS-Gateways, keine defekten Links. Öffentliche Buckets liefern Dateien sofort."
           },
           "7": {
             "question": "Gibt es ein Dateigrößenlimit?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "Kann ich eine statische Website auf ICBucket hosten?",
-            "answer": "Ja. Lade HTML, CSS, JS und Bilder in einen öffentlichen Bucket hoch. Zugriff über Canister-URL (https://6vbhm-...-cai.icp0.io/bucket/index.html). Content-Types korrekt setzen. Noch kein automatisches index.html-Serving — vollständigen Pfad in der URL angeben."
+            "answer": "Ja. Lade HTML, CSS, JS und Bilder in einen öffentlichen Bucket hoch. Zugriff über Canister-URL (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). Content-Types korrekt setzen. Noch kein automatisches index.html-Serving — vollständigen Pfad in der URL angeben."
           },
           "11": {
             "question": "Was ist der Unterschied zwischen ICBucket und IPFS?",

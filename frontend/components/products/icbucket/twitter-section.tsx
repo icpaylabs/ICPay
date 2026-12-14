@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl"
 import Image from "next/image"
+import { motion } from "motion/react"
 
 interface TweetData {
   id: string
@@ -132,26 +133,30 @@ export function TwitterSection() {
   return (
     <section className="border-b border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
-        <div className="mb-12 space-y-3 text-center md:mb-14">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+        <div className="mb-10 max-w-2xl space-y-2 md:mb-12">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
             {t("subtitle")}
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {TWEETS.map((tweet) => (
-            <a
+          {TWEETS.map((tweet, index) => (
+            <motion.a
               key={tweet.id}
               href={tweet.url}
               target="_blank"
               rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -2 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.05 }}
               className="flex flex-col justify-between rounded-2xl border border-border/70 bg-card p-5 sm:p-6 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="space-y-4">
-                {/* Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="relative size-10 overflow-hidden rounded-full border border-border/50 bg-muted shrink-0">
@@ -179,13 +184,11 @@ export function TwitterSection() {
                   <XIcon className="size-4 text-muted-foreground/70" />
                 </div>
 
-                {/* Tweet Body Content */}
                 <div className="text-sm leading-relaxed text-foreground/90 font-normal">
                   {tweet.content}
                 </div>
               </div>
 
-              {/* Embedded Media */}
               {tweet.image && (
                 <div className="mt-4 overflow-hidden rounded-xl border border-border/60 bg-muted/40 aspect-[16/9] relative">
                   <Image
@@ -197,7 +200,7 @@ export function TwitterSection() {
                   />
                 </div>
               )}
-            </a>
+            </motion.a>
           ))}
         </div>
       </div>

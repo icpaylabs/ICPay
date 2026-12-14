@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { Icon } from "@/components/ui/icon"
@@ -135,7 +136,7 @@ export function AcademyHero() {
         <div className="flex items-center justify-center lg:col-span-5">
           <div className="relative mx-auto flex w-full max-w-md items-center justify-center bg-transparent sm:max-w-lg lg:max-w-xl">
             <Image
-              src="/images/pages/icacademy/hero.png"
+              src={icbucketUrl("images/pages/icacademy/hero.png")}
               alt="ICAcademy Hero"
               width={680}
               height={680}

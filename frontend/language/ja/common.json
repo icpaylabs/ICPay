@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "NFT メタデータに ICBucket を使えますか？",
-            "answer": "はい、最適なユースケースです。metadata.json と画像ファイルをアップロードし、不変のオンチェーン URL（https://6vbhm-...-cai.icp0.io/bucket/nft-1.json）を取得。IPFS ゲートウェイ不要、リンク切れなし。公開バケットは即座にファイルを配信します。"
+            "answer": "はい、最適なユースケースです。metadata.json と画像ファイルをアップロードし、不変のオンチェーン URL（https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json）を取得。IPFS ゲートウェイ不要、リンク切れなし。公開バケットは即座にファイルを配信します。"
           },
           "7": {
             "question": "ファイルサイズの制限はありますか？",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "ICBucket で静的ウェブサイトをホストできますか？",
-            "answer": "はい。HTML、CSS、JS、画像を公開バケットにアップロード。canister URL（https://6vbhm-...-cai.icp0.io/bucket/index.html）でアクセス。コンテンツタイプを正しく設定してください。index.html の自動配信はまだありません — URL にフルパスを指定してください。"
+            "answer": "はい。HTML、CSS、JS、画像を公開バケットにアップロード。canister URL（https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html）でアクセス。コンテンツタイプを正しく設定してください。index.html の自動配信はまだありません — URL にフルパスを指定してください。"
           },
           "11": {
             "question": "ICBucket と IPFS の違いは？",

@@ -82,10 +82,11 @@ export function LandingHowItWorks() {
                   <div className="h-1 w-28 overflow-hidden rounded-full bg-muted">
                     <motion.div
                       animate={{
-                        width: `${((activeIndex + 1) / STEP_CONFIG.length) * 100}%`,
+                        scaleX: (activeIndex + 1) / STEP_CONFIG.length,
                       }}
+                      style={{ originX: 0 }}
                       transition={CARD_SPRING}
-                      className="h-full rounded-full bg-primary"
+                      className="h-full w-full rounded-full bg-primary"
                     />
                   </div>
                 </div>
@@ -176,12 +177,21 @@ export function LandingHowItWorks() {
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid gap-3 sm:grid-cols-2"
+        >
           {STEP_CONFIG.map(({ id: stepId, icon: StepIcon }, index) => {
             const stepNum = String(index + 1).padStart(2, "0")
             return (
-              <div
+              <motion.div
                 key={stepId}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ ...CARD_SPRING, delay: index * 0.04 }}
                 className="flex flex-col justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-sm"
               >
                 <div className="space-y-2">
@@ -198,10 +208,10 @@ export function LandingHowItWorks() {
                     {stepNum}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             )
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   )

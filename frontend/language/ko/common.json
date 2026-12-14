@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "NFT 메타데이터에 ICBucket을 사용할 수 있나요?",
-            "answer": "네, 완벽한 사용 사례입니다. metadata.json과 이미지 파일을 업로드하세요. 불변 온체인 URL을 받으세요(https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). IPFS 게이트웨이 없음, 깨진 링크 없음. 공개 버킷이 파일을 즉시 제공합니다."
+            "answer": "네, 완벽한 사용 사례입니다. metadata.json과 이미지 파일을 업로드하세요. 불변 온체인 URL을 받으세요(https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). IPFS 게이트웨이 없음, 깨진 링크 없음. 공개 버킷이 파일을 즉시 제공합니다."
           },
           "7": {
             "question": "파일 크기 제한이 있나요?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "ICBucket에서 정적 웹사이트를 호스팅할 수 있나요?",
-            "answer": "네. HTML, CSS, JS, 이미지를 공개 버킷에 업로드하세요. canister URL로 접근하세요(https://6vbhm-...-cai.icp0.io/bucket/index.html). 콘텐츠 유형을 올바르게 설정하세요. index.html 자동 제공은 아직 없음 — URL에 전체 경로를 지정하세요."
+            "answer": "네. HTML, CSS, JS, 이미지를 공개 버킷에 업로드하세요. canister URL로 접근하세요(https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). 콘텐츠 유형을 올바르게 설정하세요. index.html 자동 제공은 아직 없음 — URL에 전체 경로를 지정하세요."
           },
           "11": {
             "question": "ICBucket과 IPFS의 차이는 무엇인가요?",

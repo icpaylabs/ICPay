@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
@@ -52,14 +53,18 @@ export function LandingDownloads() {
           </div>
 
           <div className="flex w-full max-w-xl flex-col gap-3">
-            {PLATFORM_IDS.map((id) => {
+            {PLATFORM_IDS.map((id, index) => {
               const meta = PLATFORM_META[id]
 
               return (
-                <Card
+                <motion.div
                   key={id}
-                  className="border-border/60 bg-card p-4 shadow-sm"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.05 }}
                 >
+                  <Card className="border-border/60 bg-card p-4 shadow-sm">
                   <div className="flex items-center gap-3">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5">
                       <Image
@@ -97,11 +102,18 @@ export function LandingDownloads() {
                       </Button>
                     )}
                   </div>
-                </Card>
+                  </Card>
+                </motion.div>
               )
             })}
 
-            <Card className="border-border/60 bg-card p-4 shadow-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28, delay: 0.15 }}
+            >
+              <Card className="border-border/60 bg-card p-4 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background p-1.5">
                   <Image
@@ -138,7 +150,8 @@ export function LandingDownloads() {
                   {t("download")}
                 </Button>
               </div>
-            </Card>
+              </Card>
+            </motion.div>
 
             <div className="pt-2">
               <Button
@@ -154,9 +167,15 @@ export function LandingDownloads() {
           </div>
         </div>
 
-        <div className="w-full lg:max-w-none">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ type: "spring", stiffness: 320, damping: 28 }}
+          className="w-full lg:max-w-none"
+        >
           <LandingHeroPreview />
-        </div>
+        </motion.div>
       </div>
     </section>
   )

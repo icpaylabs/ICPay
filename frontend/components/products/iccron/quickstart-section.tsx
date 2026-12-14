@@ -15,7 +15,6 @@ import { cn } from "@/lib/ui/utils"
 import {
   CheckGlassOutlineIcon,
   CopyGlassIcon,
-  ExternalLinkGlassIcon,
 } from "@thesvg/ui-react"
 
 const CODE_TABS = [
@@ -214,7 +213,6 @@ export function QuickstartSection() {
                 <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
                   v{npmVersion}
                 </Badge>
-                <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
               </Link>
             </motion.div>
 
@@ -239,7 +237,6 @@ export function QuickstartSection() {
                 <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
                   {githubTag}
                 </Badge>
-                <Icon icon={ExternalLinkGlassIcon} className="size-3 text-muted-foreground" />
               </Link>
             </motion.div>
           </div>

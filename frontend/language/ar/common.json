@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "هل يمكن استخدام ICBucket لبيانات NFT؟",
-            "answer": "نعم، حالة استخدام مثالية. ارفع metadata.json وملفات الصور. احصل على روابط ثابتة على السلسلة (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). بدون بوابات IPFS وبدون روابط مكسورة. الـ buckets العامة تقدّم الملفات فوراً."
+            "answer": "نعم، حالة استخدام مثالية. ارفع metadata.json وملفات الصور. احصل على روابط ثابتة على السلسلة (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). بدون بوابات IPFS وبدون روابط مكسورة. الـ buckets العامة تقدّم الملفات فوراً."
           },
           "7": {
             "question": "هل يوجد حد لحجم الملف؟",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "هل يمكن استضافة موقع ثابت على ICBucket؟",
-            "answer": "نعم. ارفع HTML وCSS وJS وصوراً إلى bucket عام. الوصول عبر رابط canister (https://6vbhm-...-cai.icp0.io/bucket/index.html). اضبط أنواع المحتوى. لا يوجد index.html تلقائي بعد — حدّد المسار الكامل في الرابط."
+            "answer": "نعم. ارفع HTML وCSS وJS وصوراً إلى bucket عام. الوصول عبر رابط canister (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). اضبط أنواع المحتوى. لا يوجد index.html تلقائي بعد — حدّد المسار الكامل في الرابط."
           },
           "11": {
             "question": "ما الفرق بين ICBucket وIPFS؟",

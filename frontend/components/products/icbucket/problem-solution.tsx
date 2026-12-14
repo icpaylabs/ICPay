@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import {
   Table,
   TableBody,
@@ -63,14 +64,20 @@ export function ProblemSolution() {
   return (
     <section className="border-b border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
-        <div className="mb-10 space-y-3 text-center md:mb-12">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl">
+        <div className="mb-10 max-w-2xl space-y-2 md:mb-12">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">{t("subtitle")}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{t("subtitle")}</p>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-sm">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ type: "spring", stiffness: 340, damping: 28 }}
+          className="overflow-x-auto rounded-2xl border border-border/60 bg-card shadow-sm"
+        >
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50 hover:bg-muted/50 border-b border-border/60">
@@ -105,7 +112,7 @@ export function ProblemSolution() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

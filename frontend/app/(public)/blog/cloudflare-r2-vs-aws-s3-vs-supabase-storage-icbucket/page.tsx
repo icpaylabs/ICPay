@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "Compare Cloudflare R2's 10 GB free tier, AWS S3 $0.09/GB egress fees, Supabase Storage 1 GB limits, Cloudinary credits, and icBucket's S3-compatible on-chain storage with zero credit card required."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 9
-const HERO_IMAGE = "/images/pages/icbucket/video-poster.webp"
+const HERO_IMAGE = icbucketUrl("images/pages/icbucket/video-poster.webp")
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     publishedTime: `${PUBLISHED_AT}T00:00:00Z`,
     images: [
       {
-        url: "/images/pages/iccron/cloud-network.jpg",
+        url: icbucketUrl("images/pages/iccron/cloud-network.jpg"),
         width: 1200,
         height: 630,
         alt: "Inside the ICPay GitHub Repository",
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/images/pages/iccron/cloud-network.jpg"],
+    images: [icbucketUrl("images/pages/iccron/cloud-network.jpg")],
   },
 }
 
@@ -163,7 +164,7 @@ export default function IcpayGithubDetailsPage() {
 
       <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
         <Image
-          src="/images/pages/iccron/cloud-network.jpg"
+          src={icbucketUrl("images/pages/iccron/cloud-network.jpg")}
           alt="ICPay GitHub Repository Architecture"
           fill
           priority

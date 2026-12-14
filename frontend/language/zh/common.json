@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "可以用于 NFT 元数据吗？",
-            "answer": "可以，非常适合。上传 metadata.json 和图片文件。获得不可变的链上 URL（https://6vbhm-...-cai.icp0.io/bucket/nft-1.json）。无需 IPFS 网关，无失效链接。公开存储桶即时提供文件。"
+            "answer": "可以，非常适合。上传 metadata.json 和图片文件。获得不可变的链上 URL（https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json）。无需 IPFS 网关，无失效链接。公开存储桶即时提供文件。"
           },
           "7": {
             "question": "有文件大小限制吗？",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "可以在 ICBucket 上托管静态网站吗？",
-            "answer": "可以。将 HTML、CSS、JS、图片上传到公开存储桶。通过 canister URL 访问（https://6vbhm-...-cai.icp0.io/bucket/index.html）。正确设置内容类型。暂不支持 index.html 自动服务——请在 URL 中指定完整路径。"
+            "answer": "可以。将 HTML、CSS、JS、图片上传到公开存储桶。通过 canister URL 访问（https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html）。正确设置内容类型。暂不支持 index.html 自动服务——请在 URL 中指定完整路径。"
           },
           "11": {
             "question": "ICBucket 与 IPFS 有何区别？",

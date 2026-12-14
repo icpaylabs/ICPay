@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
@@ -29,7 +30,7 @@ export function LandingHeroPreview() {
             <picture>
               <source
                 media="(max-width: 639px)"
-                srcSet="/images/pages/landing/hero-mockup-mobile.webp"
+                srcSet={icbucketUrl("images/pages/landing/hero-mockup-mobile.webp")}
               />
               <img
                 src={LANDING_MEDIA.heroMockup}

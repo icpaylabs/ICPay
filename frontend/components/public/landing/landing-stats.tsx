@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Icon } from "@/components/ui/icon"
 
@@ -36,8 +37,12 @@ export function LandingStats() {
 
         <div className="grid grid-cols-2 border-t border-border/60 md:grid-cols-4 md:divide-x md:divide-border/60">
           {STATS.map((stat, index) => (
-            <div
+            <motion.div
               key={stat.labelKey}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.05 }}
               className={index === 0 ? "py-8 pr-6" : "py-8 md:px-6"}
             >
               <div className="text-4xl font-light tracking-tight text-foreground tabular-nums md:text-5xl">
@@ -46,7 +51,7 @@ export function LandingStats() {
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(stat.labelKey)}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

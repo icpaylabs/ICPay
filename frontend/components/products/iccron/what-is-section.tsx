@@ -1,9 +1,10 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { motion, type Variants } from "motion/react"
+import { motion, useReducedMotion, type Variants } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
+import { ScrollReveal } from "@/components/ui/animations"
 import {
   CalendarClockGlassIcon,
   CpuGlassIcon,
@@ -37,27 +38,52 @@ const stepItemVariants: Variants = {
 
 export function WhatIsSection() {
   const t = useTranslations("publicSite.iccron.whatIs")
+  const shouldReduceMotion = useReducedMotion()
 
   return (
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="max-w-3xl space-y-2">
+        <ScrollReveal className="max-w-3xl space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
             {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">
             {t("subtitle")}
           </p>
-        </div>
+        </ScrollReveal>
 
-        <Card className="mt-8 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 md:p-8">
-          <div className="relative">
-            <div className="hidden lg:block absolute top-7 left-[12%] right-[12%] h-px border-t border-dashed border-border" />
+        <ScrollReveal className="mt-8">
+          <Card className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6 md:p-8">
+            <div className="relative">
+              <div className="hidden lg:block absolute top-7 left-[12%] right-[12%] h-px overflow-visible bg-border/60">
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.9, ease: "easeOut" }}
+                  style={{ originX: 0 }}
+                  className="h-full w-full bg-linear-to-r from-primary/60 via-primary to-primary/60"
+                />
+                {!shouldReduceMotion && (
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ left: ["0%", "100%"], opacity: [0, 1, 1, 0] }}
+                    transition={{
+                      duration: 2.8,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      repeatDelay: 0.4,
+                    }}
+                    className="absolute -top-1 size-2 -translate-x-1/2 rounded-full bg-primary ring-4 ring-primary/20"
+                  />
+                )}
+              </div>
 
             <motion.ol
               variants={stepListVariants}
               initial="hidden"
-              animate="visible"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
               className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
             >
               {HOW_STEPS.map((item) => (
@@ -86,8 +112,9 @@ export function WhatIsSection() {
                 </motion.li>
               ))}
             </motion.ol>
-          </div>
-        </Card>
+            </div>
+          </Card>
+        </ScrollReveal>
       </div>
     </section>
   )

@@ -31,6 +31,296 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "microsoft-azure-365-outage-december-2026-rdagent-lessons",
+    title:
+      "Microsoft Azure & 365 December 2026 Outage: What RDAgent Memory Corruption Teaches Cloud Architects",
+    description:
+      "A technical breakdown of the December 13–14, 2026 Microsoft Azure Storage and Microsoft 365 outages, why multi-region setups failed on a shared host agent, and how decentralized infrastructure prevents single-vendor blast radius.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 8,
+    category: "Infrastructure",
+  },
+  {
+    slug: "meta-global-outage-december-2026-centralized-api-risk",
+    title:
+      "Meta December 2026 Global Outage: Why Centralized Messaging and Ad APIs Remain a Single Point of Failure",
+    description:
+      "What the December 14, 2026 simultaneous outage across Facebook, Instagram, WhatsApp, and Messenger reveals about enterprise webhook dependencies and resilient notification pipelines.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Infrastructure",
+  },
+  {
+    slug: "post-quantum-cryptography-ai-breakthrough-december-2026",
+    title:
+      "Post-Quantum Cryptography Urgency After the December 2026 AI Security Advisory",
+    description:
+      "Why the December 2, 2026 ONCD, NSA, and CISA statement alongside nine major tech firms means engineering teams must accelerate post-quantum cryptography (PQC) audits now.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 8,
+    category: "Security",
+  },
+  {
+    slug: "stateless-mcp-servers-serverless-ai-agents-2026",
+    title:
+      "Stateless MCP Servers on Serverless Cloud: The December 2026 Playbook for AI Agents",
+    description:
+      "How the shift to stateless Model Context Protocol (MCP) eliminated Redis session stores and long-lived SSE sockets, letting developers run AI tool servers on serverless workers and canisters.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "AI & Agents",
+  },
+  {
+    slug: "mcp-server-security-dpop-agent-identity-2026",
+    title:
+      "Securing MCP Servers in 2026: Why Static API Keys Fail and DPoP Agent Identity Takes Over",
+    description:
+      "Lessons from December 2026 telemetry on exposed MCP endpoints, automated agent scanning, and how Demonstrating Proof-of-Possession (DPoP) and read-only scopes lock down AI tool access.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "uk-national-cyber-action-plan-ransomware-ban-2026",
+    title:
+      "UK National Cyber Action Plan & Ransomware Payment Bans: Preparing Cloud Storage for 2027",
+    description:
+      "What the UK's December 2026 National Cyber Action Plan and ransomware payment ban mean for backup immutability, blast-radius isolation, and tamper-proof on-chain storage.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "ai-enabled-cyberattacks-rapid-exploitation-defense-2026",
+    title:
+      "AI-Enabled Cyberattacks Are Mapping and Breaching Networks in Minutes: A 2026 Defense Guide",
+    description:
+      "Security agencies in Q4 2026 warn that automated AI tooling has shrunk exploit timelines from days to minutes. Here is how modern web and Web3 teams shrink their attack surface.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "sovereign-cloud-public-sector-web3-deployments-2026",
+    title:
+      "Sovereign Cloud on Web3: Why Public-Sector Apps and Messaging Platforms Are Testing ICP Canisters",
+    description:
+      "How late-2026 regional deployments and upcoming 2027 UNDP public-service pilots highlight the Internet Computer's sovereign cloud architecture, predictable cycle costs, and zero vendor lock-in.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Infrastructure",
+  },
+  {
+    slug: "icp-mission-70-tokenomics-node-economics-2027",
+    title:
+      "ICP Mission 70 Explained: Lower Issuance, Cycle Burn, and What Builders Should Watch in 2027",
+    description:
+      "A clear look at DFINITY's Mission 70 roadmap heading into 2027, how reduced token issuance pairs with real cycle burn from storage, compute, and scheduled jobs, and how builders budget cycles.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Ecosystem",
+  },
+  {
+    slug: "defi-canister-security-lessons-icpswap-december-2026",
+    title:
+      "DeFi Canister Security Lessons From December 2026: Protecting Liquidity, Custody, and Swaps",
+    description:
+      "Following early December 2026 DeFi security incidents on ICP, a practical engineering review of caller-derived subaccounts, inter-canister reentrancy guards, and swap safety.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "persistent-agent-memory-mcp-multi-harness-architecture",
+    title:
+      "Persistent AI Agent Memory Across Harnesses: Designing Portable, Verifiable State in 2026",
+    description:
+      "As teams switch between coding and research harnesses, portable MCP memory layers are replacing siloed local state. Learn how to store durable agent artifacts and snapshots on-chain.",
+    publishedAt: "2026-12-14",
+    readingMinutes: 7,
+    category: "AI & Agents",
+  },
+  {
+    slug: "how-to-run-cron-jobs-on-vercel-free-tier-without-limits",
+    title: "How to Run Unlimited Cron Jobs on Vercel Hobby Without Upgrading to Pro",
+    description:
+      "Bypass Vercel Hobby's 2-cron-job and once-per-day limits using icpay-cron decentralized HTTPS webhook scheduling with 60 free monthly runs and $0.25 per 1,000 runs.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-avoid-vercel-serverless-cron-timeouts",
+    title: "How to Avoid Vercel Serverless Cron Timeouts for Long Background Jobs",
+    description:
+      "Prevent 504 Gateway Timeout errors on Next.js cron routes by splitting heavy workloads into fast, idempotent batches driven by icCron.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-schedule-recurring-webhooks-without-a-server",
+    title: "How to Schedule Recurring HTTPS Webhooks Without Running a 24/7 Server",
+    description:
+      "Eliminate always-on VPS instances and node-cron processes. Schedule recurring HTTPS webhooks on-chain with icpay-cron in TypeScript, Go, Python, Rust, or PHP.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-secure-nextjs-cron-endpoints-with-bearer-secrets",
+    title: "How to Secure Next.js Cron API Routes Against Unauthorized Triggers",
+    description:
+      "Protect public /api/cron/* endpoints in Next.js App Router using constant-time Bearer token verification, SSRF guards, and icpay-cron verifyWebhookAuth().",
+    publishedAt: "2026-12-13",
+    readingMinutes: 5,
+    category: "Security",
+  },
+  {
+    slug: "upstash-qstash-vs-inngest-vs-iccron-for-nextjs",
+    title: "Upstash QStash vs Inngest vs icCron: Best Serverless Scheduler for Next.js (2026)",
+    description:
+      "An objective comparison of Upstash QStash, Inngest, and icCron for Next.js developers — comparing pricing, execution guarantees, SDKs, and decentralized uptime.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 7,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-run-cron-jobs-every-minute-without-aws-eventbridge",
+    title: "How to Run Cron Jobs Every Minute Without AWS EventBridge",
+    description:
+      "Trigger minute-level HTTPS jobs across Next.js, Cloudflare Workers, or Go/Python APIs using icpay-cron without configuring AWS IAM roles, EventBridge rules, or Lambda.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 5,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-build-a-dead-letter-queue-for-failed-webhooks",
+    title: "How to Handle Failed Cron Webhooks with Execution Logs & Dead-Letter Queues",
+    description:
+      "Never lose a failed background job silently. Inspect HTTP status codes, execution logs, and dead-letter entries for recurring webhooks in icCron.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-automate-daily-database-cleanup-and-email-reports",
+    title: "How to Automate Daily Database Cleanup and Email Reports in Next.js",
+    description:
+      "Schedule daily Postgres/Supabase cleanup queries, expired session purges, and summary email digests in Next.js using icpay-cron without upgrading your hosting plan.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-migrate-from-github-actions-cron-to-reliable-webhooks",
+    title: "Why GitHub Actions Cron Delays Happen (And How to Fix Them with Webhooks)",
+    description:
+      "GitHub Actions scheduled workflows routinely lag 15–60 minutes under load and pause after 60 days of repo inactivity. Migrate YAML schedules to icCron in 2 minutes.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-schedule-ai-agent-tasks-automatically",
+    title: "How to Schedule Autonomous AI Agent Tasks on a Decentralized Cron",
+    description:
+      "Trigger recurring AI research, monitoring, and report-generation agents automatically via icpay-cron webhooks and persist outputs to icBucket.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "how-to-serve-private-and-public-files-with-s3-cdn",
+    title: "How to Serve Public and Private Files with Zero Bandwidth Fees",
+    description:
+      "Learn how to deliver public assets globally via cdn.icpay.cloud at $0.00 egress while keeping private files gated behind scoped API keys and Internet Identity.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "what-is-the-cheapest-s3-compatible-storage-without-credit-card",
+    title: "Cheapest S3-Compatible Storage Without a Credit Card (2026)",
+    description:
+      "Compare S3-compatible object storage providers that work without a credit card, KYC, or surprise egress bills — including fixed-tier ICP on-chain buckets from 0.50 ICP/month.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-store-ai-agent-files-and-pdfs-on-chain",
+    title: "How AI Agents Can Upload and Read Files via API Key Without Servers",
+    description:
+      "Give autonomous AI agents persistent, tamper-proof storage for generated PDFs, JSON artifacts, and HTML reports using scoped icBucket API keys and zero-egress CDN URLs.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-back-up-static-websites-and-assets-on-chain",
+    title: "How to Host and Back Up Static Assets On-Chain with Zero Lock-In",
+    description:
+      "Store HTML, CSS, JS, SVG, and JSON static site bundles on Internet Computer canisters with icpay-bucket and serve them through cdn.icpay.cloud or raw IC gateways.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-resize-and-deliver-images-without-cloudinary-credits",
+    title: "How to Deliver Images Fast Without Paying Cloudinary Bandwidth Credits",
+    description:
+      "Stop burning Cloudinary credits on image transformations and monthly bandwidth quotas. Deliver WebP, AVIF, PNG, and SVG assets from icBucket via cdn.icpay.cloud at $0 egress.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-avoid-aws-s3-egress-fees",
+    title: "How to Avoid AWS S3 Egress Fees in Production Apps (2026)",
+    description:
+      "Learn how to eliminate unpredictable $0.09/GB AWS S3 data transfer out charges using zero-egress S3-compatible object storage, edge CDN caching, and drop-in icpay-bucket/s3.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 7,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-upload-files-in-nextjs-without-vercel-limit",
+    title: "How to Upload Files in Next.js Without Hitting Vercel's 4.5 MB Limit",
+    description:
+      "Bypass Vercel's 4.5 MB serverless body payload limit in Next.js App Router by uploading files directly from the browser using icpay-bucket chunked multipart uploads.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 7,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-replace-supabase-storage-without-changing-postgres",
+    title: "How to Replace Supabase Storage When You Hit the 1 GB Limit",
+    description:
+      "Keep Supabase Postgres, Auth, and Realtime while moving file storage to zero-egress icBucket using the drop-in icpay-bucket/supabase adapter.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-migrate-from-google-cloud-storage-to-zero-egress",
+    title: "How to Migrate from Google Cloud Storage to Zero-Egress Storage",
+    description:
+      "Switch from @google-cloud/storage to icpay-bucket/gcs in minutes with matching Storage, bucket(), file().save(), download(), exists(), and delete() methods.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 6,
+    category: "Storage",
+  },
+  {
+    slug: "how-to-do-resumable-multipart-file-uploads-in-typescript",
+    title: "How to Handle Large Multipart File Uploads Safely on Slow Networks",
+    description:
+      "A TypeScript guide to resilient multipart file uploads using 700 KB chunks, bounded concurrency, exponential backoff retries, SHA-256 verification, and AbortSignal cancellation.",
+    publishedAt: "2026-12-13",
+    readingMinutes: 7,
+    category: "Storage",
+  },
+  {
     slug: "migrate-cloudflare-r2-to-icbucket-guide-2026",
     title: "How to Migrate from Cloudflare R2 to icBucket in 5 Minutes (2026 Guide)",
     description:

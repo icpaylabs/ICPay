@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     publishedTime: `${PUBLISHED_AT}T00:00:00Z`,
     images: [
       {
-        url: "/images/pages/iccron/developer-code.jpg",
+        url: icbucketUrl("images/pages/iccron/developer-code.jpg"),
         width: 1200,
         height: 630,
         alt: "Bypassing the Vercel Cron Tax with icCron",
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/images/pages/iccron/developer-code.jpg"],
+    images: [icbucketUrl("images/pages/iccron/developer-code.jpg")],
   },
 }
 
@@ -137,7 +138,7 @@ export default function BypassingVercelCronTaxPage() {
 
       <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
         <Image
-          src="/images/pages/iccron/developer-code.jpg"
+          src={icbucketUrl("images/pages/iccron/developer-code.jpg")}
           alt="Bypassing Vercel Cron Tax"
           fill
           priority
