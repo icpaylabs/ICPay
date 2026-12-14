@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import {
-  Book02Icon,
-  Copy01Icon,
-  Key01Icon,
-  Plug01Icon,
-  TerminalIcon,
-  Tick02Icon,
-} from '@hugeicons/core-free-icons'
+  CopyGlassIcon,
+  TerminalGlassIcon,
+  CheckGlassIcon,
+} from '@thesvg/ui-react-native'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -92,10 +89,10 @@ IC_BUCKET_ID="${bucketId}"
 IC_BUCKET_NAME="${bucketName}"
 IC_API_KEY="YOUR_API_KEY"
 IC_HOST="https://icp0.io"
-IC_CDN_URL="https://cloud.icpay.app"`
+IC_CDN_URL="https://cdn.icpay.cloud"`
 
   const curlCode = `# Download / View file directly from global CDN
-curl -O "https://cloud.icpay.app/${bucketName}/uploads/hello.txt"
+curl -O "https://cdn.icpay.cloud/${bucketName}/uploads/hello.txt"
 
 # Direct on-chain Canister gateway download
 curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/hello.txt"`
@@ -152,14 +149,16 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
         {tab === 'node' ? (
           <View className="gap-3">
             {/* Install Bar */}
-            <View className="flex-row items-center justify-between rounded-2xl border border-border/70 bg-card p-3">
-              <View className="flex-row items-center gap-2">
-                <Icon icon={TerminalIcon} size={15} color="#888" />
-                <Text className="font-mono text-xs text-foreground">{nodeInstall}</Text>
+            <View className="flex-row items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card p-3">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                <Icon icon={TerminalGlassIcon} size={15} />
+                <Text className="min-w-0 flex-1 font-mono text-xs text-foreground" numberOfLines={1}>
+                  {nodeInstall}
+                </Text>
               </View>
               <Pressable
                 onPress={() => void handleCopy(nodeInstall, 'install-node')}
-                className="rounded-lg bg-muted px-2.5 py-1 active:opacity-70"
+                className="shrink-0 rounded-lg bg-muted px-2.5 py-1 active:opacity-70"
               >
                 <Text className="text-[11px] font-medium text-foreground">
                   {copiedKey === 'install-node' ? 'Copied' : 'Copy'}
@@ -176,9 +175,8 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
                   className="flex-row items-center gap-1 rounded-md bg-card px-2 py-0.5 border border-border/60"
                 >
                   <Icon
-                    icon={copiedKey === 'code-node' ? Tick02Icon : Copy01Icon}
+                    icon={copiedKey === 'code-node' ? CheckGlassIcon : CopyGlassIcon}
                     size={12}
-                    color="#888"
                   />
                   <Text className="text-[10px] font-medium text-foreground">
                     {copiedKey === 'code-node' ? 'Copied' : 'Copy code'}
@@ -198,14 +196,16 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
         {tab === 'python' ? (
           <View className="gap-3">
             {/* Install Bar */}
-            <View className="flex-row items-center justify-between rounded-2xl border border-border/70 bg-card p-3">
-              <View className="flex-row items-center gap-2">
-                <Icon icon={TerminalIcon} size={15} color="#888" />
-                <Text className="font-mono text-xs text-foreground">{pythonInstall}</Text>
+            <View className="flex-row items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card p-3">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                <Icon icon={TerminalGlassIcon} size={15} />
+                <Text className="min-w-0 flex-1 font-mono text-xs text-foreground" numberOfLines={1}>
+                  {pythonInstall}
+                </Text>
               </View>
               <Pressable
                 onPress={() => void handleCopy(pythonInstall, 'install-py')}
-                className="rounded-lg bg-muted px-2.5 py-1 active:opacity-70"
+                className="shrink-0 rounded-lg bg-muted px-2.5 py-1 active:opacity-70"
               >
                 <Text className="text-[11px] font-medium text-foreground">
                   {copiedKey === 'install-py' ? 'Copied' : 'Copy'}
@@ -222,9 +222,8 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
                   className="flex-row items-center gap-1 rounded-md bg-card px-2 py-0.5 border border-border/60"
                 >
                   <Icon
-                    icon={copiedKey === 'code-py' ? Tick02Icon : Copy01Icon}
+                    icon={copiedKey === 'code-py' ? CheckGlassIcon : CopyGlassIcon}
                     size={12}
-                    color="#888"
                   />
                   <Text className="text-[10px] font-medium text-foreground">
                     {copiedKey === 'code-py' ? 'Copied' : 'Copy code'}
@@ -250,9 +249,8 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
                   className="flex-row items-center gap-1 rounded-md bg-card px-2 py-0.5 border border-border/60"
                 >
                   <Icon
-                    icon={copiedKey === 'code-env' ? Tick02Icon : Copy01Icon}
+                    icon={copiedKey === 'code-env' ? CheckGlassIcon : CopyGlassIcon}
                     size={12}
-                    color="#888"
                   />
                   <Text className="text-[10px] font-medium text-foreground">
                     {copiedKey === 'code-env' ? 'Copied' : 'Copy .env'}
@@ -276,9 +274,8 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
                   className="flex-row items-center gap-1 rounded-md bg-card px-2 py-0.5 border border-border/60"
                 >
                   <Icon
-                    icon={copiedKey === 'code-curl' ? Tick02Icon : Copy01Icon}
+                    icon={copiedKey === 'code-curl' ? CheckGlassIcon : CopyGlassIcon}
                     size={12}
-                    color="#888"
                   />
                   <Text className="text-[10px] font-medium text-foreground">
                     {copiedKey === 'code-curl' ? 'Copied' : 'Copy cURL'}
@@ -295,12 +292,12 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
         ) : null}
 
         {/* Footer actions */}
-        <View className="mt-2 flex-row items-center gap-2">
+        <View className="mt-2 flex-row flex-wrap items-center gap-2">
           {onOpenApiKeys ? (
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 rounded-xl"
+              className="min-w-0 flex-1 rounded-xl"
               onPress={() => {
                 onOpenChange(false)
                 onOpenApiKeys()
@@ -312,7 +309,7 @@ curl -O "https://${WALLET_CANISTER_ID}.raw.icp0.io/cloud/${bucketName}/uploads/h
           <Button
             variant="secondary"
             size="sm"
-            className="flex-1 rounded-xl"
+            className="min-w-0 flex-1 rounded-xl"
             onPress={() => onOpenChange(false)}
           >
             Close

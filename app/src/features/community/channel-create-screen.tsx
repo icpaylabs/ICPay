@@ -190,7 +190,7 @@ export function ChannelCreateScreen() {
 
         {/* Paid Admission Fee Input */}
         {paid ? (
-          <View className="gap-1.5 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-3.5">
+          <View className="gap-1.5 rounded-2xl border border-warning/20 bg-warning/5 p-3.5">
             <Text className="text-xs font-semibold text-foreground">{t('price')}</Text>
             <Input
               value={price}

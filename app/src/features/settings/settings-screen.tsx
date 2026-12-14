@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslations } from '@/components/i18n/locale-provider'
 import { SearchInput } from '@/components/ui/search-input'
+import { Badge } from '@/components/ui/badge'
 import { Text } from '@/components/ui/text'
 import { AppIcon, type AppIconName } from '@/components/ui/app-icon'
 import { SettingsDrawer } from '@/features/settings/settings-drawer'
@@ -27,7 +28,7 @@ export function SettingsScreen() {
       key: 'premium',
       items: [
         { href: '/username', key: 'buyName', icon: 'username', keywords: 'premium identity handle' },
-        { href: '/bucket/pricing', key: 'bucket', icon: 'bucket', keywords: 'storage cloud images cdn premium' },
+        { href: '/bucket', key: 'bucket', icon: 'bucket', keywords: 'storage cloud images cdn premium' },
         { href: '/launch', key: 'launch', icon: 'launch', keywords: 'create token icrc mint deploy premium' },
         { href: '/icpay', key: 'icpayToken', icon: 'icpay', keywords: 'icpay token presale' },
       ],
@@ -95,27 +96,31 @@ export function SettingsScreen() {
           <View className="flex-row items-center gap-2">
             <Text className="text-sm font-semibold">{t(`sections.${section.key}`)}</Text>
             {section.key === 'premium' ? (
-              <View className="rounded-full bg-amber-400 px-2 py-0.5">
-                <Text className="text-[10px] font-bold text-white">PRO</Text>
-              </View>
+              <Badge variant="warning">
+                <Text className="text-[10px] font-bold text-warning">PRO</Text>
+              </Badge>
             ) : null}
           </View>
-          <View className="flex-row flex-wrap">
+          <View className="flex-row flex-wrap gap-y-6">
             {section.items.map((item) => (
               <Pressable
                 key={`${section.key}-${item.key}`}
                 onPress={() => (item.onOpen ? item.onOpen() : item.href && router.push(item.href as never))}
-                className="mb-6 w-1/3 items-center gap-2 active:opacity-70"
+                className="w-1/3 items-center gap-2 px-1 active:opacity-70"
               >
-                <View className="relative size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-muted to-muted/60 shadow-sm">
+                <View className="relative size-14 items-center justify-center rounded-2xl border border-border/50 bg-muted/60 shadow-xs">
                   <AppIcon name={item.icon} size={24} />
                   {item.badge ? (
-                    <View className="absolute -top-1.5 -right-1.5 rounded-md bg-amber-300 px-1.5 py-0.5">
-                      <Text className="text-[9px] font-bold uppercase">{t(`items.${item.badge}`)}</Text>
-                    </View>
+                    <Badge variant="warning" className="absolute -top-1.5 -right-1.5 rounded-md px-1.5 py-0.5">
+                      <Text className="text-[9px] font-bold uppercase text-warning">
+                        {t(`items.${item.badge}`)}
+                      </Text>
+                    </Badge>
                   ) : null}
                 </View>
-                <Text className="text-center text-[11px] font-medium leading-tight">{t(`items.${item.key}`)}</Text>
+                <Text numberOfLines={2} className="text-center text-[11px] font-medium leading-tight">
+                  {t(`items.${item.key}`)}
+                </Text>
               </Pressable>
             ))}
           </View>

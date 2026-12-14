@@ -11,10 +11,14 @@ import RateLimitStorage "../../storage/RateLimitStorage";
 module {
   public type UploadSessionStore = {
     var map: Map.Map<Text, Types.FileUploadSession>;
+    var directMap: Map.Map<Text, Types.DirectUploadSession>;
   };
 
   public func createUploadSessionStore() : UploadSessionStore {
-    { var map = Map.empty<Text, Types.FileUploadSession>() };
+    {
+      var map = Map.empty<Text, Types.FileUploadSession>();
+      var directMap = Map.empty<Text, Types.DirectUploadSession>();
+    }
   };
 
   public type BucketService = {
@@ -32,6 +36,8 @@ module {
     apiKeyLimits: RateLimitStorage.RateLimitMap;
     uploadSessions: UploadSessionStore;
     var proPerks: ?ProPerkService.ProPerkService;
+    var cyclesPerIcp: Nat;
+    var cyclesRateUpdatedAt: Int;
   };
 
   public func setProPerks(service: BucketService, pro: ProPerkService.ProPerkService) {
@@ -68,6 +74,8 @@ module {
       apiKeyLimits;
       uploadSessions;
       var proPerks = null;
+      var cyclesPerIcp = 1_000_000_000_000;
+      var cyclesRateUpdatedAt = 0;
     }
   };
 };

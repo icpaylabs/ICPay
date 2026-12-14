@@ -222,7 +222,7 @@ switch (
   case (#err(_)) { Debug.print("PASS [FLOW]: executable blocked") };
 };
 
-switch (BucketService.getPrice(25)) {
+switch (BucketService.getPrice(svc, 25)) {
   case (#ok(price)) {
     assert price > 0;
     Debug.print("PASS [FLOW]: pricing for 25GB");
@@ -230,9 +230,9 @@ switch (BucketService.getPrice(25)) {
   case (#err(e)) { assert false; Debug.print("FAIL [FLOW]: price: " # e) };
 };
 
-switch (BucketService.getYearlyPrice(1)) {
+switch (BucketService.getYearlyPrice(svc, 1)) {
   case (#ok(yearlyPrice)) {
-    let monthlyPrice = switch (BucketService.getPrice(1)) {
+    let monthlyPrice = switch (BucketService.getPrice(svc, 1)) {
       case (#ok(p)) p;
       case (#err(_)) 0;
     };
@@ -242,7 +242,7 @@ switch (BucketService.getYearlyPrice(1)) {
   case (#err(e)) { assert false; Debug.print("FAIL [FLOW]: yearly price: " # e) };
 };
 
-switch (BucketService.getPrice(3)) {
+switch (BucketService.getPrice(svc, 3)) {
   case (#ok(_)) { assert false; Debug.print("FAIL [FLOW]: invalid tier accepted") };
   case (#err(_)) { Debug.print("PASS [FLOW]: invalid capacity rejected") };
 };

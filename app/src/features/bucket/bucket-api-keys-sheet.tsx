@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
-import { Key01Icon } from '@hugeicons/core-free-icons'
+import { KeyGlassIcon } from '@thesvg/ui-react-native'
 import { useTranslations } from '@/components/i18n/locale-provider'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -46,6 +46,7 @@ export function BucketApiKeysSheet({
   const [write, setWrite] = useState(true)
   const [del, setDel] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [revokingId, setRevokingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState<ApiKeyCreateResult | null>(null)
   const [copied, setCopied] = useState(false)
@@ -84,7 +85,9 @@ export function BucketApiKeysSheet({
 
   const handleRevoke = async (keyId: string) => {
     setError(null)
+    setRevokingId(keyId)
     const res = await revokeKey(keyId)
+    setRevokingId(null)
     if ('err' in res) setError(mapBucketError(res.err, (key) => t(key)))
     else await refresh()
   }
@@ -157,8 +160,11 @@ export function BucketApiKeysSheet({
           ) : keys.length === 0 ? (
             <Text className="py-6 text-center text-xs text-muted-foreground">{t('apiKeysEmpty')}</Text>
           ) : (
-            keys.map((key) => (
-              <View key={key.id} className="flex-row items-center gap-2 border-b border-border py-2.5">
+            keys.map((key, idx) => (
+              <View
+                key={key.id}
+                className={`flex-row items-center gap-2 py-2.5 ${idx < keys.length - 1 ? 'border-b border-border' : ''}`}
+              >
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-medium" numberOfLines={1}>
                     {key.name}
@@ -174,10 +180,11 @@ export function BucketApiKeysSheet({
                   <Button
                     variant="destructive"
                     size="icon-sm"
+                    disabled={revokingId === key.id}
                     accessibilityLabel={t('apiKeyRevoke')}
                     onPress={() => void handleRevoke(key.id)}
                   >
-                    <AppIcon name="delete" size={16} />
+                    {revokingId === key.id ? <Spinner size="small" /> : <AppIcon name="delete" size={16} />}
                   </Button>
                 )}
               </View>
@@ -191,7 +198,7 @@ export function BucketApiKeysSheet({
               setView('create')
             }}
           >
-            <Icon icon={Key01Icon} size={16} />
+            <Icon icon={KeyGlassIcon} size={16} />
             <Text className="text-sm">{t('apiKeyCreate')}</Text>
           </Button>
         </>

@@ -1,6 +1,7 @@
 import type { Identity } from "@icp-sdk/core/agent"
 import { call, type Outcome } from "@/services/client"
 import type { WalletActor } from "@/services/wallet"
+import { getStorageActor } from "@/services/bucket/storage-actor"
 import { guessFileMime } from "@/lib/bucket/bucket"
 import { runPool } from "@/lib/bucket/runPool"
 import {
@@ -117,6 +118,93 @@ export async function storeFile(
     }
 
     options.onProgress?.(2)
+
+    try {
+      const direct = await actor.beginDirectUpload(
+        options.bucketId,
+        options.path,
+        contentType,
+        BigInt(file.size),
+        options.apiKey ? [options.apiKey] : []
+      )
+      if ("ok" in direct && direct.ok) {
+        const { uploadId, blobStoreId, chunkSize } = direct.ok
+        options.onProgress?.(5)
+        try {
+          const storage = await getStorageActor(blobStoreId, identity)
+          const size = Number(chunkSize) || 1_048_576
+          const total = Math.max(1, Math.ceil(file.size / size))
+          const indexes = Array.from({ length: total }, (_, i) => i)
+          let completed = 0
+          let failure: string | null = null
+
+          await runPool(indexes, UPLOAD_CHUNK_CONCURRENCY, async (index) => {
+            if (failure) return
+            const start = index * size
+            const end = Math.min(start + size, file.size)
+            const bytes = new Uint8Array(await file.slice(start, end).arrayBuffer())
+            let lastErr: string | null = null
+            for (let attempt = 0; attempt < 4; attempt += 1) {
+              if (failure) return
+              try {
+                const ok = await storage.putChunk(uploadId, BigInt(index), bytes)
+                if (ok) {
+                  lastErr = null
+                  break
+                }
+                lastErr = "Blob store rejected chunk"
+              } catch (e) {
+                lastErr = e instanceof Error ? e.message : String(e)
+              }
+              if (attempt < 3) {
+                const delay = Math.min(1000 * Math.pow(2, attempt) + Math.random() * 500, 6000)
+                await new Promise((resolve) => setTimeout(resolve, delay))
+              }
+            }
+            if (lastErr) {
+              failure = lastErr
+              return
+            }
+            completed += 1
+            options.onProgress?.(5 + Math.round((completed / total) * 85))
+          })
+
+          if (failure) {
+            try {
+              await actor.cancelDirectUpload(uploadId)
+            } catch {}
+            return { err: failure }
+          }
+
+          options.onProgress?.(92)
+          const done = (await actor.completeDirectUpload(
+            uploadId,
+            options.apiKey ? [options.apiKey] : []
+          )) as Outcome<string>
+          if ("err" in done) {
+            try {
+              await actor.cancelDirectUpload(uploadId)
+            } catch {}
+            return done
+          }
+          options.onProgress?.(100)
+          return done
+        } catch (e) {
+          try {
+            await actor.cancelDirectUpload(uploadId)
+          } catch {}
+          throw e
+        }
+      }
+      if (
+        !direct.err.includes("only supported for public buckets") &&
+        !direct.err.includes("Direct upload unavailable")
+      ) {
+        return direct
+      }
+    } catch {
+      // Fall back to icp_wallet_backend chunked upload if direct upload is unavailable.
+    }
 
     const begin = (await actor.beginFileUpload(
       options.bucketId,

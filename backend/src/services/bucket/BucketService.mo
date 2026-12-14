@@ -36,10 +36,14 @@ module {
   public let beginFileUpload = Upload.beginFileUpload;
   public let uploadFileChunkLegacy = Upload.uploadFileChunkLegacy;
   public let uploadFileChunkIndexed = Upload.uploadFileChunkIndexed;
+  public let uploadFileChunkIndexedWithKey = Upload.uploadFileChunkIndexedWithKey;
   public let uploadFileChunk = Upload.uploadFileChunk;
   public let completeFileUpload = Upload.completeFileUpload;
   public let getUpload = Upload.getUpload;
   public let cancelUpload = Upload.cancelUpload;
+  public let beginDirectUpload = Upload.beginDirectUpload;
+  public let completeDirectUpload = Upload.completeDirectUpload;
+  public let cancelDirectUpload = Upload.cancelDirectUpload;
 
   public let downloadFile = Serve.downloadFile;
   public let servePublicFile = Serve.servePublicFile;

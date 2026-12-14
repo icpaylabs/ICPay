@@ -1,5 +1,6 @@
 import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
+import Nat64 "mo:core/Nat64";
 import Text "mo:core/Text";
 import Time "mo:core/Time";
 import Map "mo:core/Map";
@@ -7,6 +8,7 @@ import Array "mo:core/Array";
 import Types "../../types";
 import Config "../../config/Config";
 import AccountHelper "../../ledger/Account";
+import Cmc "../../ledger/Cmc";
 import BillingService "../BillingService";
 import TransferService "../TransferService";
 import RateLimitService "../RateLimitService";
@@ -20,21 +22,41 @@ import Limits "Limits";
 import Stats "Stats";
 
 module {
+  private let RATE_CACHE_TTL_NS : Int = 3_600_000_000_000;
+  private let MIN_CYCLES_PER_ICP : Nat = 100_000_000_000;
+
+  private func refreshCyclesPerIcp(service: Context.BucketService) : async Nat {
+    let now = Time.now();
+    if (service.cyclesRateUpdatedAt > 0 and now - service.cyclesRateUpdatedAt < RATE_CACHE_TTL_NS) {
+      return service.cyclesPerIcp;
+    };
+    try {
+      let cmc: Cmc.CmcService = actor (Config.CMC_CANISTER_ID);
+      let res = await cmc.get_icp_xdr_conversion_rate();
+      let rate = Nat64.toNat(res.data.xdr_permyriad_per_icp) * 100_000_000;
+      if (rate >= MIN_CYCLES_PER_ICP) {
+        service.cyclesPerIcp := rate;
+        service.cyclesRateUpdatedAt := Time.now();
+      };
+    } catch (_) {};
+    service.cyclesPerIcp
+  };
+
   public func resolveBucketId(service: Context.BucketService, segment: Text) : ?Types.BucketId {
     BucketRepo.resolveBucketId(service.store, service.names, segment)
   };
 
-  public func getPrice(capacityGB: Nat) : Types.ApiResult<Nat> {
+  public func getPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
     switch (BillingService.capacityBytesFromGB(capacityGB)) {
       case (null) { #err("Invalid capacity — choose 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
-      case (?bytes) { #ok(BillingService.calculatePrice(bytes)) };
+      case (?bytes) { #ok(BillingService.calculatePriceWithRate(bytes, service.cyclesPerIcp)) };
     }
   };
 
-  public func getYearlyPrice(capacityGB: Nat) : Types.ApiResult<Nat> {
+  public func getYearlyPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
     switch (BillingService.capacityBytesFromGB(capacityGB)) {
       case (null) { #err("Invalid capacity — choose 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
-      case (?bytes) { #ok(BillingService.calculateYearlyPrice(bytes)) };
+      case (?bytes) { #ok(BillingService.calculateYearlyPriceWithRate(bytes, service.cyclesPerIcp)) };
     }
   };
 
@@ -112,7 +134,8 @@ module {
     };
 
     if (not isFreePerk) {
-      let price = BillingService.calculatePriceForPeriod(capacityBytes, period);
+      let cyclesPerIcp = await refreshCyclesPerIcp(service);
+      let price = BillingService.calculatePriceForPeriodWithRate(capacityBytes, period, cyclesPerIcp);
       let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
       let memo = ?Memo.bucketCreate(name, capacityGB);
 
@@ -184,7 +207,7 @@ module {
           return #err("Bucket not found");
         };
         Auth.refreshBucketStatus(service.store, service.names, bucket);
-        #ok(Stats.buildStats(service.store, bucket))
+        #ok(Stats.buildStatsWithRate(service.store, bucket, service.cyclesPerIcp))
       };
     }
   };
@@ -220,7 +243,7 @@ module {
         };
         Auth.refreshBucketStatus(service.store, service.names, bucket);
         let now = Time.now();
-        let price = BillingService.calculatePriceForPeriod(bucket.capacity, period);
+        let price = BillingService.calculatePriceForPeriodWithRate(bucket.capacity, period, service.cyclesPerIcp);
         #ok({
           bucketId = bucket.id;
           priceE8s = price;
@@ -281,7 +304,8 @@ module {
       return #err("Bucket tombstoned — files were permanently purged");
     };
 
-    let price = BillingService.calculatePriceForPeriod(bucket.capacity, period);
+    let cyclesPerIcp = await refreshCyclesPerIcp(service);
+    let price = BillingService.calculatePriceForPeriodWithRate(bucket.capacity, period, cyclesPerIcp);
     let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
     let memo = ?Memo.bucketRenew(bucket.name);
 

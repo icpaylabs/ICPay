@@ -580,6 +580,26 @@ export const walletIdl: IDL.InterfaceFactory = ({ IDL }) => {
       [ApiResultFileId],
       []
     ),
+    beginDirectUpload: IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Text, IDL.Nat, IDL.Opt(IDL.Text)],
+      [
+        IDL.Variant({
+          ok: IDL.Record({
+            uploadId: IDL.Text,
+            blobStoreId: IDL.Text,
+            chunkSize: IDL.Nat,
+          }),
+          err: IDL.Text,
+        }),
+      ],
+      []
+    ),
+    completeDirectUpload: IDL.Func(
+      [IDL.Text, IDL.Opt(IDL.Text)],
+      [ApiResultFileId],
+      []
+    ),
+    cancelDirectUpload: IDL.Func([IDL.Text], [ApiResultUnit], []),
     downloadFile: IDL.Func([IDL.Text, IDL.Text, IDL.Opt(IDL.Text)], [ApiResultBlob], []),
     getPublicFileUrl: IDL.Func([IDL.Text, IDL.Text], [ApiResultUrl], ["query"]),
     deleteFile: IDL.Func([IDL.Text, IDL.Text, IDL.Opt(IDL.Text)], [ApiResultUnit], []),

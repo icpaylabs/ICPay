@@ -5,6 +5,7 @@ import { FileIcon } from '@/features/bucket/file-icon'
 import { useLocalSearchParams } from 'expo-router'
 import { useTranslations } from '@/components/i18n/locale-provider'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { StatusAlert } from '@/components/shared/status-alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Text } from '@/components/ui/text'
@@ -38,6 +39,7 @@ export function BucketDetailScreen() {
   const [preview, setPreview] = useState<FilePublic | null>(null)
   const [copied, setCopied] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [renewError, setRenewError] = useState<string | null>(null)
   const refreshWallet = useRefreshWallet()
   const invalidate = useInvalidateBucketCache()
 
@@ -75,9 +77,13 @@ export function BucketDetailScreen() {
 
   const confirmRenew = async () => {
     setBusy(true)
+    setRenewError(null)
     const result = await renewBucket(identity, bucketId)
     setBusy(false)
-    if ('err' in result) return
+    if ('err' in result) {
+      setRenewError(result.err)
+      return
+    }
     refreshWallet()
     await Promise.all([refresh(), invalidate()])
     setRenewOpen(false)
@@ -100,19 +106,19 @@ export function BucketDetailScreen() {
   return (
     <View className="gap-5 pt-2 pb-16">
       {/* Header Row */}
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="min-w-0 flex-1">
+      <View className="gap-3">
+        <View className="min-w-0">
           <Text className="text-2xl font-bold tracking-tight text-foreground" numberOfLines={1}>
             {stats.name}
           </Text>
           <Text className="mt-0.5 text-xs text-muted-foreground">
             {stats.visibility && 'open' in stats.visibility ? t('public') : t('private')} ·{' '}
-            <Text className={active ? 'text-emerald-500 font-semibold' : 'text-destructive font-semibold'}>
+            <Text className={active ? 'font-semibold text-success' : 'font-semibold text-destructive'}>
               {active ? t('active') : t('expired')}
             </Text>
           </Text>
         </View>
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" className="rounded-full px-3" onPress={() => setConnectOpen(true)}>
             Connect
           </Button>
@@ -129,7 +135,7 @@ export function BucketDetailScreen() {
       <View className="gap-4 rounded-3xl border border-border/60 bg-card p-5 shadow-sm">
         {/* Storage Bar */}
         <View className="gap-1.5">
-          <View className="flex-row items-center justify-between text-xs">
+          <View className="flex-row items-center justify-between">
             <Text className="text-xs font-semibold text-foreground">{t('usage')}</Text>
             <Text className="text-xs text-muted-foreground tabular-nums">
               {formatBytes(stats.storageUsed)}{' '}
@@ -143,7 +149,7 @@ export function BucketDetailScreen() {
 
         {/* Expiry Bar */}
         <View className="gap-1.5">
-          <View className="flex-row items-center justify-between text-xs">
+          <View className="flex-row items-center justify-between">
             <Text className="text-xs font-semibold text-foreground">Plan Status</Text>
             <Text
               className={`text-xs tabular-nums font-semibold ${
@@ -152,7 +158,7 @@ export function BucketDetailScreen() {
                   : daysRemaining <= 3
                     ? 'text-destructive'
                     : daysRemaining <= 7
-                      ? 'text-amber-500'
+                      ? 'text-warning'
                       : 'text-foreground'
               }`}
             >
@@ -167,8 +173,8 @@ export function BucketDetailScreen() {
                   : daysRemaining <= 3
                     ? 'bg-destructive'
                     : daysRemaining <= 7
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500'
+                      ? 'bg-warning'
+                      : 'bg-success'
               }`}
               style={{ width: `${expiryPct}%` }}
             />
@@ -221,7 +227,7 @@ export function BucketDetailScreen() {
                 <Pressable
                   key={cat.key}
                   onPress={() => setCategory(cat.key)}
-                  className={`rounded-full px-3 py-1 border ${
+                  className={`min-h-8 justify-center rounded-full border px-3 py-1 ${
                     activeCat
                       ? 'bg-primary border-primary'
                       : 'bg-muted/40 border-border/60 active:bg-muted'
@@ -276,7 +282,15 @@ export function BucketDetailScreen() {
         <Text className="text-sm leading-relaxed text-muted-foreground">
           {t('renewConfirm', { price: formatAmount(stats.renewPriceE8s) })}
         </Text>
-        <Button size="lg" className="mt-5 w-full" disabled={busy} onPress={() => void confirmRenew()}>
+        {renewError ? (
+          <StatusAlert
+            status="error"
+            message={renewError}
+            onDismiss={() => setRenewError(null)}
+            className="mt-4"
+          />
+        ) : null}
+        <Button size="lg" className="mt-5 w-full" loading={busy} onPress={() => void confirmRenew()}>
           {busy ? t('renewing') : t('renew')}
         </Button>
       </Sheet>

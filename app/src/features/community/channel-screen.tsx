@@ -136,8 +136,8 @@ export function ChannelScreen() {
               {channel.name}
             </Text>
             {paid ? (
-              <View className="rounded-full bg-amber-500/15 px-2 py-0.5">
-                <Text className="text-[10px] font-bold text-amber-500">PRO</Text>
+              <View className="rounded-full bg-warning/15 px-2 py-0.5">
+                <Text className="text-[10px] font-bold text-warning">PRO</Text>
               </View>
             ) : null}
           </View>

@@ -84,6 +84,13 @@ module {
     BucketStorage.putFile(store, file);
   };
 
+  public func saveFileMeta(
+    store: BucketStorage.BucketStore,
+    file: StoredFile,
+  ) {
+    BucketStorage.putFile(store, file);
+  };
+
   public func getFile(store: BucketStorage.BucketStore, id: FileId) : ?StoredFile {
     BucketStorage.getFile(store, id)
   };

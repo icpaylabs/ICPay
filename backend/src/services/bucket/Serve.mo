@@ -52,6 +52,9 @@ module {
     switch (await BucketRepo.getFileData(service.blobs, file.id)) {
       case (null) { #err("File data not found") };
       case (?stored) {
+        if (file.checksum == "direct-raw") {
+          return #ok(stored);
+        };
         let key = BucketCrypto.deriveKey(bucket.owner, bucket.id);
         switch (decryptStoredFile(stored, key, file.checksum)) {
           case (null) { #err("File corrupted — checksum mismatch") };
@@ -129,6 +132,9 @@ module {
     switch (await BucketRepo.getFileData(service.blobs, file.id)) {
       case (null) { #err("File data not found") };
       case (?stored) {
+        if (file.checksum == "direct-raw") {
+          return #ok({ contentType = file.contentType; data = stored });
+        };
         let key = BucketCrypto.deriveKey(bucket.owner, bucketId);
         switch (decryptStoredFile(stored, key, file.checksum)) {
           case (null) { #err("File corrupted — checksum mismatch") };
@@ -174,7 +180,9 @@ module {
         if (offset >= total) {
           return #ok({ contentType = file.contentType; chunk = Blob.fromArray([]); totalSize = total })
         };
-        let chunk = if (BucketCrypto.isFastFingerprint(file.checksum)) {
+        let chunk = if (file.checksum == "direct-raw") {
+          blobSlice(stored, offset, if (offset + limit > total) { total } else { offset + limit })
+        } else if (BucketCrypto.isFastFingerprint(file.checksum)) {
           BucketCrypto.decryptSlice(stored, key, offset, limit)
         } else {
           switch (decryptStoredFile(stored, key, file.checksum)) {
@@ -223,7 +231,9 @@ module {
     if (offset >= total) {
       return #ok({ contentType = file.contentType; chunk = Blob.fromArray([]); totalSize = total })
     };
-    let chunk = if (BucketCrypto.isFastFingerprint(file.checksum)) {
+    let chunk = if (file.checksum == "direct-raw") {
+      blobSlice(stored, offset, if (offset + limit > total) { total } else { offset + limit })
+    } else if (BucketCrypto.isFastFingerprint(file.checksum)) {
       BucketCrypto.decryptSlice(stored, key, offset, limit)
     } else {
       switch (decryptStoredFile(stored, key, file.checksum)) {
