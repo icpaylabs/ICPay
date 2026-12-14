@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PricingCalculator } from "@/components/products/iccron/pricing-calculator"
 import { FaqSection } from "@/components/products/iccron/faq-section"
@@ -125,9 +124,6 @@ export default function IcCronPricingPage() {
             </Button>
           </div>
           <div className="mx-auto max-w-3xl text-center space-y-3">
-            <Badge variant="outline" className="border-success/30 bg-success/10 text-success">
-              50% Off Launch Offer · Pay-Per-Execution Pricing
-            </Badge>
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
               Zero Monthly Tax. Pay Only Per Run.
             </h1>

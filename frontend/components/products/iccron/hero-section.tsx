@@ -8,6 +8,12 @@ import { CodeBlock } from "@/components/ui/code-block"
 import { MotionList, MotionListItem } from "@/components/ui/motion-list"
 import { Icon } from "@/components/ui/icon"
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
+import {
+  AnimatedCounter,
+  MagneticButton,
+  TiltCard,
+  WordReveal,
+} from "@/components/ui/animations"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 
 const INSTALL_TABS = [
@@ -71,7 +77,7 @@ export function HeroSection() {
 
             <MotionListItem>
               <h1 className="text-4xl font-extrabold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-                {t("title")}
+                <WordReveal text={t("title")} />
               </h1>
             </MotionListItem>
 
@@ -83,22 +89,24 @@ export function HeroSection() {
 
             <MotionListItem>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+                <MagneticButton>
                   <Button
                     size="lg"
-                    className="h-11 gap-2 rounded-full px-7 font-semibold shadow-sm"
+                    className="h-12 gap-3 rounded-full pl-6 pr-2 text-sm font-medium"
                     nativeButton={false}
                     render={<Link href="/cron" />}
                   >
                     <span>{t("startFree")}</span>
-                    <Icon icon={ArrowRightGlassIcon} className="size-4" />
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-primary transition-transform duration-200 group-hover/button:translate-x-0.5">
+                      <Icon icon={ArrowRightGlassIcon} className="size-4" />
+                    </span>
                   </Button>
-                </motion.div>
+                </MagneticButton>
                 <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
                   <Button
                     size="lg"
                     variant="outline"
-                    className="h-11 rounded-full px-6 font-medium"
+                    className="h-12 rounded-full px-6 text-sm font-medium"
                     nativeButton={false}
                     render={<Link href="/cron/docs" />}
                   >
@@ -109,22 +117,42 @@ export function HeroSection() {
             </MotionListItem>
 
             <MotionListItem>
-              <div className="grid grid-cols-3 gap-4 border-t border-border/60 pt-6 text-left sm:gap-6">
-                <div className="min-w-0 space-y-0.5">
+              <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/60 pt-6 text-left">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28, delay: 0.05 }}
+                  className="min-w-0 space-y-1 pr-4 sm:pr-6"
+                >
                   <div className="flex flex-wrap items-baseline gap-1.5">
-                    <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">$0.00025</p>
-                    <span className="text-xs tabular-nums text-muted-foreground line-through">$0.0005</span>
+                    <p className="text-2xl font-light tracking-tight tabular-nums text-primary sm:text-3xl">
+                      <AnimatedCounter value={0.00025} prefix="$" decimals={5} />
+                    </p>
+                    <span className="text-xs font-light tabular-nums text-muted-foreground line-through">$0.0005</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{t("statPerRun")}</p>
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">{t("statFree")}</p>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28, delay: 0.1 }}
+                  className="min-w-0 space-y-1 px-4 sm:px-6"
+                >
+                  <p className="text-2xl font-light tracking-tight tabular-nums text-foreground sm:text-3xl">{t("statFree")}</p>
                   <p className="text-xs text-muted-foreground">{t("statFreeLabel")}</p>
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-lg font-bold tracking-tight tabular-nums text-foreground sm:text-2xl">{t("statTick")}</p>
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28, delay: 0.15 }}
+                  className="min-w-0 space-y-1 pl-4 sm:pl-6"
+                >
+                  <p className="text-2xl font-light tracking-tight tabular-nums text-foreground sm:text-3xl">{t("statTick")}</p>
                   <p className="text-xs text-muted-foreground">{t("statSubnet")}</p>
-                </div>
+                </motion.div>
               </div>
             </MotionListItem>
           </MotionList>
@@ -133,10 +161,12 @@ export function HeroSection() {
             variants={panelEntranceVariants}
             initial="hidden"
             animate="visible"
-            className="min-w-0 space-y-3 lg:col-span-6"
+            className="min-w-0 lg:col-span-6"
           >
-            <CodeBlock tabs={INSTALL_TABS} />
-            <CodeBlock code={HERO_SNIPPET} language="typescript" />
+            <TiltCard maxTilt={5} className="space-y-3">
+              <CodeBlock tabs={INSTALL_TABS} />
+              <CodeBlock code={HERO_SNIPPET} language="typescript" />
+            </TiltCard>
           </motion.div>
         </div>
       </div>

@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "Maaari bang gamitin ang ICBucket para sa NFT metadata?",
-            "answer": "Oo, perpektong use case. Mag-upload ng metadata.json at image files. Kumuha ng immutable on-chain URLs (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). Walang IPFS gateways, walang broken links. Agad na nagseserb ang public buckets ng files."
+            "answer": "Oo, perpektong use case. Mag-upload ng metadata.json at image files. Kumuha ng immutable on-chain URLs (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). Walang IPFS gateways, walang broken links. Agad na nagseserb ang public buckets ng files."
           },
           "7": {
             "question": "May file size limit ba?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "Maaari bang mag-host ng static website sa ICBucket?",
-            "answer": "Oo. Mag-upload ng HTML, CSS, JS, images sa public bucket. I-access sa canister URL (https://6vbhm-...-cai.icp0.io/bucket/index.html). Itakda nang tama ang content types. Wala pang auto-serve ng index.html — tukuyin ang buong path sa URL."
+            "answer": "Oo. Mag-upload ng HTML, CSS, JS, images sa public bucket. I-access sa canister URL (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). Itakda nang tama ang content types. Wala pang auto-serve ng index.html — tukuyin ang buong path sa URL."
           },
           "11": {
             "question": "Ano ang pagkakaiba ng ICBucket at IPFS?",

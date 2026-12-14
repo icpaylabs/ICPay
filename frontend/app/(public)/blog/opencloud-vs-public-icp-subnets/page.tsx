@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "A technical and cost breakdown of DFINITY OpenCloud Nano engines vs public Internet Computer subnets. Learn when dedicated sovereign nodes justify $100/month and when pay-per-cycle canisters win."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 8
-const HERO_IMAGE = "/images/pages/iccron/decentralized-cloud.jpg"
+const HERO_IMAGE = icbucketUrl("images/pages/iccron/decentralized-cloud.jpg")
 
 export const metadata: Metadata = {
   title: TITLE,

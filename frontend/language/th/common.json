@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "ใช้ ICBucket สำหรับ metadata NFT ได้ไหม?",
-            "answer": "ได้ เหมาะมาก อัปโหลด metadata.json และไฟล์รูป รับ URL on-chain ที่ไม่เปลี่ยน (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json) ไม่มี gateway IPFS ไม่มีลิงก์เสีย bucket สาธารณะให้บริการไฟล์ทันที"
+            "answer": "ได้ เหมาะมาก อัปโหลด metadata.json และไฟล์รูป รับ URL on-chain ที่ไม่เปลี่ยน (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json) ไม่มี gateway IPFS ไม่มีลิงก์เสีย bucket สาธารณะให้บริการไฟล์ทันที"
           },
           "7": {
             "question": "มีขีดจำกัดขนาดไฟล์ไหม?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "โฮสต์เว็บไซต์คงที่บน ICBucket ได้ไหม?",
-            "answer": "ได้ อัปโหลด HTML, CSS, JS, รูปภาพไปยัง bucket สาธารณะ เข้าถึงผ่าน URL canister (https://6vbhm-...-cai.icp0.io/bucket/index.html) ตั้งประเภทเนื้อหาให้ถูกต้อง ยังไม่มี auto-serve index.html — ระบุ path เต็มใน URL"
+            "answer": "ได้ อัปโหลด HTML, CSS, JS, รูปภาพไปยัง bucket สาธารณะ เข้าถึงผ่าน URL canister (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html) ตั้งประเภทเนื้อหาให้ถูกต้อง ยังไม่มี auto-serve index.html — ระบุ path เต็มใน URL"
           },
           "11": {
             "question": "ICBucket ต่างจาก IPFS อย่างไร?",

@@ -115,34 +115,38 @@ export function BucketCreateForm({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {!canCreate && (
         <Alert variant="destructive">
           <AlertDescription>{t("serviceUnavailable")}</AlertDescription>
         </Alert>
       )}
 
-      <div className="space-y-5">
-        <Field data-tour="bucket-create-name" className="space-y-2">
-          <FieldLabel htmlFor="bucket-name" className="text-xs font-medium">
-            {t("name")}
-          </FieldLabel>
+      <div className="space-y-3">
+        <Field data-tour="bucket-create-name" className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <FieldLabel htmlFor="bucket-name" className="text-xs font-medium">
+              {t("name")}
+            </FieldLabel>
+            <span className="text-[11px] text-muted-foreground truncate">
+              a-z, 0-9, hyphens
+            </span>
+          </div>
           <Input
             id="bucket-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="my-assets"
             autoComplete="off"
-            className="h-10"
+            className="h-9"
           />
-          <FieldDescription className="text-xs text-muted-foreground">{t("nameHint")}</FieldDescription>
           {nameError && name.length > 0 && (
             <FieldError>{nameError}</FieldError>
           )}
         </Field>
 
-        <Field data-tour="bucket-create-capacity" className="space-y-2">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+        <Field data-tour="bucket-create-capacity" className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <FieldLabel className="text-xs font-medium">{t("capacity")}</FieldLabel>
             <span className="text-[11px] text-muted-foreground">
               Dedicated EOP Canister
@@ -159,7 +163,7 @@ export function BucketCreateForm({
                   size="xs"
                   variant={active ? "default" : "outline"}
                   className={cn(
-                    "relative h-9 font-medium text-xs transition-all",
+                    "relative h-8 font-medium text-xs transition-all",
                     active && "ring-1 ring-primary shadow-xs font-semibold",
                     isPerkTier && !active && "border-success/60 text-success"
                   )}
@@ -176,7 +180,7 @@ export function BucketCreateForm({
             })}
           </div>
           {isEligibleFreePerk && (capacityGB !== proPerkStatus?.storageGb || billingPeriod !== "yearly") && (
-            <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs">
+            <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 px-2.5 py-1.5 text-xs">
               <span className="text-[11px] text-foreground">
                 Your Pro username includes {proPerkStatus?.storageGb} GB Annual for Free!
               </span>
@@ -196,7 +200,7 @@ export function BucketCreateForm({
           )}
         </Field>
 
-        <Field data-tour="bucket-create-visibility" className="space-y-2">
+        <Field data-tour="bucket-create-visibility" className="space-y-1.5">
           <FieldLabel className="text-xs font-medium">{t("visibility")}</FieldLabel>
           <RadioGroup
             value={"Public" in visibility ? "public" : "private"}
@@ -207,19 +211,19 @@ export function BucketCreateForm({
             className="grid gap-2 sm:grid-cols-2"
           >
             <FieldLabel htmlFor="bucket-visibility-public" className="cursor-pointer">
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldTitle>{t("public")}</FieldTitle>
-                  <FieldDescription>{t("publicHint")}</FieldDescription>
+              <Field orientation="horizontal" className="py-2 px-3">
+                <FieldContent className="gap-0">
+                  <FieldTitle className="text-xs">{t("public")}</FieldTitle>
+                  <FieldDescription className="text-[11px]">{t("publicHint")}</FieldDescription>
                 </FieldContent>
                 <RadioGroupItem value="public" id="bucket-visibility-public" />
               </Field>
             </FieldLabel>
             <FieldLabel htmlFor="bucket-visibility-private" className="cursor-pointer">
-              <Field orientation="horizontal">
-                <FieldContent>
-                  <FieldTitle>{t("private")}</FieldTitle>
-                  <FieldDescription>{t("privateHint")}</FieldDescription>
+              <Field orientation="horizontal" className="py-2 px-3">
+                <FieldContent className="gap-0">
+                  <FieldTitle className="text-xs">{t("private")}</FieldTitle>
+                  <FieldDescription className="text-[11px]">{t("privateHint")}</FieldDescription>
                 </FieldContent>
                 <RadioGroupItem value="private" id="bucket-visibility-private" />
               </Field>
@@ -227,13 +231,13 @@ export function BucketCreateForm({
           </RadioGroup>
         </Field>
 
-        <Field data-tour="bucket-create-billing" className="space-y-2">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+        <Field data-tour="bucket-create-billing" className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <FieldLabel className="text-xs font-medium">Billing Cycle</FieldLabel>
             <span className="text-[11px] font-medium text-success">
               {billingPeriod === "yearly"
                 ? "Save ~17% · 2 Months Free"
-                : "Standard 30-day renewal"}
+                : "30-day cycle"}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1">
@@ -242,39 +246,35 @@ export function BucketCreateForm({
               variant={billingPeriod === "monthly" ? "secondary" : "ghost"}
               onClick={() => setBillingPeriod("monthly")}
               className={cn(
-                "h-auto flex-col gap-0.5 rounded-lg py-2 px-3 text-xs font-medium transition-all",
+                "h-8 rounded-lg px-3 text-xs font-medium transition-all",
                 billingPeriod === "monthly"
                   ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border hover:bg-background"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span>Monthly</span>
-              <span className="text-[10px] font-normal text-muted-foreground">30-day cycle</span>
+              Monthly (30d)
             </Button>
             <Button
               type="button"
               variant={billingPeriod === "yearly" ? "secondary" : "ghost"}
               onClick={() => setBillingPeriod("yearly")}
               className={cn(
-                "relative h-auto flex-col gap-0.5 rounded-lg py-2 px-3 text-xs font-medium transition-all",
+                "h-8 gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
                 billingPeriod === "yearly"
                   ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-primary/40 hover:bg-background"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span className="flex items-center gap-1.5">
-                <span>Annual</span>
-                <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[9px] font-bold text-success">
-                  2 MO FREE
-                </Badge>
-              </span>
-              <span className="text-[10px] font-normal text-muted-foreground">365-day cycle</span>
+              <span>Annual</span>
+              <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[9px] font-bold text-success">
+                2 MO FREE
+              </Badge>
             </Button>
           </div>
         </Field>
 
-        <Field data-tour="bucket-create-email" className="space-y-1.5">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+        <Field data-tour="bucket-create-email" className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
             <FieldLabel htmlFor="bucket-alert-email" className="text-xs font-medium">
               Expiry Alert Email <span className="text-muted-foreground font-normal">(Optional)</span>
             </FieldLabel>
@@ -291,34 +291,31 @@ export function BucketCreateForm({
               }}
               placeholder="alerts@company.com"
               autoComplete="email"
-              className="h-10 pr-9 text-xs font-mono"
+              className="h-9 pr-9 text-xs font-mono"
             />
             <Icon
               icon={MailGlassIcon}
               className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             />
           </div>
-          <FieldDescription className="text-[11px] text-muted-foreground">
-            Receive automated warnings before your plan expires so your storage is never interrupted.
-          </FieldDescription>
           {alertEmailError && (
             <FieldError>{alertEmailError}</FieldError>
           )}
         </Field>
 
-        <div data-tour="bucket-create-submit" className="space-y-4">
-          <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-primary/10 via-background to-background p-4 shadow-sm">
+        <div data-tour="bucket-create-submit" className="space-y-3">
+          <div className="relative overflow-hidden rounded-xl border border-border/80 bg-gradient-to-b from-primary/10 via-background to-background p-3 shadow-sm">
           <ShineBorder
-            className="rounded-2xl z-0"
+            className="rounded-xl z-0"
             borderWidth={1.5}
             duration={10}
             shineColor={["var(--primary)", "var(--accent)", "var(--primary)"]}
           />
-          <div className="relative z-10 space-y-2.5">
+          <div className="relative z-10 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  {capacityGB} GB · {billingPeriod === "yearly" ? "Annual Plan" : "Monthly Plan"}
+                  {capacityGB} GB · {billingPeriod === "yearly" ? "Annual" : "Monthly"}
                 </span>
                 {isPerkApplied ? (
                   <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
@@ -334,12 +331,12 @@ export function BucketCreateForm({
                   </span>
                 )}
               </div>
-              <span className="text-xs text-muted-foreground">
-                {billingPeriod === "yearly" ? "365-day cycle" : "30-day cycle"}
+              <span className="text-[11px] text-muted-foreground">
+                {billingPeriod === "yearly" ? "365d" : "30d"}
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between border-t border-border/50 pt-2.5">
+            <div className="flex items-baseline justify-between border-t border-border/50 pt-2">
               <span className="text-xs text-muted-foreground">{t("price")}</span>
               {isPerkApplied ? (
                 <div className="flex items-baseline gap-2">
@@ -362,10 +359,6 @@ export function BucketCreateForm({
                 />
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-success" />
-              <span>Dedicated 400 GB EOP Canister · Instant Boundary CDN</span>
-            </div>
           </div>
         </div>
 
@@ -376,7 +369,7 @@ export function BucketCreateForm({
         )}
 
         <Button
-          className="w-full h-11 text-sm font-semibold shadow-sm transition-all"
+          className="w-full h-10 text-sm font-semibold shadow-sm transition-all"
           disabled={
             submitting ||
             !canCreate ||

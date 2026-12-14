@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { useAuth } from "@/components/auth/auth-provider"
@@ -18,7 +19,13 @@ export function LandingCta() {
   return (
     <section className="border-b border-border/60 bg-background py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/5 p-8 md:p-12 shadow-sm">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ type: "spring", stiffness: 340, damping: 28 }}
+          className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/5 p-8 md:p-12 shadow-sm"
+        >
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-3">
               <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
@@ -49,7 +56,7 @@ export function LandingCta() {
               </Button>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

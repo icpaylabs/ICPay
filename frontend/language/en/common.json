@@ -1845,10 +1845,10 @@
     },
     "icbucket": {
       "hero": {
-        "eyebrow": "On-chain cloud storage",
-        "title": "ICBucket",
-        "tagline": "Store files on-chain with an S3-compatible API. No servers, no AWS bills — simple 30-day plans paid in ICP from your ICPay balance.",
-        "tryIcBucket": "Try ICBucket",
+        "eyebrow": "On-Chain Cloud Storage · S3-Compatible",
+        "title": "On-Chain Cloud Storage Without the AWS Bill.",
+        "tagline": "Store files directly inside Internet Computer canisters and serve them globally through our Edge CDN (cdn.icpay.cloud). Pay upfront in ICP — no credit cards, no servers, and unlimited downloads.",
+        "tryIcBucket": "Create Your First Bucket",
         "github": "GitHub",
         "packages": "Packages",
         "imageAlt": "ICBucket on mobile"
@@ -1865,14 +1865,14 @@
         }
       },
       "integrate": {
-        "eyebrow": "Integration guide",
-        "title": "How to Integrate ICBucket?",
-        "subtitle": "Create a bucket, upload files with the SDK, and serve public assets over HTTPS — all from your ICPay balance with an S3-compatible API.",
+        "eyebrow": "Developer Quickstart",
+        "title": "Migrate from AWS S3 in 4 Lines of Code",
+        "subtitle": "Drop-in SDK methods (createBucket, uploadFile, listFiles) with scoped icp_cloud_* API keys for CI/CD and AI agents — no wallet popups required.",
         "videoAriaLabel": "How to integrate ICBucket"
       },
       "problemSolution": {
         "title": "The Problem & The Solution",
-        "subtitle": "Traditional cloud storage is expensive, centralized, and complex. ICBucket fixes that with on-chain storage, 30-day ICP plans, and an S3-style API.",
+        "subtitle": "Traditional cloud storage bills monthly, locks your data on centralized servers, and requires complex IAM setup. ICBucket stores your files inside Internet Computer canisters with flat ICP plans and an S3-compatible API.",
         "problemColumn": "The Problem",
         "solutionColumn": "The Solution",
         "rows": {
@@ -1880,13 +1880,13 @@
             "problemTitle": "Expensive Monthly Bills",
             "problemDescription": "AWS S3, Google Cloud Storage, and Azure Blob charge monthly. Costs compound over years — a 10 GB project can exceed $240 over five years.",
             "solutionTitle": "Simple 30-Day Plans",
-            "solutionDescription": "Pay from your ICPay balance in ICP — from 0.5 ICP for 1 GB per 30 days. No credit card. Renew anytime and stack unused time."
+            "solutionDescription": "Pay upfront in ICP from your ICPay balance — starting at 0.5 ICP for 1 GB per 30 days. Unlimited downloads, no credit card, and unused time stacks when you renew."
           },
           "1": {
             "problemTitle": "Centralized Control",
             "problemDescription": "Your files live on someone else's servers. Providers can suspend accounts, raise prices, or shut down services without notice.",
             "solutionTitle": "Decentralized & Censorship-Resistant",
-            "solutionDescription": "Files are stored across Internet Computer replicas. No single point of failure — only you can delete your data."
+            "solutionDescription": "Files are stored inside Internet Computer canister stable memory across subnet replicas. No centralized server outages, no account freezes — only you control your data."
           },
           "2": {
             "problemTitle": "Complex Setup",
@@ -1898,13 +1898,13 @@
             "problemTitle": "Vendor Lock-in",
             "problemDescription": "Each provider uses different APIs. Moving from S3 to Azure means rewriting code — no real portability.",
             "solutionTitle": "On-Chain Verifiability",
-            "solutionDescription": "Every upload is traceable on-chain. Content-addressable via canister URLs — immutable and auditable."
+            "solutionDescription": "Every upload is stored on-chain and served via both cdn.icpay.cloud and direct icp0.io canister URLs — verifiable, portable, and auditable."
           }
         }
       },
       "pricing": {
-        "title": "Storage Economics",
-        "subtitle": "Pay upfront in ICP from your ICPay balance — no credit card, no surprise monthly bills. Each tier is a 30-day plan; renew anytime and unused time stacks.",
+        "title": "Simple, Transparent Storage Plans",
+        "subtitle": "Pay upfront in ICP from your ICPay balance — 1 GB to 100 GB+, or get 2 months free on annual billing. Unused time stacks whenever you renew.",
         "currencyIcp": "ICP",
         "currencyUsd": "USD",
         "loadingPrice": "Loading live ICP price…",
@@ -1972,39 +1972,39 @@
       },
       "features": {
         "title": "Everything You Need for On-Chain Storage",
-        "subtitle": "ICBucket provides enterprise-grade cloud storage features without the enterprise complexity or monthly bills.",
+        "subtitle": "Decentralized object storage built inside Internet Computer canisters — no AWS bills, no server maintenance, and direct global delivery.",
         "items": {
           "0": {
-            "title": "Flexible Capacity Tiers",
-            "description": "Choose from 1GB to 100GB. Start small, scale as needed. Renew anytime to extend storage duration."
+            "title": "Flat ICP Plans, Unlimited Downloads",
+            "description": "Pay upfront from 0.5 ICP / 30 days for 1 GB. Scale up anytime and serve unlimited traffic with $0 bandwidth charges."
           },
           "1": {
-            "title": "Chunked Uploads",
-            "description": "Upload large files in chunks (up to 2MB per chunk). Parallel uploads for faster transfer. Resume on connection drop."
+            "title": "Resilient 2 MB Chunked Uploads",
+            "description": "Large files split automatically into 2 MB chunks for parallel client-side transfer and automatic resume if a connection drops."
           },
           "2": {
-            "title": "API Key Management",
-            "description": "Create multiple API keys per bucket with granular permissions (read/write/delete). Revoke and regenerate anytime."
+            "title": "Scoped API Keys (icp_cloud_*)",
+            "description": "Generate per-bucket Read, Write, or Delete keys for CI/CD pipelines and AI agents without exposing your root identity."
           },
           "3": {
-            "title": "Public & Private Buckets",
-            "description": "Public buckets serve files via HTTPS. Private buckets require auth. Perfect for both static sites and secure backups."
+            "title": "Public CDN & Private Vaults",
+            "description": "Host public websites and media over HTTPS, or lock sensitive files behind Principal-gated authentication."
           },
           "4": {
-            "title": "S3-Compatible API",
-            "description": "Drop-in replacement for AWS S3. Familiar methods: createBucket, uploadFile, listFiles. Migrate existing code in minutes."
+            "title": "Drop-In S3-Compatible API",
+            "description": "Familiar SDK methods (createBucket, uploadFile, listFiles) for TypeScript, Python, Go, Rust, PHP, and Flutter."
           },
           "5": {
-            "title": "On-Chain Security",
-            "description": "Files stored across IC replicas. Canister-level access control. No server breaches, no data leaks."
+            "title": "On-Chain Canister Isolation",
+            "description": "Files live inside 64-bit canister stable memory (fly6t-piaaa-aaaan-q6oga-cai) — immune to server breaches and account bans."
           },
           "6": {
             "title": "File Metadata & Search",
-            "description": "Tag files, add custom metadata. Search by name, tag, or prefix. List folders, filter by date or size."
+            "description": "Tag files, attach custom metadata, search by prefix or tag, and manage folders from the dashboard or SDK."
           },
           "7": {
-            "title": "Fast Content Delivery",
-            "description": "Files served directly from IC canisters. No CDN setup needed. Global distribution via IC boundary nodes."
+            "title": "Edge CDN + Direct Canister URLs",
+            "description": "Every upload gets a fast cdn.icpay.cloud link plus a verifiable icp0.io canister URL, backed by automated cycle monitoring."
           }
         }
       },
@@ -2090,7 +2090,7 @@
           },
           "2": {
             "question": "Can I use ICBucket for production apps?",
-            "answer": "Yes. ICBucket is production-ready with 33 passing tests, chunked uploads, API key auth, and cycle monitoring. It's already used for NFT metadata, dApp assets, and static sites. That said, it's custodial storage on IC — understand the trade-offs before deploying mission-critical data."
+            "answer": "Yes. ICBucket runs in production with chunked uploads, scoped API keys, and automated cycle monitoring. It is used for NFT metadata, dApp assets, and static sites on the Internet Computer."
           },
           "3": {
             "question": "What file types are supported?",
@@ -2106,7 +2106,7 @@
           },
           "6": {
             "question": "Can I use ICBucket for NFT metadata?",
-            "answer": "Yes, perfect use case. Upload metadata.json and image files. Get immutable on-chain URLs (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). No IPFS gateways, no broken links. Public buckets serve files instantly."
+            "answer": "Yes. Upload metadata.json and media files to a public bucket to get permanent on-chain URLs via cdn.icpay.cloud or https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io — no third-party IPFS pinning or broken gateway links."
           },
           "7": {
             "question": "Is there a file size limit?",
@@ -2122,7 +2122,7 @@
           },
           "10": {
             "question": "Can I host a static website on ICBucket?",
-            "answer": "Yes. Upload HTML, CSS, JS, images to a public bucket. Access via canister URL (https://6vbhm-...-cai.icp0.io/bucket/index.html). Set content types correctly. No index.html auto-serve yet — specify full path in URL."
+            "answer": "Yes. Upload HTML, CSS, JS, and assets to a public bucket and serve them directly over HTTPS via cdn.icpay.cloud or the canister URL with full MIME-type support."
           },
           "11": {
             "question": "What's the difference between ICBucket and IPFS?",

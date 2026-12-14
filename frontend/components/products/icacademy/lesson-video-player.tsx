@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import { Icon } from "@/components/ui/icon"
 import { ArrowLeftGlassIcon, ArrowRightGlassIcon, CheckGlassIcon, ClockGlassIcon, ShieldCheckGlassIcon, CoinsGlassIcon, AwardGlassIcon, CircleQuestionMarkGlassIcon, CodeGlassIcon, BookGlassIcon, PlayGlassIcon } from "@thesvg/ui-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -61,7 +62,7 @@ export function LessonVideoPlayer({
     `https://www.youtube-nocookie.com/embed/${lesson.youtubeVideoId}?autoplay=1&rel=0&modestbranding=1`
 
   const thumbnailSource =
-    lesson.posterUrl || "/images/pages/icacademy/hero.png"
+    lesson.posterUrl || icbucketUrl("images/pages/icacademy/hero.png")
 
   return (
     <Card className="overflow-hidden border-border/70 bg-card shadow-sm">

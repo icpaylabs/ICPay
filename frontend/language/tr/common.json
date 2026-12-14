@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "ICBucket NFT metadata için kullanılabilir mi?",
-            "answer": "Evet, mükemmel kullanım durumu. metadata.json ve görüntü dosyalarını yükleyin. Değişmez on-chain URL'ler alın (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). IPFS gateway yok, kırık bağlantı yok. Herkese açık bucket'lar dosyaları anında sunar."
+            "answer": "Evet, mükemmel kullanım durumu. metadata.json ve görüntü dosyalarını yükleyin. Değişmez on-chain URL'ler alın (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). IPFS gateway yok, kırık bağlantı yok. Herkese açık bucket'lar dosyaları anında sunar."
           },
           "7": {
             "question": "Dosya boyutu sınırı var mı?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "ICBucket'ta statik web sitesi barındırabilir miyim?",
-            "answer": "Evet. HTML, CSS, JS, görüntüleri herkese açık bucket'a yükleyin. Canister URL'si üzerinden erişin (https://6vbhm-...-cai.icp0.io/bucket/index.html). İçerik türlerini doğru ayarlayın. Henüz index.html otomatik sunumu yok — URL'de tam yolu belirtin."
+            "answer": "Evet. HTML, CSS, JS, görüntüleri herkese açık bucket'a yükleyin. Canister URL'si üzerinden erişin (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). İçerik türlerini doğru ayarlayın. Henüz index.html otomatik sunumu yok — URL'de tam yolu belirtin."
           },
           "11": {
             "question": "ICBucket ile IPFS arasındaki fark nedir?",

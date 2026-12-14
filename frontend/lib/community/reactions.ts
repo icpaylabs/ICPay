@@ -1,11 +1,13 @@
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import type {
   CommunityMessagePublic,
   CommunityReactionCount,
   CommunityReactionUpdate,
 } from "@/services/community/community"
 
-export const REACTION_GIF_PACK =
-  "/images/community/4407-telegram-animated-emojis-pack-emojigg-pack"
+export const REACTION_GIF_PACK = icbucketUrl(
+  "images/community/4407-telegram-animated-emojis-pack-emojigg-pack"
+)
 
 export const REACTIONS = [
   { code: 1, id: "lv", emoji: "❤️", gif: "1690-love-face-emoji.gif" },

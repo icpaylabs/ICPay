@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "How to onboard AI coding agents to inspect and manage Internet Computer canisters safely without exposing root keys, while scoring 3/3 on Agentic Browsing and WebMCP."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 8
-const HERO_IMAGE = "/images/pages/iccron/autonomous-dispatch.jpg"
+const HERO_IMAGE = icbucketUrl("images/pages/iccron/autonomous-dispatch.jpg")
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import { useRouter } from "next/navigation"
 import {
   Select,
@@ -24,13 +25,13 @@ const DOCS_PRODUCTS: Record<
     label: "ICBucket",
     version: "v1.0",
     href: "/bucket/docs",
-    logo: "/images/logo/icbucket/icbucket.png",
+    logo: icbucketUrl("images/logo/icbucket/icbucket.png"),
   },
   cron: {
     label: "icCron",
     version: "v1.0",
     href: "/cron/docs",
-    logo: "/images/logo/iccron/iccron.png",
+    logo: icbucketUrl("images/logo/iccron/iccron.png"),
   },
 }
 

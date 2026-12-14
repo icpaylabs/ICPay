@@ -53,6 +53,18 @@
       location.replace("/channels?id=" + encodeURIComponent(chanSeg) + (location.search ? "&" + location.search.slice(1) : ""))
       return
     }
+  } else if (/^\/transactions\/[^/]+$/.test(path)) {
+    var txSeg = path.slice("/transactions/".length)
+    if (txSeg && txSeg !== "id") {
+      shell = "/transactions/id.html"
+      shellId = "transactions-id"
+    }
+  } else if (/^\/ecosystem\/[^/]+$/.test(path)) {
+    var ecoSeg = path.slice("/ecosystem/".length)
+    if (ecoSeg) {
+      location.replace("/ecosystem?id=" + encodeURIComponent(ecoSeg) + (location.search ? "&" + location.search.slice(1) : ""))
+      return
+    }
   } else if (/^\/icpverse\/[^/]+$/.test(path)) {
     var userSeg = path.slice("/icpverse/".length)
     if (userSeg && userSeg !== "profile") {
@@ -62,7 +74,7 @@
   } else if (/^\/@?[A-Za-z0-9_]{1,8}$/.test(path)) {
     var seg = path.slice(1).replace(/^@/, "").toLowerCase()
     var reserved =
-      "home login wallet deposit withdraw transfer profile settings icpverse username terms privacy api admin icpay support help about static public assets images audio well sitemap robots manifest favicon icon og u index 404 video bucket launch token swap trade roadmap faq transparency transactions icfalcon courses charity academy contact topup icbucket channels governance"
+      "home login wallet deposit withdraw transfer profile settings icpverse username terms privacy api admin icpay support help about static public assets images audio well sitemap robots manifest favicon icon og u index 404 video bucket launch token swap trade roadmap faq transparency transactions icfalcon courses charity academy contact topup icbucket channels governance cron iccron menu docs security receive ecosystem"
     if ((" " + reserved + " ").indexOf(" " + seg + " ") === -1) {
       shell = "/u.html"
       shellId = "profile-u"

@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "NFT metadata के लिए ICBucket?",
-            "answer": "हाँ, आदर्श use case। metadata.json और image फ़ाइलें अपलोड करें। immutable ऑन-चेन URLs (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json)। कोई IPFS gateway, कोई broken links नहीं। सार्वजनिक buckets तुरंत सर्व करते हैं।"
+            "answer": "हाँ, आदर्श use case। metadata.json और image फ़ाइलें अपलोड करें। immutable ऑन-चेन URLs (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json)। कोई IPFS gateway, कोई broken links नहीं। सार्वजनिक buckets तुरंत सर्व करते हैं।"
           },
           "7": {
             "question": "फ़ाइल आकार की सीमा?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "ICBucket पर स्टैटिक वेबसाइट होस्ट कर सकता हूँ?",
-            "answer": "हाँ। HTML, CSS, JS, images सार्वजनिक bucket में अपलोड। canister URL से एक्सेस (https://6vbhm-...-cai.icp0.io/bucket/index.html)। content types सही सेट करें। index.html auto-serve अभी नहीं — URL में पूरा path।"
+            "answer": "हाँ। HTML, CSS, JS, images सार्वजनिक bucket में अपलोड। canister URL से एक्सेस (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html)। content types सही सेट करें। index.html auto-serve अभी नहीं — URL में पूरा path।"
           },
           "11": {
             "question": "ICBucket और IPFS में क्या अंतर?",

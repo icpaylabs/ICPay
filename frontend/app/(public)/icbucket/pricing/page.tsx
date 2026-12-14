@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PricingSection } from "@/components/products/icbucket/pricing-section"
 import { ComparisonSection } from "@/components/products/icbucket/comparison-section"
@@ -101,13 +100,13 @@ export default function IcBucketPricingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_STRUCTURED_DATA) }}
       />
 
-      <section className="border-b border-border/60 bg-background pt-12 pb-8 md:pt-16 md:pb-12">
-        <div className="container mx-auto max-w-7xl px-4 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
+      <section className="border-b border-border/60 bg-background py-14 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 md:px-6">
+          <div className="mb-6">
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="px-0 gap-1.5 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
               nativeButton={false}
               render={
                 <Link href="/icbucket" className="flex items-center gap-1.5">
@@ -118,31 +117,16 @@ export default function IcBucketPricingPage() {
             />
           </div>
 
-          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-            Transparent On-Chain Pricing
-          </Badge>
-
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl text-foreground">
-            Simple, Predictable Cloud Storage Pricing
-          </h1>
-
-          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Zero egress fees, zero API request surcharges, and no surprise cloud bills. Pay in ICP with 30-day or yearly subscriptions.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1 text-xs font-medium text-foreground shadow-xs">
-              <span className="size-1.5 rounded-full bg-success" />
-              <span>$0 Egress Fees</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1 text-xs font-medium text-foreground shadow-xs">
-              <span className="size-1.5 rounded-full bg-primary" />
-              <span>S3 API & SDKs</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1 text-xs font-medium text-foreground shadow-xs">
-              <span className="size-1.5 rounded-full bg-accent" />
-              <span>Internet Identity Auth</span>
-            </span>
+          <div className="max-w-2xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+              Pricing
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+              Simple, Predictable Cloud Storage Pricing
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Pay upfront in ICP from your ICPay balance with 30-day or annual plans — unlimited downloads, $0 bandwidth fees, and no surprise cloud bills.
+            </p>
           </div>
         </div>
       </section>
@@ -163,15 +147,16 @@ export default function IcBucketPricingPage() {
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <Button
-              className="gap-2 rounded-full px-6 bg-primary text-primary-foreground font-semibold shadow-sm"
+              size="lg"
+              className="h-12 gap-3 rounded-full pl-6 pr-2 text-sm font-medium"
               nativeButton={false}
-              render={
-                <Link href="/bucket" className="flex items-center gap-2">
-                  <span>Launch Bucket Console</span>
-                  <Icon icon={ArrowRightGlassIcon} className="size-4" />
-                </Link>
-              }
-            />
+              render={<Link href="/bucket" />}
+            >
+              <span>Launch Bucket Console</span>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-primary transition-transform duration-200 group-hover/button:translate-x-0.5">
+                <Icon icon={ArrowRightGlassIcon} className="size-4" />
+              </span>
+            </Button>
           </div>
         </div>
       </section>

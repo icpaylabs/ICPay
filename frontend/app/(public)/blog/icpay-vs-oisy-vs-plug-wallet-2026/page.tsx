@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "An objective 2026 comparison of ICPay, OISY, and Plug Wallet. Compare Internet Identity passkeys, @username transfers, ICRC-1 token support, swap recovery, and browser extension security."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 9
-const HERO_IMAGE = "/images/pages/landing/desktop.webp"
+const HERO_IMAGE = icbucketUrl("images/pages/landing/desktop.webp")
 
 export const metadata: Metadata = {
   title: TITLE,

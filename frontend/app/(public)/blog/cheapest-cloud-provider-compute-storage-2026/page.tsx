@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "A 2026 cost comparison of the cheapest cloud providers for compute and object storage: AWS S3 & Lambda, Cloudflare R2 & Workers, Backblaze B2, and pay-per-cycle canisters (icBucket & icCron)."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 8
-const HERO_IMAGE = "/images/pages/iccron/cloud-network.jpg"
+const HERO_IMAGE = icbucketUrl("images/pages/iccron/cloud-network.jpg")
 
 export const metadata: Metadata = {
   title: TITLE,

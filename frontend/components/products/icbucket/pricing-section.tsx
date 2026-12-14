@@ -3,14 +3,13 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { ShineBorder } from "@/components/ui/shine-border"
 import { Icon } from "@/components/ui/icon"
-import { CircleCheckGlassIcon, ArrowRightGlassIcon, LayersGlassIcon, KeyGlassIcon, ClockGlassIcon, CoinsGlassIcon } from "@thesvg/ui-react"
-import { useIcpPrice } from "@/hooks/market/useIcpPrice"
+import { CircleCheckGlassIcon, KeyGlassIcon, ClockGlassIcon, CoinsGlassIcon } from "@thesvg/ui-react"
 import {
   BUCKET_POPULAR_TIER_GB,
   calculateListPriceE8s,
@@ -18,13 +17,10 @@ import {
   calculateYearlyListPriceE8s,
   calculateYearlyPriceE8s,
 } from "@/lib/bucket/pricing"
-import { formatUsd } from "@/lib/market/icpPrice"
 import { formatAmount } from "@/lib/wallet/utils"
 import { cn } from "@/lib/ui/utils"
 
-type PriceCurrency = "icp" | "usd"
 type BillingCycle = "monthly" | "yearly"
-type ViewFilter = "all" | "featured" | "highCapacity" | "table"
 
 type PlanDefinition = {
   id: string
@@ -47,7 +43,7 @@ const ALL_PLANS: PlanDefinition[] = [
       "Public & private buckets",
       "API key authentication",
       "Chunked parallel uploads",
-      "Global CDN edge URLs (<150ms)",
+      "Global Edge CDN (cdn.icpay.cloud)",
       "Encrypted at rest in stable memory",
       "Renew anytime — unused time stacks",
     ],
@@ -95,7 +91,7 @@ const ALL_PLANS: PlanDefinition[] = [
       "Automated lease expiry alert webhooks",
       "Dedicated canister partition backing",
       "Parallel multi-part upload streaming",
-      "Zero egress bandwidth surcharges",
+      "Unlimited downloads · $0 bandwidth fees",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -110,7 +106,7 @@ const ALL_PLANS: PlanDefinition[] = [
       "High-throughput concurrent writes",
       "Priority global CDN boundary routing",
       "Multi-principal consensus controller support",
-      "Zero egress bandwidth surcharges",
+      "Unlimited downloads · $0 bandwidth fees",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -126,41 +122,19 @@ const ALL_PLANS: PlanDefinition[] = [
       "Sovereign threshold cryptography",
       "Unrestricted API throughput limits",
       "DAO / multi-sig governance integration",
-      "Zero egress bandwidth surcharges",
+      "Unlimited downloads · $0 bandwidth fees",
       "Renew anytime — unused time stacks",
     ],
   },
 ]
 
-function icpFromE8s(e8s: bigint): number {
-  return Number(e8s) / 1e8
-}
-
 function formatIcp(e8s: bigint): string {
   return `${formatAmount(e8s)} ICP`
 }
 
-function formatPlanPrice(
-  e8s: bigint,
-  currency: PriceCurrency,
-  usdPerIcp: number | undefined
-): string {
-  if (currency === "icp") return formatIcp(e8s)
-  if (usdPerIcp === undefined) return "…"
-  return formatUsd(icpFromE8s(e8s) * usdPerIcp)
-}
-
-function formatMonthlyEquiv(
-  yearlyE8s: bigint,
-  currency: PriceCurrency,
-  usdPerIcp: number | undefined
-): string {
+function formatMonthlyEquiv(yearlyE8s: bigint): string {
   const monthlyE8s = yearlyE8s / 12n
-  if (currency === "icp") {
-    return `${(Number(monthlyE8s) / 1e8).toFixed(2)} ICP`
-  }
-  if (usdPerIcp === undefined) return "…"
-  return formatUsd((Number(monthlyE8s) / 1e8) * usdPerIcp)
+  return `${(Number(monthlyE8s) / 1e8).toFixed(2)} ICP`
 }
 
 export function PricingSection() {
@@ -168,38 +142,25 @@ export function PricingSection() {
     key: string,
     values?: Record<string, string | number>
   ) => string
-  const [currency, setCurrency] = useState<PriceCurrency>("icp")
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly")
-  const [viewFilter, setViewFilter] = useState<ViewFilter>("all")
-  const { price, loading } = useIcpPrice()
-  const usdPerIcp = price?.usd
 
   const isYearly = billingCycle === "yearly"
-
-  const filteredPlans =
-    viewFilter === "featured"
-      ? ALL_PLANS.slice(0, 3)
-      : viewFilter === "highCapacity"
-        ? ALL_PLANS.slice(3, 6)
-        : ALL_PLANS
 
   return (
     <section className="border-b border-border/60 bg-background relative overflow-hidden" id="pricing">
 
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-24 relative z-10">
-        {/* Section Header */}
-        <div className="mb-12 space-y-4 text-center">
-
-
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+        <div className="mb-8 max-w-2xl space-y-2">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {t("title") || "Storage Economics"}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Pay upfront in ICP from your ICPay balance — no credit cards, no foreign bank holds, and zero surprise egress bandwidth bills. Bound directly to your Internet Identity Principal.
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+            {t("subtitle")}
           </p>
+        </div>
 
-          {/* Primary Controls Bar: Billing Cycle & Currency Switchers */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
+        <div className="mb-10 flex flex-col items-center justify-center gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {/* Billing Cycle Switcher: Monthly vs Annual */}
             <div className="inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 shadow-xs">
               <button
@@ -230,92 +191,11 @@ export function PricingSection() {
                 </span>
               </button>
             </div>
-
-            {/* Currency Switcher: ICP vs USD */}
-            <Tabs
-              value={currency}
-              onValueChange={(value) => setCurrency((value as PriceCurrency) ?? "icp")}
-              className="inline-flex"
-            >
-              <TabsList className="h-10 rounded-xl p-1 border border-border/60 bg-muted/40">
-                <TabsTrigger value="icp" className="min-w-14 rounded-lg px-3 py-1.5 text-xs cursor-pointer">
-                  {t("currencyIcp") || "ICP"}
-                </TabsTrigger>
-                <TabsTrigger value="usd" className="min-w-14 rounded-lg px-3 py-1.5 text-xs cursor-pointer">
-                  {t("currencyUsd") || "USD"}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-
-          {currency === "usd" ? (
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {loading || !price
-                ? t("loadingPrice") || "Loading live ICP price…"
-                : t("priceHint", { price: formatUsd(price.usd) }) || `USD estimates use CoinGecko · 1 ICP ≈ ${formatUsd(price.usd)}`}
-            </p>
-          ) : null}
-
-          {/* View Filter Switcher: All 6 Plans / Core / High-Capacity / Table */}
-          <div className="flex justify-center pt-3">
-            <div className="inline-flex flex-wrap items-center justify-center rounded-xl border border-border/50 bg-muted/20 p-1 text-xs gap-1">
-              <button
-                type="button"
-                onClick={() => setViewFilter("all")}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-medium transition-all cursor-pointer",
-                  viewFilter === "all"
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon icon={LayersGlassIcon} className="size-3.5" />
-                <span>All 6 Plans (1G – 100G)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewFilter("featured")}
-                className={cn(
-                  "flex items-center rounded-lg px-3.5 py-1.5 font-medium transition-all cursor-pointer",
-                  viewFilter === "featured"
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>Core (1G – 10G)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewFilter("highCapacity")}
-                className={cn(
-                  "flex items-center rounded-lg px-3.5 py-1.5 font-medium transition-all cursor-pointer",
-                  viewFilter === "highCapacity"
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>High-Capacity (25G – 100G)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewFilter("table")}
-                className={cn(
-                  "flex items-center rounded-lg px-3.5 py-1.5 font-medium transition-all cursor-pointer",
-                  viewFilter === "table"
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>Compare Table</span>
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* VIEW 1: Cards Grid (All Plans / Filtered) */}
-        {viewFilter !== "table" && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPlans.map((plan) => {
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {ALL_PLANS.map((plan, index) => {
               const priceE8s = isYearly
                 ? calculateYearlyPriceE8s(plan.capacityGb)
                 : calculatePriceE8s(plan.capacityGb)
@@ -326,13 +206,21 @@ export function PricingSection() {
               const popular = plan.popular ?? plan.capacityGb === BUCKET_POPULAR_TIER_GB
 
               return (
-                <Card
+                <motion.div
                   key={plan.id}
-                  className={cn(
-                    "relative overflow-visible border-border/70 bg-card rounded-2xl shadow-sm transition-all duration-200 hover:border-border flex flex-col justify-between",
-                    popular && "border-primary/50 shadow-md ring-1 ring-primary/30"
-                  )}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -2 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.04 }}
+                  className="h-full"
                 >
+                  <Card
+                    className={cn(
+                      "relative h-full overflow-visible border-border/70 bg-card rounded-2xl shadow-sm transition-all duration-200 hover:border-border flex flex-col justify-between",
+                      popular && "border-primary/50 shadow-md ring-1 ring-primary/30"
+                    )}
+                  >
                   {popular && (
                     <>
                       <ShineBorder
@@ -374,7 +262,7 @@ export function PricingSection() {
                         {showDiscount ? (
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-muted-foreground line-through tabular-nums">
-                              {formatPlanPrice(listPriceE8s, currency, usdPerIcp)}
+                              {formatIcp(listPriceE8s)}
                             </span>
                             <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
                               {isYearly ? "SAVE 17% (2 MO FREE)" : "SAVE 50%"}
@@ -384,7 +272,7 @@ export function PricingSection() {
 
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-4xl font-extrabold text-foreground tabular-nums tracking-tight">
-                            {formatPlanPrice(priceE8s, currency, usdPerIcp)}
+                            {formatIcp(priceE8s)}
                           </span>
                           <span className="text-xs font-medium text-muted-foreground">
                             {isYearly ? "/ year" : "/ 30 days"}
@@ -393,7 +281,7 @@ export function PricingSection() {
 
                         {isYearly && (
                           <p className="text-[11px] text-success font-medium tabular-nums">
-                            ≈ {formatMonthlyEquiv(priceE8s, currency, usdPerIcp)} / month
+                            ≈ {formatMonthlyEquiv(priceE8s)} / month
                           </p>
                         )}
                       </div>
@@ -436,115 +324,14 @@ export function PricingSection() {
                       render={<Link href="/bucket" />}
                     >
                       <span>{t("getStarted") || "Get Started"}</span>
-                      <Icon icon={ArrowRightGlassIcon} className="size-4" />
                     </Button>
                   </div>
-                </Card>
+                  </Card>
+                </motion.div>
               )
             })}
           </div>
-        )}
 
-        {/* VIEW 2: Full Comparison & All 6 Tiers Table */}
-        {viewFilter === "table" && (
-          <div className="rounded-2xl border border-border/70 bg-card overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border/70 bg-muted/40 font-semibold text-foreground">
-                    <th className="py-3.5 px-4 sm:px-6">Capacity Tier</th>
-                    <th className="py-3.5 px-4">30-Day Monthly Price</th>
-                    <th className="py-3.5 px-4">Annual Plan (2 Mo Free)</th>
-                    <th className="py-3.5 px-4">Bandwidth Egress</th>
-                    <th className="py-3.5 px-4">Ownership Authority</th>
-                    <th className="py-3.5 px-4 sm:px-6 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {ALL_PLANS.map((plan) => {
-                    const monthlyE8s = calculatePriceE8s(plan.capacityGb)
-                    const yearlyE8s = calculateYearlyPriceE8s(plan.capacityGb)
-                    const isPopular = plan.capacityGb === BUCKET_POPULAR_TIER_GB
-
-                    return (
-                      <tr
-                        key={plan.id}
-                        className={cn(
-                          "transition-colors hover:bg-muted/20",
-                          isPopular && "bg-primary/5 hover:bg-primary/10"
-                        )}
-                      >
-                        <td className="py-4 px-4 sm:px-6 font-medium text-foreground">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm">{plan.name}</span>
-                            <Badge
-                              variant={isPopular ? "default" : "outline"}
-                              className="text-[10px] font-mono px-2"
-                            >
-                              {plan.capacityGb} GB
-                            </Badge>
-                            {isPopular && (
-                              <span className="rounded-full bg-primary/15 text-primary text-[10px] font-bold px-2 py-0.5">
-                                Best Value
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-muted-foreground mt-0.5 hidden sm:block">
-                            {plan.tagline}
-                          </p>
-                        </td>
-
-                        <td className="py-4 px-4 tabular-nums">
-                          <div className="font-semibold text-foreground text-sm">
-                            {formatPlanPrice(monthlyE8s, currency, usdPerIcp)}
-                          </div>
-                          <span className="text-[10px] text-muted-foreground">per 30 days</span>
-                        </td>
-
-                        <td className="py-4 px-4 tabular-nums">
-                          <div className="font-semibold text-foreground text-sm flex items-center gap-1.5">
-                            <span>{formatPlanPrice(yearlyE8s, currency, usdPerIcp)}</span>
-                            <span className="rounded bg-success/15 text-success text-[9px] font-bold px-1.5 py-0.5">
-                              SAVE 17%
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-muted-foreground">
-                            ≈ {formatMonthlyEquiv(yearlyE8s, currency, usdPerIcp)} / mo
-                          </span>
-                        </td>
-
-                        <td className="py-4 px-4">
-                          <span className="font-bold text-success">$0.00</span>
-                          <span className="text-[10px] text-muted-foreground block">Zero egress taxes</span>
-                        </td>
-
-                        <td className="py-4 px-4 text-muted-foreground">
-                          <span className="font-medium text-foreground">Cryptographic Principal</span>
-                          <span className="text-[10px] block text-muted-foreground/75">Internet Identity sovereign control</span>
-                        </td>
-
-                        <td className="py-4 px-4 sm:px-6 text-right">
-                          <Button
-                            size="sm"
-                            variant={isPopular ? "default" : "outline"}
-                            className="rounded-lg cursor-pointer text-xs"
-                            nativeButton={false}
-                            render={<Link href="/bucket" />}
-                          >
-                            <span>Deploy</span>
-                            <Icon icon={ArrowRightGlassIcon} className="size-3.5" />
-                          </Button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* 3 Core Sovereign Guarantees Rooted in Cryptographic Principal */}
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-5 space-y-2">
             <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
@@ -569,10 +356,10 @@ export function PricingSection() {
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-5 space-y-2">
             <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
               <Icon icon={CoinsGlassIcon} className="size-4 text-primary" />
-              <span>Zero Egress Bandwidth Taxes</span>
+              <span>Unlimited Downloads · $0 Bandwidth Fees</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Say goodbye to surprise cloud invoices. Public CDN delivery and direct canister streaming are 100% included in the base lease price with zero per-gigabyte egress fees.
+              Say goodbye to surprise cloud invoices. Public Edge CDN delivery and direct canister streaming are 100% included in the base lease price with no per-gigabyte bandwidth charges.
             </p>
           </div>
         </div>

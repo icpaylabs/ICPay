@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { motion, type Variants } from "motion/react"
@@ -38,17 +39,17 @@ export function LandingProducts() {
     {
       id: "icbucket",
       href: "/icbucket",
-      image: "/images/logo/icbucket/icbucket.png",
+      image: icbucketUrl("images/logo/icbucket/icbucket.png"),
     },
     {
       id: "icfalcon",
       href: "/icfalcon",
-      image: "/images/logo/icfalcon/icfalcon.png",
+      image: icbucketUrl("images/logo/icfalcon/icfalcon.png"),
     },
     {
       id: "iccron",
       href: "/iccron",
-      image: "/images/logo/iccron/iccron.png",
+      image: icbucketUrl("images/logo/iccron/iccron.png"),
     },
   ] as const
 

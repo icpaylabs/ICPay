@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useSearchParams } from "next/navigation"
@@ -211,7 +212,7 @@ export function AppSiteHeader() {
             aria-label={t("nav.presale" as never) || "ICPAY Token Presale"}
           >
             <Image
-              src="/images/pages/dashboard/presale.webp"
+              src={icbucketUrl("images/pages/dashboard/presale.webp")}
               alt="Presale"
               width={20}
               height={20}

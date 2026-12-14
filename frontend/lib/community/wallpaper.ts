@@ -1,3 +1,5 @@
+import { icbucketUrl } from "@/lib/icbucket/bucket"
+
 export const DEFAULT_WALLPAPER_ID = 0
 
 export const WALLPAPER_THEMES = [1, 13, 14, 15] as const
@@ -18,7 +20,7 @@ export function isWallpaperId(value: number): value is WallpaperId {
 
 export function wallpaperUrl(id: WallpaperId): string | null {
   if (id === 0) return null
-  return `/images/community/bg-option/${id}.webp`
+  return icbucketUrl(`images/community/bg-option/${id}.webp`)
 }
 
 export function getWallpaperId(slug: string): WallpaperId {

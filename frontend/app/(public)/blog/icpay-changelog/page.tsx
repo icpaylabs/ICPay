@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
     publishedTime: `${PUBLISHED_AT}T00:00:00Z`,
     images: [
       {
-        url: "/images/pages/iccron/hero-automation.jpg",
+        url: icbucketUrl("images/pages/iccron/hero-automation.jpg"),
         width: 1200,
         height: 630,
         alt: "ICPay v1.7.0 Changelog and icCron Launch",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/images/pages/iccron/hero-automation.jpg"],
+    images: [icbucketUrl("images/pages/iccron/hero-automation.jpg")],
   },
 }
 
@@ -136,7 +137,7 @@ export default function IcpayChangelogPage() {
 
       <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
         <Image
-          src="/images/pages/iccron/hero-automation.jpg"
+          src={icbucketUrl("images/pages/iccron/hero-automation.jpg")}
           alt="icCron Autonomous Scheduling Engine"
           fill
           priority
@@ -200,7 +201,7 @@ export default function IcpayChangelogPage() {
 
         <div className="relative mx-auto my-6 flex justify-center overflow-hidden rounded-2xl bg-secondary/30 p-4 border border-border">
           <Image
-            src="/images/pages/iccron/architecture-diagram.svg"
+            src={icbucketUrl("images/pages/iccron/architecture-diagram.svg")}
             alt="icCron Architecture Diagram"
             width={900}
             height={480}

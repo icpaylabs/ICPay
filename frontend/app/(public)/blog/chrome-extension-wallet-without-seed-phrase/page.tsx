@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
@@ -14,7 +15,7 @@ const DESCRIPTION =
   "How ICPay's Manifest V3 Chrome Extension uses Internet Identity delegation and a persistent side panel to send ICP and ICRC-1 tokens without ever storing private keys or seed phrases."
 const PUBLISHED_AT = "2026-12-04"
 const READING_MINUTES = 7
-const HERO_IMAGE = "/images/pages/landing/payment-flow.webp"
+const HERO_IMAGE = icbucketUrl("images/pages/landing/payment-flow.webp")
 
 export const metadata: Metadata = {
   title: TITLE,

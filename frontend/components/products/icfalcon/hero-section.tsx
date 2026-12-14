@@ -3,8 +3,9 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
+import { motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
-import { CopyGlassIcon, CheckGlassOutlineIcon } from "@thesvg/ui-react"
+import { ArrowRightGlassIcon, CopyGlassIcon, CheckGlassOutlineIcon } from "@thesvg/ui-react"
 import Image from "next/image"
 import { PAGE_IMAGES } from "@/lib/public/page-images"
 import Link from "next/link"
@@ -142,10 +143,10 @@ export function HeroSection() {
           </p>
         </div>
 
-        <div className="flex flex-col items-center gap-4 pt-6 sm:flex-row sm:justify-center">
+        <div className="flex flex-col items-center gap-3.5 pt-6 sm:flex-row sm:justify-center">
           <Button
             size="lg"
-            className="gap-2 rounded-full px-6 shadow-sm"
+            className="h-12 gap-3 rounded-full pl-6 pr-2 text-sm font-medium"
             nativeButton={false}
             render={
               <Link
@@ -157,11 +158,14 @@ export function HeroSection() {
           >
             <NpmIcon size={16} />
             <span>{t("npm")}</span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-primary transition-transform duration-200 group-hover/button:translate-x-0.5">
+              <Icon icon={ArrowRightGlassIcon} className="size-4" />
+            </span>
           </Button>
           <Button
             variant="outline"
             size="lg"
-            className="gap-2 rounded-full px-5"
+            className="h-12 gap-2 rounded-full px-6 text-sm font-medium"
             nativeButton={false}
             render={
               <Link
@@ -177,46 +181,42 @@ export function HeroSection() {
           <Button
             variant="outline"
             size="lg"
-            className="rounded-full px-5"
+            className="h-12 rounded-full px-6 text-sm font-medium"
             nativeButton={false}
             render={<Link href="/products/icFalcon/packages">{t("packages")}</Link>}
           />
         </div>
 
-        <div className="mt-14 w-full border-t border-border/40 pt-10 sm:mt-16 sm:pt-12">
-          <div className="grid grid-cols-2 gap-8 text-left sm:grid-cols-4 md:gap-12">
-            <div>
-              <div className="tabular-nums text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl bg-linear-to-r from-primary via-primary/80 to-foreground bg-clip-text text-transparent">
-                3,460+
-              </div>
-              <div className="mt-2 text-xs text-muted-foreground sm:text-sm">
-                npm downloads
-              </div>
-            </div>
-            <div>
-              <div className="tabular-nums text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl text-foreground">
-                117+
-              </div>
-              <div className="mt-2 text-xs text-muted-foreground sm:text-sm">
-                Motoko packages
-              </div>
-            </div>
-            <div>
-              <div className="tabular-nums text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl text-foreground">
-                18+
-              </div>
-              <div className="mt-2 text-xs text-muted-foreground sm:text-sm">
-                CLI releases
-              </div>
-            </div>
-            <div>
-              <div className="tabular-nums text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl text-foreground">
-                100%
-              </div>
-              <div className="mt-2 text-xs text-muted-foreground sm:text-sm">
-                Layered architecture
-              </div>
-            </div>
+        <div className="mt-14 w-full border-t border-border/60 sm:mt-16">
+          <div className="grid grid-cols-2 text-left md:grid-cols-4 md:divide-x md:divide-border/60">
+            {[
+              { value: "3,460+", label: "npm downloads", accent: true },
+              { value: "117+", label: "Motoko packages", accent: false },
+              { value: "18+", label: "CLI releases", accent: false },
+              { value: "100%", label: "Layered architecture", accent: false },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.05 }}
+                className={index === 0 ? "py-6 pr-6" : "py-6 md:px-6"}
+              >
+                <div
+                  className={
+                    stat.accent
+                      ? "text-4xl font-light tracking-tight tabular-nums text-primary md:text-5xl"
+                      : "text-4xl font-light tracking-tight tabular-nums text-foreground md:text-5xl"
+                  }
+                >
+                  {stat.value}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+                  {stat.label}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </div>

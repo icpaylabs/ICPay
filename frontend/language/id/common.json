@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "Bisakah ICBucket untuk metadata NFT?",
-            "answer": "Ya, kasus penggunaan sempurna. Unggah metadata.json dan file gambar. Dapatkan URL on-chain tidak berubah (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). Tanpa gateway IPFS, tanpa tautan rusak. Bucket publik menyajikan file seketika."
+            "answer": "Ya, kasus penggunaan sempurna. Unggah metadata.json dan file gambar. Dapatkan URL on-chain tidak berubah (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). Tanpa gateway IPFS, tanpa tautan rusak. Bucket publik menyajikan file seketika."
           },
           "7": {
             "question": "Apakah ada batas ukuran file?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "Bisakah hosting situs statis di ICBucket?",
-            "answer": "Ya. Unggah HTML, CSS, JS, gambar ke bucket publik. Akses lewat URL canister (https://6vbhm-...-cai.icp0.io/bucket/index.html). Atur tipe konten dengan benar. Belum ada auto-serve index.html — tentukan path lengkap di URL."
+            "answer": "Ya. Unggah HTML, CSS, JS, gambar ke bucket publik. Akses lewat URL canister (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). Atur tipe konten dengan benar. Belum ada auto-serve index.html — tentukan path lengkap di URL."
           },
           "11": {
             "question": "Apa bedanya ICBucket dan IPFS?",

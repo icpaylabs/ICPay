@@ -2050,7 +2050,7 @@
           },
           "6": {
             "question": "Puis-je utiliser ICBucket pour les métadonnées NFT ?",
-            "answer": "Oui, cas d'usage idéal. Téléversez metadata.json et les fichiers image. Obtenez des URLs on-chain immuables (https://6vbhm-...-cai.icp0.io/bucket/nft-1.json). Pas de passerelles IPFS ni de liens cassés. Les buckets publics servent les fichiers instantanément."
+            "answer": "Oui, cas d'usage idéal. Téléversez metadata.json et les fichiers image. Obtenez des URLs on-chain immuables (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/nft-1.json). Pas de passerelles IPFS ni de liens cassés. Les buckets publics servent les fichiers instantanément."
           },
           "7": {
             "question": "Y a-t-il une limite de taille de fichier ?",
@@ -2066,7 +2066,7 @@
           },
           "10": {
             "question": "Puis-je héberger un site web statique sur ICBucket ?",
-            "answer": "Oui. Téléversez HTML, CSS, JS et images dans un bucket public. Accédez via l'URL du canister (https://6vbhm-...-cai.icp0.io/bucket/index.html). Définissez correctement les types de contenu. Pas encore de service automatique d'index.html — spécifiez le chemin complet dans l'URL."
+            "answer": "Oui. Téléversez HTML, CSS, JS et images dans un bucket public. Accédez via l'URL du canister (https://fly6t-piaaa-aaaan-q6oga-cai.icp0.io/index.html). Définissez correctement les types de contenu. Pas encore de service automatique d'index.html — spécifiez le chemin complet dans l'URL."
           },
           "11": {
             "question": "Quelle est la différence entre ICBucket et IPFS ?",

@@ -164,6 +164,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://icp0.io" />
         <link rel="preconnect" href="https://ic0.app" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://ic0.app" />
+        <link rel="preconnect" href="https://cdn.icpay.cloud" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.icpay.cloud" />
         <ThemeColorScript />
         {/* IC asset canister only — skip on Vercel so login LCP is not blocked. */}
         <script

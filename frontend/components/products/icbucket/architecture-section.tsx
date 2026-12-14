@@ -1,8 +1,10 @@
 "use client"
 
 import { useRef } from "react"
+import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { Icon } from "@/components/ui/icon"
 import { ArrowDownRightGlassIcon, ArrowUpRightGlassIcon, CloudGlassIcon, TerminalGlassIcon, DatabaseGlassIcon, GlobeGlassIcon, NetworkGlassIcon, LockGlassIcon, CodeGlassIcon } from "@thesvg/ui-react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -26,15 +28,15 @@ export function ArchitectureSection() {
   return (
     <section className="border-b border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20 space-y-12">
-        <div className="space-y-3 text-center">
+        <div className="max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
             <Icon icon={NetworkGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
             <span>Storage Topography & Lifecycle</span>
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
             {t("subtitle")}
           </p>
         </div>
@@ -171,7 +173,7 @@ export function ArchitectureSection() {
                       className="z-10 relative flex size-24 items-center justify-center rounded-(--radius) border-2 border-primary/50 bg-card p-3 shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-primary"
                     >
                       <Image
-                        src="/images/logo/icbucket/icbucket.png"
+                        src={icbucketUrl("images/logo/icbucket/icbucket.png")}
                         alt="ICBucket Canister"
                         width={72}
                         height={72}
@@ -228,7 +230,13 @@ export function ArchitectureSection() {
           </CardContent>
         </Card>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ type: "spring", stiffness: 340, damping: 28 }}
+          className="grid gap-6 md:grid-cols-2"
+        >
           <Card className="rounded-(--radius) border border-border/70 bg-card/60 p-6 shadow-xs transition-colors">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-border/60 pb-3">
@@ -318,7 +326,7 @@ export function ArchitectureSection() {
               </div>
             </div>
           </Card>
-        </div>
+        </motion.div>
       </div>
     </section>
   )
