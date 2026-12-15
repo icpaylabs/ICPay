@@ -151,6 +151,7 @@ persistent actor self {
   // ICPay Cloud — metadata on backend; file bytes on the blob store canister.
   let bucketStore = BucketStorage.empty();
   let bucketNameIndex = Map.empty<Text, Text>();
+  var bucketCyclesPerIcp : Nat = 1_000_000_000_000;
   BucketStorage.reindexNames(bucketStore, bucketNameIndex);
   transient let remoteBlobBacking = BlobStore.emptyStore();
   transient let remoteBlobActor = if (Config.BLOB_STORE_CANISTER_ID.size() > 0) {
@@ -249,6 +250,9 @@ persistent actor self {
   );
   transient let proPerkService = ProPerkService.create(proPerkClaims, proPerkBuckets, users);
   BucketService.setProPerks(bucketService, proPerkService);
+  BucketService.setCyclesRatePersistence(bucketService, bucketCyclesPerIcp, func (rate) {
+    bucketCyclesPerIcp := rate;
+  });
 
   // Chain-key symbols are compiled in, so seeding them costs no calls and runs
   // on every start rather than needing a migration. Reserving is idempotent.
@@ -263,6 +267,7 @@ persistent actor self {
   // The first tick lands a day after the deploy, never at install time -- an
   // upgrade should not fire a ledger transfer as a side effect of shipping.
   ignore Timer.recurringTimer<system>(#hours 24, func(): async () {
+    ignore await BucketService.refreshCyclesRate(bucketService);
     switch (await TokenService.sweepRevenue(tokenService)) {
       case (#ok(blockIndex)) { Debug.print("swept revenue at block " # Nat64.toText(blockIndex)) };
       case (#err(_)) {};

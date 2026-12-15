@@ -46,7 +46,7 @@ canisters:
       type: "@dfinity/motoko@v4.0.0"
       configuration:
         main: blob_store/src/main.mo
-        args: ""
+        args: "--max-stable-pages 6553600"
 
   - name: icpay_notifier
     init_args: '(principal "6vbhm-nqaaa-aaaan-q6muq-cai")'

@@ -25,7 +25,7 @@ module {
   private let RATE_CACHE_TTL_NS : Int = 3_600_000_000_000;
   private let MIN_CYCLES_PER_ICP : Nat = 100_000_000_000;
 
-  private func refreshCyclesPerIcp(service: Context.BucketService) : async Nat {
+  public func refreshCyclesRate(service: Context.BucketService) : async Nat {
     let now = Time.now();
     if (service.cyclesRateUpdatedAt > 0 and now - service.cyclesRateUpdatedAt < RATE_CACHE_TTL_NS) {
       return service.cyclesPerIcp;
@@ -37,6 +37,10 @@ module {
       if (rate >= MIN_CYCLES_PER_ICP) {
         service.cyclesPerIcp := rate;
         service.cyclesRateUpdatedAt := Time.now();
+        switch (service.onCyclesRateUpdate) {
+          case (?cb) cb(rate);
+          case (null) ();
+        };
       };
     } catch (_) {};
     service.cyclesPerIcp
@@ -134,7 +138,7 @@ module {
     };
 
     if (not isFreePerk) {
-      let cyclesPerIcp = await refreshCyclesPerIcp(service);
+      let cyclesPerIcp = await refreshCyclesRate(service);
       let price = BillingService.calculatePriceForPeriodWithRate(capacityBytes, period, cyclesPerIcp);
       let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
       let memo = ?Memo.bucketCreate(name, capacityGB);
@@ -304,7 +308,7 @@ module {
       return #err("Bucket tombstoned — files were permanently purged");
     };
 
-    let cyclesPerIcp = await refreshCyclesPerIcp(service);
+    let cyclesPerIcp = await refreshCyclesRate(service);
     let price = BillingService.calculatePriceForPeriodWithRate(bucket.capacity, period, cyclesPerIcp);
     let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
     let memo = ?Memo.bucketRenew(bucket.name);

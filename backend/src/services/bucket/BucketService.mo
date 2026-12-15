@@ -13,6 +13,8 @@ module {
   public let createUploadSessionStore = Context.createUploadSessionStore;
   public let create = Context.create;
   public let setProPerks = Context.setProPerks;
+  public let setCyclesRatePersistence = Context.setCyclesRatePersistence;
+  public let refreshCyclesRate = Lifecycle.refreshCyclesRate;
 
   public let getCycleStatus = Stats.getCycleStatus;
   public let getCloudStats = Stats.getCloudStats;

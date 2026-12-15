@@ -15,6 +15,7 @@ export const VIDEO_BLOCKED_EXTENSIONS = new Set<string>([
   "m2ts",
   "ogv",
   "vob",
+  "wav",
 ])
 
 export function isVideoExtension(ext: string): boolean {
@@ -119,7 +120,6 @@ const EXT_TO_MIME: Record<string, string> = {
   heic: "image/heic",
   heif: "image/heif",
   mp3: "audio/mpeg",
-  wav: "audio/wav",
   ogg: "audio/ogg",
   flac: "audio/flac",
   m4a: "audio/mp4",

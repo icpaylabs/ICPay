@@ -11,8 +11,8 @@ import Runtime "mo:core/Runtime";
 import BlobStore "BlobStore";
 
 module {
-  // Stay safely below the IC ~2 MiB inter-canister message limit.
-  private let XNET_CHUNK_SIZE : Nat = 1_572_864;
+  // Match icp_blob_store's 1.5 MB CHUNK_SIZE and stay safely under the ~2 MiB Xnet cap.
+  private let XNET_CHUNK_SIZE : Nat = 1_500_000;
 
   public type Actor = actor {
     putBlob: shared (Text, Blob) -> async ();

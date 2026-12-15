@@ -508,7 +508,7 @@ module {
     if (baseUsed + totalSize > bucket.capacity) {
       return #err("Storage limit reached");
     };
-    let chunkSize = Config.BUCKET_UPLOAD_CHUNK_BYTES;
+    let chunkSize = Config.BLOB_STORE_CHUNK_BYTES;
     let totalChunks = if (totalSize == 0) { 1 } else { Nat.sub(totalSize + chunkSize, 1) / chunkSize };
     let uploadId = "dir-" # service.nextId();
     let authorized = await remote.authorizeUpload(uploadId, caller, totalSize, totalChunks, normalized);

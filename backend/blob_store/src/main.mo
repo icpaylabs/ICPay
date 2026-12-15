@@ -5,7 +5,9 @@ import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
 import Array "mo:core/Array";
 import VarArray "mo:core/VarArray";
+import List "mo:core/List";
 import Time "mo:core/Time";
+import Region "mo:core/Region";
 
 // Dedicated storage canister for ICPay Cloud file bytes and direct HTTP gateway serving.
 // Operates as an independent Data Plane canister holding gigabytes of user storage,
@@ -59,6 +61,13 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     chunks: Map.Map<Nat, Blob>;
   };
 
+  public type RegionBlob = {
+    offset: Nat64;
+    size: Nat;
+  };
+
+  let PAGE_BYTES: Nat64 = 65_536;
+  let GROW_FAILED: Nat64 = 0xFFFF_FFFF_FFFF_FFFF;
   let CHUNK_SIZE: Nat = 1_500_000; // 1.5 MB streaming chunk
   let SESSION_TTL_NS: Int = 86_400_000_000_000; // 24 hours
   let EMPTY_BLOB: Blob = Text.encodeUtf8("");
@@ -74,7 +83,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   ]);
 
   var authorized = initAuthorized;
-  // Kept for upgrade compatibility with existing single-blob records.
+  // Kept for upgrade compatibility with existing single-blob and chunked records.
   let blobs = Map.empty<Text, Blob>();
   let chunkedBlobs = Map.empty<Text, ChunkedBlob>();
   let contentTypes = Map.empty<Text, Text>();
@@ -82,6 +91,58 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   var capacityLimitBytes: Nat = 400_000_000_000; // 400 GB maximum per canister
   var totalStoredBytes: Nat = 0;
   var totalStoredCount: Nat = 0;
+  let dataRegion = Region.new();
+  var regionWriteOffset: Nat64 = 0;
+  let regionBlobs = Map.empty<Text, RegionBlob>();
+
+  func ensureRegionCapacity(endOffset: Nat64) : Bool {
+    let currentBytes = Region.size(dataRegion) * PAGE_BYTES;
+    if (endOffset <= currentBytes) return true;
+    let neededBytes = endOffset - currentBytes;
+    let pages = (neededBytes + PAGE_BYTES - 1) / PAGE_BYTES;
+    Region.grow(dataRegion, pages) != GROW_FAILED
+  };
+
+  func writeSingleToRegion(data: Blob) : ?RegionBlob {
+    let size = data.size();
+    let offset = regionWriteOffset;
+    let endOffset = offset + Nat.toNat64(size);
+    if (not ensureRegionCapacity(endOffset)) return null;
+    if (size > 0) {
+      Region.storeBlob(dataRegion, offset, data);
+    };
+    regionWriteOffset := endOffset;
+    ?{ offset; size }
+  };
+
+  func writeChunksToRegion(chunks: Map.Map<Nat, Blob>, totalChunks: Nat, totalBytes: Nat) : ?RegionBlob {
+    let startOffset = regionWriteOffset;
+    let endOffset = startOffset + Nat.toNat64(totalBytes);
+    if (not ensureRegionCapacity(endOffset)) return null;
+    var cursor = startOffset;
+    var idx: Nat = 0;
+    while (idx < totalChunks) {
+      switch (chunks.get(idx)) {
+        case (null) return null;
+        case (?c) {
+          if (c.size() > 0) {
+            Region.storeBlob(dataRegion, cursor, c);
+            cursor += Nat.toNat64(c.size());
+          };
+        };
+      };
+      idx += 1;
+    };
+    regionWriteOffset := endOffset;
+    ?{ offset = startOffset; size = totalBytes }
+  };
+
+  func readRegionRange(rb: RegionBlob, start: Nat, end: Nat) : Blob {
+    if (start >= rb.size or end <= start) return EMPTY_BLOB;
+    let actualEnd = if (end > rb.size) rb.size else end;
+    let len = Nat.sub(actualEnd, start);
+    Region.loadBlob(dataRegion, rb.offset + Nat.toNat64(start), len)
+  };
 
   func assertWriter(caller: Principal) {
     if (not Principal.equal(caller, authorized)) {
@@ -94,12 +155,17 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   };
 
   func existingBlobSize(id: Text) : ?Nat {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) ?cb.totalBytes;
+    switch (regionBlobs.get(id)) {
+      case (?rb) ?rb.size;
       case (null) {
-        switch (blobs.get(id)) {
-          case (?b) ?b.size();
-          case (null) null;
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) ?cb.totalBytes;
+          case (null) {
+            switch (blobs.get(id)) {
+              case (?b) ?b.size();
+              case (null) null;
+            }
+          };
         }
       };
     }
@@ -120,6 +186,16 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   func removeExistingAccounting(id: Text) : Bool {
     var existed = false;
+    switch (regionBlobs.get(id)) {
+      case (?rb) {
+        existed := true;
+        if (totalStoredBytes >= rb.size) {
+          totalStoredBytes -= rb.size;
+        };
+        regionBlobs.remove(id);
+      };
+      case (null) {};
+    };
     switch (chunkedBlobs.get(id)) {
       case (?cb) {
         existed := true;
@@ -145,26 +221,30 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   func recordBlob(id: Text, data: Blob, contentType: ?Text) {
     assert hasCapacityFor(id, data.size());
+    let rb = switch (writeSingleToRegion(data)) {
+      case (?r) r;
+      case (null) { assert false; { offset = 0 : Nat64; size = 0 } };
+    };
     let existed = removeExistingAccounting(id);
     if (not existed) {
       totalStoredCount += 1;
     };
     totalStoredBytes += data.size();
-    blobs.add(id, data);
+    regionBlobs.add(id, rb);
     switch (contentType) {
       case (?ct) { contentTypes.add(id, ct) };
       case (null) {};
     };
   };
 
-  func recordChunkedBlob(id: Text, cb: ChunkedBlob, contentType: Text) : Bool {
-    if (not hasCapacityFor(id, cb.totalBytes)) return false;
+  func recordRegionBlob(id: Text, rb: RegionBlob, contentType: Text) : Bool {
+    if (not hasCapacityFor(id, rb.size)) return false;
     let existed = removeExistingAccounting(id);
     if (not existed) {
       totalStoredCount += 1;
     };
-    totalStoredBytes += cb.totalBytes;
-    chunkedBlobs.add(id, cb);
+    totalStoredBytes += rb.size;
+    regionBlobs.add(id, rb);
     contentTypes.add(id, contentType);
     true
   };
@@ -250,52 +330,80 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   };
 
   public shared query func getBlob(id: Text) : async ?Blob {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) ?assembleChunkedBlob(cb);
-      case (null) blobs.get(id);
+    switch (regionBlobs.get(id)) {
+      case (?rb) ?readRegionRange(rb, 0, rb.size);
+      case (null) {
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) ?assembleChunkedBlob(cb);
+          case (null) blobs.get(id);
+        }
+      };
     }
   };
 
   public shared query func getBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+    switch (regionBlobs.get(id)) {
+      case (?rb) ?readRegionRange(rb, offset, offset + limit);
       case (null) {
-        switch (blobs.get(id)) {
-          case (null) null;
-          case (?data) ?blobSlice(data, offset, offset + limit);
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+          case (null) {
+            switch (blobs.get(id)) {
+              case (null) null;
+              case (?data) ?blobSlice(data, offset, offset + limit);
+            }
+          };
         }
       };
     }
   };
 
   public shared composite query func fetchBlob(id: Text) : async ?Blob {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) ?assembleChunkedBlob(cb);
-      case (null) blobs.get(id);
+    switch (regionBlobs.get(id)) {
+      case (?rb) ?readRegionRange(rb, 0, rb.size);
+      case (null) {
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) ?assembleChunkedBlob(cb);
+          case (null) blobs.get(id);
+        }
+      };
     }
   };
 
   public shared composite query func fetchBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+    switch (regionBlobs.get(id)) {
+      case (?rb) ?readRegionRange(rb, offset, offset + limit);
       case (null) {
-        switch (blobs.get(id)) {
-          case (null) null;
-          case (?data) ?blobSlice(data, offset, offset + limit);
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+          case (null) {
+            switch (blobs.get(id)) {
+              case (null) null;
+              case (?data) ?blobSlice(data, offset, offset + limit);
+            }
+          };
         }
       };
     }
   };
 
   public shared query func getBlobChunk(id: Text, chunkIndex: Nat) : async ?Blob {
-    switch (chunkedBlobs.get(id)) {
-      case (?cb) cb.chunks.get(chunkIndex);
+    switch (regionBlobs.get(id)) {
+      case (?rb) {
+        let start = chunkIndex * CHUNK_SIZE;
+        if (start >= rb.size) null else ?readRegionRange(rb, start, start + CHUNK_SIZE)
+      };
       case (null) {
-        switch (blobs.get(id)) {
-          case (null) null;
-          case (?data) {
-            let start = chunkIndex * CHUNK_SIZE;
-            if (start >= data.size()) null else ?blobSlice(data, start, start + CHUNK_SIZE)
+        switch (chunkedBlobs.get(id)) {
+          case (?cb) cb.chunks.get(chunkIndex);
+          case (null) {
+            switch (blobs.get(id)) {
+              case (null) null;
+              case (?data) {
+                let start = chunkIndex * CHUNK_SIZE;
+                if (start >= data.size()) null else ?blobSlice(data, start, start + CHUNK_SIZE)
+              };
+            }
           };
         }
       };
@@ -318,10 +426,10 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   func pruneExpiredSessions() {
     let now = Time.now();
-    var expired: [Text] = [];
+    let expired = List.empty<Text>();
     for ((sid, session) in sessions.entries()) {
       if (now - session.createdAt > SESSION_TTL_NS) {
-        expired := Array.concat(expired, [sid]);
+        List.add(expired, sid);
       };
     };
     for (sid in expired.values()) {
@@ -414,25 +522,14 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         };
         if (actualBytes != session.totalBytes) return false;
 
-        var inferredChunkSize: Nat = CHUNK_SIZE;
-        switch (session.chunks.get(0)) {
-          case (null) { if (session.totalChunks > 0) return false };
-          case (?first) {
-            if (first.size() > 0) {
-              inferredChunkSize := first.size();
-            };
-          };
+        if (not hasCapacityFor(targetBlobId, session.totalBytes)) return false;
+
+        let rb = switch (writeChunksToRegion(session.chunks, session.totalChunks, session.totalBytes)) {
+          case (?r) r;
+          case (null) return false;
         };
 
-        let ok = recordChunkedBlob(
-          targetBlobId,
-          {
-            totalBytes = session.totalBytes;
-            chunkSize = inferredChunkSize;
-            chunks = session.chunks;
-          },
-          session.contentType
-        );
+        let ok = recordRegionBlob(targetBlobId, rb, session.contentType);
         if (not ok) return false;
         sessions.remove(uploadId);
         true
@@ -529,12 +626,17 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   };
 
   func readPayloadRange(blobId: Text, start: Nat, end: Nat) : Blob {
-    switch (chunkedBlobs.get(blobId)) {
-      case (?cb) readChunkedRange(cb, start, end);
+    switch (regionBlobs.get(blobId)) {
+      case (?rb) readRegionRange(rb, start, end);
       case (null) {
-        switch (blobs.get(blobId)) {
-          case (?data) blobSlice(data, start, end);
-          case (null) EMPTY_BLOB;
+        switch (chunkedBlobs.get(blobId)) {
+          case (?cb) readChunkedRange(cb, start, end);
+          case (null) {
+            switch (blobs.get(blobId)) {
+              case (?data) blobSlice(data, start, end);
+              case (null) EMPTY_BLOB;
+            }
+          };
         }
       };
     }
