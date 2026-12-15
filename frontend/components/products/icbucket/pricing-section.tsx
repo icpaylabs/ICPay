@@ -369,6 +369,15 @@ export function PricingSection() {
                 </p>
               </div>
               <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-xl text-xs"
+                nativeButton={false}
+                render={<Link href="/icbucket/early-access" />}
+              >
+                Open Source Program
+              </Button>
+              <Button
                 variant="outline"
                 size="sm"
                 className="rounded-xl"

@@ -1,9 +1,31 @@
 import Nat "mo:core/Nat";
+import Text "mo:core/Text";
 
 module {
   private let PRIMARY : Text = "#d61f69";
   private let SITE_URL : Text = "https://icpay.cloud";
   private let CDN_URL : Text = "https://cdn.icpay.cloud";
+  private let LOGO_URL : Text = "https://cdn.icpay.cloud/cloud/aimes/images/logo/icpay/untitled_design.png";
+
+  func escapeHtml(t: Text) : Text {
+    var out = "";
+    for (c in t.chars()) {
+      if (c == '&') {
+        out := out # "&amp;";
+      } else if (c == '<') {
+        out := out # "&lt;";
+      } else if (c == '>') {
+        out := out # "&gt;";
+      } else if (c == '\"') {
+        out := out # "&quot;";
+      } else if (c == '\'') {
+        out := out # "&#39;";
+      } else {
+        out := out # Text.fromChar(c);
+      };
+    };
+    out
+  };
 
   func bucketDashboardUrl(bucketId: Text) : Text {
     SITE_URL # "/bucket?id=" # bucketId
@@ -43,7 +65,7 @@ module {
     "<table role=\"presentation\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:0 auto;\">" #
     "<tr><td align=\"center\">" #
     "<a href=\"" # SITE_URL # "\" target=\"_blank\" style=\"text-decoration:none;display:inline-block;border-radius:40%;overflow:hidden;\">" #
-    "<img src=\"" # SITE_URL # "/icon-192.png\" width=\"48\" height=\"48\" alt=\"ICPay Cloud\" style=\"display:block;width:48px;height:48px;margin:0 auto;border:0;border-radius:40%;outline:none;\" />" #
+    "<img src=\"" # LOGO_URL # "\" width=\"48\" height=\"48\" alt=\"ICPay Cloud\" style=\"display:block;width:48px;height:48px;margin:0 auto;border:0;border-radius:40%;outline:none;\" />" #
     "</a></td></tr>" #
     "<tr><td align=\"center\" style=\"padding-top:12px;\">" #
     "<div style=\"margin:0 0 4px 0;font-size:22px;line-height:1.35;font-weight:700;color:" # PRIMARY # ";letter-spacing:0.4px;\">ICPay Cloud</div>" #
@@ -230,6 +252,88 @@ module {
     "- Days 1-7 (Grace Period): Public CDN remains online; uploads paused.\n" #
     "- Days 8-21 (Frozen Period): Public CDN disabled; owner can still renew.\n" #
     "- After Day 21: Unrenewed storage is permanently reclaimed.\n\n" #
+    "Regards,\nICPay Cloud Team\n" # SITE_URL # "\n"
+  };
+
+  public func renderEarlyAccessAdmin(
+    applicantName: Text,
+    applicantEmail: Text,
+    projectUrl: Text,
+    useCase: Text
+  ) : Text {
+    let safeName = escapeHtml(applicantName);
+    let safeEmail = escapeHtml(applicantEmail);
+    let safeUrl = escapeHtml(projectUrl);
+    let safeUseCase = escapeHtml(useCase);
+    let body =
+      "<p style=\"margin:0 0 16px 0;\">New ICBucket Early Access application received.</p>" #
+      "<table role=\"presentation\" width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:16px 0 20px 0;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;\">" #
+      "<tr><td style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;\">Applicant</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:600;color:#111827;\">" # safeName # "</td></tr>" #
+      "<tr><td style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;\">Email</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:600;color:#111827;\">" # safeEmail # "</td></tr>" #
+      "<tr><td style=\"padding:12px 16px;font-size:14px;color:#6b7280;\">Project URL</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#111827;word-break:break-all;\"><a href=\"" # safeUrl # "\" target=\"_blank\" style=\"color:" # PRIMARY # ";text-decoration:none;\">" # safeUrl # "</a></td></tr>" #
+      "</table>" #
+      "<p style=\"margin:0 0 8px 0;font-size:13px;font-weight:600;color:#111827;\">Project Description</p>" #
+      "<div style=\"margin:0 0 20px 0;padding:14px 16px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;line-height:22px;color:#374151;white-space:pre-wrap;\">" # safeUseCase # "</div>" #
+      "<p style=\"margin:0;font-size:13px;line-height:20px;color:#6b7280;\">Reply directly to this email to send the applicant their eligibility update and coupon code.</p>";
+
+    wrapLayout("ICBucket Early Access Application", body)
+  };
+
+  public func renderEarlyAccessAdminText(
+    applicantName: Text,
+    applicantEmail: Text,
+    projectUrl: Text,
+    useCase: Text
+  ) : Text {
+    "New ICBucket Early Access application received.\n\n" #
+    "Applicant: " # applicantName # "\n" #
+    "Email: " # applicantEmail # "\n" #
+    "Project URL: " # projectUrl # "\n\n" #
+    "Project Description:\n" # useCase # "\n\n" #
+    "Reply directly to this email to send the applicant their eligibility update and coupon code.\n"
+  };
+
+  public func renderEarlyAccessThankYou(
+    applicantName: Text,
+    projectUrl: Text
+  ) : Text {
+    let safeName = escapeHtml(applicantName);
+    let safeUrl = escapeHtml(projectUrl);
+    let body =
+      "<p style=\"margin:0 0 16px 0;\">Hello " # safeName # ",</p>" #
+      "<p style=\"margin:0 0 16px 0;\">" #
+      "Thank you for applying to the <strong>ICBucket Early Access Program</strong>." #
+      "</p>" #
+      "<p style=\"margin:0 0 18px 0;color:#4b5563;font-size:14px;line-height:22px;\">" #
+      "We have received your application and our team is reviewing your project details. We will update you on your eligibility and send your access coupon by email shortly." #
+      "</p>" #
+      "<table role=\"presentation\" width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:20px 0 24px 0;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;\">" #
+      "<tr><td style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;\">Program</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:600;color:#111827;\">ICBucket Early Access</td></tr>" #
+      "<tr><td style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;\">Submitted Project</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#111827;word-break:break-all;\">" # safeUrl # "</td></tr>" #
+      "<tr><td style=\"padding:12px 16px;font-size:14px;color:#6b7280;\">Status</td>" #
+      "<td align=\"right\" style=\"padding:12px 16px;font-size:14px;font-weight:600;color:#111827;\">Under Review</td></tr>" #
+      "</table>" #
+      ctaButton(SITE_URL # "/icbucket", "Explore ICBucket") #
+      "<p style=\"margin:0;font-size:13px;line-height:20px;color:#6b7280;\">" #
+      "If you have additional context to share, you can reply directly to this email." #
+      "</p>";
+
+    wrapLayout("Thank You — ICBucket Early Access", body)
+  };
+
+  public func renderEarlyAccessThankYouText(
+    applicantName: Text,
+    projectUrl: Text
+  ) : Text {
+    "Hello " # applicantName # ",\n\n" #
+    "Thank you for applying to the ICBucket Early Access Program.\n\n" #
+    "We have received your application for " # projectUrl # " and our team is reviewing your project details. We will update you on your eligibility and send your access coupon by email shortly.\n\n" #
+    "Explore ICBucket: " # SITE_URL # "/icbucket\n\n" #
     "Regards,\nICPay Cloud Team\n" # SITE_URL # "\n"
   };
 };

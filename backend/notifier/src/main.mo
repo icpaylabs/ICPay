@@ -1,4 +1,5 @@
 import Text "mo:core/Text";
+import Char "mo:core/Char";
 import Blob "mo:core/Blob";
 import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
@@ -22,6 +23,86 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
 
   // Stable registry: bucketId -> NotificationSubscriber
   let subscribers = Map.empty<Text, Types.NotificationSubscriber>();
+  var earlyAccessInbox : Text = "icbucket@icpay.app";
+  let earlyAccessByEmail = Map.empty<Text, Int>();
+  var earlyAccessWindowStart : Int = 0;
+  var earlyAccessWindowCount : Nat = 0;
+  let DAY_NANOS : Int = 24 * 3600 * 1_000_000_000;
+  let MAX_EARLY_ACCESS_PER_DAY : Nat = 25;
+
+  func isCleanAscii(t: Text, allowNewlines: Bool) : Bool {
+    for (c in t.chars()) {
+      let code = Char.toNat32(c);
+      if (code == 10 or code == 13 or code == 9) {
+        if (not allowNewlines) return false;
+      } else if (code < 32 or code > 126) {
+        return false;
+      };
+      if (c == '<' or c == '>') return false;
+    };
+    true
+  };
+
+  func hasForbiddenMarkup(t: Text) : Bool {
+    let lower = Text.toLower(t);
+    Text.contains(lower, #text("<")) or
+    Text.contains(lower, #text(">")) or
+    Text.contains(lower, #text("javascript:")) or
+    Text.contains(lower, #text("data:")) or
+    Text.contains(lower, #text("vbscript:")) or
+    Text.contains(lower, #text("<svg")) or
+    Text.contains(lower, #text("<script"))
+  };
+
+  func isValidEmailAddress(email: Text) : Bool {
+    let len = email.size();
+    if (len < 5 or len > 120) return false;
+    var atCount : Nat = 0;
+    var dotAfterAt = false;
+    for (c in email.chars()) {
+      let code = Char.toNat32(c);
+      let ok =
+        (code >= 97 and code <= 122) or
+        (code >= 65 and code <= 90) or
+        (code >= 48 and code <= 57) or
+        c == '.' or c == '_' or c == '%' or c == '+' or c == '-' or c == '@';
+      if (not ok) return false;
+      if (c == '@') {
+        atCount += 1;
+      } else if (atCount == 1 and c == '.') {
+        dotAfterAt := true;
+      };
+    };
+    atCount == 1 and dotAfterAt
+  };
+
+  func isValidHttpsUrl(url: Text) : Bool {
+    let len = url.size();
+    if (len < 12 or len > 200) return false;
+    if (not Text.startsWith(url, #text("https://"))) return false;
+    if (not Text.contains(url, #text("."))) return false;
+    for (c in url.chars()) {
+      let code = Char.toNat32(c);
+      if (code <= 32 or code > 126) return false;
+      if (c == '<' or c == '>' or c == '\"' or c == '\'' or c == '`') return false;
+    };
+    not hasForbiddenMarkup(url)
+  };
+
+  func countWords(t: Text) : Nat {
+    var count : Nat = 0;
+    var inWord = false;
+    for (c in t.chars()) {
+      let ws = c == ' ' or c == '\n' or c == '\r' or c == '\t';
+      if (ws) {
+        inWord := false;
+      } else if (not inWord) {
+        count += 1;
+        inWord := true;
+      };
+    };
+    count
+  };
 
   func getWalletBackend() : Types.WalletBackend {
     actor(Principal.toText(backendPrincipal))
@@ -241,6 +322,126 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
   // -------------------------------------------------------------------------
   // Admin & Operational Controls
   // -------------------------------------------------------------------------
+  public shared func submitEarlyAccess(
+    rawName: Text,
+    rawEmail: Text,
+    rawProjectUrl: Text,
+    rawUseCase: Text,
+  ) : async { #ok: (); #err: Text } {
+    if (Text.equal(apiKey, "")) {
+      return #err("Email service is temporarily unavailable");
+    };
+
+    let name = Text.trim(rawName, #char ' ');
+    let email = Text.toLower(Text.trim(rawEmail, #char ' '));
+    let projectUrl = Text.trim(rawProjectUrl, #char ' ');
+    let useCase = Text.trim(rawUseCase, #char ' ');
+
+    if (name.size() < 2 or name.size() > 80) {
+      return #err("Name must be between 2 and 80 characters");
+    };
+    if (not isCleanAscii(name, false) or hasForbiddenMarkup(name)) {
+      return #err("Name must use plain ASCII characters without emojis or HTML");
+    };
+    if (not isValidEmailAddress(email)) {
+      return #err("Please enter a valid email address");
+    };
+    if (not isValidHttpsUrl(projectUrl)) {
+      return #err("Project URL must be a valid https:// link");
+    };
+    if (useCase.size() > 1500) {
+      return #err("Project description is too long (maximum 1500 characters)");
+    };
+    if (not isCleanAscii(useCase, true) or hasForbiddenMarkup(useCase)) {
+      return #err("Description must use plain text only (no emojis, HTML, or SVG tags)");
+    };
+    let lowerUseCase = Text.toLower(useCase);
+    if (Text.contains(lowerUseCase, #text("http://")) or Text.contains(lowerUseCase, #text("https://"))) {
+      return #err("Do not include links in the description — use the Project URL field");
+    };
+    let words = countWords(useCase);
+    if (words < 80) {
+      return #err("Please write at least 80 words describing your project");
+    };
+    if (words > 150) {
+      return #err("Please keep your description at 150 words or fewer");
+    };
+
+    let now = Time.now();
+    if (now - earlyAccessWindowStart >= DAY_NANOS) {
+      earlyAccessWindowStart := now;
+      earlyAccessWindowCount := 0;
+    };
+    if (earlyAccessWindowCount >= MAX_EARLY_ACCESS_PER_DAY) {
+      return #err("Daily application limit reached — please try again tomorrow");
+    };
+
+    switch (earlyAccessByEmail.get(email)) {
+      case (?lastAt) {
+        if (now - lastAt < DAY_NANOS) {
+          return #err("An application from this email was already received today");
+        };
+      };
+      case (null) {};
+    };
+
+    let adminSubject = "ICBucket Early Access Application: " # name;
+    let adminHtml = EmailTemplate.renderEarlyAccessAdmin(name, email, projectUrl, useCase);
+    let adminText = EmailTemplate.renderEarlyAccessAdminText(name, email, projectUrl, useCase);
+    let adminKey = "ea-admin-" # email # "-" # Int.toText(now / DAY_NANOS);
+
+    let adminRes = await HttpOutcall.sendResendEmailWithReplyTo(
+      apiKey,
+      fromEmail,
+      earlyAccessInbox,
+      email,
+      adminSubject,
+      adminHtml,
+      adminText,
+      adminKey,
+      ?(transform)
+    );
+
+    switch (adminRes) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(_)) {};
+    };
+
+    earlyAccessByEmail.add(email, now);
+    earlyAccessWindowCount += 1;
+    totalEmailsSent += 1;
+
+    let thankSubject = "Thank you for applying to ICBucket Early Access";
+    let thankHtml = EmailTemplate.renderEarlyAccessThankYou(name, projectUrl);
+    let thankText = EmailTemplate.renderEarlyAccessThankYouText(name, projectUrl);
+    let thankKey = "ea-thanks-" # email # "-" # Int.toText(now / DAY_NANOS);
+
+    try {
+      let thankRes = await HttpOutcall.sendResendEmailWithReplyTo(
+        apiKey,
+        fromEmail,
+        email,
+        earlyAccessInbox,
+        thankSubject,
+        thankHtml,
+        thankText,
+        thankKey,
+        ?(transform)
+      );
+      switch (thankRes) {
+        case (#ok(_)) { totalEmailsSent += 1 };
+        case (#err(_)) {};
+      };
+    } catch (_) {};
+
+    #ok(())
+  };
+
+  public shared(msg) func setEarlyAccessInbox(inbox: Text) : async () {
+    assert isController(msg.caller);
+    earlyAccessInbox := inbox;
+  };
+
   public shared(msg) func setApiKey(key: Text) : async () {
     assert isController(msg.caller);
     apiKey := key;
