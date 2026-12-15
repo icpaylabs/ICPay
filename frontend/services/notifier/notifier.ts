@@ -22,6 +22,11 @@ export const notifierIdlFactory: IDL.InterfaceFactory = ({ IDL }) => {
     registerEmail: IDL.Func([IDL.Text, IDL.Text], [Result], []),
     unregisterEmail: IDL.Func([IDL.Text], [Result], []),
     getEmail: IDL.Func([IDL.Text], [IDL.Opt(IDL.Text)], ["query"]),
+    submitEarlyAccess: IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Text, IDL.Text],
+      [Result],
+      []
+    ),
     getStatus: IDL.Func([], [NotifierStatus], ["query"]),
   })
 }
@@ -90,6 +95,31 @@ export async function unregisterBucketEmail(
   } catch (e) {
     console.error(e)
     return e instanceof Error ? e.message : "Failed to unregister email"
+  }
+}
+
+export async function submitEarlyAccessApplication(params: {
+  name: string
+  email: string
+  projectUrl: string
+  useCase: string
+}): Promise<string | null> {
+  const actor = await getNotifierActor()
+  if (!actor) {
+    return "Early access service is currently unavailable."
+  }
+  try {
+    const res = await actor.submitEarlyAccess(
+      params.name.trim(),
+      params.email.trim().toLowerCase(),
+      params.projectUrl.trim(),
+      params.useCase.trim()
+    )
+    if ("err" in res && res.err) return res.err
+    return null
+  } catch (e) {
+    console.error(e)
+    return e instanceof Error ? e.message : "Failed to submit application"
   }
 }
 

@@ -7,6 +7,12 @@ export type NotifierActor = {
     bucketId: string
   ) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
   getEmail: (bucketId: string) => Promise<[] | [string]>
+  submitEarlyAccess: (
+    name: string,
+    email: string,
+    projectUrl: string,
+    useCase: string
+  ) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
   getStatus?: () => Promise<{
     subscribersCount: bigint
     totalEmailsSent: bigint

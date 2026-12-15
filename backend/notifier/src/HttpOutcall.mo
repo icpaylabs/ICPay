@@ -28,12 +28,37 @@ module {
     idempotencyKey: Text,
     transformCallback: ?(shared query { response: Types.CanisterHttpResponse; context: Blob } -> async Types.CanisterHttpResponse)
   ) : async { #ok: Nat; #err: Text } {
+    await sendResendEmailWithReplyTo(
+      apiKey,
+      fromEmail,
+      toEmail,
+      "contact@icpay.cloud",
+      subject,
+      htmlBody,
+      textBody,
+      idempotencyKey,
+      transformCallback
+    )
+  };
+
+  public func sendResendEmailWithReplyTo(
+    apiKey: Text,
+    fromEmail: Text,
+    toEmail: Text,
+    replyTo: Text,
+    subject: Text,
+    htmlBody: Text,
+    textBody: Text,
+    idempotencyKey: Text,
+    transformCallback: ?(shared query { response: Types.CanisterHttpResponse; context: Blob } -> async Types.CanisterHttpResponse)
+  ) : async { #ok: Nat; #err: Text } {
     if (Text.equal(apiKey, "")) {
       return #err("Email API key not configured");
     };
 
     let escapedFrom = escapeJson(fromEmail);
     let escapedTo = escapeJson(toEmail);
+    let escapedReplyTo = escapeJson(replyTo);
     let escapedSubject = escapeJson(subject);
     let escapedHtml = escapeJson(htmlBody);
     let escapedText = escapeJson(textBody);
@@ -41,7 +66,8 @@ module {
     let jsonString =
       "{\"from\":\"" # escapedFrom #
       "\",\"to\":[\"" # escapedTo #
-      "\"],\"reply_to\":\"contact@icpay.cloud\",\"subject\":\"" # escapedSubject #
+      "\"],\"reply_to\":\"" # escapedReplyTo #
+      "\",\"subject\":\"" # escapedSubject #
       "\",\"html\":\"" # escapedHtml #
       "\",\"text\":\"" # escapedText # "\"}";
 
