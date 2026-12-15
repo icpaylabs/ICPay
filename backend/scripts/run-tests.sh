@@ -3,9 +3,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MOC="$(mops toolchain bin moc 2>/dev/null || echo "/home/prasanga/.cache/mops/moc/1.8.0/moc")"
-CORE_PKG="${ROOT}/.mops/core@2.5.0/src"
+CORE_VER="$(sed -n 's/^core *= *"\([^"]*\)".*/\1/p' "${ROOT}/mops.toml" | head -n 1)"
+CORE_PKG="${ROOT}/.mops/core@${CORE_VER}/src"
 if [ ! -d "$CORE_PKG" ]; then
-  CORE_PKG="$HOME/.cache/mops/packages/core@2.5.0/src"
+  CORE_PKG="$HOME/.cache/mops/packages/core@${CORE_VER}/src"
+fi
+if [ ! -d "$CORE_PKG" ]; then
+  CORE_PKG="$(ls -d "${ROOT}"/.mops/core@*/src "$HOME"/.cache/mops/packages/core@*/src 2>/dev/null | tail -n 1 || true)"
 fi
 
 PASS=0
