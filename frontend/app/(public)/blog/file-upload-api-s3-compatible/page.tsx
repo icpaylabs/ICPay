@@ -124,7 +124,7 @@ export default function FileUploadApiS3CompatiblePage() {
             SDK v1.2+
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           File Upload API 2026: S3-Compatible SDK & Direct Cloudinary Alternative | ICBucket
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

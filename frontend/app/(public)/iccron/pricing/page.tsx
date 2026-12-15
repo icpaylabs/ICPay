@@ -124,7 +124,7 @@ export default function IcCronPricingPage() {
             </Button>
           </div>
           <div className="mx-auto max-w-3xl text-center space-y-3">
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            <h1 className="text-3xl tracking-tight text-foreground sm:text-5xl">
               Zero Monthly Tax. Pay Only Per Run.
             </h1>
             <p className="text-base text-muted-foreground">

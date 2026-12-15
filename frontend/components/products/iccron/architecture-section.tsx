@@ -27,7 +27,7 @@ export function ArchitectureSection() {
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <ScrollReveal className="max-w-3xl space-y-2">
-          <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
+          <h2 className="text-3xl tracking-tight text-balance sm:text-4xl text-foreground">
             {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">

@@ -30,7 +30,7 @@ export function CtaSection() {
               />
 
               <div className="mx-auto max-w-2xl space-y-6">
-                <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
+                <h2 className="text-3xl tracking-tight text-balance sm:text-4xl text-foreground">
                   {t("title")}
                 </h2>
 

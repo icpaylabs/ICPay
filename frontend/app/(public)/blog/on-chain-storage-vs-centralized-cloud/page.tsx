@@ -122,7 +122,7 @@ export default function OnChainStorageVsCentralizedCloudPage() {
             Cloud Analysis
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           On-Chain Storage vs. Centralized Cloud: The Hidden Risks of AWS, Supabase & The Sovereign Alternative
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

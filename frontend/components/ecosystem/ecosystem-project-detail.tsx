@@ -154,7 +154,7 @@ export function EcosystemProjectDetail({
                 </div>
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent">
+                    <h1 className="text-2xl tracking-tight sm:text-3xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/60 bg-clip-text text-transparent">
                       {project.name}
                     </h1>
                     {project.verified && (

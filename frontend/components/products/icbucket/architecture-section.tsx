@@ -33,7 +33,7 @@ export function ArchitectureSection() {
             <Icon icon={NetworkGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
             <span>Storage Topography & Lifecycle</span>
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">

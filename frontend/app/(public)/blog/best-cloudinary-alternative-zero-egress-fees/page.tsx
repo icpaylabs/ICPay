@@ -122,7 +122,7 @@ export default function BestCloudinaryAlternativePage() {
             2026 Alternatives
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           Best Cloudinary Alternative 2026: Fast Image CDN & On-Chain S3 Storage (Zero Egress Taxes)
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

@@ -1,4 +1,12 @@
-export const CAPACITY_TIERS_GB = [1, 5, 10, 25, 50, 100] as const
+export const CAPACITY_TIERS_GB = [0, 1, 5, 10, 25, 50, 100] as const
+
+export function formatCapacityTier(gb: number): string {
+  return gb === 0 ? "20 MB" : `${gb} GB`
+}
+
+export function formatCapacityTierShort(gb: number): string {
+  return gb === 0 ? "20M" : `${gb}G`
+}
 
 export const FILES_PAGE_SIZE = 20
 

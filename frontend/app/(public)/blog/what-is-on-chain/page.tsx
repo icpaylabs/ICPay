@@ -114,7 +114,7 @@ export default function WhatIsOnChainPage() {
             Architecture & Deep Dive
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           What Is On-Chain? The Definitive Guide to Blockchain Data, State & Execution
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

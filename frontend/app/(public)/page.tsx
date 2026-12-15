@@ -26,9 +26,6 @@ const LandingDownloads = dynamic(() =>
 const LandingFaq = dynamic(() =>
   import("@/components/public/landing/landing-faq").then((m) => m.LandingFaq)
 )
-const LandingCta = dynamic(() =>
-  import("@/components/public/landing/landing-cta").then((m) => m.LandingCta)
-)
 const LandingStats = dynamic(() =>
   import("@/components/public/landing/landing-stats").then((m) => m.LandingStats)
 )
@@ -69,7 +66,6 @@ export default function LandingPage() {
       <LandingTransparency />
       <LandingDownloads />
       <LandingFaq />
-      <LandingCta />
       <LandingCookieConsent />
     </>
   )

@@ -20,6 +20,7 @@ import Context "Context";
 import Auth "Auth";
 import Limits "Limits";
 import Stats "Stats";
+import Coupons "Coupons";
 
 module {
   private let RATE_CACHE_TTL_NS : Int = 3_600_000_000_000;
@@ -50,17 +51,59 @@ module {
     BucketRepo.resolveBucketId(service.store, service.names, segment)
   };
 
+  public func getBucketPricing(service: Context.BucketService) : {
+    marginPercent: Nat;
+    nanoCyclesMonth: Nat;
+    cyclesPerIcp: Nat;
+  } {
+    {
+      marginPercent = service.marginPercent;
+      nanoCyclesMonth = service.nanoCyclesMonth;
+      cyclesPerIcp = service.cyclesPerIcp;
+    }
+  };
+
+  public func setBucketPricing(
+    service: Context.BucketService,
+    caller: Principal,
+    marginPercent: ?Nat,
+    nanoCyclesMonth: ?Nat,
+  ) : Types.ApiResult<{ marginPercent: Nat; nanoCyclesMonth: Nat; cyclesPerIcp: Nat }> {
+    if (not Principal.isController(caller)) {
+      return #err("Not authorized");
+    };
+    let nextMargin = switch (marginPercent) { case (?m) m; case (null) service.marginPercent };
+    let nextNano = switch (nanoCyclesMonth) { case (?n) n; case (null) service.nanoCyclesMonth };
+    if (nextMargin > 300) {
+      return #err("marginPercent must be between 0 and 300");
+    };
+    if (nextNano < 10_000_000_000 or nextNano > 5_000_000_000_000) {
+      return #err("nanoCyclesMonth must be between 0.01 XDR and 5.0 XDR");
+    };
+    service.marginPercent := nextMargin;
+    service.nanoCyclesMonth := nextNano;
+    switch (service.onPricingUpdate) {
+      case (?cb) cb(nextMargin, nextNano);
+      case (null) ();
+    };
+    #ok(getBucketPricing(service))
+  };
+
   public func getPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
     switch (BillingService.capacityBytesFromGB(capacityGB)) {
-      case (null) { #err("Invalid capacity — choose 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
-      case (?bytes) { #ok(BillingService.calculatePriceWithRate(bytes, service.cyclesPerIcp)) };
+      case (null) { #err("Invalid capacity — choose Nano (20 MB) or 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
+      case (?bytes) {
+        #ok(BillingService.calculatePriceWithParams(bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth))
+      };
     }
   };
 
   public func getYearlyPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
     switch (BillingService.capacityBytesFromGB(capacityGB)) {
-      case (null) { #err("Invalid capacity — choose 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
-      case (?bytes) { #ok(BillingService.calculateYearlyPriceWithRate(bytes, service.cyclesPerIcp)) };
+      case (null) { #err("Invalid capacity — choose Nano (20 MB) or 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
+      case (?bytes) {
+        #ok(BillingService.calculateYearlyPriceWithParams(bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth))
+      };
     }
   };
 
@@ -71,7 +114,7 @@ module {
     capacityGB: Nat,
     visibility: Types.BucketVisibility,
   ) : async Types.ApiResult<Types.BucketId> {
-    await createBucketInternal(service, caller, name, capacityGB, visibility, #Monthly)
+    await createBucketInternal(service, caller, name, capacityGB, visibility, #Monthly, null)
   };
 
   public func createBucketWithPeriod(
@@ -82,7 +125,19 @@ module {
     visibility: Types.BucketVisibility,
     period: Types.BucketBillingPeriod,
   ) : async Types.ApiResult<Types.BucketId> {
-    await createBucketInternal(service, caller, name, capacityGB, visibility, period)
+    await createBucketInternal(service, caller, name, capacityGB, visibility, period, null)
+  };
+
+  public func createBucketWithCoupon(
+    service: Context.BucketService,
+    caller: Principal,
+    name: Text,
+    capacityGB: Nat,
+    visibility: Types.BucketVisibility,
+    period: Types.BucketBillingPeriod,
+    couponCode: Text,
+  ) : async Types.ApiResult<Types.BucketId> {
+    await createBucketInternal(service, caller, name, capacityGB, visibility, period, ?couponCode)
   };
 
   private func createBucketInternal(
@@ -92,6 +147,7 @@ module {
     capacityGB: Nat,
     visibility: Types.BucketVisibility,
     period: Types.BucketBillingPeriod,
+    couponCode: ?Text,
   ) : async Types.ApiResult<Types.BucketId> {
     if (not RateLimitService.allow(service.createLimits, caller, Config.RATE_BUCKET_CREATE, Time.now())) {
       return #err(RateLimitService.message(Config.RATE_BUCKET_CREATE));
@@ -116,9 +172,9 @@ module {
       case (?bytes) bytes;
     };
 
-    switch (UserRepo.getByPrincipal(service.users, caller)) {
+    let user = switch (UserRepo.getByPrincipal(service.users, caller)) {
       case (null) { return #err("User not found") };
-      case (?_) {};
+      case (?u) u;
     };
 
     let isFreePerk = switch (service.proPerks) {
@@ -137,24 +193,51 @@ module {
       };
     };
 
+    var appliedCoupon : ?Types.BucketCoupon = null;
     if (not isFreePerk) {
       let cyclesPerIcp = await refreshCyclesRate(service);
-      let price = BillingService.calculatePriceForPeriodWithRate(capacityBytes, period, cyclesPerIcp);
-      let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
-      let memo = ?Memo.bucketCreate(name, capacityGB);
+      let basePrice = BillingService.calculatePriceForPeriodWithParams(
+        capacityBytes,
+        period,
+        cyclesPerIcp,
+        service.marginPercent,
+        service.nanoCyclesMonth,
+      );
+      let price = switch (couponCode) {
+        case (null) basePrice;
+        case (?rawCode) {
+          switch (Coupons.resolveRedeemable(service, caller, rawCode, capacityBytes, ?period)) {
+            case (#err(e)) { return #err(e) };
+            case (#ok(c)) {
+              appliedCoupon := ?c;
+              Coupons.applyDiscount(basePrice, c.discountPct)
+            };
+          }
+        };
+      };
 
-      switch (
-        await TransferService.transferByAccountInternal(
-          service.transfers,
-          caller,
-          Config.ICP_LEDGER_CANISTER_ID,
-          destination,
-          price,
-          memo,
-        )
-      ) {
-        case (#err(e)) { return #err(e) };
-        case (#ok(_)) {};
+      if (price == 0) {
+        switch (user.username) {
+          case (null) { return #err("Claim a username first to redeem a 100% coupon") };
+          case (?_) {};
+        };
+      } else {
+        let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
+        let memo = ?Memo.bucketCreate(name, capacityGB);
+
+        switch (
+          await TransferService.transferByAccountInternal(
+            service.transfers,
+            caller,
+            Config.ICP_LEDGER_CANISTER_ID,
+            destination,
+            price,
+            memo,
+          )
+        ) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(_)) {};
+        };
       };
     };
 
@@ -173,6 +256,10 @@ module {
       createdAt = now;
     };
     BucketRepo.save(service.store, service.names, bucket);
+    switch (appliedCoupon) {
+      case (?c) Coupons.recordRedemption(service, caller, c);
+      case (null) ();
+    };
     if (isFreePerk) {
       switch (service.proPerks) {
         case (?pro) ProPerkService.recordFulfilled(pro, caller, bucketId);
@@ -247,7 +334,13 @@ module {
         };
         Auth.refreshBucketStatus(service.store, service.names, bucket);
         let now = Time.now();
-        let price = BillingService.calculatePriceForPeriodWithRate(bucket.capacity, period, service.cyclesPerIcp);
+        let price = BillingService.calculatePriceForPeriodWithParams(
+          bucket.capacity,
+          period,
+          service.cyclesPerIcp,
+          service.marginPercent,
+          service.nanoCyclesMonth,
+        );
         #ok({
           bucketId = bucket.id;
           priceE8s = price;
@@ -272,7 +365,7 @@ module {
     caller: Principal,
     bucketId: Types.BucketId,
   ) : async Types.ApiResult<Types.BucketRenewResult> {
-    await renewBucketInternal(service, caller, bucketId, #Monthly)
+    await renewBucketInternal(service, caller, bucketId, #Monthly, null)
   };
 
   public func renewBucketWithPeriod(
@@ -281,7 +374,17 @@ module {
     bucketId: Types.BucketId,
     period: Types.BucketBillingPeriod,
   ) : async Types.ApiResult<Types.BucketRenewResult> {
-    await renewBucketInternal(service, caller, bucketId, period)
+    await renewBucketInternal(service, caller, bucketId, period, null)
+  };
+
+  public func renewBucketWithCoupon(
+    service: Context.BucketService,
+    caller: Principal,
+    bucketId: Types.BucketId,
+    period: Types.BucketBillingPeriod,
+    couponCode: Text,
+  ) : async Types.ApiResult<Types.BucketRenewResult> {
+    await renewBucketInternal(service, caller, bucketId, period, ?couponCode)
   };
 
   private func renewBucketInternal(
@@ -289,6 +392,7 @@ module {
     caller: Principal,
     bucketId: Types.BucketId,
     period: Types.BucketBillingPeriod,
+    couponCode: ?Text,
   ) : async Types.ApiResult<Types.BucketRenewResult> {
     if (not RateLimitService.allow(service.renewLimits, caller, Config.RATE_BUCKET_RENEW, Time.now())) {
       return #err(RateLimitService.message(Config.RATE_BUCKET_RENEW));
@@ -309,22 +413,54 @@ module {
     };
 
     let cyclesPerIcp = await refreshCyclesRate(service);
-    let price = BillingService.calculatePriceForPeriodWithRate(bucket.capacity, period, cyclesPerIcp);
-    let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
-    let memo = ?Memo.bucketRenew(bucket.name);
+    let basePrice = BillingService.calculatePriceForPeriodWithParams(
+      bucket.capacity,
+      period,
+      cyclesPerIcp,
+      service.marginPercent,
+      service.nanoCyclesMonth,
+    );
+    var appliedCoupon : ?Types.BucketCoupon = null;
+    let price = switch (couponCode) {
+      case (null) basePrice;
+      case (?rawCode) {
+        switch (Coupons.resolveRedeemable(service, caller, rawCode, bucket.capacity, ?period)) {
+          case (#err(e)) { return #err(e) };
+          case (#ok(c)) {
+            appliedCoupon := ?c;
+            Coupons.applyDiscount(basePrice, c.discountPct)
+          };
+        }
+      };
+    };
 
-    switch (
-      await TransferService.transferByAccountInternal(
-        service.transfers,
-        caller,
-        Config.ICP_LEDGER_CANISTER_ID,
-        destination,
-        price,
-        memo,
-      )
-    ) {
-      case (#err(e)) { return #err(e) };
-      case (#ok(_)) {};
+    if (price == 0) {
+      switch (UserRepo.getByPrincipal(service.users, caller)) {
+        case (?u) {
+          switch (u.username) {
+            case (null) { return #err("Claim a username first to redeem a 100% coupon") };
+            case (?_) {};
+          };
+        };
+        case (null) { return #err("User not found") };
+      };
+    } else {
+      let destination = AccountHelper.defaultAccount(Principal.fromText(Config.TREASURY));
+      let memo = ?Memo.bucketRenew(bucket.name);
+
+      switch (
+        await TransferService.transferByAccountInternal(
+          service.transfers,
+          caller,
+          Config.ICP_LEDGER_CANISTER_ID,
+          destination,
+          price,
+          memo,
+        )
+      ) {
+        case (#err(e)) { return #err(e) };
+        case (#ok(_)) {};
+      };
     };
 
     let now = Time.now();
@@ -332,6 +468,10 @@ module {
     bucket.expiresAt := newExpires;
     bucket.status := #ACTIVE;
     BucketRepo.save(service.store, service.names, bucket);
+    switch (appliedCoupon) {
+      case (?c) Coupons.recordRedemption(service, caller, c);
+      case (null) ();
+    };
     #ok({
       bucketId = bucket.id;
       priceE8s = price;

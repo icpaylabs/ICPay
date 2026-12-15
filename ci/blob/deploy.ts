@@ -1,9 +1,9 @@
-import { BACKEND, WALLET_CANISTER_ID, confirm, dfx, moduleHash, step } from "../lib.ts"
+import { BACKEND, confirm, moduleHash, run, step } from "../lib.ts"
 
 const CANISTER = "icp_blob_store"
 
 step("BUILD")
-dfx(["build", CANISTER])
+run("icp", ["build", CANISTER], BACKEND)
 
 const before = moduleHash(CANISTER)
 console.log(`\nCurrent module hash: ${before}`)
@@ -11,18 +11,7 @@ console.log(`\nCurrent module hash: ${before}`)
 confirm("upgrade the mainnet blob store canister")
 
 step("DEPLOY")
-const initArg = `(principal "${WALLET_CANISTER_ID}")`
-dfx([
-  "deploy",
-  CANISTER,
-  "--mode",
-  "upgrade",
-  "--wasm-memory-persistence",
-  "keep",
-  "--argument",
-  initArg,
-  "--yes",
-])
+run("icp", ["deploy", "-e", "ic", "-m", "upgrade", CANISTER], BACKEND)
 
 step("RESULT")
 const after = moduleHash(CANISTER)

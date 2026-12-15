@@ -86,7 +86,7 @@ export default function CkSolPage() {
             Chain Fusion
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           ckSOL Explained: Native Solana Integration on Internet Computer Without Bridges
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

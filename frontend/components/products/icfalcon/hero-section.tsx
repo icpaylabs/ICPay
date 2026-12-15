@@ -74,7 +74,7 @@ export function HeroSection() {
         </div>
 
         <div className="space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent sm:text-5xl md:text-6xl">
+          <h1 className="tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent sm:text-5xl md:text-6xl">
             {t("title")}
           </h1>
           <p className="text-lg text-muted-foreground sm:text-xl max-w-2xl mx-auto leading-relaxed">

@@ -345,7 +345,7 @@ export function EcosystemDirectoryView() {
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
+            <h1 className="tracking-tight sm:text-5xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
               {t("title")}
             </h1>
             <p className="mx-auto max-w-2xl text-sm text-muted-foreground sm:text-base">

@@ -25,7 +25,7 @@ export function HeroSection() {
             <p className="shimmer text-xs font-semibold uppercase tracking-[0.24em] text-primary shimmer-duration-3000">
               {t("eyebrow")}
             </p>
-            <h1 className="max-w-xl text-4xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+            <h1 className="max-w-xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               {t("title")}
             </h1>
             <p className="max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">

@@ -342,8 +342,8 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
     }
   }
 
-  const handleRenew = async (period: BucketBillingPeriod = "monthly") => {
-    const res = await renewBucket(identity, bucketId, period)
+  const handleRenew = async (period: BucketBillingPeriod = "monthly", couponCode?: string) => {
+    const res = await renewBucket(identity, bucketId, period, couponCode)
     if ("err" in res) return res.err
     refreshWallet()
     await Promise.all([refreshStats(), invalidateBucketCache()])
@@ -812,6 +812,7 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
 
       <BucketRenewDrawer
         bucketId={bucketId}
+        capacityBytes={stats?.capacity}
         open={renewOpen}
         onOpenChange={setRenewOpen}
         onRenew={handleRenew}

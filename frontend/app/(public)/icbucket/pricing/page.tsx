@@ -121,7 +121,7 @@ export default function IcBucketPricingPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Pricing
             </p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            <h1 className="text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
               Simple, Predictable Cloud Storage Pricing
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">

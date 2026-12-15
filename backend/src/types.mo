@@ -189,6 +189,64 @@ module {
     status: BucketStatus;
   };
 
+  public type BucketCouponStatus = {
+    #SCHEDULED;
+    #UNUSED;
+    #USED;
+    #EXPIRED;
+  };
+
+  public type BucketCoupon = {
+    code: Text;
+    var discountPct: Nat;
+    var maxCapacityBytes: ?Nat;
+    var maxUses: Nat;
+    var usedCount: Nat;
+    var startsAt: Int;
+    var expiresAt: Int;
+    createdAt: Int;
+    var active: Bool;
+  };
+
+  public type BucketCouponPeriod = {
+    #Monthly;
+    #Yearly;
+    #Any;
+  };
+
+  public type BucketCouponPublic = {
+    code: Text;
+    discountPct: Nat;
+    maxCapacityBytes: ?Nat;
+    maxUses: Nat;
+    usedCount: Nat;
+    startsAt: Int;
+    expiresAt: Int;
+    active: Bool;
+    status: BucketCouponStatus;
+    allowedPeriod: BucketCouponPeriod;
+  };
+
+  public type BucketCouponCreateInput = {
+    code: Text;
+    discountPct: Nat;
+    maxCapacityBytes: ?Nat;
+    maxUses: Nat;
+    startsAt: ?Int;
+    expiresAt: Int;
+    allowedPeriod: ?BucketCouponPeriod;
+  };
+
+  public type BucketCouponUpdateInput = {
+    discountPct: ?Nat;
+    maxCapacityBytes: ??Nat;
+    maxUses: ?Nat;
+    startsAt: ?Int;
+    expiresAt: ?Int;
+    active: ?Bool;
+    allowedPeriod: ?BucketCouponPeriod;
+  };
+
   public type StoredFile = {
     id: FileId;
     bucketId: BucketId;

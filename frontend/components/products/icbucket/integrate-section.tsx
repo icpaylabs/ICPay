@@ -16,7 +16,7 @@ export function IntegrateSection() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               {t("eyebrow")}
             </p>
-            <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
               {t("title")}
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -75,7 +75,6 @@ export function IntegrateSection() {
             />
           </div>
 
-          {/* Quickstart Single Code Block */}
           <div className="space-y-3">
             <div>
               <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">

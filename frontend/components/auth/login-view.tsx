@@ -92,7 +92,7 @@ export function LoginView() {
             </span>
           </div>
 
-          <h1 className="mt-6 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="mt-6 text-2xl tracking-tight text-foreground sm:text-3xl">
             {t("connect")}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

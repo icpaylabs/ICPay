@@ -4,8 +4,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
-import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { LandingHeroPreview } from "./landing-hero-preview"
@@ -44,7 +42,7 @@ export function LandingDownloads() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               {t("eyebrow")}
             </p>
-            <h2 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+            <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
               {t("title")}
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -156,12 +154,11 @@ export function LandingDownloads() {
             <div className="pt-2">
               <Button
                 variant="link"
-                className="px-0 text-sm font-semibold text-primary gap-1.5"
+                className="px-0 text-sm font-normal text-primary"
                 nativeButton={false}
                 render={<Link href="/downloads" />}
               >
-                <span>{t("viewAll")}</span>
-                <Icon icon={ArrowRightGlassIcon} className="size-4" />
+                {t("viewAll")}
               </Button>
             </div>
           </div>

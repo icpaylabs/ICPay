@@ -109,7 +109,7 @@ export default function IcpayVsOisyVsPlugPage() {
           </span>
         </div>
 
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <h1 className="text-3xl tracking-tight text-foreground sm:text-4xl lg:text-5xl">
           {TITLE}
         </h1>
 

@@ -125,7 +125,7 @@ export default function CloudStoragePricingComparisonPage() {
             2026 Cost Guide
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           Cloud Storage Pricing Comparison 2026: AWS vs Google vs Azure vs ICBucket
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

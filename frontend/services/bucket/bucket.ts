@@ -77,16 +77,71 @@ export async function getBucketYearlyPrice(
   }
 }
 
+export type BucketCouponStatusVariant =
+  | { SCHEDULED: null }
+  | { UNUSED: null }
+  | { USED: null }
+  | { EXPIRED: null }
+
+export type BucketCouponPeriodVariant =
+  | { Monthly: null }
+  | { Yearly: null }
+  | { Any: null }
+
+export type BucketCouponPublic = {
+  code: string
+  discountPct: bigint
+  maxCapacityBytes: [] | [bigint]
+  maxUses: bigint
+  usedCount: bigint
+  startsAt: bigint
+  expiresAt: bigint
+  active: boolean
+  status: BucketCouponStatusVariant
+  allowedPeriod?: BucketCouponPeriodVariant
+}
+
+export function couponPeriodError(
+  coupon: BucketCouponPublic,
+  period: BucketBillingPeriod
+): string | null {
+  const allowed = coupon.allowedPeriod
+  if (allowed) {
+    if ("Monthly" in allowed && period === "yearly") {
+      return "This coupon is valid for Monthly (30-day) plans only"
+    }
+    if ("Yearly" in allowed && period === "monthly") {
+      return "This coupon is valid for Annual (365-day) plans only"
+    }
+    return null
+  }
+  if (Number(coupon.discountPct) > 80 && period === "yearly") {
+    return "This coupon is valid for Monthly (30-day) plans only"
+  }
+  return null
+}
+
 export function createBucket(
   identity: Identity | undefined,
   name: string,
   capacityGB: number,
   visibility: BucketVisibilityVariant,
-  period: BucketBillingPeriod = "monthly"
+  period: BucketBillingPeriod = "monthly",
+  couponCode?: string
 ): Promise<Outcome<string>> {
   const periodVariant: BucketBillingPeriodVariant =
     period === "yearly" ? { Yearly: null } : { Monthly: null }
+  const trimmedCode = couponCode?.trim()
   return call(identity, "Failed to create bucket", (actor) => {
+    if (trimmedCode && actor.createBucketWithCoupon) {
+      return actor.createBucketWithCoupon(
+        name,
+        BigInt(capacityGB),
+        visibility,
+        periodVariant,
+        trimmedCode
+      ) as Promise<Outcome<string>>
+    }
     if (period === "yearly" && actor.createBucketPlan) {
       return actor.createBucketPlan(
         name,
@@ -96,6 +151,22 @@ export function createBucket(
       ) as Promise<Outcome<string>>
     }
     return actor.createBucket(name, BigInt(capacityGB), visibility) as Promise<Outcome<string>>
+  })
+}
+
+export function validateBucketCoupon(
+  identity: Identity | undefined,
+  code: string,
+  capacityGB: number
+): Promise<Outcome<BucketCouponPublic>> {
+  return call(identity, "Invalid coupon code", async (actor) => {
+    if (!actor.validateBucketCoupon) {
+      return { err: "Coupons unavailable" }
+    }
+    return (await actor.validateBucketCoupon(
+      code.trim(),
+      BigInt(capacityGB)
+    )) as Outcome<BucketCouponPublic>
   })
 }
 
@@ -139,11 +210,18 @@ export function getRenewQuote(
 export function renewBucket(
   identity: Identity | undefined,
   bucketId: string,
-  period: BucketBillingPeriod = "monthly"
+  period: BucketBillingPeriod = "monthly",
+  couponCode?: string
 ): Promise<Outcome<BucketRenewResult>> {
   const periodVariant: BucketBillingPeriodVariant =
     period === "yearly" ? { Yearly: null } : { Monthly: null }
+  const cleanCode = couponCode?.trim() ?? ""
   return call(identity, "Renew failed", (actor) => {
+    if (cleanCode && actor.renewBucketWithCoupon) {
+      return actor.renewBucketWithCoupon(bucketId, periodVariant, cleanCode) as Promise<
+        Outcome<BucketRenewResult>
+      >
+    }
     if (period === "yearly" && actor.renewBucketPlan) {
       return actor.renewBucketPlan(bucketId, periodVariant) as Promise<Outcome<BucketRenewResult>>
     }

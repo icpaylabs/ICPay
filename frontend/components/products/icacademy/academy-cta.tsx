@@ -24,7 +24,7 @@ export function AcademyCta() {
                 Zero Cost Start · On-Chain Credentials
               </Badge>
 
-              <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+              <h2 className="text-3xl tracking-tight text-foreground md:text-5xl">
                 Ready to Become an On-Chain Architect?
               </h2>
 

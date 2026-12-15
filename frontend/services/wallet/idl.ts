@@ -546,6 +546,46 @@ export const walletIdl: IDL.InterfaceFactory = ({ IDL }) => {
       [ApiResultBucketId],
       []
     ),
+    createBucketWithCoupon: IDL.Func(
+      [IDL.Text, IDL.Nat, BucketVisibility, BucketBillingPeriod, IDL.Text],
+      [ApiResultBucketId],
+      []
+    ),
+    renewBucketWithCoupon: IDL.Func(
+      [IDL.Text, BucketBillingPeriod, IDL.Text],
+      [ApiResultRenew],
+      []
+    ),
+    validateBucketCoupon: IDL.Func(
+      [IDL.Text, IDL.Nat],
+      [
+        IDL.Variant({
+          ok: IDL.Record({
+            code: IDL.Text,
+            discountPct: IDL.Nat,
+            maxCapacityBytes: IDL.Opt(IDL.Nat),
+            maxUses: IDL.Nat,
+            usedCount: IDL.Nat,
+            startsAt: IDL.Int,
+            expiresAt: IDL.Int,
+            active: IDL.Bool,
+            status: IDL.Variant({
+              SCHEDULED: IDL.Null,
+              UNUSED: IDL.Null,
+              USED: IDL.Null,
+              EXPIRED: IDL.Null,
+            }),
+            allowedPeriod: IDL.Variant({
+              Monthly: IDL.Null,
+              Yearly: IDL.Null,
+              Any: IDL.Null,
+            }),
+          }),
+          err: IDL.Text,
+        }),
+      ],
+      ["query"]
+    ),
     getBucket: IDL.Func([IDL.Text], [ApiResultBucketPublic], ["query"]),
     getBucketStats: IDL.Func([IDL.Text], [ApiResultBucketStats], ["query"]),
     getRenewQuote: IDL.Func([IDL.Text], [ApiResultRenewQuote], ["query"]),

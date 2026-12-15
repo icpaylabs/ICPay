@@ -26,6 +26,7 @@ fi
 trap 'restore_api' EXIT
 
 export ICP_STATIC_EXPORT=1
+export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://icpay.cloud}"
 rm -rf "$frontend/.next" "$frontend/out" "$frontend/tsconfig.tsbuildinfo"
 npm --prefix "$frontend" run build
 

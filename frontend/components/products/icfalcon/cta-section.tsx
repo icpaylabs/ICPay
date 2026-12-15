@@ -52,7 +52,7 @@ export function CtaSection() {
                 Ready to Ship
               </Badge>
 
-              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+              <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
                 Build Your Next dApp with IcFalcon
               </h2>
 

@@ -10,12 +10,12 @@ import { Badge } from "@/components/ui/badge"
 import { ShineBorder } from "@/components/ui/shine-border"
 import { Icon } from "@/components/ui/icon"
 import { CircleCheckGlassIcon, KeyGlassIcon, ClockGlassIcon, CoinsGlassIcon } from "@thesvg/ui-react"
+import { useBucketPricingTiers } from "@/hooks/bucket/useBucket"
 import {
   BUCKET_POPULAR_TIER_GB,
-  calculateListPriceE8s,
   calculatePriceE8s,
-  calculateYearlyListPriceE8s,
   calculateYearlyPriceE8s,
+  deriveListPriceE8s,
 } from "@/lib/bucket/pricing"
 import { formatAmount } from "@/lib/wallet/utils"
 import { cn } from "@/lib/ui/utils"
@@ -143,15 +143,20 @@ export function PricingSection() {
     values?: Record<string, string | number>
   ) => string
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly")
+  const { tiers } = useBucketPricingTiers(billingCycle)
 
   const isYearly = billingCycle === "yearly"
+  const tierMap = new Map(tiers.map((tier) => [tier.gb, tier]))
+  const nanoTier = tierMap.get(0)
+  const nanoPriceE8s =
+    nanoTier?.priceE8s ?? (isYearly ? calculateYearlyPriceE8s(0) : calculatePriceE8s(0))
 
   return (
     <section className="border-b border-border/60 bg-background relative overflow-hidden" id="pricing">
 
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-24 relative z-10">
         <div className="mb-8 max-w-2xl space-y-2">
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
             {t("title") || "Storage Economics"}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -161,7 +166,6 @@ export function PricingSection() {
 
         <div className="mb-10 flex flex-col items-center justify-center gap-3">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            {/* Billing Cycle Switcher: Monthly vs Annual */}
             <div className="inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 shadow-xs">
               <button
                 type="button"
@@ -196,13 +200,21 @@ export function PricingSection() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {ALL_PLANS.map((plan, index) => {
-              const priceE8s = isYearly
-                ? calculateYearlyPriceE8s(plan.capacityGb)
-                : calculatePriceE8s(plan.capacityGb)
-              const listPriceE8s = isYearly
-                ? calculateYearlyListPriceE8s(plan.capacityGb)
-                : calculateListPriceE8s(plan.capacityGb)
+              const liveTier = tierMap.get(plan.capacityGb)
+              const priceE8s =
+                liveTier?.priceE8s ??
+                (isYearly
+                  ? calculateYearlyPriceE8s(plan.capacityGb)
+                  : calculatePriceE8s(plan.capacityGb))
+              const listPriceE8s =
+                liveTier?.listPriceE8s ??
+                deriveListPriceE8s(priceE8s, isYearly ? "yearly" : "monthly")
               const showDiscount = listPriceE8s > priceE8s
+              const savePct = showDiscount
+                ? Math.round(
+                    (Number(listPriceE8s - priceE8s) / Number(listPriceE8s)) * 100
+                  )
+                : 0
               const popular = plan.popular ?? plan.capacityGb === BUCKET_POPULAR_TIER_GB
 
               return (
@@ -265,13 +277,13 @@ export function PricingSection() {
                               {formatIcp(listPriceE8s)}
                             </span>
                             <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
-                              {isYearly ? "SAVE 17% (2 MO FREE)" : "SAVE 50%"}
+                              {isYearly ? "SAVE 17% (2 MO FREE)" : `SAVE ${savePct}%`}
                             </span>
                           </div>
                         ) : null}
 
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-extrabold text-foreground tabular-nums tracking-tight">
+                          <span className="text-4xl font-semibold text-foreground tabular-nums tracking-tight">
                             {formatIcp(priceE8s)}
                           </span>
                           <span className="text-xs font-medium text-muted-foreground">
@@ -286,7 +298,6 @@ export function PricingSection() {
                         )}
                       </div>
 
-                      {/* Cryptographic Principal Sovereignty Pill */}
                       <div className="pt-1 text-xs text-muted-foreground flex items-center gap-1.5">
                         <Icon icon={KeyGlassIcon} className="size-3.5 text-primary shrink-0" />
                         <span className="truncate">Principal-Gated · Zero Egress Fees</span>
@@ -321,7 +332,7 @@ export function PricingSection() {
                       variant={popular ? "default" : "outline"}
                       size="lg"
                       nativeButton={false}
-                      render={<Link href="/bucket" />}
+                      render={<Link href={`/bucket?storage=${plan.capacityGb}`} />}
                     >
                       <span>{t("getStarted") || "Get Started"}</span>
                     </Button>
@@ -331,6 +342,44 @@ export function PricingSection() {
               )
             })}
           </div>
+
+        <Card className="mt-6 border-border/70 bg-card/80 rounded-2xl">
+          <CardContent className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-base font-semibold text-foreground">Nano</span>
+                <Badge variant="secondary" className="font-mono text-xs">
+                  20 MB
+                </Badge>
+                <Badge variant="outline" className="text-[10px]">
+                  Starter Sandbox
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Try on-chain storage, API keys, and CDN delivery with minimal ICP. Coupon codes supported at checkout.
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-4 sm:justify-end">
+              <div className="text-left sm:text-right">
+                <p className="text-xl font-semibold text-foreground tabular-nums">
+                  {formatIcp(nanoPriceE8s)}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {isYearly ? "/ year" : "/ 30 days"}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl"
+                nativeButton={false}
+                render={<Link href="/bucket?storage=0" />}
+              >
+                Start Nano
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-5 space-y-2">

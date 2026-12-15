@@ -3,17 +3,16 @@ import { dirname, join, resolve } from "node:path"
 import { createSign } from "node:crypto"
 import { fileURLToPath } from "node:url"
 
-// npm run ci seo:index [urls...] [--engine=all|google|yandex] [--domain=all|app|cloud] [--delete]
+// npm run ci seo:index [urls...] [--engine=all|google|yandex] [--delete]
 //
 // Submits one or multiple URLs to Google Indexing API and IndexNow mesh (Bing, Yandex, etc.).
-// Dual-indexes across both canonical domains: https://icpay.app and https://icpay.cloud.
+// Canonical domain: https://icpay.app.
 // If no URLs are provided, submits all core public ICPay pages and blog posts.
 //
 // Examples:
-//   npm run ci seo:index                                  (indexes all on Google & IndexNow for both domains)
-//   npm run ci seo:index /icfalcon                        (indexes /icfalcon on icpay.app & icpay.cloud)
-//   npm run ci seo:index /bucket /faq                     (indexes multiple URLs on both domains)
-//   npm run ci seo:index /blog/post --domain=cloud        (indexes only on icpay.cloud)
+//   npm run ci seo:index                                  (indexes all on Google & IndexNow for icpay.app)
+//   npm run ci seo:index /icfalcon                        (indexes /icfalcon on icpay.app)
+//   npm run ci seo:index /bucket /faq                     (indexes multiple URLs on icpay.app)
 //   npm run ci seo:index /blog/post --engine=google       (indexes only on Google)
 //   npm run ci seo:index /old-page --delete
 
@@ -24,7 +23,6 @@ interface DomainConfig {
 }
 
 const ALL_DOMAINS: DomainConfig[] = [
-  { name: "icpay.app", base: "https://icpay.app", host: "icpay.app" },
   { name: "icpay.cloud", base: "https://icpay.cloud", host: "icpay.cloud" },
 ]
 
@@ -383,15 +381,7 @@ const onlyGoogle = rawArgs.includes("--google") || rawArgs.includes("--engine=go
 const onlyIndexNow = rawArgs.includes("--indexnow") || rawArgs.includes("--yandex") || rawArgs.includes("--engine=yandex")
 const verifyOnly = rawArgs.includes("--verify") || rawArgs.includes("--check")
 
-const domainArg = rawArgs.find((a) => a.startsWith("--domain="))?.replace("--domain=", "").toLowerCase()
-const appOnly = rawArgs.includes("--app-only") || domainArg === "app" || domainArg === "icpay.app"
-const cloudOnly = rawArgs.includes("--cloud-only") || domainArg === "cloud" || domainArg === "icpay.cloud"
-
-const activeDomains = appOnly
-  ? ALL_DOMAINS.filter((d) => d.name === "icpay.app")
-  : cloudOnly
-  ? ALL_DOMAINS.filter((d) => d.name === "icpay.cloud")
-  : ALL_DOMAINS
+const activeDomains = ALL_DOMAINS
 
 // 0. Robots Meta & SEO Integrity Audit
 console.log("─── 0. Robots Meta & SEO Directives Audit ───────────")
@@ -416,7 +406,7 @@ if (verifyOnly) {
 }
 
 const urlArgs = rawArgs.filter((arg) => !arg.startsWith("-"))
-const targetPaths = urlArgs.length > 0 ? urlArgs.map(extractPath) : loadAllPublicPaths()
+const targetPaths = urlArgs.length > 0 ? [...new Set(urlArgs.map(extractPath))] : loadAllPublicPaths()
 const action = isDelete ? "URL_DELETED" : "URL_UPDATED"
 
 console.log(`\n🌐 Target: ${targetPaths.length} path(s) across [${activeDomains.map((d) => d.name).join(", ")}]`)

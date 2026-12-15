@@ -1,20 +1,14 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
 import type { COBEOptions } from "cobe"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, XGlassIcon } from "@thesvg/ui-react"
+import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { HeroSignOptions } from "@/components/public/hero-sign-options"
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
 import {
@@ -96,14 +90,10 @@ const HERO_PAYMENT_ROUTES: GlobePaymentRoute[] = [
 
 const EMPTY_COBE_MARKERS: COBEOptions["markers"] = []
 
-const VIDEO_URL =
-  "https://res.cloudinary.com/dn2ycbmrc/video/upload/v1789445491/Copy_of_Nature_Travel_Youtube_Video_Intro_zdqlhn.mp4"
-
 export function LandingHero() {
   const t = useTranslations("publicSite.landing.hero")
   const { resolvedTheme } = useTheme()
   const { isAuthenticated, isLoading } = useAuth()
-  const [videoOpen, setVideoOpen] = useState(false)
 
   const globeConfig = useMemo<COBEOptions>(() => {
     const base = resolvedTheme === "light" ? LIGHT_GLOBE_CONFIG : DARK_GLOBE_CONFIG
@@ -112,10 +102,6 @@ export function LandingHero() {
       markers: EMPTY_COBE_MARKERS,
     }
   }, [resolvedTheme])
-
-  const handleCloseVideo = () => {
-    setVideoOpen(false)
-  }
 
   return (
     <section className="relative overflow-hidden border-b border-border/60 bg-background">
@@ -147,57 +133,9 @@ export function LandingHero() {
           </Link>
         </div>
 
-        <Dialog
-          open={videoOpen}
-          onOpenChange={(open) => {
-            if (!open) {
-              handleCloseVideo()
-            } else {
-              setVideoOpen(true)
-            }
-          }}
-        >
-          <DialogContent
-            showCloseButton={false}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[94vw] max-w-[1100px] sm:max-w-[1100px] md:max-w-[1100px] lg:max-w-[1140px] p-0 border-0 bg-transparent shadow-none outline-none overflow-visible"
-          >
-            <DialogTitle className="sr-only">Canister Management Video Overview</DialogTitle>
-            <DialogDescription className="sr-only">
-              Watch the video overview for Canister Management tools on ICPay.
-            </DialogDescription>
-
-            <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-xl animate-in fade-in-0 slide-in-from-bottom-16 zoom-in-95 duration-500 ease-out">
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                onClick={handleCloseVideo}
-                className="absolute top-4 right-4 z-30 size-10 rounded-full bg-background/80 text-foreground backdrop-blur-md transition-all hover:bg-background hover:scale-105 cursor-pointer shadow-lg"
-                aria-label="Close video"
-              >
-                <Icon icon={XGlassIcon} className="size-5" />
-              </Button>
-
-              <div className="relative aspect-video w-full bg-background">
-                {videoOpen && (
-                  <video
-                    src={VIDEO_URL}
-                    controls
-                    autoPlay
-                    muted
-                    playsInline
-                    onEnded={handleCloseVideo}
-                    className="h-full w-full object-contain"
-                  />
-                )}
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-7 lg:col-span-7">
-            <h1 className="max-w-xl text-4xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+            <h1 className="max-w-xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               {t("title")}
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">
@@ -229,15 +167,6 @@ export function LandingHero() {
                   </span>
                 </Button>
               )}
-              <Button
-                size="lg"
-                variant="outline"
-                type="button"
-                onClick={() => setVideoOpen(true)}
-                className="h-12 rounded-full border-border/70 bg-card/70 px-6 text-sm font-medium text-foreground hover:bg-card cursor-pointer"
-              >
-                {t("watchOverview")}
-              </Button>
             </div>
             <HeroSignOptions />
           </div>

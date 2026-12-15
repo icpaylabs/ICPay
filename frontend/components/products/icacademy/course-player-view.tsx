@@ -380,7 +380,7 @@ function CoursePlayerContent({ currentCourse }: { currentCourse: Course }) {
                   </Badge>
                 )}
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
+              <h1 className="text-2xl tracking-tight text-foreground md:text-3xl">
                 {currentCourse.title}
               </h1>
               <p className="text-xs text-muted-foreground md:text-sm">

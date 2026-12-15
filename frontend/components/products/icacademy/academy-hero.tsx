@@ -68,7 +68,7 @@ export function AcademyHero() {
             ICPay Developer Academy
           </p>
 
-          <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+          <h1 className="max-w-2xl tracking-tight text-foreground md:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
             Master Canister Engineering, Storage & Web3 Fintech
           </h1>
 

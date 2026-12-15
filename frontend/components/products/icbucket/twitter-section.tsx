@@ -134,7 +134,7 @@ export function TwitterSection() {
     <section className="border-b border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-20">
         <div className="mb-10 max-w-2xl space-y-2 md:mb-12">
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
             {t("title")}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">

@@ -184,7 +184,7 @@ export function QuickstartSection() {
     <section className="border-b border-border/60 bg-background py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="space-y-3">
-          <h2 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl text-foreground">
+          <h2 className="text-3xl tracking-tight text-balance sm:text-4xl text-foreground">
             {t("title")}
           </h2>
           <p className="max-w-2xl text-base text-muted-foreground leading-relaxed text-pretty">

@@ -61,7 +61,7 @@ export function LandingProducts() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               {t("eyebrow")}
             </p>
-            <h2 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+            <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
               {t("title")}
             </h2>
           </div>
@@ -98,25 +98,23 @@ export function LandingProducts() {
                   className="pointer-events-none absolute -top-12 -right-12 size-48 rounded-full bg-primary/8 opacity-60 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
                 />
 
-                <div className="relative z-10 flex justify-center py-2">
+                <div className="relative z-10 flex items-center gap-4 py-2">
                   <Image
                     src={product.image}
                     alt={title}
-                    width={112}
-                    height={112}
-                    className="size-20 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105 md:size-24"
+                    width={96}
+                    height={96}
+                    className="size-16 shrink-0 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105 md:size-20"
                   />
+                  <h3 className="text-xl font-bold tracking-tight text-card-foreground md:text-2xl">
+                    {title}
+                  </h3>
                 </div>
 
                 <div className="relative z-10 mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="max-w-sm space-y-1.5">
-                    <h3 className="text-lg font-bold tracking-tight text-card-foreground">
-                      {title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {description}
-                    </p>
-                  </div>
+                  <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                    {description}
+                  </p>
 
                   <Button
                     size="default"

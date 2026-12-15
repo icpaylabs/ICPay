@@ -15,6 +15,26 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
     BucketService.getYearlyPrice(buckets, capacityGB)
   };
 
+  public shared query func getBucketPricing() : async {
+    marginPercent: Nat;
+    nanoCyclesMonth: Nat;
+    cyclesPerIcp: Nat;
+  } {
+    BucketService.getBucketPricing(buckets)
+  };
+
+  public shared ({ caller }) func setBucketPricing(
+    marginPercent: ?Nat,
+    nanoCyclesMonth: ?Nat,
+  ) : async Types.ApiResult<{ marginPercent: Nat; nanoCyclesMonth: Nat; cyclesPerIcp: Nat }> {
+    BucketService.setBucketPricing(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      marginPercent,
+      nanoCyclesMonth,
+    )
+  };
+
   public shared ({ caller }) func createBucket(
     name: Text,
     capacityGB: Nat,
@@ -677,6 +697,89 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
       buckets,
       MiddlewareAuth.effectiveCaller(mwConfig, caller),
       bucketId,
+    )
+  };
+
+  public shared ({ caller }) func createBucketWithCoupon(
+    name: Text,
+    capacityGB: Nat,
+    visibility: Types.BucketVisibility,
+    period: Types.BucketBillingPeriod,
+    couponCode: Text,
+  ) : async Types.ApiResult<Types.BucketId> {
+    await BucketService.createBucketWithCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      name,
+      capacityGB,
+      visibility,
+      period,
+      couponCode,
+    )
+  };
+
+  public shared ({ caller }) func renewBucketWithCoupon(
+    bucketId: Types.BucketId,
+    period: Types.BucketBillingPeriod,
+    couponCode: Text,
+  ) : async Types.ApiResult<Types.BucketRenewResult> {
+    await BucketService.renewBucketWithCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      bucketId,
+      period,
+      couponCode,
+    )
+  };
+
+  public shared query ({ caller }) func validateBucketCoupon(
+    code: Text,
+    capacityGB: Nat,
+  ) : async Types.ApiResult<Types.BucketCouponPublic> {
+    BucketService.validateCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      code,
+      capacityGB,
+    )
+  };
+
+  public shared ({ caller }) func createBucketCoupon(
+    input: Types.BucketCouponCreateInput,
+  ) : async Types.ApiResult<Types.BucketCouponPublic> {
+    BucketService.createCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      input,
+    )
+  };
+
+  public shared ({ caller }) func updateBucketCoupon(
+    code: Text,
+    patch: Types.BucketCouponUpdateInput,
+  ) : async Types.ApiResult<Types.BucketCouponPublic> {
+    BucketService.updateCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      code,
+      patch,
+    )
+  };
+
+  public shared ({ caller }) func disableBucketCoupon(
+    code: Text,
+  ) : async Types.ApiResult<Types.BucketCouponPublic> {
+    BucketService.disableCoupon(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      code,
+    )
+  };
+
+  public shared query ({ caller }) func listBucketCoupons() : async Types.ApiResult<[Types.BucketCouponPublic]> {
+    BucketService.listCoupons(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
     )
   };
 

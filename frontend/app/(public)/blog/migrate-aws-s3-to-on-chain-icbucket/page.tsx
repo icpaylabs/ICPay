@@ -86,7 +86,7 @@ export default function MigrateS3ToIcBucketPage() {
             Developer Tutorials
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           How to Replace AWS S3 with On-Chain Object Storage: Python, Node.js & Go Guide
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

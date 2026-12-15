@@ -190,7 +190,7 @@ export default function IcCronSecurityPage() {
             <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
               Security & Consensus Model
             </Badge>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            <h1 className="text-3xl tracking-tight text-foreground sm:text-5xl">
               icCron Security Architecture
             </h1>
             <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">

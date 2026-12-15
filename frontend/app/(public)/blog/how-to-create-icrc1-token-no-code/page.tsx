@@ -95,7 +95,7 @@ export default function CreateIcrc1TokenPage() {
             How-To & Guides
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           How to Create and Launch an ICRC-1 Token on the Internet Computer (No-Code Guide)
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

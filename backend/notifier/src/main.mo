@@ -72,15 +72,22 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
     if (not Text.equal(apiKey, "")) {
       try {
         let statsRes = await getWalletBackend().getBucketStats(bucketId);
-        let (bucketName, capGB) = switch (statsRes) {
+        let (bucketName, capLabel) = switch (statsRes) {
           case (#ok(s)) {
-            let gb = if (s.capacity > 1000) s.capacity / (1024 * 1024 * 1024) else s.capacity;
-            (s.name, gb)
+            let formatted = if (s.capacity <= 20_000_000) {
+              "20 MB (Nano)"
+            } else if (s.capacity > 1000) {
+              Nat.toText(s.capacity / (1024 * 1024 * 1024)) # " GB"
+            } else {
+              Nat.toText(s.capacity) # " GB"
+            };
+            (s.name, formatted)
           };
-          case (#err(_)) (bucketId, 5);
+          case (#err(_)) (bucketId, "1 GB");
         };
-        let subject = "✨ Your ICPay Storage Bucket '" # bucketName # "' is Ready";
-        let html = EmailTemplate.renderBucketCreated(bucketName, bucketId, capGB);
+        let subject = "Your ICPay Cloud bucket '" # bucketName # "' is ready";
+        let html = EmailTemplate.renderBucketCreated(bucketName, bucketId, capLabel);
+        let text = EmailTemplate.renderBucketCreatedText(bucketName, bucketId, capLabel);
         let idempotencyKey = "created-" # bucketId;
 
         ignore await HttpOutcall.sendResendEmail(
@@ -89,6 +96,7 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
           email,
           subject,
           html,
+          text,
           idempotencyKey,
           ?(transform)
         );
@@ -152,8 +160,9 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
 
             // Scenario 1: Expiring Soon Warning (<= 3 days left and Active)
             if (stats.status == #ACTIVE and daysLeft <= 3 and sub.lastNotifiedStage != "soon" and isCooledDown) {
-              let subject = "⚠️ Action Required: ICPay Bucket '" # stats.name # "' expires in " # Nat.toText(daysLeft) # " day(s)";
+              let subject = "Storage lease renewal notice: " # stats.name # " (" # Nat.toText(daysLeft) # " day(s) remaining)";
               let html = EmailTemplate.renderExpirySoon(stats.name, stats.id, daysLeft);
+              let text = EmailTemplate.renderExpirySoonText(stats.name, stats.id, daysLeft);
               let idempotencyKey = "expiry-" # sub.bucketId # "-" # Nat.toText(daysLeft);
 
               let sendRes = await HttpOutcall.sendResendEmail(
@@ -162,6 +171,7 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
                 sub.email,
                 subject,
                 html,
+                text,
                 idempotencyKey,
                 ?(transform)
               );
@@ -178,8 +188,9 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
             }
             // Scenario 2: Plan Expired — Grace Period Warning (Day 1-7)
             else if (stats.status == #EXPIRED and sub.lastNotifiedStage != "grace" and isCooledDown) {
-              let subject = "🚨 Plan Expired: ICPay Bucket '" # stats.name # "' is now in Read-Only Grace Period";
+              let subject = "Storage lease expired: " # stats.name # " (grace period)";
               let html = EmailTemplate.renderGracePeriod(stats.name, stats.id);
+              let text = EmailTemplate.renderGracePeriodText(stats.name, stats.id);
               let idempotencyKey = "grace-" # sub.bucketId;
 
               let sendRes = await HttpOutcall.sendResendEmail(
@@ -188,6 +199,7 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
                 sub.email,
                 subject,
                 html,
+                text,
                 idempotencyKey,
                 ?(transform)
               );
