@@ -123,6 +123,9 @@ module {
   // Asset canister sync uses ~1.9 MiB; see forum.dfinity.org/t/optimal-upload-chunk-size
   public let BUCKET_UPLOAD_CHUNK_BYTES: Nat = 1_850_000;
 
+  // Direct blob-store chunk size (1 MiB), safely under icp_blob_store's 1.5 MB CHUNK_SIZE cap.
+  public let BLOB_STORE_CHUNK_BYTES: Nat = 1_048_576;
+
   // Smallest chunk size legacy clients send (700 KB). Session slot count uses this so
   // beginFileUpload accepts enough chunks before completeFileUpload.
   public let BUCKET_UPLOAD_MIN_CHUNK_BYTES: Nat = 700_000;
