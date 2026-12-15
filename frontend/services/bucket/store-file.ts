@@ -2,6 +2,7 @@ import type { Identity } from "@icp-sdk/core/agent"
 import { call, type Outcome } from "@/services/client"
 import type { WalletActor } from "@/services/wallet"
 import { getStorageActor } from "@/services/bucket/storage-actor"
+import { isVideoExtension, pathExtension } from "@/lib/bucket/allowedFiles"
 import { guessFileMime } from "@/lib/bucket/bucket"
 import { runPool } from "@/lib/bucket/runPool"
 import {
@@ -111,6 +112,18 @@ export async function storeFile(
   options: StoreFileOptions
 ): Promise<Outcome<string>> {
   const contentType = options.contentType ?? guessFileMime(file)
+  const pathExt = pathExtension(options.path)
+  const fileExt = pathExtension(file.name)
+  const lowerMime = contentType.toLowerCase()
+  if (
+    (pathExt && isVideoExtension(pathExt)) ||
+    (fileExt && isVideoExtension(fileExt)) ||
+    lowerMime.startsWith("video/") ||
+    lowerMime === "audio/wav" ||
+    lowerMime === "audio/x-wav"
+  ) {
+    return { err: "Video and WAV uploads are blocked" }
+  }
 
   return call(identity, "Upload failed", async (actor) => {
     if (file.size <= BUCKET_UPLOAD_SINGLE_MAX) {

@@ -38,10 +38,22 @@ module {
     var proPerks: ?ProPerkService.ProPerkService;
     var cyclesPerIcp: Nat;
     var cyclesRateUpdatedAt: Int;
+    var onCyclesRateUpdate: ?(Nat -> ());
   };
 
   public func setProPerks(service: BucketService, pro: ProPerkService.ProPerkService) {
     service.proPerks := ?pro;
+  };
+
+  public func setCyclesRatePersistence(
+    service: BucketService,
+    initialRate: Nat,
+    onUpdate: Nat -> (),
+  ) {
+    if (initialRate > 0) {
+      service.cyclesPerIcp := initialRate;
+    };
+    service.onCyclesRateUpdate := ?onUpdate;
   };
 
   public func create(
@@ -76,6 +88,7 @@ module {
       var proPerks = null;
       var cyclesPerIcp = 1_000_000_000_000;
       var cyclesRateUpdatedAt = 0;
+      var onCyclesRateUpdate = null;
     }
   };
 };

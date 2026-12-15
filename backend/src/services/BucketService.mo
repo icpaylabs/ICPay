@@ -7,6 +7,8 @@ module {
   public let createUploadSessionStore = Bucket.createUploadSessionStore;
   public let create = Bucket.create;
   public let setProPerks = Bucket.setProPerks;
+  public let setCyclesRatePersistence = Bucket.setCyclesRatePersistence;
+  public let refreshCyclesRate = Bucket.refreshCyclesRate;
 
   public let getCycleStatus = Bucket.getCycleStatus;
   public let getCloudStats = Bucket.getCloudStats;

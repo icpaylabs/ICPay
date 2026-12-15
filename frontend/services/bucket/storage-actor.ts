@@ -20,10 +20,22 @@ export const storageIdlFactory: IDL.InterfaceFactory = ({ IDL }) => {
     putBlob: IDL.Func([IDL.Text, IDL.Vec(IDL.Nat8)], [], []),
     putBlobWithMeta: IDL.Func([IDL.Text, IDL.Vec(IDL.Nat8), IDL.Text], [], []),
     getBlob: IDL.Func([IDL.Text], [IDL.Opt(IDL.Vec(IDL.Nat8))], ["query"]),
+    getBlobSlice: IDL.Func([IDL.Text, IDL.Nat, IDL.Nat], [IDL.Opt(IDL.Vec(IDL.Nat8))], ["query"]),
     fetchBlob: IDL.Func([IDL.Text], [IDL.Opt(IDL.Vec(IDL.Nat8))], ["composite_query"]),
+    fetchBlobSlice: IDL.Func(
+      [IDL.Text, IDL.Nat, IDL.Nat],
+      [IDL.Opt(IDL.Vec(IDL.Nat8))],
+      ["composite_query"]
+    ),
+    getBlobChunk: IDL.Func([IDL.Text, IDL.Nat], [IDL.Opt(IDL.Vec(IDL.Nat8))], ["query"]),
     getContentType: IDL.Func([IDL.Text], [IDL.Opt(IDL.Text)], ["query"]),
     deleteBlob: IDL.Func([IDL.Text], [IDL.Bool], []),
     beginSession: IDL.Func([IDL.Text, IDL.Nat, IDL.Nat, IDL.Text], [IDL.Bool], []),
+    authorizeUpload: IDL.Func(
+      [IDL.Text, IDL.Principal, IDL.Nat, IDL.Nat, IDL.Text],
+      [IDL.Bool],
+      []
+    ),
     putChunk: IDL.Func([IDL.Text, IDL.Nat, IDL.Vec(IDL.Nat8)], [IDL.Bool], []),
     commitSession: IDL.Func([IDL.Text, IDL.Text], [IDL.Bool], []),
     cancelSession: IDL.Func([IDL.Text], [IDL.Bool], []),
@@ -39,11 +51,21 @@ export type StorageActor = {
   putBlob: (id: string, data: Uint8Array) => Promise<void>
   putBlobWithMeta: (id: string, data: Uint8Array, contentType: string) => Promise<void>
   getBlob: (id: string) => Promise<[] | [Uint8Array]>
+  getBlobSlice: (id: string, offset: bigint, limit: bigint) => Promise<[] | [Uint8Array]>
   fetchBlob: (id: string) => Promise<[] | [Uint8Array]>
+  fetchBlobSlice: (id: string, offset: bigint, limit: bigint) => Promise<[] | [Uint8Array]>
+  getBlobChunk: (id: string, chunkIndex: bigint) => Promise<[] | [Uint8Array]>
   getContentType: (id: string) => Promise<[] | [string]>
   deleteBlob: (id: string) => Promise<boolean>
   beginSession: (
     uploadId: string,
+    totalBytes: bigint,
+    totalChunks: bigint,
+    contentType: string
+  ) => Promise<boolean>
+  authorizeUpload: (
+    uploadId: string,
+    userPrincipal: { toText: () => string },
     totalBytes: bigint,
     totalChunks: bigint,
     contentType: string
