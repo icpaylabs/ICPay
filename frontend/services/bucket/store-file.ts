@@ -153,6 +153,7 @@ export async function storeFile(
                   break
                 }
                 lastErr = "Blob store rejected chunk"
+                break
               } catch (e) {
                 lastErr = e instanceof Error ? e.message : String(e)
               }
