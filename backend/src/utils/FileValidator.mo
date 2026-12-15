@@ -11,18 +11,15 @@ module {
   private let BLOCKED : [Text] = [
     "mp4", "webm", "mov", "avi", "mkv", "m4v", "flv", "wmv", "mpeg", "mpg", "3gp",
     "3g2", "mts", "m2ts", "ogv",
-    // Executable / script / markup — not served from public buckets.
-    "html", "htm", "js", "mjs", "cjs", "ts", "tsx", "jsx", "sh", "bash", "zsh",
-    "ps1", "bat", "cmd", "wasm", "php", "rb", "py", "go", "rs", "java", "kt",
-    "swift", "cs", "dart", "cpp", "c", "h", "hpp", "sql", "css", "scss", "svg",
-    "bin", "dat",
+    "exe", "dll", "so", "dylib", "msi", "sh", "bash", "zsh", "ps1", "bat", "cmd",
   ];
 
   private let ALLOWED : [Text] = [
-    "jpg", "jpeg", "png", "webp", "gif", "avif", "bmp", "ico", "tif", "tiff", "heic", "heif",
+    "jpg", "jpeg", "png", "webp", "gif", "avif", "bmp", "ico", "tif", "tiff", "heic", "heif", "svg",
     "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "csv", "rtf",
     "odt", "ods", "odp",
-    "json", "xml", "yaml", "yml", "toml",
+    "html", "htm", "css", "scss", "js", "mjs", "cjs", "ts", "tsx", "jsx", "wasm",
+    "json", "xml", "yaml", "yml", "toml", "sql", "py", "go", "rs", "bin", "dat",
     "zip", "tar", "gz", "bz2", "7z", "rar",
     "mp3", "wav", "ogg", "flac", "m4a", "aac",
     "ttf", "otf", "woff", "woff2",
@@ -68,6 +65,24 @@ module {
       case ("tiff") { ?"image/tiff" };
       case ("heic") { ?"image/heic" };
       case ("heif") { ?"image/heif" };
+      case ("svg") { ?"image/svg+xml" };
+      case ("html") { ?"text/html" };
+      case ("htm") { ?"text/html" };
+      case ("css") { ?"text/css" };
+      case ("scss") { ?"text/x-scss" };
+      case ("js") { ?"application/javascript" };
+      case ("mjs") { ?"application/javascript" };
+      case ("cjs") { ?"application/javascript" };
+      case ("ts") { ?"application/typescript" };
+      case ("tsx") { ?"application/typescript" };
+      case ("jsx") { ?"text/jsx" };
+      case ("wasm") { ?"application/wasm" };
+      case ("sql") { ?"application/sql" };
+      case ("py") { ?"text/x-python" };
+      case ("go") { ?"text/x-go" };
+      case ("rs") { ?"text/x-rust" };
+      case ("bin") { ?"application/octet-stream" };
+      case ("dat") { ?"application/octet-stream" };
       case ("pdf") { ?"application/pdf" };
       case ("doc") { ?"application/msword" };
       case ("docx") { ?"application/vnd.openxmlformats-officedocument.wordprocessingml.document" };

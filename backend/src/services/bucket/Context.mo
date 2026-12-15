@@ -39,10 +39,40 @@ module {
     var cyclesPerIcp: Nat;
     var cyclesRateUpdatedAt: Int;
     var onCyclesRateUpdate: ?(Nat -> ());
+    var marginPercent: Nat;
+    var nanoCyclesMonth: Nat;
+    var onPricingUpdate: ?((Nat, Nat) -> ());
+    var coupons: Map.Map<Text, Types.BucketCoupon>;
+    var couponClaims: Map.Map<Text, Bool>;
+    var couponPeriods: Map.Map<Text, Types.BucketCouponPeriod>;
   };
 
   public func setProPerks(service: BucketService, pro: ProPerkService.ProPerkService) {
     service.proPerks := ?pro;
+  };
+
+  public func setPricingPersistence(
+    service: BucketService,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+    onUpdate: (Nat, Nat) -> (),
+  ) {
+    service.marginPercent := marginPercent;
+    if (nanoCyclesMonth > 0) {
+      service.nanoCyclesMonth := nanoCyclesMonth;
+    };
+    service.onPricingUpdate := ?onUpdate;
+  };
+
+  public func setCouponStore(
+    service: BucketService,
+    coupons: Map.Map<Text, Types.BucketCoupon>,
+    couponClaims: Map.Map<Text, Bool>,
+    couponPeriods: Map.Map<Text, Types.BucketCouponPeriod>,
+  ) {
+    service.coupons := coupons;
+    service.couponClaims := couponClaims;
+    service.couponPeriods := couponPeriods;
   };
 
   public func setCyclesRatePersistence(
@@ -89,6 +119,12 @@ module {
       var cyclesPerIcp = 1_000_000_000_000;
       var cyclesRateUpdatedAt = 0;
       var onCyclesRateUpdate = null;
+      var marginPercent = 60;
+      var nanoCyclesMonth = 150_000_000_000;
+      var onPricingUpdate = null;
+      var coupons = Map.empty<Text, Types.BucketCoupon>();
+      var couponClaims = Map.empty<Text, Bool>();
+      var couponPeriods = Map.empty<Text, Types.BucketCouponPeriod>();
     }
   };
 };

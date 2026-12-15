@@ -1348,13 +1348,13 @@
     "docsEncrypted": "Encrypted at rest with per-bucket keys",
     "docsPeriod": "30-day plans — renew anytime, time stacks",
     "docsTiersTitle": "Capacity tiers",
-    "docsTiersBody": "Prices are fetched live from the canister — cycle cost plus 20% margin, rounded to 0.5 ICP steps.",
+    "docsTiersBody": "Prices are fetched live from the canister — calculated dynamically from the live IC XDR/cycle rate and rounded to 0.01 ICP.",
     "pricingLink": "Pricing",
     "pricingTitle": "Bucket pricing",
     "pricingSubtitle": "Simple, transparent pricing. Pay with ICP — billed every 30 days.",
     "pricingPopular": "Popular",
     "pricingBreakdownTitle": "Cost breakdown",
-    "pricingBreakdownNote": "Actual cost is the cycle equivalent for 30 days of reserved capacity. Price includes a 20% margin and is rounded to the nearest 0.5 ICP. Strikethrough shows the previous list price. Checkout always uses the live canister quote.",
+    "pricingBreakdownNote": "Prices are quoted live from the canister based on the current IC cycle rate, rounded to 0.01 ICP. Strikethrough shows the comparison list rate. Checkout always uses the live canister quote.",
     "pricingColTier": "Tier",
     "pricingColCost": "Actual cost",
     "pricingColPrice": "Price / 30 days",
@@ -1738,7 +1738,7 @@
             "body": "Native Mac app is on the way."
           }
         },
-        "viewAll": "View all desktop downloads & checksums"
+        "viewAll": "View more"
       },
       "products": {
         "eyebrow": "Ecosystem",
@@ -1880,7 +1880,7 @@
             "problemTitle": "Expensive Monthly Bills",
             "problemDescription": "AWS S3, Google Cloud Storage, and Azure Blob charge monthly. Costs compound over years — a 10 GB project can exceed $240 over five years.",
             "solutionTitle": "Simple 30-Day Plans",
-            "solutionDescription": "Pay upfront in ICP from your ICPay balance — starting at 0.5 ICP for 1 GB per 30 days. Unlimited downloads, no credit card, and unused time stacks when you renew."
+            "solutionDescription": "Pay upfront in ICP from your ICPay balance — from 20 MB Nano to 100 GB+ plans, priced live from the IC cycle rate. Unlimited downloads, no credit card, and unused time stacks when you renew."
           },
           "1": {
             "problemTitle": "Centralized Control",
@@ -1904,7 +1904,7 @@
       },
       "pricing": {
         "title": "Simple, Transparent Storage Plans",
-        "subtitle": "Pay upfront in ICP from your ICPay balance — 1 GB to 100 GB+, or get 2 months free on annual billing. Unused time stacks whenever you renew.",
+        "subtitle": "Pay upfront in ICP from your ICPay balance — 20 MB Nano to 100 GB+, priced live from the IC cycle rate with 2 months free on annual billing. Unused time stacks whenever you renew.",
         "currencyIcp": "ICP",
         "currencyUsd": "USD",
         "loadingPrice": "Loading live ICP price…",
@@ -1913,7 +1913,7 @@
         "per30Days": "per 30 days",
         "capacity": "{capacityGb} GB capacity",
         "getStarted": "Get Started",
-        "footer": "Live prices come from the canister: IC storage cycle cost plus a 20% margin, rounded to 0.5 ICP steps. Strikethrough shows the previous list price. Tiers up to 500 GB are available in the app.",
+        "footer": "Live prices come directly from the canister based on the current IC cycle rate, rounded to 0.01 ICP. Tiers from 20 MB Nano up to 500 GB are available in the app.",
         "footerCheckoutIcp": " Checkout is always in ICP.",
         "plans": {
           "starter": {
@@ -1976,7 +1976,7 @@
         "items": {
           "0": {
             "title": "Flat ICP Plans, Unlimited Downloads",
-            "description": "Pay upfront from 0.5 ICP / 30 days for 1 GB. Scale up anytime and serve unlimited traffic with $0 bandwidth charges."
+            "description": "Pay upfront in ICP for 30-day or annual plans priced live from the IC cycle rate. Scale up anytime and serve unlimited traffic with $0 bandwidth charges."
           },
           "1": {
             "title": "Resilient 2 MB Chunked Uploads",
@@ -2082,7 +2082,7 @@
         "items": {
           "0": {
             "question": "How is ICBucket different from AWS S3?",
-            "answer": "ICBucket is decentralized storage on the Internet Computer. You pay in ICP every 30 days from your ICPay balance (e.g. 2.5 ICP for 5 GB) instead of a credit-card AWS bill. Files live on-chain across IC replicas. API keys and SDKs make migration straightforward."
+            "answer": "ICBucket is decentralized storage on the Internet Computer. You pay in ICP every 30 days (or annually for 2 months free) from your ICPay balance — priced live from the IC cycle rate instead of a credit-card AWS bill. Files live on-chain across IC replicas. API keys and SDKs make migration straightforward."
           },
           "1": {
             "question": "How does billing work?",

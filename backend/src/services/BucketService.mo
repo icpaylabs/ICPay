@@ -7,6 +7,8 @@ module {
   public let createUploadSessionStore = Bucket.createUploadSessionStore;
   public let create = Bucket.create;
   public let setProPerks = Bucket.setProPerks;
+  public let setPricingPersistence = Bucket.setPricingPersistence;
+  public let setCouponStore = Bucket.setCouponStore;
   public let setCyclesRatePersistence = Bucket.setCyclesRatePersistence;
   public let refreshCyclesRate = Bucket.refreshCyclesRate;
 
@@ -16,8 +18,11 @@ module {
   public let resolveBucketId = Bucket.resolveBucketId;
   public let getPrice = Bucket.getPrice;
   public let getYearlyPrice = Bucket.getYearlyPrice;
+  public let getBucketPricing = Bucket.getBucketPricing;
+  public let setBucketPricing = Bucket.setBucketPricing;
   public let createBucket = Bucket.createBucket;
   public let createBucketWithPeriod = Bucket.createBucketWithPeriod;
+  public let createBucketWithCoupon = Bucket.createBucketWithCoupon;
   public let getBucket = Bucket.getBucket;
   public let getBucketStats = Bucket.getBucketStats;
   public let getRenewQuote = Bucket.getRenewQuote;
@@ -25,6 +30,7 @@ module {
   public let listBuckets = Bucket.listBuckets;
   public let renewBucket = Bucket.renewBucket;
   public let renewBucketWithPeriod = Bucket.renewBucketWithPeriod;
+  public let renewBucketWithCoupon = Bucket.renewBucketWithCoupon;
   public let updateBucket = Bucket.updateBucket;
   public let deleteBucket = Bucket.deleteBucket;
 
@@ -72,4 +78,10 @@ module {
   public let getApiKey = Bucket.getApiKey;
   public let updateApiKey = Bucket.updateApiKey;
   public let regenerateApiKey = Bucket.regenerateApiKey;
+
+  public let createCoupon = Bucket.createCoupon;
+  public let updateCoupon = Bucket.updateCoupon;
+  public let disableCoupon = Bucket.disableCoupon;
+  public let listCoupons = Bucket.listCoupons;
+  public let validateCoupon = Bucket.validateCoupon;
 };

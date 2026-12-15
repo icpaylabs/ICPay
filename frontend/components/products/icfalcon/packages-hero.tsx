@@ -75,7 +75,7 @@ export function PackagesHero() {
             </div>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
+          <h1 className="text-3xl tracking-tight sm:text-4xl md:text-5xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
             Explore & Install Motoko Packages
           </h1>
           <p className="mx-auto max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed">

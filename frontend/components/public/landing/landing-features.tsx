@@ -7,7 +7,7 @@ import { motion, useScroll, useSpring, useTransform, type MotionValue } from "mo
 import {
   CloudGlassIcon,
   EyeGlassIcon,
-  MessageSquareGlassIcon,
+  MessageCircleGlassIcon,
   ShieldGlassIcon,
   TerminalGlassIcon,
   UserGlassIcon,
@@ -15,24 +15,24 @@ import {
 import { TextureOverlay } from "@/components/ui/texture-overlay"
 
 const LEFT_FEATURES = [
-  { id: "0", num: "01", order: 0, icon: UserGlassIcon },
-  { id: "2", num: "03", order: 2, icon: MessageSquareGlassIcon },
-  { id: "4", num: "05", order: 4, icon: TerminalGlassIcon },
+  { id: "0", num: "01", order: 0, icon: UserGlassIcon, color: "text-info" },
+  { id: "2", num: "03", order: 2, icon: MessageCircleGlassIcon, color: "text-warning" },
+  { id: "4", num: "05", order: 4, icon: TerminalGlassIcon, color: "text-foreground" },
 ] as const
 
 const RIGHT_FEATURES = [
-  { id: "1", num: "02", order: 1, icon: ShieldGlassIcon },
-  { id: "3", num: "04", order: 3, icon: CloudGlassIcon },
-  { id: "5", num: "06", order: 5, icon: EyeGlassIcon },
+  { id: "1", num: "02", order: 1, icon: ShieldGlassIcon, color: "text-success" },
+  { id: "3", num: "04", order: 3, icon: CloudGlassIcon, color: "text-primary" },
+  { id: "5", num: "06", order: 5, icon: EyeGlassIcon, color: "text-info" },
 ] as const
 
 const ALL_FEATURES = [
-  { id: "0", num: "01", icon: UserGlassIcon },
-  { id: "1", num: "02", icon: ShieldGlassIcon },
-  { id: "2", num: "03", icon: MessageSquareGlassIcon },
-  { id: "3", num: "04", icon: CloudGlassIcon },
-  { id: "4", num: "05", icon: TerminalGlassIcon },
-  { id: "5", num: "06", icon: EyeGlassIcon },
+  { id: "0", num: "01", icon: UserGlassIcon, color: "text-info" },
+  { id: "1", num: "02", icon: ShieldGlassIcon, color: "text-success" },
+  { id: "2", num: "03", icon: MessageCircleGlassIcon, color: "text-warning" },
+  { id: "3", num: "04", icon: CloudGlassIcon, color: "text-primary" },
+  { id: "4", num: "05", icon: TerminalGlassIcon, color: "text-foreground" },
+  { id: "5", num: "06", icon: EyeGlassIcon, color: "text-info" },
 ] as const
 
 interface ConnectorPath {
@@ -87,6 +87,7 @@ function ScrollFeatureCard({
   title,
   body,
   icon: FeatureIcon,
+  color,
   progress,
   registerRef,
 }: {
@@ -95,6 +96,7 @@ function ScrollFeatureCard({
   title: string
   body: string
   icon: typeof UserGlassIcon
+  color: string
   progress: MotionValue<number>
   registerRef: (el: HTMLDivElement | null) => void
 }) {
@@ -120,9 +122,9 @@ function ScrollFeatureCard({
             {body}
           </p>
         </div>
-        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
+        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-border">
           <FeatureIcon
-            className="size-8 text-primary transition-transform duration-300 group-hover:scale-110"
+            className={`size-8 ${color} transition-transform duration-300 group-hover:scale-110`}
             strokeWidth={1.7}
           />
         </div>
@@ -234,7 +236,7 @@ export function LandingFeatures() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 {t("eyebrow")}
               </p>
-              <h2 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+              <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
                 {t("title")}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -265,7 +267,7 @@ export function LandingFeatures() {
               )}
 
               <div className="relative z-10 space-y-5 lg:col-span-4">
-                {LEFT_FEATURES.map(({ id, num, order, icon }) => (
+                {LEFT_FEATURES.map(({ id, num, order, icon, color }) => (
                   <ScrollFeatureCard
                     key={id}
                     order={order}
@@ -273,6 +275,7 @@ export function LandingFeatures() {
                     title={t(`items.${id}.title`)}
                     body={t(`items.${id}.body`)}
                     icon={icon}
+                    color={color}
                     progress={smoothProgress}
                     registerRef={(el) => {
                       cardRefs.current[id] = el
@@ -301,7 +304,7 @@ export function LandingFeatures() {
               </div>
 
               <div className="relative z-10 space-y-5 lg:col-span-4">
-                {RIGHT_FEATURES.map(({ id, num, order, icon }) => (
+                {RIGHT_FEATURES.map(({ id, num, order, icon, color }) => (
                   <ScrollFeatureCard
                     key={id}
                     order={order}
@@ -309,6 +312,7 @@ export function LandingFeatures() {
                     title={t(`items.${id}.title`)}
                     body={t(`items.${id}.body`)}
                     icon={icon}
+                    color={color}
                     progress={smoothProgress}
                     registerRef={(el) => {
                       cardRefs.current[id] = el
@@ -331,7 +335,7 @@ export function LandingFeatures() {
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             {t("eyebrow")}
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+          <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
             {t("title")}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -340,7 +344,7 @@ export function LandingFeatures() {
         </div>
 
         <div className="relative z-10 grid gap-4 sm:grid-cols-2">
-          {ALL_FEATURES.map(({ id, num, icon: FeatureIcon }) => (
+          {ALL_FEATURES.map(({ id, num, icon: FeatureIcon, color }) => (
             <div
               key={id}
               className="flex items-center justify-between gap-4 rounded-2xl border border-border/75 bg-card p-5 shadow-xs"
@@ -356,8 +360,8 @@ export function LandingFeatures() {
                   {t(`items.${id}.body`)}
                 </p>
               </div>
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
-                <FeatureIcon className="size-7 text-primary" strokeWidth={1.7} />
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-border">
+                <FeatureIcon className={`size-7 ${color}`} strokeWidth={1.7} />
               </div>
             </div>
           ))}

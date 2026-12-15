@@ -11,7 +11,7 @@ export function ArticleSection() {
       <div className="container mx-auto px-4">
         <article className="mx-auto max-w-4xl space-y-12">
           <div className="space-y-4 text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
+            <h2 className="text-3xl tracking-tight sm:text-4xl bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent">
               {t("title")}
             </h2>
             <p className="text-lg text-muted-foreground">{t("subtitle")}</p>

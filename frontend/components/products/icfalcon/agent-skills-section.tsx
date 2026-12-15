@@ -54,7 +54,7 @@ export function AgentSkillsSection() {
           <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
             AI-Native Engineering
           </Badge>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+          <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
             64 Autonomous AI Agent Skills Built In
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">

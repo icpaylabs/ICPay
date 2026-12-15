@@ -54,7 +54,7 @@ export function CourseCardCatalog() {
           <Badge variant="outline" className="px-3 py-1 text-xs">
             Flagship Courses
           </Badge>
-          <h2 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
+          <h2 className="text-3xl tracking-tight text-foreground md:text-4xl">
             Featured On-Chain Curriculum
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">

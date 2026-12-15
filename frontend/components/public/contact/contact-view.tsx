@@ -116,7 +116,7 @@ export function ContactView() {
             <Icon icon={MailGlassIcon} className="size-3.5 text-primary" strokeWidth={1.75} />
             <span>Official Communications</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/55 bg-clip-text text-transparent sm:text-4xl md:text-5xl">
+          <h1 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/55 bg-clip-text text-transparent sm:text-4xl md:text-5xl">
             Contact the ICPay Team
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">

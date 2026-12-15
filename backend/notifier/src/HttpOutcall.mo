@@ -24,6 +24,7 @@ module {
     toEmail: Text,
     subject: Text,
     htmlBody: Text,
+    textBody: Text,
     idempotencyKey: Text,
     transformCallback: ?(shared query { response: Types.CanisterHttpResponse; context: Blob } -> async Types.CanisterHttpResponse)
   ) : async { #ok: Nat; #err: Text } {
@@ -31,10 +32,18 @@ module {
       return #err("Email API key not configured");
     };
 
+    let escapedFrom = escapeJson(fromEmail);
+    let escapedTo = escapeJson(toEmail);
     let escapedSubject = escapeJson(subject);
     let escapedHtml = escapeJson(htmlBody);
+    let escapedText = escapeJson(textBody);
 
-    let jsonString = "{\"from\":\"" # fromEmail # "\",\"to\":[\"" # toEmail # "\"],\"subject\":\"" # escapedSubject # "\",\"html\":\"" # escapedHtml # "\"}";
+    let jsonString =
+      "{\"from\":\"" # escapedFrom #
+      "\",\"to\":[\"" # escapedTo #
+      "\"],\"reply_to\":\"contact@icpay.cloud\",\"subject\":\"" # escapedSubject #
+      "\",\"html\":\"" # escapedHtml #
+      "\",\"text\":\"" # escapedText # "\"}";
 
     let bodyBlob = Text.encodeUtf8(jsonString);
     let reqBytes = Blob.size(bodyBlob);

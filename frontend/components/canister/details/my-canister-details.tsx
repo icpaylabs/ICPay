@@ -35,6 +35,7 @@ import { CanisterSettingsView } from "@/components/canister/settings"
 import { ConnectControllerDialog } from "@/components/canister/connect-controller-dialog"
 import { RenameCanisterDialog } from "@/components/canister/details/rename-canister-dialog"
 import { CanisterAuditLogCard } from "@/components/canister/details/canister-audit-log-card"
+import { CanisterQueryTerminal } from "@/components/canister/details/canister-query-terminal"
 import { AssetExplorerCard } from "@/components/canister/details/asset-explorer-card"
 import { CanisterVisitMenu } from "@/components/canister/details/canister-visit-menu"
 
@@ -59,7 +60,7 @@ function runwayTone(days: number | null): string {
   return "text-foreground font-medium"
 }
 
-export type CanisterDetailTab = "overview" | "logs" | "settings" | "snapshots" | "audit" | "assets"
+export type CanisterDetailTab = "overview" | "logs" | "query" | "settings" | "snapshots" | "audit" | "assets"
 
 export function MyCanisterDetails({
   canisterId,
@@ -172,6 +173,7 @@ export function MyCanisterDetails({
 
   return (
     <div className="space-y-5">
+      {activeTab !== "query" && (
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
@@ -256,6 +258,7 @@ export function MyCanisterDetails({
           )}
         </div>
       </div>
+      )}
 
       <Tabs value={activeTab} onValueChange={handleTabSelect} className="space-y-4">
         <div className="md:hidden">
@@ -265,6 +268,9 @@ export function MyCanisterDetails({
             </TabsTrigger>
             <TabsTrigger value="logs" className="cursor-pointer text-xs">
               Logs
+            </TabsTrigger>
+            <TabsTrigger value="query" className="cursor-pointer text-xs">
+              Query
             </TabsTrigger>
             <TabsTrigger value="settings" className="cursor-pointer text-xs">
               Settings
@@ -669,6 +675,10 @@ export function MyCanisterDetails({
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+
+        <TabsContent value="query" className="space-y-4">
+          <CanisterQueryTerminal canisterId={canisterId} />
         </TabsContent>
 
         <TabsContent value="snapshots" className="space-y-4">

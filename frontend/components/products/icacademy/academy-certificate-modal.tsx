@@ -285,7 +285,7 @@ export function AcademyCertificateModal({
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Has successfully completed all requirements and mastered
                 </p>
-                <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                <h2 className="text-xl tracking-tight text-foreground sm:text-2xl">
                   {courseTitle}
                 </h2>
                 <p className="text-xs text-muted-foreground">

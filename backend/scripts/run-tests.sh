@@ -106,6 +106,7 @@ run_test "$ROOT/testing/bucket/Files.test.mo" "BucketFiles"
 run_test "$ROOT/testing/bucket/Flow.test.mo" "BucketFlow"
 run_test "$ROOT/testing/bucket/HttpServe.test.mo" "BucketHttpServe"
 run_test "$ROOT/testing/bucket/Stats.test.mo" "BucketStats"
+run_test "$ROOT/testing/bucket/Coupon.test.mo" "BucketCoupon"
 
 echo "--- DSA / Transfer Index Tests ---"
 run_test "$ROOT/testing/dsa/deposit-index/Correctness.test.mo" "DepositIndex"

@@ -7,27 +7,48 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Field,
-  FieldContent,
-  FieldDescription,
   FieldError,
   FieldLabel,
-  FieldTitle,
 } from "@/components/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import { BucketPriceLabel } from "@/components/bucket/bucket-price-label"
 import { ShineBorder } from "@/components/ui/shine-border"
+import { Icon } from "@/components/ui/icon"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { ChevronDownGlassIcon, DeleteGlassIcon } from "@thesvg/ui-react"
+import { useAuth } from "@/components/auth/auth-provider"
 import { useBucketCycleStatus, useBucketPrice } from "@/hooks/bucket/useBucket"
 import { useLiveBalance, useProPerkStatus } from "@/hooks/wallet/useWalletData"
-import { CAPACITY_TIERS_GB, mapBucketError, validateBucketName } from "@/lib/bucket/bucket"
-import { calculateListPriceE8s, calculateYearlyListPriceE8s } from "@/lib/bucket/pricing"
+import {
+  CAPACITY_TIERS_GB,
+  formatCapacityTier,
+  formatCapacityTierShort,
+  mapBucketError,
+  validateBucketName,
+} from "@/lib/bucket/bucket"
+import {
+  calculateListPriceE8s,
+  calculateYearlyListPriceE8s,
+  deriveListPriceE8s,
+} from "@/lib/bucket/pricing"
+import {
+  couponPeriodError,
+  validateBucketCoupon,
+  type BucketCouponPublic,
+} from "@/services/bucket/bucket"
 import { formatAmount, ICP_FEE } from "@/lib/wallet/utils"
-import { MailGlassIcon } from "@thesvg/ui-react"
-import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/ui/utils"
 import type { BucketBillingPeriod, BucketVisibilityVariant } from "@/services/bucket/types"
+
+const DRAWER_CAPACITY_TIERS = CAPACITY_TIERS_GB.filter((gb) => gb <= 50)
 
 export function BucketCreateForm({
   onCreate,
@@ -37,10 +58,12 @@ export function BucketCreateForm({
     capacityGB: number,
     visibility: BucketVisibilityVariant,
     period: BucketBillingPeriod,
-    alertEmail?: string
+    alertEmail?: string,
+    couponCode?: string
   ) => Promise<string | null>
 }) {
   const t = useTranslations("bucket")
+  const { identity } = useAuth()
   const searchParams = useSearchParams()
   const { cycleStatus } = useBucketCycleStatus()
   const balance = useLiveBalance()
@@ -69,6 +92,11 @@ export function BucketCreateForm({
   const [visibility, setVisibility] = useState<BucketVisibilityVariant>({ Public: null })
   const [alertEmail, setAlertEmail] = useState("")
   const [alertEmailError, setAlertEmailError] = useState<string | null>(null)
+  const [extrasOpen, setExtrasOpen] = useState(false)
+  const [couponInput, setCouponInput] = useState("")
+  const [appliedCoupon, setAppliedCoupon] = useState<BucketCouponPublic | null>(null)
+  const [couponError, setCouponError] = useState<string | null>(null)
+  const [checkingCoupon, setCheckingCoupon] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -80,25 +108,80 @@ export function BucketCreateForm({
 
   const { price, isLoading: priceLoading } = useBucketPrice(capacityGB, billingPeriod)
   const listPrice =
-    billingPeriod === "yearly"
-      ? calculateYearlyListPriceE8s(capacityGB)
-      : calculateListPriceE8s(capacityGB)
+    price !== null
+      ? deriveListPriceE8s(price, billingPeriod)
+      : billingPeriod === "yearly"
+        ? calculateYearlyListPriceE8s(capacityGB)
+        : calculateListPriceE8s(capacityGB)
+
+  const discountPct = !isPerkApplied && appliedCoupon ? Number(appliedCoupon.discountPct) : 0
+  const finalPrice =
+    isPerkApplied
+      ? 0n
+      : price === null
+        ? null
+        : discountPct >= 100
+          ? 0n
+          : discountPct > 0
+            ? (price * BigInt(100 - discountPct)) / 100n
+            : price
 
   const nameError = useMemo(() => validateBucketName(name), [name])
   const canCreate = cycleStatus?.canAcceptNewBuckets !== false
-  const totalCost = isPerkApplied ? 0n : price !== null ? price + ICP_FEE : null
+  const totalCost =
+    finalPrice === null ? null : finalPrice === 0n ? 0n : finalPrice + ICP_FEE
   const insufficient =
-    !isPerkApplied && totalCost !== null && balance !== undefined && balance < totalCost
+    totalCost !== null && totalCost > 0n && balance !== undefined && balance < totalCost
+
+  const handleSelectCapacity = (gb: number) => {
+    setCapacityGB(gb)
+    if (appliedCoupon) {
+      setAppliedCoupon(null)
+      setCouponError(null)
+    }
+  }
+
+  const handleSelectPeriod = (nextPeriod: BucketBillingPeriod) => {
+    setBillingPeriod(nextPeriod)
+    if (appliedCoupon) {
+      const periodErr = couponPeriodError(appliedCoupon, nextPeriod)
+      if (periodErr) {
+        setAppliedCoupon(null)
+        setCouponError(periodErr)
+      }
+    }
+  }
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase()
+    if (!code) return
+    setCheckingCoupon(true)
+    setCouponError(null)
+    const res = await validateBucketCoupon(identity, code, capacityGB)
+    if ("err" in res) {
+      setAppliedCoupon(null)
+      setCouponError(res.err)
+    } else {
+      const periodErr = couponPeriodError(res.ok, billingPeriod)
+      if (periodErr) {
+        setAppliedCoupon(null)
+        setCouponError(periodErr)
+      } else {
+        setAppliedCoupon(res.ok)
+        setCouponInput(res.ok.code)
+        setCouponError(null)
+      }
+    }
+    setCheckingCoupon(false)
+  }
 
   const handleSubmit = async () => {
     if (nameError || !canCreate) return
     const trimmedEmail = alertEmail.trim()
-    if (trimmedEmail) {
-      const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
-      if (!isValid) {
-        setAlertEmailError("Please enter a valid email address (or leave blank)")
-        return
-      }
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+    if (!trimmedEmail || !isValid) {
+      setAlertEmailError("Please enter a valid email address")
+      return
     }
     setAlertEmailError(null)
     setSubmitting(true)
@@ -108,11 +191,14 @@ export function BucketCreateForm({
       capacityGB,
       visibility,
       billingPeriod,
-      trimmedEmail || undefined
+      trimmedEmail,
+      !isPerkApplied && appliedCoupon ? appliedCoupon.code : undefined
     )
     if (err) setError(mapBucketError(err, t))
     setSubmitting(false)
   }
+
+  const isPublic = "Public" in visibility
 
   return (
     <div className="space-y-3">
@@ -128,7 +214,7 @@ export function BucketCreateForm({
             <FieldLabel htmlFor="bucket-name" className="text-xs font-medium">
               {t("name")}
             </FieldLabel>
-            <span className="text-[11px] text-muted-foreground truncate">
+            <span className="truncate text-[11px] text-muted-foreground">
               a-z, 0-9, hyphens
             </span>
           </div>
@@ -140,9 +226,7 @@ export function BucketCreateForm({
             autoComplete="off"
             className="h-9"
           />
-          {nameError && name.length > 0 && (
-            <FieldError>{nameError}</FieldError>
-          )}
+          {nameError && name.length > 0 && <FieldError>{nameError}</FieldError>}
         </Field>
 
         <Field data-tour="bucket-create-capacity" className="space-y-1.5">
@@ -153,7 +237,7 @@ export function BucketCreateForm({
             </span>
           </div>
           <div className="grid grid-cols-6 gap-1.5">
-            {CAPACITY_TIERS_GB.map((gb) => {
+            {DRAWER_CAPACITY_TIERS.map((gb) => {
               const active = capacityGB === gb
               const isPerkTier = isEligibleFreePerk && gb === proPerkStatus?.storageGb
               return (
@@ -163,15 +247,15 @@ export function BucketCreateForm({
                   size="xs"
                   variant={active ? "default" : "outline"}
                   className={cn(
-                    "relative h-8 font-medium text-xs transition-all",
-                    active && "ring-1 ring-primary shadow-xs font-semibold",
+                    "relative h-8 w-full rounded-full px-0 text-xs font-medium transition-all",
+                    active && "font-semibold shadow-xs ring-1 ring-primary",
                     isPerkTier && !active && "border-success/60 text-success"
                   )}
-                  onClick={() => setCapacityGB(gb)}
+                  onClick={() => handleSelectCapacity(gb)}
                 >
-                  {gb}G
+                  {formatCapacityTierShort(gb)}
                   {isPerkTier && (
-                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-success px-1 text-[8px] font-bold text-success-foreground">
+                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-success px-1.5 text-[8px] font-bold text-success-foreground">
                       FREE
                     </span>
                   )}
@@ -182,7 +266,7 @@ export function BucketCreateForm({
           {isEligibleFreePerk && (capacityGB !== proPerkStatus?.storageGb || billingPeriod !== "yearly") && (
             <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 px-2.5 py-1.5 text-xs">
               <span className="text-[11px] text-foreground">
-                Your Pro username includes {proPerkStatus?.storageGb} GB Annual for Free!
+                Pro perk: {proPerkStatus?.storageGb} GB annual included free
               </span>
               <Button
                 type="button"
@@ -191,7 +275,7 @@ export function BucketCreateForm({
                 className="h-auto px-2 py-0.5 text-[11px] font-semibold text-success hover:bg-success/20"
                 onClick={() => {
                   if (proPerkStatus?.storageGb) setCapacityGB(proPerkStatus.storageGb)
-                  setBillingPeriod("yearly")
+                  handleSelectPeriod("yearly")
                 }}
               >
                 Use {proPerkStatus?.storageGb} GB Free
@@ -203,31 +287,33 @@ export function BucketCreateForm({
         <Field data-tour="bucket-create-visibility" className="space-y-1.5">
           <FieldLabel className="text-xs font-medium">{t("visibility")}</FieldLabel>
           <RadioGroup
-            value={"Public" in visibility ? "public" : "private"}
+            value={isPublic ? "public" : "private"}
             onValueChange={(value) => {
               if (value === "public") setVisibility({ Public: null })
               if (value === "private") setVisibility({ Private: null })
             }}
-            className="grid gap-2 sm:grid-cols-2"
+            className="grid grid-cols-2 gap-2"
           >
-            <FieldLabel htmlFor="bucket-visibility-public" className="cursor-pointer">
-              <Field orientation="horizontal" className="py-2 px-3">
-                <FieldContent className="gap-0">
-                  <FieldTitle className="text-xs">{t("public")}</FieldTitle>
-                  <FieldDescription className="text-[11px]">{t("publicHint")}</FieldDescription>
-                </FieldContent>
-                <RadioGroupItem value="public" id="bucket-visibility-public" />
-              </Field>
-            </FieldLabel>
-            <FieldLabel htmlFor="bucket-visibility-private" className="cursor-pointer">
-              <Field orientation="horizontal" className="py-2 px-3">
-                <FieldContent className="gap-0">
-                  <FieldTitle className="text-xs">{t("private")}</FieldTitle>
-                  <FieldDescription className="text-[11px]">{t("privateHint")}</FieldDescription>
-                </FieldContent>
-                <RadioGroupItem value="private" id="bucket-visibility-private" />
-              </Field>
-            </FieldLabel>
+            <Label
+              htmlFor="bucket-visibility-public"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 transition-colors hover:bg-muted/30"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-foreground">{t("public")}</div>
+                <div className="truncate text-[11px] font-normal text-muted-foreground">{t("publicHint")}</div>
+              </div>
+              <RadioGroupItem value="public" id="bucket-visibility-public" className="shrink-0" />
+            </Label>
+            <Label
+              htmlFor="bucket-visibility-private"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 transition-colors hover:bg-muted/30"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-foreground">{t("private")}</div>
+                <div className="truncate text-[11px] font-normal text-muted-foreground">{t("privateHint")}</div>
+              </div>
+              <RadioGroupItem value="private" id="bucket-visibility-private" className="shrink-0" />
+            </Label>
           </RadioGroup>
         </Field>
 
@@ -235,20 +321,18 @@ export function BucketCreateForm({
           <div className="flex items-center justify-between gap-2">
             <FieldLabel className="text-xs font-medium">Billing Cycle</FieldLabel>
             <span className="text-[11px] font-medium text-success">
-              {billingPeriod === "yearly"
-                ? "Save ~17% · 2 Months Free"
-                : "30-day cycle"}
+              {billingPeriod === "yearly" ? "Save ~17% · 2 Months Free" : "30-day cycle"}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-border/70 bg-background/80 p-1">
             <Button
               type="button"
               variant={billingPeriod === "monthly" ? "secondary" : "ghost"}
-              onClick={() => setBillingPeriod("monthly")}
+              onClick={() => handleSelectPeriod("monthly")}
               className={cn(
-                "h-8 rounded-lg px-3 text-xs font-medium transition-all",
+                "h-8 rounded-full px-3 text-xs font-medium transition-all",
                 billingPeriod === "monthly"
-                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border hover:bg-background"
+                  ? "bg-card text-foreground font-semibold shadow-xs ring-1 ring-border hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -257,11 +341,11 @@ export function BucketCreateForm({
             <Button
               type="button"
               variant={billingPeriod === "yearly" ? "secondary" : "ghost"}
-              onClick={() => setBillingPeriod("yearly")}
+              onClick={() => handleSelectPeriod("yearly")}
               className={cn(
-                "h-8 gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
+                "h-8 gap-1.5 rounded-full px-3 text-xs font-medium transition-all",
                 billingPeriod === "yearly"
-                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-primary/40 hover:bg-background"
+                  ? "bg-card text-foreground font-semibold shadow-xs ring-1 ring-border hover:bg-card"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -274,120 +358,179 @@ export function BucketCreateForm({
         </Field>
 
         <Field data-tour="bucket-create-email" className="space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="bucket-alert-email" className="text-xs font-medium">
-              Expiry Alert Email <span className="text-muted-foreground font-normal">(Optional)</span>
-            </FieldLabel>
-            <span className="text-[11px] text-muted-foreground">3-day warning</span>
-          </div>
-          <div className="relative">
-            <Input
-              id="bucket-alert-email"
-              type="email"
-              value={alertEmail}
-              onChange={(e) => {
-                setAlertEmail(e.target.value)
-                if (alertEmailError) setAlertEmailError(null)
-              }}
-              placeholder="alerts@company.com"
-              autoComplete="email"
-              className="h-9 pr-9 text-xs font-mono"
-            />
-            <Icon
-              icon={MailGlassIcon}
-              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-          </div>
-          {alertEmailError && (
-            <FieldError>{alertEmailError}</FieldError>
-          )}
+          <FieldLabel htmlFor="bucket-alert-email" className="text-xs font-medium">
+            Expiry Alert Email
+          </FieldLabel>
+          <Input
+            id="bucket-alert-email"
+            type="email"
+            required
+            value={alertEmail}
+            onChange={(e) => {
+              setAlertEmail(e.target.value)
+              if (alertEmailError) setAlertEmailError(null)
+            }}
+            placeholder="alerts@company.com"
+            autoComplete="email"
+            className="h-9 font-mono text-xs"
+          />
+          {alertEmailError && <FieldError>{alertEmailError}</FieldError>}
         </Field>
+
+        {!isPerkApplied && (
+          <Collapsible open={extrasOpen} onOpenChange={setExtrasOpen}>
+            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/60 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground">
+              <span>Coupon code</span>
+              <span className="flex items-center gap-2">
+                {!extrasOpen && appliedCoupon && (
+                  <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[10px] font-medium text-success">
+                    {appliedCoupon.code} · {discountPct}% off
+                  </Badge>
+                )}
+                <Icon
+                  icon={ChevronDownGlassIcon}
+                  className={cn(
+                    "size-4 transition-transform duration-200",
+                    extrasOpen && "rotate-180"
+                  )}
+                />
+              </span>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2.5 space-y-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  id="bucket-coupon"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase())
+                    if (couponError) setCouponError(null)
+                  }}
+                  placeholder="DEMO100"
+                  autoComplete="off"
+                  disabled={Boolean(appliedCoupon) || checkingCoupon}
+                  className="h-9 font-mono text-xs uppercase"
+                />
+                {appliedCoupon ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Remove coupon"
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                    onClick={() => {
+                      setAppliedCoupon(null)
+                      setCouponInput("")
+                      setCouponError(null)
+                    }}
+                  >
+                    <Icon icon={DeleteGlassIcon} className="size-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-9 shrink-0 px-3 text-xs"
+                    disabled={checkingCoupon || couponInput.trim().length < 3}
+                    onClick={handleApplyCoupon}
+                  >
+                    {checkingCoupon ? <Spinner className="size-3.5" /> : "Apply"}
+                  </Button>
+                )}
+              </div>
+              {couponError && <FieldError>{couponError}</FieldError>}
+            </CollapsibleContent>
+          </Collapsible>
+        )}
 
         <div data-tour="bucket-create-submit" className="space-y-3">
           <div className="relative overflow-hidden rounded-xl border border-border/80 bg-gradient-to-b from-primary/10 via-background to-background p-3 shadow-sm">
-          <ShineBorder
-            className="rounded-xl z-0"
-            borderWidth={1.5}
-            duration={10}
-            shineColor={["var(--primary)", "var(--accent)", "var(--primary)"]}
-          />
-          <div className="relative z-10 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  {capacityGB} GB · {billingPeriod === "yearly" ? "Annual" : "Monthly"}
+            <ShineBorder
+              className="z-0 rounded-xl"
+              borderWidth={1.5}
+              duration={10}
+              shineColor={["var(--primary)", "var(--accent)", "var(--primary)"]}
+            />
+            <div className="relative z-10 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    {formatCapacityTier(capacityGB)} · {billingPeriod === "yearly" ? "Annual" : "Monthly"}
+                  </span>
+                  {isPerkApplied ? (
+                    <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+                      PRO PERK · 100% OFF
+                    </span>
+                  ) : appliedCoupon ? (
+                    <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+                      {appliedCoupon.code} · {discountPct}% OFF
+                    </span>
+                  ) : billingPeriod === "yearly" ? (
+                    <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+                      2 MONTHS FREE
+                    </span>
+                  ) : null}
+                </div>
+                <span className="text-[11px] text-muted-foreground">
+                  {billingPeriod === "yearly" ? "365d" : "30d"}
                 </span>
-                {isPerkApplied ? (
-                  <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
-                    PRO PERK · 100% OFF
-                  </span>
-                ) : billingPeriod === "yearly" ? (
-                  <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
-                    2 MONTHS FREE
-                  </span>
+              </div>
+
+              <div className="flex items-baseline justify-between border-t border-border/50 pt-2">
+                <span className="text-xs text-muted-foreground">{t("price")}</span>
+                {isPerkApplied || finalPrice === 0n ? (
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs text-muted-foreground line-through tabular-nums">
+                      {formatAmount(price ?? listPrice)} ICP
+                    </span>
+                    <span className="font-semibold tabular-nums text-success">
+                      0.00 ICP
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {isPerkApplied ? "/ 1st year" : billingPeriod === "yearly" ? "/ year" : t("perMonth")}
+                    </span>
+                  </div>
+                ) : priceLoading || finalPrice === null ? (
+                  <span className="font-semibold tabular-nums text-foreground">…</span>
                 ) : (
-                  <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
-                    50% OFF
-                  </span>
+                  <BucketPriceLabel
+                    priceE8s={finalPrice}
+                    listPriceE8s={appliedCoupon && price !== null ? price : listPrice}
+                    perMonth={billingPeriod === "yearly" ? "/ year" : t("perMonth")}
+                    showUsd={true}
+                  />
                 )}
               </div>
-              <span className="text-[11px] text-muted-foreground">
-                {billingPeriod === "yearly" ? "365d" : "30d"}
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between border-t border-border/50 pt-2">
-              <span className="text-xs text-muted-foreground">{t("price")}</span>
-              {isPerkApplied ? (
-                <div className="flex items-baseline gap-2">
-                  <span className="text-xs text-muted-foreground line-through tabular-nums">
-                    {formatAmount(listPrice)} ICP
-                  </span>
-                  <span className="font-semibold tabular-nums text-success">
-                    0.00 ICP
-                  </span>
-                  <span className="text-xs text-muted-foreground">/ 1st year</span>
-                </div>
-              ) : priceLoading || price === null ? (
-                <span className="font-semibold tabular-nums text-foreground">…</span>
-              ) : (
-                <BucketPriceLabel
-                  priceE8s={price}
-                  listPriceE8s={listPrice}
-                  perMonth={billingPeriod === "yearly" ? "/ year" : t("perMonth")}
-                  showUsd={true}
-                />
-              )}
             </div>
           </div>
-        </div>
 
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-        <Button
-          className="w-full h-10 text-sm font-semibold shadow-sm transition-all"
-          disabled={
-            submitting ||
-            !canCreate ||
-            Boolean(nameError) ||
-            name.trim().length === 0 ||
-            (!isPerkApplied && priceLoading) ||
-            insufficient
-          }
-          onClick={handleSubmit}
-        >
-          {submitting && <Spinner data-icon="inline-start" />}
-          {submitting
-            ? t("creating")
-            : isPerkApplied
-            ? `Create Free Perk Bucket · ${capacityGB} GB (1 Year Included)`
-            : insufficient
-            ? t("insufficientBalance")
-            : `${t("create")} · ${capacityGB} GB (${billingPeriod === "yearly" ? "Annual" : "Monthly"})`}
+          <Button
+            className="h-10 w-full text-sm font-semibold shadow-sm transition-all"
+            disabled={
+              submitting ||
+              !canCreate ||
+              Boolean(nameError) ||
+              name.trim().length === 0 ||
+              alertEmail.trim().length === 0 ||
+              (!isPerkApplied && priceLoading) ||
+              insufficient
+            }
+            onClick={handleSubmit}
+          >
+            {submitting && <Spinner data-icon="inline-start" />}
+            {submitting
+              ? t("creating")
+              : isPerkApplied
+                ? `Create Free Perk Bucket · ${formatCapacityTier(capacityGB)} (1 Year Included)`
+                : insufficient
+                  ? t("insufficientBalance")
+                  : `${t("create")} · ${formatCapacityTier(capacityGB)} (${billingPeriod === "yearly" ? "Annual" : "Monthly"})`}
           </Button>
         </div>
       </div>

@@ -125,7 +125,7 @@ export default function BestS3CompatibleStoragePage() {
             2026 Comparison
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           Best S3 Compatible Storage 2026: AWS S3 Pricing Alternative & Cloud Cost Comparison
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

@@ -25,7 +25,7 @@ import {
 import { BucketBackButton } from "@/components/bucket/bucket-back-button"
 import { AppPage } from "@/components/layout/dashboard/app-page"
 import { useBucketPricingTiers } from "@/hooks/bucket/useBucket"
-import { CAPACITY_TIERS_GB } from "@/lib/bucket/bucket"
+import { CAPACITY_TIERS_GB, formatCapacityTier } from "@/lib/bucket/bucket"
 import { BUCKET_POPULAR_TIER_GB } from "@/lib/bucket/pricing"
 import { BucketPriceLabel } from "@/components/bucket/bucket-price-label"
 import { cn } from "@/lib/ui/utils"
@@ -111,7 +111,8 @@ export function BucketPricingView() {
                 >
                   <TableCell>
                     <span className="inline-flex items-center gap-2 font-medium">
-                      {gb} GB
+                      {formatCapacityTier(gb)}
+                      {gb === 0 && <Badge variant="outline">Nano</Badge>}
                       {popular && <Badge variant="secondary">{t("pricingPopular")}</Badge>}
                     </span>
                   </TableCell>

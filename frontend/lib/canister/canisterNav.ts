@@ -1,6 +1,7 @@
 export const CANISTER_TABS = [
   "overview",
   "logs",
+  "query",
   "snapshots",
   "assets",
   "audit",

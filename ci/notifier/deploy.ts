@@ -1,7 +1,6 @@
 import { BACKEND, WALLET_CANISTER_ID, canisterIds, confirm, dfx, dfxOut, moduleHash, step } from "../lib.ts"
 
 const CANISTER_NAME = "icpay_notifier"
-const CREATE_CYCLES = "1000000000000" // 1.0 TC initial funding
 
 const ids = canisterIds()
 const canisterId = ids[CANISTER_NAME]?.ic
@@ -28,20 +27,16 @@ if (deployed) {
     "deploy",
     CANISTER_NAME,
     "--mode",
-    "reinstall",
-    "--argument",
+    "upgrade",
+    "--args",
     initArg,
-    "--yes",
   ], BACKEND)
 } else {
   dfx([
     "deploy",
     CANISTER_NAME,
-    "--with-cycles",
-    CREATE_CYCLES,
-    "--argument",
+    "--args",
     initArg,
-    "--yes",
   ], BACKEND)
 }
 

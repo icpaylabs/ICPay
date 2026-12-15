@@ -1,4 +1,5 @@
 import Debug "mo:core/Debug";
+import Blob "mo:core/Blob";
 import Principal "mo:core/Principal";
 import Map "mo:core/Map";
 import Time "mo:core/Time";
@@ -208,6 +209,37 @@ switch (await BucketService.downloadFile(svc, stranger, "site-assets", "/hero.we
 switch (BucketService.getApiKey(svc, stranger, "site-assets", readKeyId)) {
   case (#ok(_)) { assert false; Debug.print("FAIL [APIKEY]: stranger got key details") };
   case (#err(_)) { Debug.print("PASS [APIKEY]: getApiKey owner-only") };
+};
+
+// --- Multipart upload + HTML/BIN uploads via API key as anonymous caller ----
+
+let anon = Principal.anonymous();
+let htmlBlob = Blob.fromArray([60, 104, 49, 62, 72, 105, 60, 47, 104, 49, 62]);
+switch (await BucketService.uploadFile(svc, anon, "site-assets", "/index.html", htmlBlob, "text/html", ?writeSecret)) {
+  case (#ok(_)) { Debug.print("PASS [APIKEY]: anon + writeSecret uploads .html") };
+  case (#err(e)) { assert false; Debug.print("FAIL [APIKEY]: .html upload: " # e) };
+};
+
+let binBlob = Blob.fromArray([1, 2, 3, 4, 5, 6, 7, 8]);
+switch (await BucketService.uploadFile(svc, anon, "site-assets", "/data.bin", binBlob, "application/octet-stream", ?writeSecret)) {
+  case (#ok(_)) { Debug.print("PASS [APIKEY]: anon + writeSecret uploads .bin") };
+  case (#err(e)) { assert false; Debug.print("FAIL [APIKEY]: .bin upload: " # e) };
+};
+
+let pdfBlob = Blob.fromArray([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0x25, 0x45, 0x4F, 0x46]);
+
+switch (await BucketService.beginFileUpload(svc, anon, "site-assets", "/manual.pdf", "application/pdf", pdfBlob.size(), ?writeSecret)) {
+  case (#err(e)) { assert false; Debug.print("FAIL [APIKEY]: beginFileUpload: " # e) };
+  case (#ok(uploadId)) {
+    switch (await BucketService.uploadFileChunkIndexedWithKey(svc, anon, uploadId, 0, pdfBlob, ?writeSecret)) {
+      case (#err(e)) { assert false; Debug.print("FAIL [APIKEY]: chunk 0 with key: " # e) };
+      case (#ok(_)) {};
+    };
+    switch (await BucketService.completeFileUpload(svc, anon, uploadId, ?writeSecret)) {
+      case (#err(e)) { assert false; Debug.print("FAIL [APIKEY]: completeFileUpload with key: " # e) };
+      case (#ok(_)) { Debug.print("PASS [APIKEY]: multipart .pdf upload with anon + writeSecret succeeded") };
+    };
+  };
 };
 
 Debug.print("Bucket API key tests done");

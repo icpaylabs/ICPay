@@ -32,7 +32,7 @@ export function ProblemSolution() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+          <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
             {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">

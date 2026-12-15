@@ -81,6 +81,29 @@ export interface WalletActor {
   getBucketYearlyPrice?: (capacityGB: bigint) => Promise<{ ok: bigint; err?: never } | { err: string; ok?: never }>
   createBucket: (name: string, capacityGB: bigint, visibility: { Public: null } | { Private: null }) => Promise<{ ok: string; err?: never } | { err: string; ok?: never }>
   createBucketPlan?: (name: string, capacityGB: bigint, visibility: { Public: null } | { Private: null }, period: { Monthly: null } | { Yearly: null }) => Promise<{ ok: string; err?: never } | { err: string; ok?: never }>
+  createBucketWithCoupon?: (name: string, capacityGB: bigint, visibility: { Public: null } | { Private: null }, period: { Monthly: null } | { Yearly: null }, couponCode: string) => Promise<{ ok: string; err?: never } | { err: string; ok?: never }>
+  renewBucketWithCoupon?: (bucketId: string, period: { Monthly: null } | { Yearly: null }, couponCode: string) => Promise<{ ok: unknown; err?: never } | { err: string; ok?: never }>
+  validateBucketCoupon?: (code: string, capacityGB: bigint) => Promise<
+    | {
+        ok: {
+          code: string
+          discountPct: bigint
+          maxCapacityBytes: [] | [bigint]
+          maxUses: bigint
+          usedCount: bigint
+          startsAt: bigint
+          expiresAt: bigint
+          active: boolean
+          status:
+            | { SCHEDULED: null }
+            | { UNUSED: null }
+            | { USED: null }
+            | { EXPIRED: null }
+        }
+        err?: never
+      }
+    | { err: string; ok?: never }
+  >
   getBucket: (id: string) => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>
   getBucketStats: (id: string) => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>
   getRenewQuote: (bucketId: string) => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>

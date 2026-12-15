@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import useSWR from "swr"
 import { Icon } from "@/components/ui/icon"
-import { PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import { PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -114,6 +114,13 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
         icon: TerminalGlassIcon,
         href: buildCanisterHref(canisterId, { tab: "logs" }),
         isActive: activeTab === "logs",
+      },
+      {
+        id: "query",
+        label: "Query",
+        icon: CodeGlassIcon,
+        href: buildCanisterHref(canisterId, { tab: "query" }),
+        isActive: activeTab === "query",
       },
       {
         id: "snapshots",

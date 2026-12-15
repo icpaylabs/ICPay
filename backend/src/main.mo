@@ -1,3 +1,4 @@
+import Types "types";
 import UserStorage "storage/UserStorage";
 import ReservedUsernameStorage "storage/ReservedUsernameStorage";
 import TxStorage "storage/TransactionStorage";
@@ -151,7 +152,12 @@ persistent actor self {
   // ICPay Cloud — metadata on backend; file bytes on the blob store canister.
   let bucketStore = BucketStorage.empty();
   let bucketNameIndex = Map.empty<Text, Text>();
+  let bucketCoupons = Map.empty<Text, Types.BucketCoupon>();
+  let bucketCouponClaims = Map.empty<Text, Bool>();
+  let bucketCouponPeriods = Map.empty<Text, Types.BucketCouponPeriod>();
   var bucketCyclesPerIcp : Nat = 1_000_000_000_000;
+  var bucketMarginPercent : Nat = 60;
+  var bucketNanoCyclesMonth : Nat = 150_000_000_000;
   BucketStorage.reindexNames(bucketStore, bucketNameIndex);
   transient let remoteBlobBacking = BlobStore.emptyStore();
   transient let remoteBlobActor = if (Config.BLOB_STORE_CANISTER_ID.size() > 0) {
@@ -250,6 +256,16 @@ persistent actor self {
   );
   transient let proPerkService = ProPerkService.create(proPerkClaims, proPerkBuckets, users);
   BucketService.setProPerks(bucketService, proPerkService);
+  BucketService.setCouponStore(bucketService, bucketCoupons, bucketCouponClaims, bucketCouponPeriods);
+  BucketService.setPricingPersistence(
+    bucketService,
+    bucketMarginPercent,
+    bucketNanoCyclesMonth,
+    func (margin, nano) {
+      bucketMarginPercent := margin;
+      bucketNanoCyclesMonth := nano;
+    },
+  );
   BucketService.setCyclesRatePersistence(bucketService, bucketCyclesPerIcp, func (rate) {
     bucketCyclesPerIcp := rate;
   });

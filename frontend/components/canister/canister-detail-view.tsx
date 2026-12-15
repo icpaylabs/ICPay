@@ -23,6 +23,7 @@ export function CanisterDetailView({ canisterId: canisterIdProp }: { canisterId?
     tabParam === "settings" ||
     tabParam === "snapshots" ||
     tabParam === "logs" ||
+    tabParam === "query" ||
     tabParam === "audit" ||
     tabParam === "assets"
       ? tabParam

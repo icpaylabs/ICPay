@@ -86,7 +86,7 @@ export default function AccountAbstractionComparisonPage() {
             Architecture Comparison
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           ERC-4337 vs. ICP Native Account Abstraction: Why ICP Never Needed a Wallet Upgrade
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

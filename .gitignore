@@ -23,6 +23,8 @@ frontend/.agents/skills/vercel-react-best-practices
 /docs/*
 !/docs/README.md
 !/docs/workflow.md
+!/docs/admin/
+!/docs/admin/**
 !/docs/agents/
 !/docs/agents/**
 !/docs/architecture/
@@ -41,6 +43,8 @@ frontend/.agents/skills/vercel-react-best-practices
 !/docs/language/**
 !/docs/launch/
 !/docs/launch/**
+!/docs/motion/
+!/docs/motion/**
 !/docs/products/
 !/docs/products/**
 !/docs/roadmap/

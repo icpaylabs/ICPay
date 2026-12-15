@@ -112,7 +112,7 @@ export default function ChattyPkBlogPage() {
             Breaking · December 1, 2026 Launch
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl text-foreground">
           {TITLE}
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

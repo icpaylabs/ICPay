@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Card } from "@/components/ui/card"
-import { ShineBorder } from "@/components/ui/shine-border"
 import { TourTrigger } from "@/components/ui/tour"
+import { ShineBorder } from "@/components/ui/shine-border"
 import {
   Dialog,
   DialogContent,
@@ -83,9 +83,10 @@ export function BucketListPanel() {
     capacityGB: number,
     visibility: Parameters<typeof createBucket>[3],
     period: BucketBillingPeriod = "monthly",
-    alertEmail?: string
+    alertEmail?: string,
+    couponCode?: string
   ): Promise<string | null> => {
-    const result = await createBucket(identity, name, capacityGB, visibility, period)
+    const result = await createBucket(identity, name, capacityGB, visibility, period, couponCode)
     if ("err" in result) return result.err
     if (alertEmail && alertEmail.trim()) {
       void registerBucketEmail(identity, result.ok, alertEmail.trim())
@@ -285,7 +286,7 @@ export function BucketListPanel() {
             duration={12}
             shineColor={["var(--primary)", "var(--accent)", "var(--primary)"]}
           />
-          <div className="relative z-10 flex flex-col gap-5">
+          <div className="relative z-10 flex flex-col gap-4">
             <DialogHeader>
               <DialogTitle>{t("formTitle")}</DialogTitle>
               <DialogDescription>{t("formSubtitle")}</DialogDescription>

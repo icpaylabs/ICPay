@@ -121,7 +121,7 @@ export default function SubnetTwoTibEnterpriseCloudEnginesPage() {
             2026 Deep Dive
           </span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-foreground">
+        <h1 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl text-foreground">
           The 2 TiB Subnet Milestone &amp; Enterprise Cloud Engines: Why 2026 Marks the Turning Point for On-Chain Storage
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">

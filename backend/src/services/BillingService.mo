@@ -8,17 +8,19 @@ import Types "../types";
 module {
   private let CYCLES_PER_GB_MONTH : Nat = 333_860_000_000;
   private let CYCLES_PER_ICP : Nat = 1_000_000_000_000;
-  private let MARGIN_PERCENT : Nat = 20;
+  private let MARGIN_PERCENT : Nat = 60;
 
   private let CRITICAL_THRESHOLD : Nat = 1_000_000_000_000;
   private let LOW_THRESHOLD : Nat = 10_000_000_000_000;
   private let HEALTHY_THRESHOLD : Nat = 50_000_000_000_000;
 
-  // Reserved capacity tiers (GB). Price is derived, not hand-maintained per tier.
-  public let CAPACITY_GB_TIERS : [Nat] = [1, 5, 10, 25, 50, 100, 250, 500];
+  // Reserved capacity tiers (GB). Tier 0 maps to Nano (20 MB, pegged to 0.15 XDR/mo).
+  public let NANO_CAPACITY_BYTES : Nat = 20_000_000;
+  public let NANO_CYCLES_MONTH : Nat = 150_000_000_000; // 0.15 XDR (~$0.20/mo)
+  public let CAPACITY_GB_TIERS : [Nat] = [0, 1, 5, 10, 25, 50, 100, 250, 500];
 
   public func capacityBytesFromGB(gb: Nat) : ?Nat {
-    if (gb == 0) return null;
+    if (gb == 0) return ?NANO_CAPACITY_BYTES;
     for (tier in CAPACITY_GB_TIERS.vals()) {
       if (tier == gb) return ?(gb * 1_000_000_000);
     };
@@ -30,12 +32,24 @@ module {
   };
 
   public func calculatePriceWithRate(capacityBytes: Nat, cyclesPerIcp: Nat) : Nat {
+    calculatePriceWithParams(capacityBytes, cyclesPerIcp, MARGIN_PERCENT, NANO_CYCLES_MONTH)
+  };
+
+  public func calculatePriceWithParams(
+    capacityBytes: Nat,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+  ) : Nat {
     let rate = if (cyclesPerIcp == 0) CYCLES_PER_ICP else cyclesPerIcp;
-    let capacityGB = capacityBytes / 1_000_000_000;
-    let cyclesNeeded = capacityGB * CYCLES_PER_GB_MONTH;
-    let cyclesWithMargin = cyclesNeeded * (100 + MARGIN_PERCENT) / 100;
-    let priceE8s = cyclesWithMargin * 100_000_000 / rate;
-    roundToHalfICP(priceE8s)
+    let cyclesTarget = if (capacityBytes == NANO_CAPACITY_BYTES) {
+      if (nanoCyclesMonth == 0) NANO_CYCLES_MONTH else nanoCyclesMonth
+    } else {
+      let capacityGB = capacityBytes / 1_000_000_000;
+      capacityGB * CYCLES_PER_GB_MONTH * (100 + marginPercent) / 100
+    };
+    let priceE8s = cyclesTarget * 100_000_000 / rate;
+    roundToCentICP(priceE8s)
   };
 
   // 10 months of price = 2 months free (~17% discount) for an annual subscription
@@ -47,6 +61,15 @@ module {
     calculatePriceWithRate(capacityBytes, cyclesPerIcp) * 10
   };
 
+  public func calculateYearlyPriceWithParams(
+    capacityBytes: Nat,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+  ) : Nat {
+    calculatePriceWithParams(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth) * 10
+  };
+
   public func calculatePriceForPeriod(capacityBytes: Nat, period: Types.BucketBillingPeriod) : Nat {
     calculatePriceForPeriodWithRate(capacityBytes, period, CYCLES_PER_ICP)
   };
@@ -56,15 +79,26 @@ module {
     period: Types.BucketBillingPeriod,
     cyclesPerIcp: Nat,
   ) : Nat {
+    calculatePriceForPeriodWithParams(capacityBytes, period, cyclesPerIcp, MARGIN_PERCENT, NANO_CYCLES_MONTH)
+  };
+
+  public func calculatePriceForPeriodWithParams(
+    capacityBytes: Nat,
+    period: Types.BucketBillingPeriod,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+  ) : Nat {
     switch (period) {
-      case (#Monthly) calculatePriceWithRate(capacityBytes, cyclesPerIcp);
-      case (#Yearly) calculateYearlyPriceWithRate(capacityBytes, cyclesPerIcp);
+      case (#Monthly) calculatePriceWithParams(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth);
+      case (#Yearly) calculateYearlyPriceWithParams(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth);
     }
   };
 
-  private func roundToHalfICP(e8s: Nat) : Nat {
-    let halfICP = 50_000_000;
-    ((e8s + halfICP - 1) / halfICP) * halfICP
+  private func roundToCentICP(e8s: Nat) : Nat {
+    let centICP = 1_000_000;
+    if (e8s <= centICP) return centICP;
+    ((e8s + centICP - 1) / centICP) * centICP
   };
 
   public type CycleStatus = {
