@@ -542,9 +542,11 @@ module {
         if (bucket.owner != caller) {
           return #err("Permission denied");
         };
-        let fileCount = BucketRepo.countFilesByBucket(service.store, bucket.id);
-        if (fileCount > 0) {
-          return #err("Bucket is not empty — delete all files first");
+        if (not Auth.isTombstoned(bucket, Time.now())) {
+          let fileCount = BucketRepo.countFilesByBucket(service.store, bucket.id);
+          if (fileCount > 0) {
+            return #err("Bucket is not empty — delete all files first");
+          };
         };
         await BucketRepo.purgeBucket(service.store, service.blobs, service.names, bucket.id);
         #ok()

@@ -30,6 +30,7 @@ function BlogFeaturedCard({ post }: { post: BlogPost }) {
   return (
     <Link
       href={blogPostPath(post.slug)}
+      prefetch={false}
       className="group block rounded-2xl border border-border/60 bg-card p-6 shadow-sm transition-shadow hover:shadow-md md:p-8"
     >
       <div className="space-y-3">
@@ -52,6 +53,7 @@ function BlogGridCard({ post }: { post: BlogPost }) {
   return (
     <Link
       href={blogPostPath(post.slug)}
+      prefetch={false}
       className="group flex h-full flex-col rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
     >
       <div className="flex flex-1 flex-col gap-2">

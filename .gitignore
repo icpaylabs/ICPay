@@ -37,6 +37,8 @@ frontend/.agents/skills/vercel-react-best-practices
 !/docs/demo/**
 !/docs/engineering/
 !/docs/engineering/**
+!/docs/icbucket/
+!/docs/icbucket/**
 !/docs/issue/
 !/docs/issue/**
 !/docs/language/

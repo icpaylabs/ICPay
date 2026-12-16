@@ -167,10 +167,16 @@ export default function RootLayout({
         <link rel="preconnect" href="https://cdn.icpay.cloud" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.icpay.cloud" />
         <ThemeColorScript />
+        {/* Auto-recover once if a stale browser cache requests a removed chunk after deploy. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var k="icpay_chunk_reload";function recover(){try{var prev=Number(sessionStorage.getItem(k)||"0");if(Date.now()-prev<30000)return;sessionStorage.setItem(k,String(Date.now()));}catch(e){}location.reload();}window.addEventListener("error",function(e){var t=e&&e.target;if(t&&t.tagName==="SCRIPT"&&t.src&&t.src.indexOf("/_next/static/")!==-1)recover();},true);window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;var msg=r&&r.message?String(r.message):"";if((r&&r.name==="ChunkLoadError")||msg.indexOf("Loading chunk")!==-1||msg.indexOf("dynamically imported module")!==-1)recover();});})();`,
+          }}
+        />
         {/* IC asset canister only — skip on Vercel so login LCP is not blocked. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var h=location.hostname;if(h.indexOf(".icp0.io")===-1&&h.indexOf(".ic0.app")===-1)return;document.write('<script src="/onchain-shell.js"><\\/script>');})();`,
+            __html: `(function(){var h=location.hostname;if(h.indexOf(".icp0.io")===-1&&h.indexOf(".ic0.app")===-1&&h!=="icpay.cloud"&&h!=="www.icpay.cloud")return;document.write('<script src="/onchain-shell.js"><\\/script>');})();`,
           }}
         />
       </head>

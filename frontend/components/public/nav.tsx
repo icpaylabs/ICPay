@@ -55,7 +55,7 @@ function NavMenuListItem({ item }: { item: NavMenuItem }) {
 
   return (
     <li>
-      <NavigationMenuLink className="w-full" render={<Link href={item.href}>{body}</Link>} />
+      <NavigationMenuLink className="w-full" render={<Link href={item.href} prefetch={false}>{body}</Link>} />
     </li>
   )
 }
@@ -165,7 +165,7 @@ export function PublicNav() {
                             active ? "text-foreground" : "text-muted-foreground"
                           )}
                           render={
-                            <Link href={link.href} suppressHydrationWarning>
+                            <Link href={link.href} prefetch={false} suppressHydrationWarning>
                               <span suppressHydrationWarning>{link.label}</span>
                             </Link>
                           }

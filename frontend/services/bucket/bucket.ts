@@ -229,6 +229,15 @@ export function renewBucket(
   })
 }
 
+export function deleteBucket(
+  identity: Identity | undefined,
+  bucketId: string
+): Promise<Outcome<null>> {
+  return call(identity, "Failed to delete bucket", (actor) =>
+    actor.deleteBucket(bucketId) as Promise<Outcome<null>>
+  )
+}
+
 export function listFiles(
   identity: Identity | undefined,
   bucketId: string,

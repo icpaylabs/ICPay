@@ -216,6 +216,7 @@ export interface WalletActor {
   ) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
   renewBucket: (bucketId: string) => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>
   renewBucketPlan?: (bucketId: string, period: { Monthly: null } | { Yearly: null }) => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>
+  deleteBucket: (bucketId: string) => Promise<{ ok: null; err?: never } | { err: string; ok?: never }>
   getBucketCycleStatus: () => Promise<{ ok: Record<string, unknown>; err?: never } | { err: string; ok?: never }>
   createApiKey: (
     bucketId: string,
