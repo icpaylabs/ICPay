@@ -486,7 +486,7 @@ module {
     bucketId: Types.BucketId,
     name: ?Text,
     visibility: ?Types.BucketVisibility,
-  ) : Types.ApiResult<Types.BucketPublic> {
+  ) : async Types.ApiResult<Types.BucketPublic> {
     switch (Limits.allowManage(service, caller)) {
       case (?msg) { return #err(msg) };
       case (null) {};
@@ -519,7 +519,21 @@ module {
         };
         switch (visibility) {
           case (null) {};
-          case (?v) { bucket.visibility := v };
+          case (?v) {
+            if (bucket.visibility != v) {
+              switch (service.remoteBlobActor) {
+                case (null) {};
+                case (?remote) {
+                  let files = BucketRepo.getFilesByBucket(service.store, bucket.id);
+                  if (files.size() > 0) {
+                    let ids = Array.map<Types.StoredFile, Text>(files, func(f) { f.id });
+                    await remote.setBlobsPrivate(ids, v == #Private);
+                  };
+                };
+              };
+              bucket.visibility := v;
+            };
+          };
         };
         BucketRepo.save(service.store, service.names, bucket);
         #ok(BucketRepo.toPublic(bucket))

@@ -3,6 +3,8 @@ import Blob "mo:core/Blob";
 import Text "mo:core/Text";
 import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
+import Nat8 "mo:core/Nat8";
+import Nat64 "mo:core/Nat64";
 import Array "mo:core/Array";
 import VarArray "mo:core/VarArray";
 import List "mo:core/List";
@@ -66,6 +68,12 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     size: Nat;
   };
 
+  public type SessionPolicy = {
+    encKey: ?Blob;
+    isPrivate: Bool;
+    ext: Text;
+  };
+
   let PAGE_BYTES: Nat64 = 65_536;
   let GROW_FAILED: Nat64 = 0xFFFF_FFFF_FFFF_FFFF;
   let CHUNK_SIZE: Nat = 1_500_000; // 1.5 MB streaming chunk
@@ -88,6 +96,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   let chunkedBlobs = Map.empty<Text, ChunkedBlob>();
   let contentTypes = Map.empty<Text, Text>();
   let sessions = Map.empty<Text, UploadSession>();
+  let sessionPolicies = Map.empty<Text, SessionPolicy>();
+  let privateBlobs = Map.empty<Text, Bool>();
   var capacityLimitBytes: Nat = 400_000_000_000; // 400 GB maximum per canister
   var totalStoredBytes: Nat = 0;
   var totalStoredCount: Nat = 0;
@@ -135,6 +145,108 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     };
     regionWriteOffset := endOffset;
     ?{ offset = startOffset; size = totalBytes }
+  };
+
+  func isPrivateAccessAllowed(caller: Principal, id: Text) : Bool {
+    switch (privateBlobs.get(id)) {
+      case (?true) Principal.equal(caller, authorized);
+      case (_) true;
+    }
+  };
+
+  func startsWithBytes(chunk: Blob, expected: [Nat8], offset: Nat) : Bool {
+    if (chunk.size() < offset + expected.size()) return false;
+    let arr = Blob.toArray(chunk);
+    var i = 0;
+    while (i < expected.size()) {
+      if (arr[offset + i] != expected[i]) return false;
+      i += 1;
+    };
+    true
+  };
+
+  func validateMagicHeader(ext: Text, chunk0: Blob, totalSize: Nat) : Bool {
+    if (totalSize == 0) return false;
+    switch (Text.toLower(ext)) {
+      case ("webp") { startsWithBytes(chunk0, [0x52, 0x49, 0x46, 0x46], 0) and startsWithBytes(chunk0, [0x57, 0x45, 0x42, 0x50], 8) };
+      case ("png") { startsWithBytes(chunk0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], 0) };
+      case ("jpg") { startsWithBytes(chunk0, [0xFF, 0xD8, 0xFF], 0) };
+      case ("jpeg") { startsWithBytes(chunk0, [0xFF, 0xD8, 0xFF], 0) };
+      case ("gif") {
+        if (chunk0.size() < 6) false
+        else {
+          let b = Blob.toArray(chunk0);
+          b[0] == 0x47 and b[1] == 0x49 and b[2] == 0x46 and b[3] == 0x38 and (b[4] == 0x37 or b[4] == 0x39) and b[5] == 0x61
+        }
+      };
+      case ("zip") {
+        if (chunk0.size() < 4) false
+        else {
+          let b = Blob.toArray(chunk0);
+          b[0] == 0x50 and b[1] == 0x4B and (b[2] == 0x03 or b[2] == 0x05 or b[2] == 0x07) and (b[3] == 0x04 or b[3] == 0x06 or b[3] == 0x08)
+        }
+      };
+      case ("gz") { startsWithBytes(chunk0, [0x1F, 0x8B], 0) };
+      case ("pdf") { startsWithBytes(chunk0, [0x25, 0x50, 0x44, 0x46, 0x2D], 0) };
+      case (_) { totalSize > 0 };
+    }
+  };
+
+  // Encrypt chunks sequentially into dataRegion using the exact DJB2 + XOR scheme BucketCrypto expects.
+  func writeEncryptedChunksToRegion(
+    chunks: Map.Map<Nat, Blob>,
+    totalChunks: Nat,
+    totalBytes: Nat,
+    keyBlob: Blob,
+  ) : ?(RegionBlob, Text) {
+    let startOffset = regionWriteOffset;
+    let endOffset = startOffset + Nat.toNat64(totalBytes);
+    if (not ensureRegionCapacity(endOffset)) return null;
+    let key = Blob.toArray(keyBlob);
+    let keyLen = key.size();
+    var hash : Nat64 = 5381;
+    var cursor = startOffset;
+    var keyIdx : Nat = 0;
+    var idx : Nat = 0;
+    while (idx < totalChunks) {
+      switch (chunks.get(idx)) {
+        case (null) return null;
+        case (?c) {
+          let buf = Blob.toVarArray(c);
+          let n = buf.size();
+          var j = 0;
+          if (keyLen == 0) {
+            while (j < n) {
+              hash := hash *% 33 +% Nat8.toNat64(buf[j]);
+              j += 1;
+            };
+            if (n > 0) {
+              Region.storeBlob(dataRegion, cursor, c);
+              cursor += Nat.toNat64(n);
+            };
+          } else {
+            while (j < n) {
+              let plain = buf[j];
+              hash := hash *% 33 +% Nat8.toNat64(plain);
+              buf[j] := plain ^ key[keyIdx];
+              keyIdx += 1;
+              if (keyIdx == keyLen) {
+                keyIdx := 0;
+              };
+              j += 1;
+            };
+            if (n > 0) {
+              Region.storeBlob(dataRegion, cursor, VarArray.toBlob(buf));
+              cursor += Nat.toNat64(n);
+            };
+          };
+        };
+      };
+      idx += 1;
+    };
+    regionWriteOffset := endOffset;
+    let fingerprint = "fp:" # Nat64.toText(hash) # ":" # Nat.toText(totalBytes);
+    ?({ offset = startOffset; size = totalBytes }, fingerprint)
   };
 
   func readRegionRange(rb: RegionBlob, start: Nat, end: Nat) : Blob {
@@ -329,7 +441,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared query func getBlob(id: Text) : async ?Blob {
+  public shared query ({ caller }) func getBlob(id: Text) : async ?Blob {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     switch (regionBlobs.get(id)) {
       case (?rb) ?readRegionRange(rb, 0, rb.size);
       case (null) {
@@ -341,7 +454,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared query func getBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
+  public shared query ({ caller }) func getBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     switch (regionBlobs.get(id)) {
       case (?rb) ?readRegionRange(rb, offset, offset + limit);
       case (null) {
@@ -358,7 +472,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared composite query func fetchBlob(id: Text) : async ?Blob {
+  public shared composite query ({ caller }) func fetchBlob(id: Text) : async ?Blob {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     switch (regionBlobs.get(id)) {
       case (?rb) ?readRegionRange(rb, 0, rb.size);
       case (null) {
@@ -370,7 +485,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared composite query func fetchBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
+  public shared composite query ({ caller }) func fetchBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     switch (regionBlobs.get(id)) {
       case (?rb) ?readRegionRange(rb, offset, offset + limit);
       case (null) {
@@ -387,7 +503,8 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared query func getBlobChunk(id: Text, chunkIndex: Nat) : async ?Blob {
+  public shared query ({ caller }) func getBlobChunk(id: Text, chunkIndex: Nat) : async ?Blob {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     switch (regionBlobs.get(id)) {
       case (?rb) {
         let start = chunkIndex * CHUNK_SIZE;
@@ -410,13 +527,15 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared query func getContentType(id: Text) : async ?Text {
+  public shared query ({ caller }) func getContentType(id: Text) : async ?Text {
+    if (not isPrivateAccessAllowed(caller, id)) return null;
     contentTypes.get(id)
   };
 
   public shared ({ caller }) func deleteBlob(id: Text) : async Bool {
     assertWriter(caller);
     contentTypes.remove(id);
+    privateBlobs.remove(id);
     let existed = removeExistingAccounting(id);
     if (existed and totalStoredCount > 0) {
       totalStoredCount -= 1;
@@ -434,6 +553,18 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     };
     for (sid in expired.values()) {
       sessions.remove(sid);
+      sessionPolicies.remove(sid);
+    };
+  };
+
+  public shared ({ caller }) func setBlobsPrivate(blobIds: [Text], isPrivate: Bool) : async () {
+    assertWriter(caller);
+    for (id in blobIds.vals()) {
+      if (isPrivate) {
+        privateBlobs.add(id, true);
+      } else {
+        privateBlobs.remove(id);
+      };
     };
   };
 
@@ -457,6 +588,24 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   ) : async Bool {
     assertWriter(caller);
     initSession(uploadId, userPrincipal, totalBytes, totalChunks, contentType)
+  };
+
+  public shared ({ caller }) func authorizeUploadWithPolicy(
+    uploadId: Text,
+    userPrincipal: Principal,
+    totalBytes: Nat,
+    totalChunks: Nat,
+    contentType: Text,
+    encKey: ?Blob,
+    isPrivate: Bool,
+    ext: Text,
+  ) : async Bool {
+    assertWriter(caller);
+    let ok = initSession(uploadId, userPrincipal, totalBytes, totalChunks, contentType);
+    if (ok) {
+      sessionPolicies.add(uploadId, { encKey; isPrivate; ext });
+    };
+    ok
   };
 
   func initSession(
@@ -501,40 +650,88 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     }
   };
 
-  public shared ({ caller }) func commitSession(
+  let COMMIT_FAIL = { ok = false; fingerprint = "" };
+
+  func doCommitSession(
+    caller: Principal,
     uploadId: Text,
     targetBlobId: Text,
-  ) : async Bool {
+  ) : { ok: Bool; fingerprint: Text } {
     switch (sessions.get(uploadId)) {
-      case (null) false;
+      case (null) COMMIT_FAIL;
       case (?session) {
-        if (not canAccessSession(caller, session)) return false;
-        if (session.chunks.size() < session.totalChunks) return false;
+        if (not canAccessSession(caller, session)) return COMMIT_FAIL;
+        if (session.chunks.size() < session.totalChunks) return COMMIT_FAIL;
+        if (session.totalBytes == 0) return COMMIT_FAIL;
 
         var actualBytes: Nat = 0;
         var idx: Nat = 0;
         while (idx < session.totalChunks) {
           switch (session.chunks.get(idx)) {
-            case (null) return false;
+            case (null) return COMMIT_FAIL;
             case (?c) { actualBytes += c.size() };
           };
           idx += 1;
         };
-        if (actualBytes != session.totalBytes) return false;
+        if (actualBytes != session.totalBytes) return COMMIT_FAIL;
+        if (not hasCapacityFor(targetBlobId, session.totalBytes)) return COMMIT_FAIL;
 
-        if (not hasCapacityFor(targetBlobId, session.totalBytes)) return false;
+        let defaultPolicy : SessionPolicy = { encKey = null; isPrivate = false; ext = "" };
+        let policy = switch (sessionPolicies.get(uploadId)) {
+          case (?p) p;
+          case (null) defaultPolicy;
+        };
+        switch (session.chunks.get(0)) {
+          case (null) return COMMIT_FAIL;
+          case (?chunk0) {
+            if (policy.ext.size() > 0 and not validateMagicHeader(policy.ext, chunk0, session.totalBytes)) {
+              return COMMIT_FAIL;
+            };
+          };
+        };
 
-        let rb = switch (writeChunksToRegion(session.chunks, session.totalChunks, session.totalBytes)) {
-          case (?r) r;
-          case (null) return false;
+        let (rb, fingerprint) = switch (policy.encKey) {
+          case (?keyBlob) {
+            switch (writeEncryptedChunksToRegion(session.chunks, session.totalChunks, session.totalBytes, keyBlob)) {
+              case (?pair) pair;
+              case (null) return COMMIT_FAIL;
+            }
+          };
+          case (null) {
+            let written = switch (writeChunksToRegion(session.chunks, session.totalChunks, session.totalBytes)) {
+              case (?r) r;
+              case (null) return COMMIT_FAIL;
+            };
+            (written, "direct-raw")
+          };
         };
 
         let ok = recordRegionBlob(targetBlobId, rb, session.contentType);
-        if (not ok) return false;
+        if (not ok) return COMMIT_FAIL;
+        if (policy.isPrivate) {
+          privateBlobs.add(targetBlobId, true);
+        } else {
+          privateBlobs.remove(targetBlobId);
+        };
         sessions.remove(uploadId);
-        true
+        sessionPolicies.remove(uploadId);
+        { ok = true; fingerprint }
       };
     }
+  };
+
+  public shared ({ caller }) func commitSession(
+    uploadId: Text,
+    targetBlobId: Text,
+  ) : async Bool {
+    doCommitSession(caller, uploadId, targetBlobId).ok
+  };
+
+  public shared ({ caller }) func commitSessionVerified(
+    uploadId: Text,
+    targetBlobId: Text,
+  ) : async { ok: Bool; fingerprint: Text } {
+    doCommitSession(caller, uploadId, targetBlobId)
   };
 
   public shared ({ caller }) func cancelSession(uploadId: Text) : async Bool {
@@ -543,6 +740,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
       case (?session) {
         if (not canAccessSession(caller, session)) return false;
         sessions.remove(uploadId);
+        sessionPolicies.remove(uploadId);
         true
       };
     }
@@ -655,6 +853,15 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
     let rawPath = stripQuery(request.url);
     let blobId = cleanBlobId(rawPath);
+
+    if (privateBlobs.get(blobId) == ?true) {
+      return {
+        status_code = 403;
+        headers = NOT_FOUND_HEADERS;
+        body = Text.encodeUtf8("Forbidden");
+        streaming_strategy = null;
+      };
+    };
 
     switch (existingBlobSize(blobId)) {
       case (null) {
@@ -769,6 +976,9 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   public shared query func http_streaming(token: StreamToken) : async StreamingCallbackHttpResponse {
     let (realBlobId, rangeEndOpt) = parseStreamTokenId(token.blobId);
+    if (privateBlobs.get(realBlobId) == ?true) {
+      return { body = EMPTY_BLOB; token = null };
+    };
     switch (existingBlobSize(realBlobId)) {
       case (null) {
         { body = EMPTY_BLOB; token = null }

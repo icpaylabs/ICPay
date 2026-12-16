@@ -683,7 +683,7 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
     name: ?Text,
     visibility: ?Types.BucketVisibility,
   ) : async Types.ApiResult<Types.BucketPublic> {
-    BucketService.updateBucket(
+    await BucketService.updateBucket(
       buckets,
       MiddlewareAuth.effectiveCaller(mwConfig, caller),
       bucketId,

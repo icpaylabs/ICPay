@@ -64,10 +64,11 @@ ${DFX} deleteBucket '("${BUCKET}")'`,
 export function uploadSessionExamples(): Record<DocsExampleLang, string> {
   return {
     typescript: `import { prepareUploadFile } from "@/lib/bucket/prepareUpload"
-import { uploadChunkCount, readFileChunk } from "@/lib/bucket/uploadChunk"
 import { storeFile } from "@/services/bucket/store-file"
+import { getStorageActor } from "@/services/bucket/storage-actor"
 import { getWalletActor } from "@/services/wallet"
 
+// Recommended unified direct upload (Public & Private buckets)
 const prepared = await prepareUploadFile(file)
 await storeFile(identity, prepared.file, {
   bucketId: "${BUCKET}",
@@ -76,34 +77,32 @@ await storeFile(identity, prepared.file, {
   apiKey: "${KEY}",
 })
 
+// Explicit step-by-step direct session
 const actor = await getWalletActor(identity)
-const begin = await actor.beginFileUpload(
+const begin = await actor.beginDirectUpload(
   "${BUCKET}", "/big.zip", "application/zip", BigInt(file.size), ["${KEY}"]
 )
 if ("err" in begin) throw new Error(begin.err)
-const uploadId = begin.ok
-const total = uploadChunkCount(file.size)
+const { uploadId, blobStoreId, chunkSize } = begin.ok
+const storage = await getStorageActor(blobStoreId, identity)
+const step = Number(chunkSize) || 1_048_576
+const total = Math.max(1, Math.ceil(file.size / step))
 for (let i = 0; i < total; i++) {
-  const bytes = await readFileChunk(file, i, total)
-  await actor.uploadFileChunkIndexed(uploadId, BigInt(i), bytes)
+  const slice = new Uint8Array(await file.slice(i * step, Math.min((i + 1) * step, file.size)).arrayBuffer())
+  await storage.putChunk(uploadId, BigInt(i), slice)
 }
-await actor.completeFileUpload(uploadId, ["${KEY}"])
-
-await actor.getUpload(uploadId)
-await actor.cancelUpload(uploadId)`,
-    python: `# Chunked: beginFileUpload → uploadFileChunkIndexed → completeFileUpload`,
-    curl: `# Small upload (≤ 2 MiB per call)
-${DFX} uploadFile \\
-  '("${BUCKET}", "/logo.webp", vec { … }, "image/webp", opt "${KEY}")'
-
-# Chunked session
-${DFX} beginFileUpload \\
+await actor.completeDirectUpload(uploadId, ["${KEY}"])`,
+    python: `# Direct upload: beginDirectUpload -> icp_blob_store.putChunk -> completeDirectUpload`,
+    curl: `# Direct upload (native cost — Public & Private buckets)
+${DFX} beginDirectUpload \\
   '("${BUCKET}", "/big.zip", "application/zip", 5_000_000 : nat, opt "${KEY}")'
-${DFX} uploadFileChunkIndexed '("upload-id", 0: nat, vec { … })'
-${DFX} completeFileUpload '("upload-id", opt "${KEY}")'
+# Stream chunks directly to icp_blob_store (fly6t-piaaa-aaaan-q6oga-cai):
+icp canister call -e ic icp_blob_store putChunk '("dir-...", 0: nat, vec { … })'
+${DFX} completeDirectUpload '("dir-...", opt "${KEY}")'
 
-${DFX} getUpload '("upload-id")' --query
-${DFX} cancelUpload '("upload-id")'`,
+# Legacy single-shot upload (backwards compatible, <= 1.85 MB)
+${DFX} uploadFile \\
+  '("${BUCKET}", "/logo.webp", vec { … }, "image/webp", opt "${KEY}")'`,
   }
 }
 
