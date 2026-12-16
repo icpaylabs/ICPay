@@ -98,7 +98,64 @@ By contrast, **`beginDirectUpload` → `putChunk` → `commitSession`** shifts t
 
 ---
 
-## 7. Official IC Storage Cost Benchmark (13-Node Subnet)
+## 7. Mainnet Benchmark 4: Option 2 Unified Direct Upload (`10 × 800 KB` Verified)
+
+After upgrading `icp_blob_store` (`0x5499f475...`) and `icp_wallet_backend` (`0x8f48f367...`), the exact same `10 × 819,200 B` (`8.19 MB`) test ran via **`beginDirectUpload` → `icp_blob_store.putChunk` → `completeDirectUpload`**:
+
+| Metric | Legacy `uploadFile` | Option 2 Direct Upload | Delta |
+|---|---:|---:|---:|
+| **`icp_wallet_backend` Cycles** | `36.84B` | **`1.27B`** | **`-96.6%` (`29x` lower)** |
+| **`icp_wallet_backend` Memory** | `2,351,656,659 B` (`+0 B`) | `2,351,673,714 B` (**`+0 B`**) | Flat |
+| **`icp_blob_store` Cycles** | `0.30B` | **`16.91B`** (`~16.38B` ingress + `~0.53B` exec) | Ingress shifted off wallet |
+| **`icp_blob_store` Memory** | `+8,388,608 B` (Stable) | `+8,323,072 B` (Stable) | `+0 B` Wasm |
+| **Total System Cycles** | `37.14B` | **`18.18B`** | **`~51%` total savings** |
+
+- **Security Gate Verified Live:** Spoofed `/_opt2/fake.png` rejected cleanly on `completeDirectUpload` (`Direct upload invalid, incomplete, or expired`).
+- **HTTP Serving & Cleanup Verified Live:** `GET /cloud/icpaytest/_opt2/f1.json` returned `200` (`819,200` bytes); `bulkDeleteFiles` restored `stats` to `297 files` / `68,881,865 B`.
+
+---
+
+## 8. Upload & Storage Cost Projections (`1,000` / `10,000` / `100,000` Files)
+
+Using live CMC `cyclesPerIcp = 1.04 T` and `1 T cycles ≈ $1.36 USD`:
+
+### Heavy Files (`800 KB` each — `1.818B` cycles/file under Option 2 vs `3.714B` legacy)
+
+| Volume | Total Data | Option 2 Total Cycles | Cost in ICP | Est. USD | Legacy `uploadFile` | Saved |
+|---|---:|---:|---:|---:|---:|---:|
+| **1,000 files** | `~781 MiB` | `1.82 T` (`0.13 T` + `1.69 T`) | `~1.75 ICP` | `~$2.47` | `3.71 T` (`~3.57 ICP`) | `-1.82 ICP` |
+| **10,000 files** | `~7.63 GiB` | `18.18 T` (`1.27 T` + `16.91 T`) | `~17.48 ICP` | `~$24.72` | `37.14 T` (`~35.71 ICP`) | `-18.23 ICP` |
+| **100,000 files** | `~76.3 GiB` | `181.8 T` (`12.7 T` + `169.1 T`) | `~174.8 ICP` | `~$247.25` | `371.4 T` (`~357.1 ICP`) | `-182.3 ICP` |
+
+### Small Files (`10 KB` each — `~180M` per-file 3-call overhead + `20.5M` ingress bytes = `~0.20B` cycles/file)
+
+| Volume | Total Data | Option 2 Total Cycles | Cost in ICP | Est. USD |
+|---|---:|---:|---:|---:|
+| **1,000 files** | `~9.8 MiB` | `~0.20 T` | `~0.19 ICP` | `~$0.27` |
+| **10,000 files** | `~97.7 MiB` | `~2.00 T` | `~1.92 ICP` | `~$2.72` |
+| **100,000 files** | `~0.95 GiB` | `~20.0 T` | `~19.23 ICP` | `~$27.20` |
+
+---
+
+## 9. Live Bucket Pricing & Profit Margin (`cyclesPerIcp = 1.04 T`, `marginPercent = 60`)
+
+[BillingService.mo](file:///Users/prasangaramanpokharel/Desktop/icpay/backend/src/services/BillingService.mo#L9) currently calculates storage tiers from `CYCLES_PER_GB_MONTH = 333.86B` (`+60%` markup), while current 13-node IC storage is **`~766.5B cycles / decimal GB / month`** (`317,500 cycles/GiB/s` = `~0.737 ICP/GB/mo`):
+
+| Plan | Monthly Price | Yearly (`10x`) | Real IC Burn @ **10% Full** | Profit @ **10% Full** | Real IC Burn @ **100% Full** | Net @ **100% Full** *(excl. ingress)* |
+|---|---:|---:|---:|---:|---:|---:|
+| **Nano (`20 MB`)** | `0.15 ICP` | `1.50 ICP` | `0.0015 ICP/mo` | **`+0.148 ICP` (`99%`)** | `0.015 ICP/mo` | **`+0.135 ICP` (`90%`)** |
+| **1 GB** | `0.52 ICP` | `5.20 ICP` | `0.074 ICP/mo` | **`+0.446 ICP` (`86%`)** | `0.737 ICP/mo` | `-0.217 ICP` (`-42%`) |
+| **5 GB** | `2.57 ICP` | `25.70 ICP` | `0.368 ICP/mo` | **`+2.202 ICP` (`86%`)** | `3.685 ICP/mo` | `-1.115 ICP` (`-43%`) |
+| **10 GB** | `5.14 ICP` | `51.40 ICP` | `0.737 ICP/mo` | **`+4.403 ICP` (`86%`)** | `7.370 ICP/mo` | `-2.230 ICP` (`-43%`) |
+| **25 GB** | `12.85 ICP` | `128.50 ICP` | `1.843 ICP/mo` | **`+11.007 ICP` (`86%`)** | `18.425 ICP/mo` | `-5.575 ICP` (`-43%`) |
+| **50 GB** | `25.69 ICP` | `256.90 ICP` | `3.685 ICP/mo` | **`+22.005 ICP` (`86%`)** | `36.850 ICP/mo` | `-11.160 ICP` (`-43%`) |
+
+- **Current Real Utilization (`blob:audit`):** `65.69 MB` stored out of `27.03 GB` sold (**`0.24%`** actual usage → **~99% gross margin** after `~0.05 ICP/mo` blob storage + `~0.32 ICP/mo` canister base burn).
+- **Storage Break-Even Utilization:** `~70%` filled (`0.52 / 0.737`). Unused allocated quota costs `0` cycles on ICP.
+
+---
+
+## 10. Official IC Storage Cost Benchmark (13-Node Subnet)
 
 | Resource | Rate | Monthly (30d) | Annual (1yr) |
 |---|---|---|---|
@@ -110,14 +167,14 @@ By contrast, **`beginDirectUpload` → `putChunk` → `commitSession`** shifts t
 
 ---
 
-## 8. Honest Caveats & Future Scaling Thresholds
+## 11. Honest Caveats & Future Scaling Thresholds
 
 1. **Append-Only `dataRegion` Offset:** Deleting files immediately frees logical quota (`totalStoredBytes` / `capacityLimitBytes`), but `icp_blob_store` currently writes at a monotonic `regionWriteOffset` without overwriting deleted gaps. If heavy upload/delete churn occurs later, add a free-block allocator to reuse deleted `Region` offsets before hitting the `400 GB` limit.
 2. **Single Shard Today (`fly6t-piaaa-aaaan-q6oga-cai`):** All new users and buckets automatically write to Shard 1 (`Config.BLOB_STORE_CANISTER_ID`). Horizontal sharding (`icp_blob_store_2`) is manual via control-plane router updates when Shard 1 reaches **`250–300 GB`**.
 
 ---
 
-## 9. Verification Commands (`icp` CLI & `npm run ci`)
+## 12. Verification Commands (`icp` CLI & `npm run ci`)
 
 Use `icp` CLI (replacing deprecated `dfx`) and the project CI scripts from the repository root:
 
