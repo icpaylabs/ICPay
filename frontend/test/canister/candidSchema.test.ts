@@ -11,6 +11,8 @@ import {
   type CandidParamSpec,
 } from "@/lib/canister/candidSchema"
 import {
+  classifyMethodVerb,
+  discoverCreateActionForTable,
   discoverRowActions,
   extractEntityStem,
   isDestructiveMethod,
@@ -37,6 +39,7 @@ type DeleteProjectInput = record { id: text };
 
 service : {
   listBuckets : () -> (variant { ok: vec BucketRow; err: BucketError }) query;
+  createBucket : (name: text, visibility: Visibility) -> (variant { ok; err: BucketError });
   getBucketStats : (id: text) -> (variant { ok: BucketRow; err: BucketError }) query;
   listFiles : (bucketId: text, prefix: opt text) -> (vec record { path: text; bytes: nat64 }) query;
   updateBucket : (bucketId: text, name: text, visibility: Visibility) -> (variant { ok; err: BucketError });
@@ -50,7 +53,7 @@ service : {
 `
 
 const methods = parseCandidMethods(SAMPLE_DID)
-assert.equal(methods.length, 10)
+assert.equal(methods.length, 11)
 
 const paramSpecsByMethod = new Map<string, CandidParamSpec[]>()
 for (const m of methods) {
@@ -172,5 +175,13 @@ assert.equal(validateCandidPrimitive("int", "-50"), null)
 
 assert.equal(isDestructiveMethod("deleteProject"), true)
 assert.equal(isDestructiveMethod("getProject"), false)
+
+assert.equal(classifyMethodVerb("addFileTags", "update").tag, "POST")
+assert.equal(classifyMethodVerb("updateBucket", "update").tag, "PUT")
+assert.equal(classifyMethodVerb("deleteBucket", "update").tag, "DEL")
+assert.equal(classifyMethodVerb("listBuckets", "query").tag, "QRY")
+
+assert.equal(discoverCreateActionForTable("listBuckets", methods)?.name, "createBucket")
+assert.equal(discoverCreateActionForTable("listProjects", methods), null)
 
 console.log("Universal Candid schema, validation, timestamp, and admin action tests passed!")

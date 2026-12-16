@@ -22,6 +22,17 @@ function getBrowserChannelChat(pathname: string): boolean {
   return pathname !== "/channels/new" && !pathname.startsWith("/channels/join")
 }
 
+function getBrowserCanisterQuery(pathname: string): boolean {
+  if (typeof window === "undefined") return false
+  if (pathname !== "/canister") return false
+  try {
+    const params = new URLSearchParams(window.location.search)
+    return Boolean(params.get("id")) && params.get("tab") === "query"
+  } catch {
+    return false
+  }
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const channels = pathname === "/channels" || pathname.startsWith("/channels/")
@@ -30,9 +41,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     () => getBrowserChannelChat(pathname),
     () => false,
   )
+  const canisterQueryMode = useSyncExternalStore(
+    subscribeNavigation,
+    () => getBrowserCanisterQuery(pathname),
+    () => false,
+  )
 
   return (
-    <AppDashboardShell hidePublicNavMobile={channelChat}>
+    <AppDashboardShell hidePublicNavMobile={channelChat} hidePublicNav={canisterQueryMode}>
       <div
         className={cn(
           "mx-auto flex w-full flex-1 flex-col max-w-md md:max-w-none",
@@ -40,7 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ? channelChat
               ? "h-full min-h-0 overflow-hidden p-0"
               : cn("px-0 pt-0", bottomNavSpacerClass, "md:pb-0")
-            : cn("px-4 pt-2 overscroll-y-contain", bottomNavSpacerClass, "md:px-6 md:py-6 md:pb-6"),
+            : canisterQueryMode
+              ? cn("px-4 pt-3 overscroll-y-contain", bottomNavSpacerClass, "md:px-6 md:py-4 md:pb-6")
+              : cn("px-4 pt-2 overscroll-y-contain", bottomNavSpacerClass, "md:px-6 md:py-6 md:pb-6"),
         )}
       >
         {children}

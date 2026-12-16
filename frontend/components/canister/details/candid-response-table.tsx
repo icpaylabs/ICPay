@@ -2,8 +2,16 @@
 
 import { useMemo, useState } from "react"
 import {
+  ChevronDownGlassIcon,
+  ChevronFirstGlassIcon,
+  ChevronLastGlassIcon,
+  ChevronLeftGlassIcon,
+  ChevronRightGlassIcon,
+  CircleCheckGlassIcon,
+  Columns2GlassIcon,
   EllipsisVerticalGlassIcon,
   PencilGlassIcon,
+  PlusGlassIcon,
   SearchGlassIcon,
   TriangleAlertGlassIcon,
 } from "@thesvg/ui-react"
@@ -19,9 +27,17 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import { CopyButton } from "@/components/ui/copy-button"
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -29,6 +45,13 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -52,6 +75,9 @@ type CandidResponseTableProps = {
   sourceMethodName: string
   rowActions: RowActionSpec[]
   paramSpecsByMethod: Map<string, CandidParamSpec[]>
+  createActionName?: string | null
+  createActionLabel?: string
+  onOpenCreateAction?: (methodName: string) => void
   onExecuteRowAction: (
     action: RowActionSpec,
     values: Record<string, unknown>,
@@ -98,12 +124,19 @@ function formatAutoTimestamp(fieldName: string | undefined, value: unknown): str
   if (!isTimestampFieldName(fieldName)) return null
   if (typeof value !== "bigint" && typeof value !== "number") return null
   const str = String(value)
+  const dateFmt: Intl.DateTimeFormatOptions = {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }
   const asNs = timestampToDate(str, "ns")
-  if (asNs) return asNs.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  if (asNs) return asNs.toLocaleString(undefined, dateFmt)
   const asMs = timestampToDate(str, "ms")
-  if (asMs) return asMs.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  if (asMs) return asMs.toLocaleString(undefined, dateFmt)
   const asSec = timestampToDate(str, "s")
-  if (asSec) return asSec.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  if (asSec) return asSec.toLocaleString(undefined, dateFmt)
   return null
 }
 
@@ -117,13 +150,14 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
       <Badge
         variant="outline"
         className={cn(
-          "font-mono text-[10px]",
+          "gap-1 font-mono text-[11px]",
           value
             ? "border-success/40 bg-success/10 text-success"
             : "border-border bg-muted/40 text-muted-foreground"
         )}
       >
-        {value ? "true" : "false"}
+        {value && <Icon icon={CircleCheckGlassIcon} className="size-3" />}
+        <span>{value ? "true" : "false"}</span>
       </Badge>
     )
   }
@@ -132,21 +166,22 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
     const v = value as { __variant: string; value?: unknown }
     const lower = v.__variant.toLowerCase()
     const isDanger = lower === "err" || lower === "tombstoned" || lower === "revoked" || lower === "disabled"
-    const isOk = lower === "ok" || lower === "active" || lower === "public"
+    const isOk = lower === "ok" || lower === "active" || lower === "public" || lower === "done"
     return (
       <div className="inline-flex items-center gap-1.5">
         <Badge
           variant="outline"
           className={cn(
-            "font-mono text-[10px]",
+            "gap-1 font-mono text-[11px]",
             isDanger
               ? "border-destructive/40 bg-destructive/10 text-destructive"
               : isOk
                 ? "border-success/40 bg-success/10 text-success"
-                : "border-info/40 bg-info/10 text-info"
+                : "border-border bg-muted/40 text-foreground"
           )}
         >
-          {v.__variant}
+          {isOk && <Icon icon={CircleCheckGlassIcon} className="size-3" />}
+          <span>{v.__variant}</span>
         </Badge>
         {v.value !== null && v.value !== undefined && (
           <span className="max-w-[160px] truncate font-mono text-xs text-foreground">
@@ -196,10 +231,17 @@ export function CandidResponseTable({
   sourceMethodName,
   rowActions,
   paramSpecsByMethod,
+  createActionName,
+  createActionLabel,
+  onOpenCreateAction,
   onExecuteRowAction,
   onPrefillInForm,
 }: CandidResponseTableProps) {
   const [search, setSearch] = useState("")
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([])
+  const [selectedRows, setSelectedRows] = useState<number[]>([])
+  const [pageSize, setPageSize] = useState<number>(10)
+  const [page, setPage] = useState<number>(1)
   const [pending, setPending] = useState<PendingRowAction | null>(null)
   const [confirmInput, setConfirmInput] = useState("")
   const [executing, setExecuting] = useState(false)
@@ -241,30 +283,75 @@ export function CandidResponseTable({
     setConfirmInput("")
   }
 
-  const filteredRows = useMemo(() => {
+  const visibleColumns = useMemo(() => {
+    if (view.mode !== "table") return []
+    const visible = view.columns.filter((c) => !hiddenColumns.includes(c))
+    return visible.length > 0 ? visible : view.columns
+  }, [view, hiddenColumns])
+
+  const filteredIndexedRows = useMemo(() => {
     if (view.mode !== "table") return []
     const q = search.trim().toLowerCase()
-    if (!q) return view.rows
-    return view.rows.filter((row) =>
-      view.columns.some((col) =>
+    const out: Array<{ row: Record<string, unknown>; idx: number }> = []
+    view.rows.forEach((row, idx) => {
+      if (!q) {
+        out.push({ row, idx })
+        return
+      }
+      const match = view.columns.some((col) =>
         formatCellPlainText(row[col]).toLowerCase().includes(q)
       )
-    )
+      if (match) out.push({ row, idx })
+    })
+    return out
   }, [view, search])
+
+  const totalPages = Math.max(1, Math.ceil(filteredIndexedRows.length / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const pageRows = useMemo(() => {
+    const start = (safePage - 1) * pageSize
+    return filteredIndexedRows.slice(start, start + pageSize)
+  }, [filteredIndexedRows, safePage, pageSize])
+
+  const allPageSelected =
+    pageRows.length > 0 && pageRows.every((item) => selectedRows.includes(item.idx))
+
+  const toggleColumn = (col: string, checked: boolean) => {
+    setHiddenColumns((prev) =>
+      checked ? prev.filter((c) => c !== col) : [...prev, col]
+    )
+  }
+
+  const toggleRow = (idx: number, checked: boolean) => {
+    setSelectedRows((prev) =>
+      checked ? [...prev, idx] : prev.filter((item) => item !== idx)
+    )
+  }
+
+  const toggleAllOnPage = (checked: boolean) => {
+    const pageIds = pageRows.map((item) => item.idx)
+    setSelectedRows((prev) => {
+      if (checked) {
+        const merged = new Set([...prev, ...pageIds])
+        return Array.from(merged)
+      }
+      return prev.filter((id) => !pageIds.includes(id))
+    })
+  }
 
   const requiresDeleteWord = Boolean(pending?.action.requiresTypedConfirm)
   const confirmReady =
     !requiresDeleteWord || confirmInput.trim().toLowerCase() === "delete"
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {view.mode === "detail" ? (
-        <div className="space-y-3 rounded-lg border border-border/70 bg-background/50 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+        <Card className="gap-0 overflow-hidden py-0">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-foreground">
+              <CardTitle className="font-mono text-xs font-semibold text-foreground">
                 {sourceMethodName}
-              </span>
+              </CardTitle>
               {view.badge && (
                 <Badge variant="outline" className="font-mono text-[10px]">
                   {view.badge}
@@ -286,15 +373,15 @@ export function CandidResponseTable({
                 ))}
               </div>
             )}
-          </div>
+          </CardHeader>
 
-          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
             {Object.entries(view.record).map(([key, val]) => {
               const plain = formatCellPlainText(val)
               return (
                 <div
                   key={key}
-                  className="flex items-start justify-between gap-2 rounded-md border border-border/50 bg-card/60 px-2.5 py-2"
+                  className="flex items-start justify-between gap-2 rounded-lg border border-border/60 bg-background/50 px-3 py-2.5"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <dt className="truncate font-mono text-[11px] text-muted-foreground">
@@ -309,87 +396,168 @@ export function CandidResponseTable({
               )
             })}
           </dl>
-        </div>
+        </Card>
       ) : (
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="relative min-w-[180px] flex-1 max-w-xs">
-              <Icon
-                icon={SearchGlassIcon}
-                className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter rows..."
-                className="h-7.5 pl-8 text-xs"
-              />
-            </div>
-            <Badge variant="outline" className="font-mono text-[11px]">
-              {filteredRows.length === view.rows.length
-                ? `${view.rows.length} rows`
-                : `${filteredRows.length} / ${view.rows.length} rows`}
-            </Badge>
+        <>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Card className="py-3">
+              <CardHeader className="px-4 py-0">
+                <CardDescription className="text-[11px]">Records</CardDescription>
+                <CardTitle className="font-mono text-xl font-semibold tabular-nums">
+                  {view.rows.length}
+                </CardTitle>
+                <p className="text-[11px] text-muted-foreground">
+                  {filteredIndexedRows.length === view.rows.length
+                    ? "All records loaded"
+                    : `${filteredIndexedRows.length} matching filter`}
+                </p>
+              </CardHeader>
+            </Card>
+
+            <Card className="py-3">
+              <CardHeader className="px-4 py-0">
+                <CardDescription className="text-[11px]">Schema Columns</CardDescription>
+                <CardTitle className="font-mono text-xl font-semibold tabular-nums">
+                  {view.columns.length}
+                </CardTitle>
+                <p className="text-[11px] text-muted-foreground">
+                  {visibleColumns.length} currently visible
+                </p>
+              </CardHeader>
+            </Card>
+
+            <Card className="py-3">
+              <CardHeader className="px-4 py-0">
+                <CardDescription className="text-[11px]">Row Actions</CardDescription>
+                <CardTitle className="font-mono text-xl font-semibold tabular-nums">
+                  {rowActions.length}
+                </CardTitle>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {rowActions.length > 0
+                    ? rowActions.slice(0, 3).map((a) => a.label).join(" · ")
+                    : "Read-only dataset"}
+                </p>
+              </CardHeader>
+            </Card>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-border/70 bg-background/50">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/30 hover:bg-muted/30">
-                  {view.columns.map((col) => (
-                    <TableHead
-                      key={col}
-                      className="h-8 font-mono text-[11px] text-muted-foreground"
-                    >
-                      {col}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="relative min-w-[200px] flex-1 max-w-xs">
+                <Icon
+                  icon={SearchGlassIcon}
+                  className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value)
+                    setPage(1)
+                  }}
+                  placeholder="Filter rows..."
+                  className="h-8 pl-8 text-xs"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5 text-xs"
+                      />
+                    }
+                  >
+                    <Icon icon={Columns2GlassIcon} className="size-3.5 text-muted-foreground" />
+                    <span>Customize Columns</span>
+                    <Icon icon={ChevronDownGlassIcon} className="size-3 text-muted-foreground" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {view.columns.map((col) => (
+                      <DropdownMenuCheckboxItem
+                        key={col}
+                        checked={!hiddenColumns.includes(col)}
+                        onCheckedChange={(checked) => toggleColumn(col, Boolean(checked))}
+                        className="font-mono text-xs"
+                      >
+                        {col}
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {createActionName && onOpenCreateAction && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onOpenCreateAction(createActionName)}
+                    className="h-8 gap-1.5 text-xs"
+                  >
+                    <Icon icon={PlusGlassIcon} className="size-3.5" />
+                    <span>{createActionLabel || "Add Record"}</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-border/80 bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/35 hover:bg-muted/35">
+                    <TableHead className="w-9 px-3">
+                      <Checkbox
+                        checked={allPageSelected}
+                        onCheckedChange={(checked) => toggleAllOnPage(Boolean(checked))}
+                        aria-label="Select all rows on page"
+                      />
                     </TableHead>
-                  ))}
-                  {rowActions.length > 0 && (
-                    <TableHead className="h-8 text-right font-mono text-[11px] text-muted-foreground">
-                      Actions
-                    </TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredRows.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={view.columns.length + (rowActions.length > 0 ? 1 : 0)}
-                      className="h-20 text-center text-xs text-muted-foreground"
-                    >
-                      No matching records
-                    </TableCell>
+                    {visibleColumns.map((col) => (
+                      <TableHead
+                        key={col}
+                        className="h-9 font-mono text-[11px] font-medium text-muted-foreground"
+                      >
+                        {col}
+                      </TableHead>
+                    ))}
+                    {rowActions.length > 0 && (
+                      <TableHead className="h-9 w-12 text-right font-mono text-[11px] font-medium text-muted-foreground" />
+                    )}
                   </TableRow>
-                ) : (
-                  filteredRows.map((row, rowIndex) => (
-                    <TableRow key={rowIndex}>
-                      {view.columns.map((col) => (
-                        <TableCell key={col} className="py-2">
-                          <CellValue value={row[col]} fieldName={col} />
+                </TableHeader>
+                <TableBody>
+                  {pageRows.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={visibleColumns.length + (rowActions.length > 0 ? 2 : 1)}
+                        className="h-24 text-center text-xs text-muted-foreground"
+                      >
+                        No matching records
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    pageRows.map(({ row, idx }) => (
+                      <TableRow
+                        key={idx}
+                        data-state={selectedRows.includes(idx) ? "selected" : undefined}
+                      >
+                        <TableCell className="w-9 px-3">
+                          <Checkbox
+                            checked={selectedRows.includes(idx)}
+                            onCheckedChange={(checked) => toggleRow(idx, Boolean(checked))}
+                            aria-label={`Select row ${idx + 1}`}
+                          />
                         </TableCell>
-                      ))}
-                      {rowActions.length > 0 && (
-                        <TableCell className="py-1.5 text-right">
-                          {rowActions.length <= 2 ? (
-                            <div className="inline-flex items-center justify-end gap-1">
-                              {rowActions.map((action) => (
-                                <Button
-                                  key={action.method}
-                                  type="button"
-                                  size="xs"
-                                  variant={
-                                    action.kind === "destructive"
-                                      ? "destructive"
-                                      : "outline"
-                                  }
-                                  onClick={() => openActionDialog(action, row)}
-                                >
-                                  {action.label}
-                                </Button>
-                              ))}
-                            </div>
-                          ) : (
+                        {visibleColumns.map((col) => (
+                          <TableCell key={col} className="py-2.5">
+                            <CellValue value={row[col]} fieldName={col} />
+                          </TableCell>
+                        ))}
+                        {rowActions.length > 0 && (
+                          <TableCell className="py-2 pr-3 text-right">
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 render={
@@ -406,7 +574,7 @@ export function CandidResponseTable({
                                   className="size-3.5"
                                 />
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-44">
+                              <DropdownMenuContent align="end" className="w-48">
                                 {rowActions.map((action) => (
                                   <DropdownMenuItem
                                     key={action.method}
@@ -420,22 +588,104 @@ export function CandidResponseTable({
                                   >
                                     <span>{action.label}</span>
                                     <span className="font-mono text-[10px] opacity-60">
-                                      {action.kind === "query" ? "QRY" : action.kind === "destructive" ? "DEL" : "UPD"}
+                                      {action.kind === "query"
+                                        ? "QRY"
+                                        : action.kind === "destructive"
+                                          ? "DEL"
+                                          : "UPD"}
                                     </span>
                                   </DropdownMenuItem>
                                 ))}
                               </DropdownMenuContent>
                             </DropdownMenu>
-                          )}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
+              <span>
+                {selectedRows.length} of {filteredIndexedRows.length} row(s) selected.
+              </span>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-foreground">Rows per page</span>
+                  <Select
+                    value={String(pageSize)}
+                    onValueChange={(val) => {
+                      if (!val) return
+                      setPageSize(Number(val))
+                      setPage(1)
+                    }}
+                  >
+                    <SelectTrigger size="sm" className="h-7 w-16 font-mono text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent align="end">
+                      {["10", "20", "50"].map((n) => (
+                        <SelectItem key={n} value={n} className="font-mono text-xs">
+                          {n}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <span className="font-medium text-foreground">
+                  Page {safePage} of {totalPages}
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage(1)}
+                    aria-label="First page"
+                  >
+                    <Icon icon={ChevronFirstGlassIcon} className="size-3.5" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                  >
+                    <Icon icon={ChevronLeftGlassIcon} className="size-3.5" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Next page"
+                  >
+                    <Icon icon={ChevronRightGlassIcon} className="size-3.5" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage(totalPages)}
+                    aria-label="Last page"
+                  >
+                    <Icon icon={ChevronLastGlassIcon} className="size-3.5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       <AlertDialog

@@ -24,25 +24,29 @@ export function AppDashboardShell({
   showSidebar = true,
   showHeader = true,
   hidePublicNavMobile = false,
+  hidePublicNav = false,
 }: {
   children: ReactNode
   showSidebar?: boolean
   showHeader?: boolean
   hidePublicNavMobile?: boolean
+  hidePublicNav?: boolean
 }) {
   return (
     <TooltipProvider>
       <div className="flex h-svh w-full flex-col overflow-hidden bg-background">
-        <Suspense fallback={<PublicNavFallback />}>
-          <div className={cn("shrink-0 border-b border-border/40", hidePublicNavMobile && "max-md:hidden")}>
-            <PublicNav />
-          </div>
-        </Suspense>
+        {!hidePublicNav && (
+          <Suspense fallback={<PublicNavFallback />}>
+            <div className={cn("shrink-0 border-b border-border/40", hidePublicNavMobile && "max-md:hidden")}>
+              <PublicNav />
+            </div>
+          </Suspense>
+        )}
         <div className="relative flex min-h-0 flex-1 w-full overflow-hidden">
           <SidebarProvider style={shellStyle} className="h-full min-h-0 flex-1 overflow-hidden">
             {showSidebar ? <AppSidebar variant="inset" /> : null}
             <SidebarInset>
-              {showHeader ? <AppSiteHeader /> : null}
+              {showHeader ? <AppSiteHeader alwaysShowMobile={hidePublicNav} /> : null}
               {children}
             </SidebarInset>
           </SidebarProvider>

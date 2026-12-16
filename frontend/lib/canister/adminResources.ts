@@ -3,9 +3,19 @@ import {
   defaultValueForType,
   type CandidParamSpec,
 } from "@/lib/canister/candidSchema"
-import type { ParsedCandidMethod } from "@/services/canister/canisterQuery"
+import type {
+  CandidCallMode,
+  ParsedCandidMethod,
+} from "@/services/canister/canisterQuery"
 
 export type RowActionKind = "query" | "update" | "destructive"
+
+export type MethodVerb = {
+  tag: "QRY" | "POST" | "PUT" | "DEL"
+  label: string
+  description: string
+  tone: string
+}
 
 export type RowActionSpec = {
   label: string
@@ -44,6 +54,78 @@ const DESTRUCTIVE_PREFIXES = [
 export function isDestructiveMethod(methodName: string): boolean {
   const lower = methodName.toLowerCase()
   return DESTRUCTIVE_PREFIXES.some((p) => lower.startsWith(p))
+}
+
+export function classifyMethodVerb(
+  name: string,
+  mode: CandidCallMode
+): MethodVerb {
+  if (mode === "query") {
+    return {
+      tag: "QRY",
+      label: "QRY · Query",
+      description: "Read-only call · 0 cycles",
+      tone: "text-success",
+    }
+  }
+  if (isDestructiveMethod(name)) {
+    return {
+      tag: "DEL",
+      label: "DEL · Delete",
+      description: "Destructive state mutation · confirmation required",
+      tone: "text-destructive",
+    }
+  }
+  const lower = name.toLowerCase()
+  if (
+    lower.startsWith("update") ||
+    lower.startsWith("set") ||
+    lower.startsWith("edit") ||
+    lower.startsWith("rename") ||
+    lower.startsWith("reset") ||
+    lower.startsWith("renew") ||
+    lower.startsWith("change") ||
+    lower.startsWith("move") ||
+    lower.startsWith("bulkmove")
+  ) {
+    return {
+      tag: "PUT",
+      label: "PUT · Update",
+      description: "Updates existing canister state",
+      tone: "text-info",
+    }
+  }
+  return {
+    tag: "POST",
+    label: "POST · Action",
+    description: "Creates or executes canister mutation",
+    tone: "text-warning",
+  }
+}
+
+export function discoverCreateActionForTable(
+  sourceMethodName: string,
+  methods: ParsedCandidMethod[]
+): ParsedCandidMethod | null {
+  const stem = extractEntityStem(sourceMethodName)
+  if (!stem || stem.length < 3) return null
+  const createPrefixes = ["create", "add", "new", "register", "mint", "launch"]
+  for (const m of methods) {
+    if (m.mode !== "update") continue
+    const lower = m.name.toLowerCase()
+    const norm = lower.replace(/[^a-z0-9]/g, "")
+    if (createPrefixes.some((p) => norm === `${p}${stem}`)) {
+      return m
+    }
+  }
+  for (const m of methods) {
+    if (m.mode !== "update") continue
+    const norm = m.name.toLowerCase().replace(/[^a-z0-9]/g, "")
+    if (createPrefixes.some((p) => norm.startsWith(p) && norm.includes(stem))) {
+      return m
+    }
+  }
+  return null
 }
 
 function normalizeToken(value: string): string {

@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import useSWR from "swr"
 import { Icon } from "@/components/ui/icon"
-import { PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import { PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon, RefreshCwGlassIcon } from "@thesvg/ui-react"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -43,6 +45,9 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useSavedCanisterEntries } from "@/hooks/canister/useSavedCanisters"
 import { fetchCanisterIndexMeta } from "@/services/canister/controlledCanisters"
+import { fetchPublicCanisterState } from "@/services/canister/publicState"
+import { parseCandidMethods } from "@/services/canister/canisterQuery"
+import { classifyMethodVerb } from "@/lib/canister/adminResources"
 import { projectAvatarUriFor } from "@/lib/profile/avatar"
 import { shortCanisterId } from "@/lib/canister/savedCanisters"
 import { buildCanisterHref } from "@/lib/canister/canisterNav"
@@ -56,9 +61,12 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
   const principal = identity?.getPrincipal().toText() ?? null
   const savedEntries = useSavedCanisterEntries(principal)
   const [openCommand, setOpenCommand] = useState(false)
+  const [endpointSearch, setEndpointSearch] = useState("")
+  const [endpointFilter, setEndpointFilter] = useState<"all" | "query" | "update">("all")
 
   const activeTab = searchParams.get("tab") || "overview"
   const activeSection = searchParams.get("section") || "controllers"
+  const activeMethod = searchParams.get("method") || ""
 
   const currentEntry = savedEntries.find((e) => e.id === canisterId)
   const { data: indexMeta } = useSWR(
@@ -66,6 +74,29 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
     ([, id]) => fetchCanisterIndexMeta(id),
     { revalidateOnFocus: false, dedupingInterval: 120_000 },
   )
+  const {
+    data: publicState,
+    isLoading: loadingCandid,
+    mutate: refreshCandid,
+  } = useSWR(
+    activeTab === "query" && canisterId
+      ? (["canister-public-candid", canisterId] as const)
+      : null,
+    ([, id]) => fetchPublicCanisterState(id, identity),
+    { revalidateOnFocus: false, dedupingInterval: 120_000 },
+  )
+  const candidMethods = useMemo(
+    () => parseCandidMethods(publicState?.candid),
+    [publicState?.candid],
+  )
+  const filteredEndpoints = useMemo(() => {
+    const q = endpointSearch.trim().toLowerCase()
+    return candidMethods.filter((m) => {
+      if (endpointFilter !== "all" && m.mode !== endpointFilter) return false
+      if (!q) return true
+      return m.name.toLowerCase().includes(q)
+    })
+  }, [candidMethods, endpointSearch, endpointFilter])
   const displayName = currentEntry?.name || indexMeta?.name || shortCanisterId(canisterId)
   const avatarUri = useMemo(
     () => projectAvatarUriFor(canisterId || displayName),
@@ -474,6 +505,112 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
           </MotionHighlight>
         </SidebarGroupContent>
       </SidebarGroup>
+
+      {activeTab === "query" && (
+        <SidebarGroup className="p-0 pt-2">
+          <div className="flex items-center justify-between px-2">
+            <SidebarGroupLabel className="h-6 px-0 text-[10px] font-medium text-muted-foreground">
+              Endpoints {candidMethods.length > 0 ? `(${candidMethods.length})` : ""}
+            </SidebarGroupLabel>
+            <button
+              type="button"
+              onClick={() => void refreshCandid()}
+              disabled={loadingCandid}
+              aria-label="Refresh Candid endpoints"
+              className="inline-flex size-5 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+            >
+              <Icon
+                icon={RefreshCwGlassIcon}
+                className={cn("size-3", loadingCandid && "animate-spin")}
+              />
+            </button>
+          </div>
+
+          <div className="space-y-1.5 px-1.5 pb-2 pt-1">
+            <div className="relative">
+              <Icon
+                icon={SearchGlassIcon}
+                className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                value={endpointSearch}
+                onChange={(e) => setEndpointSearch(e.target.value)}
+                placeholder="Filter actions..."
+                className="h-7 pl-7 text-[11px]"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 rounded-md border border-sidebar-border/60 bg-background/50 p-0.5">
+              {(["all", "query", "update"] as const).map((filterVal) => (
+                <button
+                  key={filterVal}
+                  type="button"
+                  onClick={() => setEndpointFilter(filterVal)}
+                  className={cn(
+                    "cursor-pointer rounded py-0.5 text-[10px] font-medium capitalize transition-colors",
+                    endpointFilter === filterVal
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {filterVal}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <SidebarGroupContent>
+            {loadingCandid ? (
+              <div className="flex items-center gap-2 px-2.5 py-3 text-xs text-muted-foreground">
+                <Spinner className="size-3" />
+                <span>Loading...</span>
+              </div>
+            ) : filteredEndpoints.length === 0 ? (
+              <p className="px-2.5 py-2 text-[11px] text-muted-foreground">
+                {candidMethods.length === 0 ? "No public interface" : "No matches"}
+              </p>
+            ) : (
+              <SidebarMenu className="gap-0.5 px-0.5">
+                {filteredEndpoints.map((m) => {
+                  const verb = classifyMethodVerb(m.name, m.mode)
+                  const isActive = activeMethod === m.name
+                  return (
+                    <SidebarMenuItem key={m.name}>
+                      <SidebarMenuButton
+                        isActive={isActive}
+                        render={
+                          <Link
+                            href={buildCanisterHref(canisterId, {
+                              tab: "query",
+                              method: m.name,
+                            })}
+                          />
+                        }
+                        className={cn(
+                          "h-7 gap-2 rounded-md px-2 text-xs transition-colors data-active:bg-accent data-active:text-foreground",
+                          isActive
+                            ? "font-semibold text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "w-7 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                            verb.tone
+                          )}
+                        >
+                          {verb.tag}
+                        </span>
+                        <span className="truncate font-mono text-[11px]">{m.name}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            )}
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
     </div>
   )
 }

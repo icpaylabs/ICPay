@@ -29,7 +29,7 @@ export function isSettingsNavSection(val: string | null | undefined): val is Set
 
 export function buildCanisterHref(
   id: string,
-  opts?: { tab?: string; section?: string }
+  opts?: { tab?: string; section?: string; method?: string }
 ): string {
   const params = new URLSearchParams()
   params.set("id", id)
@@ -42,6 +42,11 @@ export function buildCanisterHref(
   const section = opts?.section
   if (tab === "settings" && section && section !== "controllers" && isSettingsNavSection(section)) {
     params.set("section", section)
+  }
+
+  const method = opts?.method?.trim()
+  if (tab === "query" && method) {
+    params.set("method", method)
   }
 
   return `/canister?${params.toString()}`
