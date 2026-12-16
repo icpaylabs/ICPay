@@ -1,5 +1,8 @@
 canisters:
   - name: icp_wallet_backend
+    settings:
+      wasm_memory_limit: 2621440000
+      wasm_memory_threshold: 128mib
     recipe:
       type: "@dfinity/motoko@v4.0.0"
       configuration:
@@ -7,12 +10,18 @@ canisters:
         args: ""
 
   - name: icp_wallet_frontend
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/asset-canister@v2.2.1"
       configuration:
         dir: dist
 
   - name: icpay_trade
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/rust@v3.4.0"
       configuration:
@@ -20,6 +29,9 @@ canisters:
         candid: rust/trade/icpay_trade.did
 
   - name: cnsmangment
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/rust@v3.4.0"
       configuration:
@@ -27,6 +39,9 @@ canisters:
         candid: rust/cnsmangment/cnsmangment.did
 
   - name: icpay_academy
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/rust@v3.4.0"
       configuration:
@@ -34,6 +49,9 @@ canisters:
         candid: rust/academy/icpay_academy.did
 
   - name: iccron
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/rust@v3.4.0"
       configuration:
@@ -42,6 +60,9 @@ canisters:
 
   - name: icp_blob_store
     init_args: '(principal "6vbhm-nqaaa-aaaan-q6muq-cai")'
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/motoko@v4.0.0"
       configuration:
@@ -50,6 +71,9 @@ canisters:
 
   - name: icpay_notifier
     init_args: '(principal "6vbhm-nqaaa-aaaan-q6muq-cai")'
+    settings:
+      wasm_memory_limit: 500mib
+      wasm_memory_threshold: 64mib
     recipe:
       type: "@dfinity/motoko@v4.0.0"
       configuration:
