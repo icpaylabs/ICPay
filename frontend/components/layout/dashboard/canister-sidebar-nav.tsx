@@ -238,14 +238,31 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
   }
 
   return (
-    <div className={cn("flex flex-col gap-2 p-2", activeTab === "query" && "h-full min-h-0")}>
-      <div className="px-1 pt-0.5">
+    <div
+      className={cn(
+        "flex flex-col",
+        activeTab === "query" ? "h-full min-h-0 gap-2 px-1.5 py-1" : "gap-2 p-2"
+      )}
+    >
+      <div className={cn("flex items-center gap-1.5", activeTab === "query" ? "px-0.5 pt-0" : "px-1 pt-0.5")}>
+        {activeTab === "query" && (
+          <Link
+            href={buildCanisterHref(canisterId, { tab: "overview" })}
+            aria-label="Back to canister overview"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 text-muted-foreground transition-colors hover:bg-sidebar-accent/40 hover:text-foreground"
+          >
+            <Icon icon={ArrowLeftGlassIcon} className="size-3.5" />
+          </Link>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <button
                 type="button"
-                className="flex h-10 w-full items-center justify-between gap-2.5 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 py-1.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group"
+                className={cn(
+                  "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group",
+                  activeTab === "query" ? "h-9 py-1" : "h-10 py-1.5"
+                )}
               />
             }
           >
@@ -326,7 +343,7 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
         </DropdownMenu>
       </div>
 
-      <div className="px-1">
+      <div className={cn(activeTab === "query" ? "hidden" : "px-1")}>
         <button
           type="button"
           onClick={() => setOpenCommand(true)}
@@ -340,8 +357,9 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
             ⌘K
           </kbd>
         </button>
+      </div>
 
-        <CommandDialog
+      <CommandDialog
           open={openCommand}
           onOpenChange={setOpenCommand}
           title={t("commandTitle")}
@@ -472,7 +490,6 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
             </CommandList>
           </Command>
         </CommandDialog>
-      </div>
 
       {activeTab !== "query" ? (
         <SidebarGroup className="p-0">
@@ -539,76 +556,64 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
           </SidebarGroupContent>
         </SidebarGroup>
       ) : (
-        <SidebarGroup className="flex min-h-0 flex-1 flex-col gap-2 p-0">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<Link href={buildCanisterHref(canisterId, { tab: "overview" })} />}
-                className="h-8 gap-2 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-              >
-                <Icon icon={ArrowLeftGlassIcon} className="size-3.5 shrink-0" />
-                <span>Canister Overview</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-
-          <div className="flex items-center justify-between px-2">
-            <SidebarGroupLabel className="h-5 px-0 text-[10px] font-medium text-muted-foreground">
-              Endpoints {candidMethods.length > 0 ? `(${candidMethods.length})` : ""}
-            </SidebarGroupLabel>
-            <button
-              type="button"
-              onClick={() => void refreshCandid()}
-              disabled={loadingCandid}
-              aria-label="Refresh Candid endpoints"
-              className="inline-flex size-5 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
-            >
-              <Icon
-                icon={RefreshCwGlassIcon}
-                className={cn("size-3", loadingCandid && "animate-spin")}
-              />
-            </button>
-          </div>
-
-          <div className="px-1">
-            <div className="grid grid-cols-3 rounded-lg border border-sidebar-border/60 bg-background/50 p-0.5">
-              {(["all", "query", "update"] as const).map((filterVal) => (
-                <button
-                  key={filterVal}
-                  type="button"
-                  onClick={() => setEndpointFilter(filterVal)}
-                  className={cn(
-                    "cursor-pointer rounded-md py-1 text-[10px] font-medium capitalize transition-colors",
-                    endpointFilter === filterVal
-                      ? "bg-accent text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {filterVal}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <SidebarGroupContent className="min-h-0 flex-1 px-0.5">
+        <SidebarGroup className="flex min-h-0 flex-1 flex-col gap-1.5 p-0">
+          <SidebarGroupContent className="flex min-h-0 flex-1 flex-col">
             {loadingCandid ? (
-              <div className="flex items-center gap-2 px-2.5 py-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 px-2 py-4 text-xs text-muted-foreground">
                 <Spinner className="size-3.5" />
                 <span>Loading interface...</span>
               </div>
             ) : (
-              <Command className="h-full rounded-xl border border-sidebar-border/50 bg-transparent p-0">
-                <CommandInput
-                  placeholder="Search actions..."
-                  className="h-8 text-xs"
-                />
-                <CommandList className="max-h-[calc(100svh-19rem)] px-1 py-1">
+              <Command className="flex h-full min-h-0 flex-1 flex-col rounded-none bg-transparent p-0">
+                <div className="space-y-1.5 px-0.5 pb-1">
+                  <CommandInput
+                    placeholder="Search endpoints... (⌘K)"
+                    className="h-8 text-xs"
+                  />
+
+                  <div className="flex items-center gap-1.5 px-0.5">
+                    <div className="grid flex-1 grid-cols-3 rounded-lg border border-sidebar-border/60 bg-background/50 p-0.5">
+                      {(["all", "query", "update"] as const).map((filterVal) => (
+                        <button
+                          key={filterVal}
+                          type="button"
+                          onClick={() => setEndpointFilter(filterVal)}
+                          className={cn(
+                            "cursor-pointer rounded-md py-0.5 text-[10px] font-medium capitalize transition-colors",
+                            endpointFilter === filterVal
+                              ? "bg-accent text-foreground shadow-xs"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {filterVal}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void refreshCandid()}
+                      disabled={loadingCandid}
+                      aria-label="Refresh Candid endpoints"
+                      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-sidebar-border/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+                    >
+                      <Icon
+                        icon={RefreshCwGlassIcon}
+                        className={cn("size-3", loadingCandid && "animate-spin")}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <CommandList className="min-h-0 flex-1 max-h-none px-0 pt-0.5">
                   <CommandEmpty className="py-6 text-xs text-muted-foreground">
-                    {candidMethods.length === 0 ? "No public interface" : "No matching actions."}
+                    {candidMethods.length === 0 ? "No public interface" : "No matching endpoints."}
                   </CommandEmpty>
 
                   {endpointFilter !== "update" && queryEndpoints.length > 0 && (
-                    <CommandGroup heading={`Queries (${queryEndpoints.length})`}>
+                    <CommandGroup
+                      heading={`Queries · ${queryEndpoints.length}`}
+                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
+                    >
                       {queryEndpoints.map((m) => {
                         const verb = classifyMethodVerb(m.name, m.mode)
                         const isActive = activeMethod === m.name
@@ -619,13 +624,14 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
                             data-checked={isActive}
                             onSelect={() => handleSelectMethod(m.name)}
                             className={cn(
-                              "h-7 gap-2 rounded-md px-2 py-1 text-xs",
-                              isActive && "bg-accent text-foreground font-semibold"
+                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
+                              !isActive && "[&>svg:last-child]:hidden",
+                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
                             )}
                           >
                             <span
                               className={cn(
-                                "w-7 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
                                 verb.tone
                               )}
                             >
@@ -641,7 +647,10 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
                   )}
 
                   {endpointFilter !== "query" && updateEndpoints.length > 0 && (
-                    <CommandGroup heading={`Mutations (${updateEndpoints.length})`}>
+                    <CommandGroup
+                      heading={`Mutations · ${updateEndpoints.length}`}
+                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
+                    >
                       {updateEndpoints.map((m) => {
                         const verb = classifyMethodVerb(m.name, m.mode)
                         const isActive = activeMethod === m.name
@@ -652,13 +661,14 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
                             data-checked={isActive}
                             onSelect={() => handleSelectMethod(m.name)}
                             className={cn(
-                              "h-7 gap-2 rounded-md px-2 py-1 text-xs",
-                              isActive && "bg-accent text-foreground font-semibold"
+                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
+                              !isActive && "[&>svg:last-child]:hidden",
+                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
                             )}
                           >
                             <span
                               className={cn(
-                                "w-7 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
                                 verb.tone
                               )}
                             >

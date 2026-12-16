@@ -26,12 +26,18 @@ function SidebarContentInner() {
   return <DashboardNavMain />
 }
 
-export function AppSidebar({ className, ...props }: ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  className,
+  fullHeight = false,
+  ...props
+}: ComponentProps<typeof Sidebar> & { fullHeight?: boolean }) {
   return (
     <Sidebar
       collapsible="offcanvas"
       className={cn(
-        "inset-y-auto top-14 bottom-0 h-[calc(100svh-3.5rem)] md:top-16 md:h-[calc(100svh-4rem)]",
+        fullHeight
+          ? "inset-y-auto top-0 bottom-0 h-svh"
+          : "inset-y-auto top-14 bottom-0 h-[calc(100svh-3.5rem)] md:top-16 md:h-[calc(100svh-4rem)]",
         className,
       )}
       {...props}

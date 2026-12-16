@@ -44,7 +44,7 @@ export function AppDashboardShell({
         )}
         <div className="relative flex min-h-0 flex-1 w-full overflow-hidden">
           <SidebarProvider style={shellStyle} className="h-full min-h-0 flex-1 overflow-hidden">
-            {showSidebar ? <AppSidebar variant="inset" /> : null}
+            {showSidebar ? <AppSidebar variant="inset" fullHeight={hidePublicNav} /> : null}
             <SidebarInset>
               {showHeader ? <AppSiteHeader alwaysShowMobile={hidePublicNav} /> : null}
               {children}
