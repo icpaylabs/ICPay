@@ -18,8 +18,21 @@ export type ParsedCandidMethod = {
 }
 
 export type CanisterCallResult =
-  | { ok: true; output: string; durationMs: number }
+  | { ok: true; output: string; structured?: unknown; durationMs: number }
   | { ok: false; error: string; durationMs: number }
+
+export type CandidResponseView =
+  | {
+      mode: "table"
+      columns: string[]
+      rows: Record<string, unknown>[]
+      badge?: string
+    }
+  | {
+      mode: "detail"
+      record: Record<string, unknown>
+      badge?: string
+    }
 
 export function candidHash(name: string): number {
   let h = 0
@@ -202,6 +215,31 @@ class CandidArgParser {
     throw new Error("Unterminated string literal")
   }
 
+  private readBlobBytes(): number[] {
+    this.expect('"')
+    const out: number[] = []
+    while (this.pos < this.src.length) {
+      const ch = this.src[this.pos++]
+      if (ch === '"') return out
+      if (ch === "\\" && this.pos < this.src.length) {
+        const two = this.src.slice(this.pos, this.pos + 2)
+        if (/^[0-9a-fA-F]{2}$/.test(two)) {
+          out.push(parseInt(two, 16))
+          this.pos += 2
+          continue
+        }
+        const esc = this.src[this.pos++]
+        if (esc === "n") out.push(0x0a)
+        else if (esc === "r") out.push(0x0d)
+        else if (esc === "t") out.push(0x09)
+        else out.push(...new TextEncoder().encode(esc))
+      } else {
+        out.push(...new TextEncoder().encode(ch))
+      }
+    }
+    throw new Error("Unterminated blob literal")
+  }
+
   private readTypeAnnotation(): string | null {
     const saved = this.pos
     this.skipWs()
@@ -249,8 +287,7 @@ class CandidArgParser {
     }
 
     if (this.matchKeyword("blob")) {
-      const text = this.readString()
-      const bytes = Array.from(new TextEncoder().encode(text))
+      const bytes = this.readBlobBytes()
       return { type: IDL.Vec(IDL.Nat8), value: bytes }
     }
 
@@ -488,9 +525,30 @@ function formatBigInt(n: bigint): string {
   return neg ? `-${grouped}` : grouped
 }
 
-export function decodeCandidResult(bytes: Uint8Array, didText?: string | null): string {
-  if (bytes.length < 4 || bytes[0] !== 0x44 || bytes[1] !== 0x49 || bytes[2] !== 0x44 || bytes[3] !== 0x4c) {
-    return `blob "${Array.from(bytes).map((b) => `\\${b.toString(16).padStart(2, "0")}`).join("")}"`
+type DecodedNode =
+  | { kind: "null" }
+  | { kind: "reserved" }
+  | { kind: "bool"; value: boolean }
+  | { kind: "bigint"; prim: string; value: bigint }
+  | { kind: "number"; prim: string; value: number }
+  | { kind: "text"; value: string }
+  | { kind: "principal"; value: string }
+  | { kind: "opt"; value: DecodedNode | null }
+  | { kind: "blob"; bytes: Uint8Array }
+  | { kind: "vec"; items: DecodedNode[] }
+  | { kind: "record"; fields: Array<{ label: string; value: DecodedNode }> }
+  | { kind: "variant"; tag: string; value: DecodedNode | null }
+  | { kind: "raw"; text: string }
+
+function decodeCandidWire(bytes: Uint8Array, didText?: string | null): DecodedNode[] | null {
+  if (
+    bytes.length < 4 ||
+    bytes[0] !== 0x44 ||
+    bytes[1] !== 0x49 ||
+    bytes[2] !== 0x44 ||
+    bytes[3] !== 0x4c
+  ) {
+    return null
   }
 
   const hashMap = buildFieldHashMap(didText)
@@ -542,108 +600,100 @@ export function decodeCandidResult(bytes: Uint8Array, didText?: string | null): 
     argTypes.push(Number(r.readSleb()))
   }
 
-  const decodeValue = (typeRef: number, indent: number): string => {
-    const pad = "  ".repeat(indent)
-    const nextPad = "  ".repeat(indent + 1)
-
+  const decodeValue = (typeRef: number): DecodedNode => {
     if (typeRef < 0) {
       switch (typeRef) {
         case -1:
-          return "null"
+          return { kind: "null" }
         case -2:
-          return r.readByte() !== 0 ? "true" : "false"
+          return { kind: "bool", value: r.readByte() !== 0 }
         case -3:
-          return `${formatBigInt(r.readUleb())} : nat`
+          return { kind: "bigint", prim: "nat", value: r.readUleb() }
         case -4:
-          return `${formatBigInt(r.readSleb())} : int`
+          return { kind: "bigint", prim: "int", value: r.readSleb() }
         case -5:
-          return `${r.readByte()} : nat8`
+          return { kind: "number", prim: "nat8", value: r.readByte() }
         case -6:
-          return `${r.readUint16()} : nat16`
+          return { kind: "number", prim: "nat16", value: r.readUint16() }
         case -7:
-          return `${r.readUint32()} : nat32`
+          return { kind: "number", prim: "nat32", value: r.readUint32() }
         case -8:
-          return `${formatBigInt(r.readUint64())} : nat64`
+          return { kind: "bigint", prim: "nat64", value: r.readUint64() }
         case -9:
-          return `${r.readInt8()} : int8`
+          return { kind: "number", prim: "int8", value: r.readInt8() }
         case -10:
-          return `${r.readInt16()} : int16`
+          return { kind: "number", prim: "int16", value: r.readInt16() }
         case -11:
-          return `${r.readInt32()} : int32`
+          return { kind: "number", prim: "int32", value: r.readInt32() }
         case -12:
-          return `${formatBigInt(r.readInt64())} : int64`
+          return { kind: "bigint", prim: "int64", value: r.readInt64() }
         case -13:
-          return `${r.readFloat32()} : float32`
+          return { kind: "number", prim: "float32", value: r.readFloat32() }
         case -14:
-          return `${r.readFloat64()} : float64`
+          return { kind: "number", prim: "float64", value: r.readFloat64() }
         case -15: {
           const len = Number(r.readUleb())
           const text = new TextDecoder().decode(r.readBytes(len))
-          return JSON.stringify(text)
+          return { kind: "text", value: text }
         }
         case -16:
-          return "reserved"
+          return { kind: "reserved" }
         case -24: {
           const present = r.readByte()
-          if (present !== 1) return "principal \"\""
+          if (present !== 1) return { kind: "principal", value: "" }
           const len = Number(r.readUleb())
           const raw = r.readBytes(len)
-          return `principal "${Principal.fromUint8Array(raw).toText()}"`
+          return { kind: "principal", value: Principal.fromUint8Array(raw).toText() }
         }
         default:
-          return `<type ${typeRef}>`
+          return { kind: "raw", text: `<type ${typeRef}>` }
       }
     }
 
     const def = table[typeRef]
-    if (!def) return `<unknown #${typeRef}>`
+    if (!def) return { kind: "raw", text: `<unknown #${typeRef}>` }
 
     if (def.kind === "prim") {
-      return decodeValue(def.code, indent)
+      return decodeValue(def.code)
     }
 
     if (def.kind === "opt") {
       const present = r.readByte()
-      if (present === 0) return "null"
-      return `opt ${decodeValue(def.inner, indent)}`
+      return { kind: "opt", value: present === 0 ? null : decodeValue(def.inner) }
     }
 
     if (def.kind === "vec") {
       const len = Number(r.readUleb())
       if (def.inner === -5) {
-        const raw = r.readBytes(len)
-        if (len === 0) return 'blob ""'
-        const hex = Array.from(raw.slice(0, 64))
-          .map((b) => `\\${b.toString(16).padStart(2, "0")}`)
-          .join("")
-        return len > 64 ? `blob "${hex}..." (${len} bytes)` : `blob "${hex}"`
+        return { kind: "blob", bytes: r.readBytes(len) }
       }
-      if (len === 0) return "vec {}"
-      const items: string[] = []
+      const items: DecodedNode[] = []
       for (let i = 0; i < len; i++) {
-        items.push(`${nextPad}${decodeValue(def.inner, indent + 1)};`)
+        items.push(decodeValue(def.inner))
       }
-      return `vec {\n${items.join("\n")}\n${pad}}`
+      return { kind: "vec", items }
     }
 
     if (def.kind === "record") {
-      if (def.fields.length === 0) return "record {}"
-      const lines = def.fields.map((f, idx) => {
-        const label = hashMap.get(f.hash) ?? `${f.hash === idx ? idx : f.hash}`
-        return `${nextPad}${label} = ${decodeValue(f.typeRef, indent + 1)};`
-      })
-      return `record {\n${lines.join("\n")}\n${pad}}`
+      return {
+        kind: "record",
+        fields: def.fields.map((f, idx) => ({
+          label: hashMap.get(f.hash) ?? `${f.hash === idx ? idx : f.hash}`,
+          value: decodeValue(f.typeRef),
+        })),
+      }
     }
 
     if (def.kind === "variant") {
       const idx = Number(r.readUleb())
       const field = def.fields[idx]
-      if (!field) return `variant { #${idx} }`
+      if (!field) return { kind: "raw", text: `variant { #${idx} }` }
       const tag = hashMap.get(field.hash) ?? `${field.hash}`
-      if (field.typeRef === -1) {
-        return `variant { ${tag} }`
+      return {
+        kind: "variant",
+        tag,
+        value: field.typeRef === -1 ? null : decodeValue(field.typeRef),
       }
-      return `variant { ${tag} = ${decodeValue(field.typeRef, indent)} }`
     }
 
     if (def.kind === "opaque") {
@@ -656,28 +706,185 @@ export function decodeCandidResult(bytes: Uint8Array, didText?: string | null): 
             const p = Principal.fromUint8Array(r.readBytes(pLen)).toText()
             const mLen = Number(r.readUleb())
             const m = new TextDecoder().decode(r.readBytes(mLen))
-            return `func "${p}".${m}`
+            return { kind: "raw", text: `func "${p}".${m}` }
           }
         }
-        return "func"
+        return { kind: "raw", text: "func" }
       }
       const pTag = r.readByte()
       if (pTag === 1) {
         const pLen = Number(r.readUleb())
-        return `service "${Principal.fromUint8Array(r.readBytes(pLen)).toText()}"`
+        return { kind: "raw", text: `service "${Principal.fromUint8Array(r.readBytes(pLen)).toText()}"` }
       }
-      return "service"
+      return { kind: "raw", text: "service" }
     }
 
-    return "<unsupported>"
+    return { kind: "raw", text: "<unsupported>" }
   }
 
-  if (argTypes.length === 0) return "()"
-  if (argTypes.length === 1) {
-    return `(\n  ${decodeValue(argTypes[0], 1)},\n)`
+  return argTypes.map((t) => decodeValue(t))
+}
+
+function formatDecodedNode(node: DecodedNode, indent: number): string {
+  const pad = "  ".repeat(indent)
+  const nextPad = "  ".repeat(indent + 1)
+
+  switch (node.kind) {
+    case "null":
+      return "null"
+    case "reserved":
+      return "reserved"
+    case "bool":
+      return node.value ? "true" : "false"
+    case "bigint":
+      return `${formatBigInt(node.value)} : ${node.prim}`
+    case "number":
+      return `${node.value} : ${node.prim}`
+    case "text":
+      return JSON.stringify(node.value)
+    case "principal":
+      return `principal ${JSON.stringify(node.value)}`
+    case "opt":
+      return node.value === null ? "null" : `opt ${formatDecodedNode(node.value, indent)}`
+    case "blob": {
+      const len = node.bytes.length
+      if (len === 0) return 'blob ""'
+      const hex = Array.from(node.bytes.slice(0, 64))
+        .map((b) => `\\${b.toString(16).padStart(2, "0")}`)
+        .join("")
+      return len > 64 ? `blob "${hex}..." (${len} bytes)` : `blob "${hex}"`
+    }
+    case "vec": {
+      if (node.items.length === 0) return "vec {}"
+      const items = node.items.map((item) => `${nextPad}${formatDecodedNode(item, indent + 1)};`)
+      return `vec {\n${items.join("\n")}\n${pad}}`
+    }
+    case "record": {
+      if (node.fields.length === 0) return "record {}"
+      const lines = node.fields.map(
+        (f) => `${nextPad}${f.label} = ${formatDecodedNode(f.value, indent + 1)};`
+      )
+      return `record {\n${lines.join("\n")}\n${pad}}`
+    }
+    case "variant":
+      if (node.value === null) return `variant { ${node.tag} }`
+      return `variant { ${node.tag} = ${formatDecodedNode(node.value, indent)} }`
+    case "raw":
+      return node.text
   }
-  const lines = argTypes.map((t) => `  ${decodeValue(t, 1)},`)
+}
+
+function nodeToJs(node: DecodedNode): unknown {
+  switch (node.kind) {
+    case "null":
+    case "reserved":
+      return null
+    case "bool":
+    case "text":
+    case "principal":
+    case "number":
+    case "bigint":
+      return node.value
+    case "opt":
+      return node.value === null ? null : nodeToJs(node.value)
+    case "blob":
+      return `blob (${node.bytes.length} bytes)`
+    case "vec":
+      return node.items.map(nodeToJs)
+    case "record": {
+      const obj: Record<string, unknown> = {}
+      for (const f of node.fields) {
+        obj[f.label] = nodeToJs(f.value)
+      }
+      return obj
+    }
+    case "variant":
+      return {
+        __variant: node.tag,
+        value: node.value === null ? null : nodeToJs(node.value),
+      }
+    case "raw":
+      return node.text
+  }
+}
+
+export function decodeCandidResult(bytes: Uint8Array, didText?: string | null): string {
+  const nodes = decodeCandidWire(bytes, didText)
+  if (!nodes) {
+    return `blob "${Array.from(bytes).map((b) => `\\${b.toString(16).padStart(2, "0")}`).join("")}"`
+  }
+  if (nodes.length === 0) return "()"
+  if (nodes.length === 1) {
+    return `(\n  ${formatDecodedNode(nodes[0], 1)},\n)`
+  }
+  const lines = nodes.map((n) => `  ${formatDecodedNode(n, 1)},`)
   return `(\n${lines.join("\n")}\n)`
+}
+
+export function decodeCandidStructured(bytes: Uint8Array, didText?: string | null): unknown {
+  const nodes = decodeCandidWire(bytes, didText)
+  if (!nodes || nodes.length === 0) return null
+  if (nodes.length === 1) return nodeToJs(nodes[0])
+  return nodes.map(nodeToJs)
+}
+
+function isPlainRecord(v: unknown): v is Record<string, unknown> {
+  return (
+    Boolean(v) &&
+    typeof v === "object" &&
+    !Array.isArray(v) &&
+    !("__variant" in (v as Record<string, unknown>))
+  )
+}
+
+function collectColumns(rows: Record<string, unknown>[]): string[] {
+  const cols: string[] = []
+  const seen = new Set<string>()
+  for (const row of rows.slice(0, 20)) {
+    for (const key of Object.keys(row)) {
+      if (!seen.has(key)) {
+        seen.add(key)
+        cols.push(key)
+      }
+    }
+  }
+  return cols
+}
+
+export function extractResponseView(structured: unknown): CandidResponseView | null {
+  if (structured == null) return null
+  let current: unknown = structured
+  let badge: string | undefined
+
+  if (
+    current &&
+    typeof current === "object" &&
+    "__variant" in (current as Record<string, unknown>)
+  ) {
+    const v = current as { __variant: string; value?: unknown }
+    badge = v.__variant
+    if (v.__variant.toLowerCase() === "err") return null
+    current = v.value ?? null
+  }
+
+  if (Array.isArray(current) && current.length > 0 && isPlainRecord(current[0])) {
+    const rows = current.filter(isPlainRecord)
+    return { mode: "table", columns: collectColumns(rows), rows, badge }
+  }
+
+  if (isPlainRecord(current)) {
+    for (const fieldVal of Object.values(current)) {
+      if (Array.isArray(fieldVal) && fieldVal.length > 0 && isPlainRecord(fieldVal[0])) {
+        const rows = fieldVal.filter(isPlainRecord)
+        return { mode: "table", columns: collectColumns(rows), rows, badge }
+      }
+    }
+    if (Object.keys(current).length > 0) {
+      return { mode: "detail", record: current, badge }
+    }
+  }
+
+  return null
 }
 
 export async function executeCanisterCall(params: {
@@ -709,6 +916,7 @@ export async function executeCanisterCall(params: {
         return {
           ok: true,
           output: decodeCandidResult(raw, params.didText),
+          structured: decodeCandidStructured(raw, params.didText),
           durationMs,
         }
       }
@@ -736,6 +944,7 @@ export async function executeCanisterCall(params: {
     return {
       ok: true,
       output: decodeCandidResult(raw, params.didText),
+      structured: decodeCandidStructured(raw, params.didText),
       durationMs,
     }
   } catch (err) {

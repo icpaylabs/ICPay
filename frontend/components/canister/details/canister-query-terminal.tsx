@@ -8,8 +8,19 @@ import {
   RefreshCwGlassIcon,
   SearchGlassIcon,
   TerminalGlassIcon,
+  TriangleAlertGlassIcon,
 } from "@thesvg/ui-react"
 import { Icon } from "@/components/ui/icon"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import {
@@ -32,10 +43,24 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { fetchPublicCanisterState } from "@/services/canister/publicState"
 import {
   executeCanisterCall,
+  extractResponseView,
   parseCandidMethods,
   type CandidCallMode,
   type ParsedCandidMethod,
 } from "@/services/canister/canisterQuery"
+import {
+  buildDefaultFormValues,
+  parseMethodParams,
+  serializeArgsToCandid,
+  type CandidParamSpec,
+} from "@/lib/canister/candidSchema"
+import {
+  discoverRowActions,
+  isDestructiveMethod,
+  type RowActionSpec,
+} from "@/lib/canister/adminResources"
+import { CandidDynamicForm } from "./candid-dynamic-form"
+import { CandidResponseTable } from "./candid-response-table"
 import { shortCanisterId } from "@/lib/canister/savedCanisters"
 import { cn } from "@/lib/ui/utils"
 
@@ -46,13 +71,15 @@ type TerminalEntry = {
   argsText: string
   ok: boolean
   output: string
+  structured?: unknown
   durationMs: number
   timestamp: string
 }
 
 type MethodFilter = "all" | "query" | "update"
 type RequestTab = "body" | "signature" | "history"
-type ResponseFormat = "pretty" | "raw"
+type BodyMode = "form" | "raw"
+type ResponseFormat = "table" | "pretty" | "raw"
 
 type MethodVerb = {
   tag: "QRY" | "POST" | "PUT" | "DEL"
@@ -112,10 +139,19 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const [methodSearch, setMethodSearch] = useState("")
   const [methodFilter, setMethodFilter] = useState<MethodFilter>("all")
   const [requestTab, setRequestTab] = useState<RequestTab>("body")
+  const [bodyMode, setBodyMode] = useState<BodyMode>("form")
+  const [formValues, setFormValues] = useState<Record<string, unknown>>({})
   const [responseFormat, setResponseFormat] = useState<ResponseFormat>("pretty")
   const [running, setRunning] = useState(false)
   const [history, setHistory] = useState<TerminalEntry[]>([])
   const [activeResponseId, setActiveResponseId] = useState<string | null>(null)
+  const [sendConfirmOpen, setSendConfirmOpen] = useState(false)
+  const [sendConfirmInput, setSendConfirmInput] = useState("")
+
+  const callerPrincipal = useMemo(
+    () => identity?.getPrincipal().toText(),
+    [identity]
+  )
 
   useEffect(() => {
     if (collapsedOnce.current) return
@@ -155,6 +191,21 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     [methods, methodName]
   )
 
+  const paramSpecsByMethod = useMemo(() => {
+    const map = new Map<string, CandidParamSpec[]>()
+    for (const m of methods) {
+      map.set(m.name, parseMethodParams(publicState?.candid, m.args))
+    }
+    return map
+  }, [methods, publicState?.candid])
+
+  const selectedParams = useMemo(
+    () => (selectedMethod ? (paramSpecsByMethod.get(selectedMethod.name) ?? []) : []),
+    [selectedMethod, paramSpecsByMethod]
+  )
+
+  const hasFormSchema = selectedMethod !== null
+
   const activeResponse = useMemo(() => {
     if (history.length === 0) return null
     if (activeResponseId) {
@@ -162,6 +213,25 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     }
     return history[0]
   }, [history, activeResponseId])
+
+  const activeResponseView = useMemo(() => {
+    if (!activeResponse?.ok) return null
+    return extractResponseView(activeResponse.structured)
+  }, [activeResponse])
+
+  const activeRowActions = useMemo(() => {
+    if (!activeResponse || !activeResponseView) return []
+    const sampleRow =
+      activeResponseView.mode === "table"
+        ? activeResponseView.rows[0]
+        : activeResponseView.record
+    return discoverRowActions(
+      activeResponse.methodName,
+      methods,
+      paramSpecsByMethod,
+      sampleRow
+    )
+  }, [activeResponse, activeResponseView, methods, paramSpecsByMethod])
 
   const renderedOutput = useMemo(() => {
     if (!activeResponse) return ""
@@ -178,10 +248,17 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const handleSelectMethod = (method: ParsedCandidMethod) => {
     setMethodName(method.name)
     setMode(method.mode)
-    if (method.args === "()") {
-      setArgsText("()")
-    }
+    const specs = paramSpecsByMethod.get(method.name) ?? []
+    const defaults = buildDefaultFormValues(specs)
+    setFormValues(defaults)
+    setArgsText(serializeArgsToCandid(specs, defaults))
+    setBodyMode("form")
     setRequestTab("body")
+  }
+
+  const handleFormValuesChange = (nextValues: Record<string, unknown>) => {
+    setFormValues(nextValues)
+    setArgsText(serializeArgsToCandid(selectedParams, nextValues))
   }
 
   const handleReplay = (entry: TerminalEntry) => {
@@ -189,33 +266,100 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     setMode(entry.mode)
     setArgsText(entry.argsText)
     setActiveResponseId(entry.id)
+    setBodyMode("raw")
+    if (entry.ok && extractResponseView(entry.structured)) {
+      setResponseFormat("table")
+    } else if (responseFormat === "table") {
+      setResponseFormat("pretty")
+    }
+  }
+
+  const runCall = async ({
+    targetMethod,
+    targetMode,
+    targetArgs,
+  }: {
+    targetMethod: string
+    targetMode: CandidCallMode
+    targetArgs: string
+  }) => {
+    const cleanMethod = targetMethod.trim()
+    if (!cleanMethod || running) return
+    setRunning(true)
+    try {
+      const res = await executeCanisterCall({
+        identity,
+        canisterId,
+        methodName: cleanMethod,
+        argsText: targetArgs,
+        mode: targetMode,
+        didText: publicState?.candid,
+      })
+      const entry: TerminalEntry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        mode: targetMode,
+        methodName: cleanMethod,
+        argsText: targetArgs.trim() || "()",
+        ok: res.ok,
+        output: res.ok ? res.output : res.error,
+        structured: res.ok ? res.structured : undefined,
+        durationMs: res.durationMs,
+        timestamp: new Date().toLocaleTimeString(),
+      }
+      setHistory((prev) => [entry, ...prev].slice(0, 40))
+      setActiveResponseId(entry.id)
+      if (res.ok && extractResponseView(res.structured)) {
+        setResponseFormat("table")
+      } else {
+        setResponseFormat("pretty")
+      }
+    } finally {
+      setRunning(false)
+    }
   }
 
   const handleRun = async () => {
     const cleanMethod = methodName.trim()
     if (!cleanMethod || running) return
-    setRunning(true)
-    const res = await executeCanisterCall({
-      identity,
-      canisterId,
-      methodName: cleanMethod,
-      argsText,
-      mode,
-      didText: publicState?.candid,
-    })
-    const entry: TerminalEntry = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      mode,
-      methodName: cleanMethod,
-      argsText: argsText.trim() || "()",
-      ok: res.ok,
-      output: res.ok ? res.output : res.error,
-      durationMs: res.durationMs,
-      timestamp: new Date().toLocaleTimeString(),
+    if (mode === "update" && isDestructiveMethod(cleanMethod)) {
+      setSendConfirmInput("")
+      setSendConfirmOpen(true)
+      return
     }
-    setHistory((prev) => [entry, ...prev].slice(0, 40))
-    setActiveResponseId(entry.id)
-    setRunning(false)
+    await runCall({
+      targetMethod: cleanMethod,
+      targetMode: mode,
+      targetArgs: argsText,
+    })
+  }
+
+  const handlePrefillRowAction = (
+    action: RowActionSpec,
+    values: Record<string, unknown>,
+    nextArgsText: string
+  ) => {
+    setMethodName(action.method)
+    setMode(action.kind === "query" ? "query" : "update")
+    setFormValues(values)
+    setArgsText(nextArgsText)
+    setBodyMode("form")
+    setRequestTab("body")
+  }
+
+  const handleExecuteRowAction = async (
+    action: RowActionSpec,
+    _values: Record<string, unknown>,
+    nextArgsText: string
+  ) => {
+    const targetMode: CandidCallMode = action.kind === "query" ? "query" : "update"
+    setMethodName(action.method)
+    setMode(targetMode)
+    setArgsText(nextArgsText)
+    await runCall({
+      targetMethod: action.method,
+      targetMode,
+      targetArgs: nextArgsText,
+    })
   }
 
   const activeVerb = classifyMethodVerb(methodName, mode)
@@ -441,6 +585,26 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                         ))}
                       </div>
 
+                      {requestTab === "body" && hasFormSchema && (
+                        <div className="flex items-center rounded-md border border-border/60 bg-background p-0.5">
+                          {(["form", "raw"] as const).map((bm) => (
+                            <button
+                              key={bm}
+                              type="button"
+                              onClick={() => setBodyMode(bm)}
+                              className={cn(
+                                "cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors",
+                                bodyMode === bm
+                                  ? "bg-muted text-foreground"
+                                  : "text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {bm}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
                       {requestTab === "history" && history.length > 0 && (
                         <Button
                           type="button"
@@ -460,18 +624,29 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
 
                     <div className="min-h-0 flex-1 overflow-y-auto bg-background/40 p-3">
                       {requestTab === "body" ? (
-                        <Textarea
-                          value={argsText}
-                          onChange={(e) => setArgsText(e.target.value)}
-                          onKeyDown={(e) => {
-                            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                              e.preventDefault()
-                              void handleRun()
-                            }
-                          }}
-                          placeholder="()"
-                          className="h-full min-h-[80px] resize-none rounded-none border-0 bg-transparent p-0 font-mono text-xs shadow-none focus-visible:ring-0"
-                        />
+                        bodyMode === "form" && hasFormSchema ? (
+                          <CandidDynamicForm
+                            params={selectedParams}
+                            values={formValues}
+                            onChange={handleFormValuesChange}
+                            callerPrincipal={callerPrincipal}
+                            disabled={running}
+                            onSubmitShortcut={() => void handleRun()}
+                          />
+                        ) : (
+                          <Textarea
+                            value={argsText}
+                            onChange={(e) => setArgsText(e.target.value)}
+                            onKeyDown={(e) => {
+                              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                e.preventDefault()
+                                void handleRun()
+                              }
+                            }}
+                            placeholder="()"
+                            className="h-full min-h-[80px] resize-none rounded-none border-0 bg-transparent p-0 font-mono text-xs shadow-none focus-visible:ring-0"
+                          />
+                        )
                       ) : requestTab === "signature" ? (
                         <pre className="whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
                           {selectedMethod
@@ -533,6 +708,20 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                         <span className="text-xs font-medium text-foreground">Response</span>
                         {activeResponse && (
                           <div className="flex items-center rounded-md border border-border/60 bg-background p-0.5">
+                            {activeResponseView && (
+                              <button
+                                type="button"
+                                onClick={() => setResponseFormat("table")}
+                                className={cn(
+                                  "cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors",
+                                  responseFormat === "table"
+                                    ? "bg-muted text-foreground"
+                                    : "text-muted-foreground hover:text-foreground"
+                                )}
+                              >
+                                {activeResponseView.mode === "detail" ? "Detail" : "Table"}
+                              </button>
+                            )}
                             {(["pretty", "raw"] as const).map((fmt) => (
                               <button
                                 key={fmt}
@@ -540,7 +729,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                                 onClick={() => setResponseFormat(fmt)}
                                 className={cn(
                                   "cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors",
-                                  responseFormat === fmt
+                                  (responseFormat === fmt || (responseFormat === "table" && !activeResponseView && fmt === "pretty"))
                                     ? "bg-muted text-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                                 )}
@@ -586,6 +775,17 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                           <Icon icon={TerminalGlassIcon} className="size-6 opacity-40" />
                           <p className="text-xs">Click Send to get a response</p>
                         </div>
+                      ) : responseFormat === "table" && activeResponseView ? (
+                        <div className="p-3">
+                          <CandidResponseTable
+                            view={activeResponseView}
+                            sourceMethodName={activeResponse.methodName}
+                            rowActions={activeRowActions}
+                            paramSpecsByMethod={paramSpecsByMethod}
+                            onExecuteRowAction={handleExecuteRowAction}
+                            onPrefillInForm={handlePrefillRowAction}
+                          />
+                        </div>
                       ) : (
                         <div className="p-3 font-mono text-xs leading-relaxed">
                           {outputLines.map((line, idx) => (
@@ -613,6 +813,86 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+
+      <AlertDialog
+        open={sendConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open && !running) {
+            setSendConfirmOpen(false)
+            setSendConfirmInput("")
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-base">
+              <Icon
+                icon={TriangleAlertGlassIcon}
+                className="size-4 shrink-0 text-destructive"
+              />
+              <span>
+                Confirm Destructive Call —{" "}
+                <span className="font-mono">{methodName.trim()}</span>
+              </span>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This update method deletes, disables, or permanently modifies live canister state.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <div className="space-y-3">
+            <pre className="max-h-36 overflow-auto rounded-lg border border-border/70 bg-muted/30 p-2.5 font-mono text-xs text-foreground">
+              {argsText.trim() || "()"}
+            </pre>
+            <div className="space-y-1.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+              <label className="block text-xs font-medium text-foreground">
+                Type <span className="font-mono font-semibold text-destructive">delete</span> to confirm
+              </label>
+              <Input
+                value={sendConfirmInput}
+                onChange={(e) => setSendConfirmInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    sendConfirmInput.trim().toLowerCase() === "delete"
+                  ) {
+                    e.preventDefault()
+                    setSendConfirmOpen(false)
+                    setSendConfirmInput("")
+                    void runCall({
+                      targetMethod: methodName.trim(),
+                      targetMode: mode,
+                      targetArgs: argsText,
+                    })
+                  }
+                }}
+                placeholder="delete"
+                disabled={running}
+                className="h-8 font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={running || sendConfirmInput.trim().toLowerCase() !== "delete"}
+              onClick={() => {
+                setSendConfirmOpen(false)
+                setSendConfirmInput("")
+                void runCall({
+                  targetMethod: methodName.trim(),
+                  targetMode: mode,
+                  targetArgs: argsText,
+                })
+              }}
+            >
+              Confirm Delete Call
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
