@@ -552,8 +552,8 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
             <div className="min-h-0 flex-1 overflow-hidden">
               <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
                 <ResizablePanel
-                  defaultSize="34%"
-                  minSize="18%"
+                  defaultSize="46%"
+                  minSize="22%"
                   className="min-h-0 overflow-hidden"
                 >
                   <div className="flex h-full flex-col">
@@ -698,7 +698,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                 <ResizableHandle withHandle />
 
                 <ResizablePanel
-                  defaultSize="66%"
+                  defaultSize="54%"
                   minSize="25%"
                   className="min-h-0 overflow-hidden"
                 >

@@ -1,4 +1,8 @@
-import type { CandidParamSpec } from "@/lib/canister/candidSchema"
+import {
+  coerceRowValueForType,
+  defaultValueForType,
+  type CandidParamSpec,
+} from "@/lib/canister/candidSchema"
 import type { ParsedCandidMethod } from "@/services/canister/canisterQuery"
 
 export type RowActionKind = "query" | "update" | "destructive"
@@ -15,50 +19,6 @@ export type RowActionSpec = {
   autoExecuteQuery?: boolean
 }
 
-type ResourceRule = {
-  actions: Array<{
-    label: string
-    method: string
-    kind: RowActionKind
-    argMap: Record<string, string>
-    autoExecuteQuery?: boolean
-  }>
-}
-
-const ADMIN_RESOURCES: Record<string, ResourceRule> = {
-  listBuckets: {
-    actions: [
-      { label: "Stats", method: "getBucketStats", kind: "query", argMap: { id: "id" }, autoExecuteQuery: true },
-      { label: "Files", method: "listFiles", kind: "query", argMap: { bucketId: "id" } },
-      { label: "Edit", method: "updateBucket", kind: "update", argMap: { bucketId: "id", name: "name", visibility: "visibility" } },
-      { label: "Delete", method: "deleteBucket", kind: "destructive", argMap: { bucketId: "id" } },
-    ],
-  },
-  listBucketCoupons: {
-    actions: [
-      { label: "Edit", method: "updateBucketCoupon", kind: "update", argMap: { code: "code" } },
-      { label: "Disable", method: "disableBucketCoupon", kind: "destructive", argMap: { code: "code" } },
-    ],
-  },
-  listApiKeys: {
-    actions: [
-      { label: "Revoke", method: "revokeApiKey", kind: "destructive", argMap: { keyId: "id" } },
-    ],
-  },
-  listFiles: {
-    actions: [
-      { label: "Inspect", method: "getFile", kind: "query", argMap: { path: "path" } },
-      { label: "Delete", method: "deleteFile", kind: "destructive", argMap: { path: "path" } },
-    ],
-  },
-  admin_get_pro_perk_stats: {
-    actions: [
-      { label: "Check User", method: "admin_check_user_perk", kind: "query", argMap: { principal: "principal" }, autoExecuteQuery: true },
-      { label: "Reset Perk", method: "admin_reset_user_perk", kind: "destructive", argMap: { principal: "principal" } },
-    ],
-  },
-}
-
 const DESTRUCTIVE_PREFIXES = [
   "delete",
   "remove",
@@ -68,8 +28,17 @@ const DESTRUCTIVE_PREFIXES = [
   "purge",
   "reset",
   "unregister",
+  "ban",
+  "destroy",
+  "drop",
+  "terminate",
+  "close",
+  "archive",
   "admin_reset",
   "admin_delete",
+  "admin_remove",
+  "admin_revoke",
+  "admin_ban",
 ]
 
 export function isDestructiveMethod(methodName: string): boolean {
@@ -77,46 +46,255 @@ export function isDestructiveMethod(methodName: string): boolean {
   return DESTRUCTIVE_PREFIXES.some((p) => lower.startsWith(p))
 }
 
-const ID_ALIAS_MAP: Record<string, string[]> = {
-  id: ["id", "bucketId", "userId", "txId", "keyId", "tokenId", "canisterId", "uploadId"],
-  bucketId: ["bucketId", "id"],
-  userId: ["userId", "id"],
-  principal: ["principal", "user", "owner", "target"],
-  code: ["code", "couponCode", "id"],
-  ledgerId: ["ledgerId", "tokenId", "id"],
-  keyId: ["keyId", "id"],
-  path: ["path", "filePath"],
-  username: ["username", "name"],
-  name: ["name", "bucketId", "id"],
+function normalizeToken(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "")
+}
+
+function singularizeToken(word: string): string {
+  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`
+  if (/(ses|xes|zes|ches|shes)$/.test(word) && word.length > 4) {
+    return word.slice(0, -2)
+  }
+  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 3) {
+    return word.slice(0, -1)
+  }
+  return word
+}
+
+export function extractEntityStem(methodName: string): string {
+  const cleaned = methodName
+    .replace(/^admin_+/i, "")
+    .replace(/^(get_all_|getall|fetch_all_|fetchall|list_all_|listall)/i, "")
+    .replace(/^(list_|list|get_|get|fetch_|fetch|find_|find|search_|search|browse_|browse)/i, "")
+    .replace(/(_list|_stats|_info|_summary)$/i, "")
+    .replace(/(List|Stats|Info|Summary)$/i, "")
+  const norm = normalizeToken(cleaned)
+  return singularizeToken(norm)
+}
+
+const UNIVERSAL_ALIAS_GROUPS: string[][] = [
+  ["principal", "owner", "account", "caller", "user", "target", "member", "author", "sender", "recipient"],
+  ["id", "uuid", "uid", "itemId"],
+  ["key", "apikey", "keyid", "token"],
+  ["code", "coupon", "couponcode", "invite", "voucher"],
+  ["name", "title", "handle", "username", "slug", "label"],
+  ["path", "filepath", "key", "objectkey"],
+  ["hash", "txhash", "txid", "digest"],
+]
+
+function isScalarRowValue(value: unknown): boolean {
+  return (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "bigint" ||
+    typeof value === "boolean"
+  )
 }
 
 function findMatchingRowKey(
   paramName: string,
-  row: Record<string, unknown>
+  row: Record<string, unknown>,
+  sourceStem: string
 ): string | null {
   if (paramName in row && row[paramName] != null) return paramName
-  const lowerParam = paramName.toLowerCase()
-  for (const rowKey of Object.keys(row)) {
-    if (rowKey.toLowerCase() === lowerParam && row[rowKey] != null) return rowKey
-    const aliases = ID_ALIAS_MAP[rowKey]
-    if (aliases?.some((a) => a.toLowerCase() === lowerParam) && row[rowKey] != null) {
-      return rowKey
+
+  const paramNorm = normalizeToken(paramName)
+  const rowKeys = Object.keys(row).filter((k) => row[k] != null)
+
+  for (const rk of rowKeys) {
+    if (normalizeToken(rk) === paramNorm) return rk
+  }
+
+  if (sourceStem) {
+    const paramWithoutId = paramNorm.endsWith("id") ? paramNorm.slice(0, -2) : ""
+    const stemMatchesParam =
+      paramNorm === `${sourceStem}id` ||
+      paramNorm === sourceStem ||
+      (paramWithoutId.length >= 3 && sourceStem.endsWith(paramWithoutId))
+
+    if (stemMatchesParam) {
+      for (const rk of rowKeys) {
+        if (normalizeToken(rk) === "id") return rk
+      }
+    }
+
+    if (paramNorm === "id") {
+      for (const rk of rowKeys) {
+        const rkNorm = normalizeToken(rk)
+        if (rkNorm === `${sourceStem}id` || rkNorm === sourceStem) return rk
+      }
     }
   }
+
+  for (const group of UNIVERSAL_ALIAS_GROUPS) {
+    if (!group.includes(paramNorm)) continue
+    for (const alias of group) {
+      const hit = rowKeys.find((rk) => normalizeToken(rk) === alias)
+      if (hit) return hit
+    }
+  }
+
   return null
 }
 
-function shortActionLabel(methodName: string): string {
-  const lower = methodName.toLowerCase()
-  if (lower.startsWith("delete") || lower.startsWith("remove")) return "Delete"
-  if (lower.startsWith("disable")) return "Disable"
-  if (lower.startsWith("revoke")) return "Revoke"
-  if (lower.startsWith("cancel")) return "Cancel"
-  if (lower.startsWith("purge")) return "Purge"
-  if (lower.startsWith("update") || lower.startsWith("edit")) return "Edit"
-  if (lower.startsWith("get")) return "Inspect"
-  if (lower.startsWith("admin_reset")) return "Reset"
+function buildValuesForParams(
+  params: CandidParamSpec[],
+  row: Record<string, unknown>,
+  sourceStem: string
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+
+  if (params.length === 1 && params[0].type.kind === "record") {
+    const recType = params[0].type
+    const inner: Record<string, unknown> = {}
+    for (const f of recType.fields) {
+      const mk = findMatchingRowKey(f.name, row, sourceStem)
+      inner[f.name] = mk
+        ? coerceRowValueForType(f.type, row[mk])
+        : defaultValueForType(f.type)
+    }
+    out[params[0].name] = inner
+    return out
+  }
+
+  for (const p of params) {
+    const mk = findMatchingRowKey(p.name, row, sourceStem)
+    out[p.name] = mk
+      ? coerceRowValueForType(p.type, row[mk])
+      : defaultValueForType(p.type)
+  }
+  return out
+}
+
+function splitMethodWords(methodName: string): string[] {
   return methodName
+    .replace(/^admin_+/i, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .split(/[_\s]+/)
+    .filter(Boolean)
+}
+
+function titleCase(word: string): string {
+  if (!word) return ""
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+}
+
+function formatActionLabel(methodName: string, sourceStem: string): string {
+  const words = splitMethodWords(methodName)
+  if (words.length === 0) return methodName
+  const first = words[0].toLowerCase()
+
+  const mappedVerb: Record<string, string> = {
+    get: "Inspect",
+    inspect: "Inspect",
+    check: "Check",
+    read: "Read",
+    fetch: "Inspect",
+    update: "Edit",
+    edit: "Edit",
+    modify: "Edit",
+    rename: "Rename",
+    toggle: "Toggle",
+    enable: "Enable",
+    activate: "Activate",
+    approve: "Approve",
+    delete: "Delete",
+    remove: "Delete",
+    disable: "Disable",
+    deactivate: "Disable",
+    revoke: "Revoke",
+    cancel: "Cancel",
+    purge: "Purge",
+    reset: "Reset",
+    ban: "Ban",
+    unban: "Unban",
+    close: "Close",
+    archive: "Archive",
+    list: "List",
+  }
+
+  const meaningful = words.filter((w) => {
+    const wn = singularizeToken(w.toLowerCase())
+    return wn !== sourceStem && wn !== "user"
+  })
+
+  if (first === "list" && words.length > 1) {
+    return words.slice(1).map(titleCase).join(" ")
+  }
+
+  const labelVerb = mappedVerb[first] ?? titleCase(words[0])
+  if (meaningful.length <= 1) return labelVerb
+
+  const rest = meaningful.slice(1)
+  if (rest.length === 1) {
+    const r = rest[0].toLowerCase()
+    if (["stats", "status", "details", "info", "perk", "files", "keys", "members"].includes(r)) {
+      if (first === "get" || first === "check") return titleCase(rest[0])
+      return `${labelVerb} ${titleCase(rest[0])}`
+    }
+  }
+  return `${labelVerb} ${rest.slice(0, 2).map(titleCase).join(" ")}`
+}
+
+function matchMethodAgainstRow(
+  method: ParsedCandidMethod,
+  params: CandidParamSpec[],
+  row: Record<string, unknown>,
+  sourceStem: string
+): { matched: boolean; score: number } {
+  if (params.length === 0 || params.length > 6) {
+    return { matched: false, score: 0 }
+  }
+
+  let matchedKey: string | null = null
+  let firstParamName = ""
+  let isRecordWrapper = false
+
+  if (params.length === 1 && params[0].type.kind === "record") {
+    isRecordWrapper = true
+    for (const f of params[0].type.fields) {
+      const mk = findMatchingRowKey(f.name, row, sourceStem)
+      if (mk && isScalarRowValue(row[mk])) {
+        matchedKey = mk
+        firstParamName = f.name
+        break
+      }
+    }
+  } else {
+    firstParamName = params[0].name
+    const mk = findMatchingRowKey(firstParamName, row, sourceStem)
+    if (mk && isScalarRowValue(row[mk])) {
+      matchedKey = mk
+    }
+  }
+
+  if (!matchedKey) return { matched: false, score: 0 }
+
+  const mNorm = normalizeToken(method.name)
+  const isChildListMethod =
+    method.name.toLowerCase().startsWith("list") ||
+    method.name.toLowerCase().startsWith("getall")
+
+  if (isChildListMethod) {
+    const explicitParentParam =
+      sourceStem.length >= 3 &&
+      normalizeToken(firstParamName).includes(sourceStem)
+    if (!explicitParentParam) {
+      return { matched: false, score: 0 }
+    }
+  }
+
+  let score = 10
+  if (sourceStem && mNorm.includes(sourceStem)) score += 100
+  if (sourceStem && singularizeToken(normalizeToken(firstParamName).replace(/id$/, "")) === sourceStem) {
+    score += 40
+  }
+  if (!isRecordWrapper && params.length === 1) score += 20
+  if (normalizeToken(matchedKey) === "id" || normalizeToken(matchedKey) === "principal") {
+    score += 10
+  }
+
+  return { matched: true, score }
 }
 
 export function discoverRowActions(
@@ -125,54 +303,19 @@ export function discoverRowActions(
   paramSpecsByMethod: Map<string, CandidParamSpec[]>,
   sampleRow: Record<string, unknown>
 ): RowActionSpec[] {
-  const methodMap = new Map(methods.map((m) => [m.name, m]))
-  const configured = ADMIN_RESOURCES[sourceMethodName]
-  const resolved: RowActionSpec[] = []
-  const seenMethods = new Set<string>()
-
-  if (configured) {
-    for (const rule of configured.actions) {
-      const m = methodMap.get(rule.method)
-      if (!m) continue
-      seenMethods.add(m.name)
-      resolved.push({
-        label: rule.label,
-        method: m.name,
-        kind: rule.kind,
-        requiresTypedConfirm: rule.kind === "destructive",
-        autoExecuteQuery: Boolean(rule.autoExecuteQuery),
-        buildValues: (row, params) => {
-          const vals: Record<string, unknown> = {}
-          for (const [paramName, rowKey] of Object.entries(rule.argMap)) {
-            if (rowKey in row) vals[paramName] = row[rowKey]
-          }
-          for (const p of params) {
-            if (!(p.name in vals)) {
-              const matched = findMatchingRowKey(p.name, row)
-              if (matched) vals[p.name] = row[matched]
-            }
-          }
-          return vals
-        },
-      })
-    }
-  }
+  const sourceStem = extractEntityStem(sourceMethodName)
+  const candidates: Array<{ spec: RowActionSpec; score: number }> = []
 
   for (const m of methods) {
-    if (seenMethods.has(m.name) || m.name === sourceMethodName) continue
-    if (m.name.startsWith("list") || m.name.startsWith("_")) continue
+    if (m.name === sourceMethodName || m.name.startsWith("_")) continue
     const params = paramSpecsByMethod.get(m.name) ?? []
-    if (params.length === 0 || params.length > 3) continue
-    const firstKey = findMatchingRowKey(params[0].name, sampleRow)
-    if (!firstKey) continue
-    const firstVal = sampleRow[firstKey]
-    if (
-      typeof firstVal !== "string" &&
-      typeof firstVal !== "number" &&
-      typeof firstVal !== "bigint"
-    ) {
-      continue
-    }
+    const { matched, score } = matchMethodAgainstRow(
+      m,
+      params,
+      sampleRow,
+      sourceStem
+    )
+    if (!matched) continue
 
     const kind: RowActionKind =
       m.mode === "query"
@@ -181,25 +324,31 @@ export function discoverRowActions(
           ? "destructive"
           : "update"
 
-    resolved.push({
-      label: shortActionLabel(m.name),
-      method: m.name,
-      kind,
-      requiresTypedConfirm: kind === "destructive",
-      autoExecuteQuery: m.mode === "query" && params.length === 1,
-      buildValues: (row, targetParams) => {
-        const vals: Record<string, unknown> = {}
-        for (const p of targetParams) {
-          const mk = findMatchingRowKey(p.name, row)
-          if (mk) vals[p.name] = row[mk]
-        }
-        return vals
+    candidates.push({
+      score,
+      spec: {
+        label: formatActionLabel(m.name, sourceStem),
+        method: m.name,
+        kind,
+        requiresTypedConfirm: kind === "destructive",
+        autoExecuteQuery: m.mode === "query" && params.length === 1,
+        buildValues: (row, targetParams) =>
+          buildValuesForParams(targetParams, row, sourceStem),
       },
     })
   }
 
-  const priority = { query: 0, update: 1, destructive: 2 }
-  return resolved
-    .sort((a, b) => priority[a.kind] - priority[b.kind])
+  const kindPriority: Record<RowActionKind, number> = {
+    query: 0,
+    update: 1,
+    destructive: 2,
+  }
+
+  return candidates
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score
+      return kindPriority[a.spec.kind] - kindPriority[b.spec.kind]
+    })
     .slice(0, 6)
+    .map((entry) => entry.spec)
 }

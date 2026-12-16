@@ -1,11 +1,30 @@
 "use client"
 
-import { useRef } from "react"
-import { DeleteGlassIcon, PlusGlassIcon, UploadGlassIcon } from "@thesvg/ui-react"
+import { useRef, useState } from "react"
+import {
+  CalendarGlassIcon,
+  CircleCheckGlassIcon,
+  ClockGlassIcon,
+  DeleteGlassIcon,
+  PlusGlassIcon,
+  UploadGlassIcon,
+} from "@thesvg/ui-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
@@ -16,13 +35,19 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  dateToTimestampString,
   defaultValueForType,
   describeCandidType,
+  isTimestampFieldName,
+  timestampToDate,
+  validateCandidPrimitive,
   type CandidBlobValue,
   type CandidOptValue,
   type CandidParamSpec,
+  type CandidPrim,
   type CandidTypeNode,
   type CandidVariantValue,
+  type TimestampUnit,
 } from "@/lib/canister/candidSchema"
 import { cn } from "@/lib/ui/utils"
 
@@ -37,6 +62,7 @@ type CandidDynamicFormProps = {
 
 type CandidFieldProps = {
   label?: string
+  fieldHint?: string
   type: CandidTypeNode
   value: unknown
   onChange: (next: unknown) => void
@@ -44,6 +70,43 @@ type CandidFieldProps = {
   disabled?: boolean
   onSubmitShortcut?: () => void
   depth?: number
+}
+
+function formatTimeInputValue(date: Date | null): string {
+  if (!date) return "12:00:00"
+  const hh = String(date.getHours()).padStart(2, "0")
+  const mm = String(date.getMinutes()).padStart(2, "0")
+  const ss = String(date.getSeconds()).padStart(2, "0")
+  return `${hh}:${mm}:${ss}`
+}
+
+function createOffsetDate(offsetMs: number): Date {
+  return new Date(Date.now() + offsetMs)
+}
+
+function formatHumanDate(date: Date): string {
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+function defaultTimestampUnit(prim: CandidPrim): TimestampUnit {
+  return prim === "nat32" || prim === "int32" ? "s" : "ns"
+}
+
+function supportsDatePicker(prim: CandidPrim): boolean {
+  return (
+    prim === "nat" ||
+    prim === "int" ||
+    prim === "nat64" ||
+    prim === "int64" ||
+    prim === "nat32" ||
+    prim === "int32"
+  )
 }
 
 function normalizeBlobValue(value: unknown): CandidBlobValue {
@@ -60,6 +123,155 @@ function normalizeBlobValue(value: unknown): CandidBlobValue {
     mode: "utf8",
     text: typeof value === "string" ? value : "",
   }
+}
+
+function TimestampFieldControl({
+  value,
+  prim,
+  onChange,
+  disabled,
+}: {
+  value: unknown
+  prim: CandidPrim
+  onChange: (next: unknown) => void
+  disabled?: boolean
+}) {
+  const [unit, setUnit] = useState<TimestampUnit>(() => defaultTimestampUnit(prim))
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const parsedDate = timestampToDate(value, unit)
+
+  const applyDate = (nextDate: Date, nextUnit: TimestampUnit = unit) => {
+    onChange(dateToTimestampString(nextDate, nextUnit))
+  }
+
+  const handleDaySelect = (day: Date | undefined) => {
+    if (!day) return
+    const base = parsedDate ?? new Date()
+    const merged = new Date(
+      day.getFullYear(),
+      day.getMonth(),
+      day.getDate(),
+      base.getHours(),
+      base.getMinutes(),
+      base.getSeconds()
+    )
+    applyDate(merged)
+    setCalendarOpen(false)
+  }
+
+  const handleTimeChange = (timeText: string) => {
+    const parts = timeText.split(":").map((n) => Number(n))
+    if (parts.length < 2 || parts.some((n) => Number.isNaN(n))) return
+    const base = parsedDate ?? new Date()
+    const merged = new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      base.getDate(),
+      parts[0] ?? 0,
+      parts[1] ?? 0,
+      parts[2] ?? 0
+    )
+    applyDate(merged)
+  }
+
+  const handlePreset = (offsetMs: number) => {
+    applyDate(createOffsetDate(offsetMs))
+  }
+
+  const handleUnitChange = (nextUnit: TimestampUnit) => {
+    setUnit(nextUnit)
+    if (parsedDate) {
+      applyDate(parsedDate, nextUnit)
+    }
+  }
+
+  return (
+    <div className="space-y-2 rounded-lg border border-border/70 bg-background/50 p-2.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={disabled}
+                className="h-8 flex-1 justify-start gap-2 font-normal text-xs"
+              />
+            }
+          >
+            <Icon icon={CalendarGlassIcon} className="size-3.5 text-muted-foreground" />
+            <span className="truncate">
+              {parsedDate ? formatHumanDate(parsedDate) : "Select date & time"}
+            </span>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-0">
+            <Calendar
+              mode="single"
+              selected={parsedDate ?? undefined}
+              onSelect={handleDaySelect}
+              captionLayout="dropdown"
+            />
+          </PopoverContent>
+        </Popover>
+
+        <Input
+          type="time"
+          step="1"
+          disabled={disabled}
+          value={formatTimeInputValue(parsedDate)}
+          onChange={(e) => handleTimeChange(e.target.value)}
+          className="h-8 w-[116px] shrink-0 font-mono text-xs"
+        />
+
+        <div className="flex items-center rounded-md border border-border/60 bg-background p-0.5">
+          {(["ns", "ms", "s"] as const).map((u) => (
+            <button
+              key={u}
+              type="button"
+              disabled={disabled}
+              onClick={() => handleUnitChange(u)}
+              className={cn(
+                "cursor-pointer rounded px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors",
+                unit === u
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {u}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1">
+          {[
+            { label: "Now", ms: 0 },
+            { label: "+1h", ms: 3_600_000 },
+            { label: "+24h", ms: 86_400_000 },
+            { label: "+7d", ms: 7 * 86_400_000 },
+            { label: "+30d", ms: 30 * 86_400_000 },
+          ].map((preset) => (
+            <Button
+              key={preset.label}
+              type="button"
+              variant="ghost"
+              size="xs"
+              disabled={disabled}
+              onClick={() => handlePreset(preset.ms)}
+              className="h-6 border border-border/50 px-2 font-mono text-[10px] text-muted-foreground hover:text-foreground"
+            >
+              {preset.label}
+            </Button>
+          ))}
+        </div>
+        <span className="max-w-full truncate font-mono text-[10px] text-muted-foreground">
+          {value == null || value === "" ? "0" : String(value)}
+        </span>
+      </div>
+    </div>
+  )
 }
 
 function BlobField({
@@ -104,9 +316,9 @@ function BlobField({
                 } satisfies CandidBlobValue)
               }
               className={cn(
-                "rounded px-2 py-0.5 text-[11px] font-medium uppercase transition-colors",
+                "cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium uppercase transition-colors",
                 blobVal.mode === modeOption
-                  ? "bg-card text-foreground shadow-xs"
+                  ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -176,6 +388,7 @@ function BlobField({
 
 function CandidTypeField({
   label,
+  fieldHint,
   type,
   value,
   onChange,
@@ -184,12 +397,35 @@ function CandidTypeField({
   onSubmitShortcut,
   depth = 0,
 }: CandidFieldProps) {
-  const handleShortcutKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const effectiveName = label ?? fieldHint
+  const initialDateMode =
+    type.kind === "primitive" &&
+    supportsDatePicker(type.prim) &&
+    isTimestampFieldName(effectiveName)
+
+  const [dateMode, setDateMode] = useState<boolean>(initialDateMode)
+
+  const handleShortcutKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && onSubmitShortcut) {
       e.preventDefault()
       onSubmitShortcut()
     }
   }
+
+  const validationError =
+    type.kind === "primitive" ? validateCandidPrimitive(type.prim, value) : null
+
+  const principalValid =
+    type.kind === "primitive" &&
+    type.prim === "principal" &&
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    !validationError
+
+  const canToggleDate =
+    type.kind === "primitive" && supportsDatePicker(type.prim)
 
   const renderControl = () => {
     if (type.kind === "blob") {
@@ -206,7 +442,7 @@ function CandidTypeField({
     if (type.kind === "primitive") {
       if (type.prim === "null" || type.prim === "reserved" || type.prim === "empty") {
         return (
-          <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/20 px-2.5 py-1.5 text-xs text-muted-foreground">
+          <div className="flex h-8 items-center gap-2 rounded-md border border-border/60 bg-muted/20 px-2.5 text-xs text-muted-foreground">
             <Badge variant="outline" className="font-mono text-[10px]">
               {type.prim}
             </Badge>
@@ -218,7 +454,7 @@ function CandidTypeField({
       if (type.prim === "bool") {
         const checked = Boolean(value)
         return (
-          <div className="flex items-center gap-2.5 rounded-md border border-border/60 bg-background/50 px-2.5 py-1.5">
+          <div className="flex h-8 items-center gap-2.5 rounded-md border border-border/60 bg-background/50 px-2.5">
             <Switch
               size="sm"
               checked={checked}
@@ -235,14 +471,26 @@ function CandidTypeField({
       if (type.prim === "principal") {
         return (
           <div className="flex items-center gap-1.5">
-            <Input
-              value={typeof value === "string" ? value : ""}
-              disabled={disabled}
-              onChange={(e) => onChange(e.target.value)}
-              onKeyDown={handleShortcutKeyDown}
-              placeholder="aaaaa-aa"
-              className="h-8 flex-1 font-mono text-xs"
-            />
+            <div className="relative flex-1">
+              <Input
+                value={typeof value === "string" ? value : ""}
+                disabled={disabled}
+                aria-invalid={Boolean(validationError)}
+                onChange={(e) => onChange(e.target.value)}
+                onKeyDown={handleShortcutKeyDown}
+                placeholder="aaaaa-aa"
+                className={cn(
+                  "h-8 font-mono text-xs",
+                  principalValid && "pr-7"
+                )}
+              />
+              {principalValid && (
+                <Icon
+                  icon={CircleCheckGlassIcon}
+                  className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-success"
+                />
+              )}
+            </div>
             {callerPrincipal && (
               <Button
                 type="button"
@@ -250,12 +498,23 @@ function CandidTypeField({
                 size="xs"
                 disabled={disabled}
                 onClick={() => onChange(callerPrincipal)}
-                className="shrink-0 font-mono text-[11px]"
+                className="h-8 shrink-0 font-mono text-[11px]"
               >
                 Me
               </Button>
             )}
           </div>
+        )
+      }
+
+      if (canToggleDate && dateMode) {
+        return (
+          <TimestampFieldControl
+            value={value}
+            prim={type.prim}
+            onChange={onChange}
+            disabled={disabled}
+          />
         )
       }
 
@@ -270,13 +529,11 @@ function CandidTypeField({
           inputMode={isInteger || isFloat ? "numeric" : undefined}
           value={value == null ? "" : String(value)}
           disabled={disabled}
+          aria-invalid={Boolean(validationError)}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleShortcutKeyDown}
-          placeholder={isInteger ? "0" : isFloat ? "0.0" : "Enter text..."}
-          className={cn(
-            "h-8 text-xs",
-            (isInteger || isFloat) && "font-mono"
-          )}
+          placeholder={isInteger ? "0" : isFloat ? "0.0" : "Enter value..."}
+          className={cn("h-8 text-xs", (isInteger || isFloat) && "font-mono")}
         />
       )
     }
@@ -305,17 +562,18 @@ function CandidTypeField({
                   } satisfies CandidOptValue)
                 }
               />
-              <span className="font-mono text-xs text-muted-foreground">
-                {optVal.enabled ? "Some value" : "null"}
+              <span className="text-xs text-muted-foreground">
+                {optVal.enabled ? "Included" : "Add value"}
               </span>
             </div>
             <Badge variant="outline" className="font-mono text-[10px]">
-              opt
+              {optVal.enabled ? "opt" : "null"}
             </Badge>
           </div>
           {optVal.enabled && (
             <div className="border-t border-border/50 pt-2">
               <CandidTypeField
+                fieldHint={effectiveName}
                 type={type.inner}
                 value={optVal.value}
                 onChange={(nextInner) =>
@@ -402,29 +660,33 @@ function CandidTypeField({
           ? (value as Record<string, unknown>)
           : {}
       return (
-        <div className="space-y-2.5 rounded-lg border border-border/70 bg-background/50 p-2.5">
-          {type.fields.map((field) => (
-            <CandidTypeField
-              key={field.name}
-              label={field.isTuple ? undefined : field.name}
-              type={field.type}
-              value={
-                field.name in recordObj
-                  ? recordObj[field.name]
-                  : defaultValueForType(field.type)
-              }
-              onChange={(nextFieldVal) =>
-                onChange({
-                  ...recordObj,
-                  [field.name]: nextFieldVal,
-                })
-              }
-              callerPrincipal={callerPrincipal}
-              disabled={disabled}
-              onSubmitShortcut={onSubmitShortcut}
-              depth={depth + 1}
-            />
-          ))}
+        <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-border/70 bg-background/50 p-2.5 sm:grid-cols-2">
+          {type.fields.map((field) => {
+            const fieldWide = isWideField(field.type, field.name)
+            return (
+              <div key={field.name} className={cn(fieldWide && "sm:col-span-2")}>
+                <CandidTypeField
+                  label={field.isTuple ? undefined : field.name}
+                  type={field.type}
+                  value={
+                    field.name in recordObj
+                      ? recordObj[field.name]
+                      : defaultValueForType(field.type)
+                  }
+                  onChange={(nextFieldVal) =>
+                    onChange({
+                      ...recordObj,
+                      [field.name]: nextFieldVal,
+                    })
+                  }
+                  callerPrincipal={callerPrincipal}
+                  disabled={disabled}
+                  onSubmitShortcut={onSubmitShortcut}
+                  depth={depth + 1}
+                />
+              </div>
+            )
+          })}
         </div>
       )
     }
@@ -435,7 +697,7 @@ function CandidTypeField({
         <div className="space-y-2 rounded-lg border border-border/70 bg-background/50 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[11px] text-muted-foreground">
-              {items.length} {items.length === 1 ? "item" : "items"}
+              {items.length} {items.length === 1 ? "row" : "rows"}
             </span>
             <Button
               type="button"
@@ -446,7 +708,7 @@ function CandidTypeField({
               className="gap-1"
             >
               <Icon icon={PlusGlassIcon} className="size-3" />
-              <span>Add</span>
+              <span>Add row</span>
             </Button>
           </div>
           {items.length > 0 && (
@@ -473,7 +735,7 @@ function CandidTypeField({
                     variant="ghost"
                     size="icon-xs"
                     disabled={disabled}
-                    aria-label={`Remove item ${idx + 1}`}
+                    aria-label={`Remove row ${idx + 1}`}
                     onClick={() => {
                       const copy = [...items]
                       copy.splice(idx, 1)
@@ -504,20 +766,65 @@ function CandidTypeField({
   }
 
   return (
-    <div className="space-y-1.5">
+    <Field data-invalid={Boolean(validationError)} className="gap-1.5">
       {label !== undefined && (
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-xs font-medium text-foreground">
+          <FieldLabel className="truncate text-xs font-medium text-foreground">
             {label}
-          </span>
-          <span className="max-w-[55%] truncate font-mono text-[10px] text-muted-foreground">
-            {describeCandidType(type)}
-          </span>
+          </FieldLabel>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {canToggleDate && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => setDateMode((prev) => !prev)}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
+                  dateMode
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border/60 bg-background text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Icon
+                  icon={dateMode ? ClockGlassIcon : CalendarGlassIcon}
+                  className="size-2.5"
+                />
+                <span>{dateMode ? "Date" : "Raw"}</span>
+              </button>
+            )}
+            <span className="max-w-[140px] truncate font-mono text-[10px] text-muted-foreground">
+              {describeCandidType(type)}
+            </span>
+          </div>
         </div>
       )}
       {renderControl()}
-    </div>
+      {validationError ? (
+        <FieldError className="text-[11px]">{validationError}</FieldError>
+      ) : (
+        type.kind === "primitive" &&
+        type.prim === "principal" &&
+        !value && (
+          <FieldDescription className="text-[11px]">
+            Enter a valid Internet Computer principal ID.
+          </FieldDescription>
+        )
+      )}
+    </Field>
   )
+}
+
+function isWideField(type: CandidTypeNode, name?: string): boolean {
+  if (type.kind === "record" || type.kind === "vec" || type.kind === "blob" || type.kind === "variant" || type.kind === "unknown") {
+    return true
+  }
+  if (type.kind === "opt") {
+    return type.inner.kind !== "primitive" || isTimestampFieldName(name)
+  }
+  if (type.kind === "primitive" && supportsDatePicker(type.prim) && isTimestampFieldName(name)) {
+    return true
+  }
+  return false
 }
 
 export function CandidDynamicForm({
@@ -539,28 +846,32 @@ export function CandidDynamicForm({
   }
 
   return (
-    <div className="space-y-3">
-      {params.map((param) => (
-        <CandidTypeField
-          key={param.name}
-          label={param.label}
-          type={param.type}
-          value={
-            param.name in values
-              ? values[param.name]
-              : defaultValueForType(param.type)
-          }
-          onChange={(nextVal) =>
-            onChange({
-              ...values,
-              [param.name]: nextVal,
-            })
-          }
-          callerPrincipal={callerPrincipal}
-          disabled={disabled}
-          onSubmitShortcut={onSubmitShortcut}
-        />
-      ))}
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+      {params.map((param) => {
+        const wide = isWideField(param.type, param.label)
+        return (
+          <div key={param.name} className={cn(wide && "sm:col-span-2")}>
+            <CandidTypeField
+              label={param.label}
+              type={param.type}
+              value={
+                param.name in values
+                  ? values[param.name]
+                  : defaultValueForType(param.type)
+              }
+              onChange={(nextVal) =>
+                onChange({
+                  ...values,
+                  [param.name]: nextVal,
+                })
+              }
+              callerPrincipal={callerPrincipal}
+              disabled={disabled}
+              onSubmitShortcut={onSubmitShortcut}
+            />
+          </div>
+        )
+      })}
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import { Principal } from "@icp-sdk/core/principal"
+
 export type CandidPrim =
   | "text"
   | "principal"
@@ -528,6 +530,140 @@ export function serializeArgsToCandid(
   }
   const lines = params.map((p) => `  ${serializeValueToCandid(p.type, values[p.name])}`)
   return `(\n${lines.join(",\n")}\n)`
+}
+
+export type TimestampUnit = "ns" | "ms" | "s"
+
+const EXACT_TIME_FIELD_NAMES = new Set([
+  "at",
+  "date",
+  "time",
+  "timestamp",
+  "expiry",
+  "expires",
+  "starts",
+  "ends",
+  "deadline",
+  "until",
+  "since",
+  "created",
+  "updated",
+  "expiresat",
+  "expireat",
+  "startsat",
+  "startat",
+  "endsat",
+  "endat",
+  "createdat",
+  "updatedat",
+  "validuntil",
+  "validfrom",
+  "scheduledat",
+  "scheduleat",
+  "deletedat",
+  "revokedat",
+])
+
+export function isTimestampFieldName(name?: string): boolean {
+  if (!name) return false
+  const trimmed = name.trim()
+  if (!trimmed) return false
+  if (EXACT_TIME_FIELD_NAMES.has(trimmed.toLowerCase())) return true
+  if (/[a-z](At|Time|Date|Timestamp|Until|Deadline|Since)$/.test(trimmed)) return true
+  if (/_(at|time|date|ts|until|deadline)$/i.test(trimmed)) return true
+  return false
+}
+
+export function timestampToDate(raw: unknown, unit: TimestampUnit): Date | null {
+  const text = typeof raw === "string" ? raw.trim() : String(raw ?? "").trim()
+  if (!text || !/^-?\d+$/.test(text)) return null
+  try {
+    const val = BigInt(text)
+    if (val <= 0n) return null
+    const msBig =
+      unit === "ns"
+        ? val / 1_000_000n
+        : unit === "s"
+          ? val * 1_000n
+          : val
+    const ms = Number(msBig)
+    if (!Number.isFinite(ms) || ms < 946_684_800_000 || ms > 32_503_680_000_000) {
+      return null
+    }
+    const d = new Date(ms)
+    return Number.isNaN(d.getTime()) ? null : d
+  } catch {
+    return null
+  }
+}
+
+export function dateToTimestampString(date: Date, unit: TimestampUnit): string {
+  const ms = BigInt(Math.trunc(date.getTime()))
+  if (unit === "ns") return (ms * 1_000_000n).toString()
+  if (unit === "s") return (ms / 1_000n).toString()
+  return ms.toString()
+}
+
+const INT_BOUNDS: Record<string, [bigint, bigint]> = {
+  nat8: [0n, 255n],
+  nat16: [0n, 65535n],
+  nat32: [0n, 4294967295n],
+  nat64: [0n, 18446744073709551615n],
+  int8: [-128n, 127n],
+  int16: [-32768n, 32767n],
+  int32: [-2147483648n, 2147483647n],
+  int64: [-9223372036854775808n, 9223372036854775807n],
+}
+
+export function validateCandidPrimitive(prim: CandidPrim, raw: unknown): string | null {
+  if (prim === "principal") {
+    const text = typeof raw === "string" ? raw.trim() : ""
+    if (!text) return null
+    try {
+      Principal.fromText(text)
+      return null
+    } catch {
+      return "Invalid principal ID"
+    }
+  }
+
+  if (prim.startsWith("nat")) {
+    const text = typeof raw === "string" ? raw.trim() : String(raw ?? "").trim()
+    if (!text) return "Required unsigned integer"
+    if (!/^\d+$/.test(text)) return "Must be a non-negative integer"
+    const bounds = INT_BOUNDS[prim]
+    if (bounds) {
+      const n = BigInt(text)
+      if (n < bounds[0] || n > bounds[1]) {
+        return `Must be between ${bounds[0]} and ${bounds[1]}`
+      }
+    }
+    return null
+  }
+
+  if (prim.startsWith("int")) {
+    const text = typeof raw === "string" ? raw.trim() : String(raw ?? "").trim()
+    if (!text) return "Required integer"
+    if (!/^-?\d+$/.test(text)) return "Must be a valid integer"
+    const bounds = INT_BOUNDS[prim]
+    if (bounds) {
+      const n = BigInt(text)
+      if (n < bounds[0] || n > bounds[1]) {
+        return `Must be between ${bounds[0]} and ${bounds[1]}`
+      }
+    }
+    return null
+  }
+
+  if (prim === "float32" || prim === "float64") {
+    const text = typeof raw === "string" ? raw.trim() : String(raw ?? "").trim()
+    if (!text) return "Required number"
+    const n = Number(text)
+    if (!Number.isFinite(n)) return "Must be a valid number"
+    return null
+  }
+
+  return null
 }
 
 export function coerceRowValueForType(type: CandidTypeNode, raw: unknown): unknown {

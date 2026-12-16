@@ -38,7 +38,9 @@ import {
 } from "@/components/ui/table"
 import type { RowActionSpec } from "@/lib/canister/adminResources"
 import {
+  isTimestampFieldName,
   serializeArgsToCandid,
+  timestampToDate,
   type CandidParamSpec,
 } from "@/lib/canister/candidSchema"
 import { cn } from "@/lib/ui/utils"
@@ -91,7 +93,20 @@ function formatCellPlainText(value: unknown): string {
   return safeJsonStringify(value)
 }
 
-function CellValue({ value }: { value: unknown }) {
+function formatAutoTimestamp(fieldName: string | undefined, value: unknown): string | null {
+  if (!isTimestampFieldName(fieldName)) return null
+  if (typeof value !== "bigint" && typeof value !== "number") return null
+  const str = String(value)
+  const asNs = timestampToDate(str, "ns")
+  if (asNs) return asNs.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  const asMs = timestampToDate(str, "ms")
+  if (asMs) return asMs.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  const asSec = timestampToDate(str, "s")
+  if (asSec) return asSec.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  return null
+}
+
+function CellValue({ value, fieldName }: { value: unknown; fieldName?: string }) {
   if (value === null || value === undefined) {
     return <span className="font-mono text-xs text-muted-foreground/60">—</span>
   }
@@ -142,15 +157,16 @@ function CellValue({ value }: { value: unknown }) {
   }
 
   const plain = formatCellPlainText(value)
+  const formattedDate = formatAutoTimestamp(fieldName, value)
   const isMono = typeof value === "bigint" || typeof value === "number" || /^[a-z0-9]{5}-/.test(plain)
 
   return (
     <div className="group/cell flex max-w-[240px] items-center gap-1">
       <span
         title={plain}
-        className={cn("truncate text-xs text-foreground", isMono && "font-mono")}
+        className={cn("truncate text-xs text-foreground", !formattedDate && isMono && "font-mono")}
       >
-        {plain || "—"}
+        {formattedDate ?? (plain || "—")}
       </span>
       {plain.length >= 16 && (
         <CopyButton
@@ -284,7 +300,7 @@ export function CandidResponseTable({
                       {key}
                     </dt>
                     <dd className="break-all text-xs text-foreground">
-                      <CellValue value={val} />
+                      <CellValue value={val} fieldName={key} />
                     </dd>
                   </div>
                   <CopyButton value={plain} size="icon-xs" variant="ghost" />
@@ -349,7 +365,7 @@ export function CandidResponseTable({
                     <TableRow key={rowIndex}>
                       {view.columns.map((col) => (
                         <TableCell key={col} className="py-2">
-                          <CellValue value={row[col]} />
+                          <CellValue value={row[col]} fieldName={col} />
                         </TableCell>
                       ))}
                       {rowActions.length > 0 && (

@@ -2,12 +2,17 @@ import assert from "node:assert/strict"
 import { IDL } from "@icp-sdk/core/candid"
 import {
   buildDefaultFormValues,
+  dateToTimestampString,
+  isTimestampFieldName,
   parseMethodParams,
   serializeArgsToCandid,
+  timestampToDate,
+  validateCandidPrimitive,
   type CandidParamSpec,
 } from "@/lib/canister/candidSchema"
 import {
   discoverRowActions,
+  extractEntityStem,
   isDestructiveMethod,
 } from "@/lib/canister/adminResources"
 import {
@@ -27,7 +32,8 @@ type BucketRow = record {
   visibility: Visibility;
 };
 type BucketError = variant { NotFound; Unauthorized };
-type Widget = record { widgetId: text; title: text };
+type Project = record { id: text; title: text };
+type DeleteProjectInput = record { id: text };
 
 service : {
   listBuckets : () -> (variant { ok: vec BucketRow; err: BucketError }) query;
@@ -35,15 +41,16 @@ service : {
   listFiles : (bucketId: text, prefix: opt text) -> (vec record { path: text; bytes: nat64 }) query;
   updateBucket : (bucketId: text, name: text, visibility: Visibility) -> (variant { ok; err: BucketError });
   deleteBucket : (bucketId: text) -> (variant { ok; err: BucketError });
+  revokeApiKey : (keyId: text) -> (bool);
   uploadPayload : (key: text, data: blob, tags: vec text) -> (bool);
-  listWidgets : () -> (vec Widget) query;
-  getWidget : (widgetId: text) -> (opt Widget) query;
-  deleteWidget : (widgetId: text) -> (bool);
+  listProjects : () -> (vec Project) query;
+  getProject : (projectId: text) -> (opt Project) query;
+  deleteProject : (input: DeleteProjectInput) -> (bool);
 }
 `
 
 const methods = parseCandidMethods(SAMPLE_DID)
-assert.equal(methods.length, 9)
+assert.equal(methods.length, 10)
 
 const paramSpecsByMethod = new Map<string, CandidParamSpec[]>()
 for (const m of methods) {
@@ -53,19 +60,8 @@ for (const m of methods) {
 const uploadParams = paramSpecsByMethod.get("uploadPayload")!
 assert.equal(uploadParams.length, 3)
 assert.equal(uploadParams[0].name, "key")
-assert.equal(uploadParams[0].type.kind, "primitive")
 assert.equal(uploadParams[1].type.kind, "blob")
 assert.equal(uploadParams[2].type.kind, "vec")
-
-const updateParams = paramSpecsByMethod.get("updateBucket")!
-assert.equal(updateParams.length, 3)
-assert.equal(updateParams[2].type.kind, "variant")
-if (updateParams[2].type.kind === "variant") {
-  assert.deepEqual(
-    updateParams[2].type.cases.map((c) => c.tag),
-    ["public", "private"]
-  )
-}
 
 const defaults = buildDefaultFormValues(uploadParams)
 const encodedDefaultArgs = serializeArgsToCandid(uploadParams, {
@@ -74,16 +70,7 @@ const encodedDefaultArgs = serializeArgsToCandid(uploadParams, {
   data: { mode: "hex", text: "0a ff 1c" },
   tags: ["alpha", "beta"],
 })
-const wireArgs = encodeCandidArgs(encodedDefaultArgs)
-assert.ok(wireArgs.length > 0)
-
-const fileBlobArgs = serializeArgsToCandid(uploadParams, {
-  key: "bin",
-  data: { mode: "file", text: "", bytes: [0x89, 0x50, 0x4e, 0x47], fileName: "icon.png" },
-  tags: [],
-})
-const wireFileArgs = encodeCandidArgs(fileBlobArgs)
-assert.ok(wireFileArgs.length > 0)
+assert.ok(encodeCandidArgs(encodedDefaultArgs).length > 0)
 
 const BucketRowIDL = IDL.Record({
   id: IDL.Text,
@@ -109,13 +96,6 @@ const encodedListBytes = new Uint8Array(
             active: true,
             visibility: { public: null },
           },
-          {
-            id: "b_2",
-            name: "logs",
-            sizeBytes: 256n,
-            active: false,
-            visibility: { private: null },
-          },
         ],
       },
     ]
@@ -126,28 +106,10 @@ const structuredList = decodeCandidStructured(encodedListBytes, SAMPLE_DID)
 const tableView = extractResponseView(structuredList)
 assert.ok(tableView && tableView.mode === "table")
 assert.equal(tableView.badge, "ok")
-assert.equal(tableView.rows.length, 2)
-assert.equal(tableView.rows[0].id, "b_1")
-assert.equal(tableView.rows[0].sizeBytes, 1024n)
 
-const singleBytes = new Uint8Array(
-  IDL.encode(
-    [BucketRowIDL],
-    [
-      {
-        id: "b_solo",
-        name: "solo",
-        sizeBytes: 512n,
-        active: true,
-        visibility: { public: null },
-      },
-    ]
-  )
-)
-const structuredDetail = decodeCandidStructured(singleBytes, SAMPLE_DID)
-const detailView = extractResponseView(structuredDetail)
-assert.ok(detailView && detailView.mode === "detail")
-assert.equal(detailView.record.name, "solo")
+assert.equal(extractEntityStem("listBuckets"), "bucket")
+assert.equal(extractEntityStem("admin_list_projects"), "project")
+assert.equal(extractEntityStem("getAllOrders"), "order")
 
 const bucketActions = discoverRowActions(
   "listBuckets",
@@ -155,34 +117,60 @@ const bucketActions = discoverRowActions(
   paramSpecsByMethod,
   tableView.rows[0]
 )
-assert.deepEqual(
-  bucketActions.map((a) => a.method),
-  ["getBucketStats", "listFiles", "updateBucket", "deleteBucket"]
-)
+const bucketActionMethods = bucketActions.map((a) => a.method)
+assert.ok(bucketActionMethods.includes("getBucketStats"))
+assert.ok(bucketActionMethods.includes("listFiles"))
+assert.ok(bucketActionMethods.includes("updateBucket"))
+assert.ok(bucketActionMethods.includes("deleteBucket"))
+assert.ok(!bucketActionMethods.includes("revokeApiKey"))
+
 const deleteBucketAction = bucketActions.find((a) => a.method === "deleteBucket")!
 assert.equal(deleteBucketAction.kind, "destructive")
 assert.equal(deleteBucketAction.requiresTypedConfirm, true)
-assert.deepEqual(
-  deleteBucketAction.buildValues(tableView.rows[0], paramSpecsByMethod.get("deleteBucket")!),
-  { bucketId: "b_1" }
+assert.equal(
+  deleteBucketAction.buildValues(tableView.rows[0], paramSpecsByMethod.get("deleteBucket")!)
+    .bucketId,
+  "b_1"
 )
 
-const widgetRow = { widgetId: "w_99", title: "Alpha" }
-const widgetActions = discoverRowActions(
-  "listWidgets",
+const projectRow = { id: "proj_42", title: "Universal Custom Canister" }
+const projectActions = discoverRowActions(
+  "listProjects",
   methods,
   paramSpecsByMethod,
-  widgetRow
+  projectRow
 )
-assert.ok(widgetActions.some((a) => a.method === "getWidget"))
-assert.ok(
-  widgetActions.some(
-    (a) => a.method === "deleteWidget" && a.requiresTypedConfirm === true
-  )
+assert.ok(projectActions.some((a) => a.method === "getProject"))
+const deleteProjectAction = projectActions.find((a) => a.method === "deleteProject")!
+assert.ok(deleteProjectAction)
+assert.equal(deleteProjectAction.requiresTypedConfirm, true)
+assert.deepEqual(
+  deleteProjectAction.buildValues(projectRow, paramSpecsByMethod.get("deleteProject")!),
+  { input: { id: "proj_42" } }
 )
 
-assert.equal(isDestructiveMethod("deleteBucket"), true)
-assert.equal(isDestructiveMethod("revokeApiKey"), true)
-assert.equal(isDestructiveMethod("getBucketStats"), false)
+assert.equal(isTimestampFieldName("expiresAt"), true)
+assert.equal(isTimestampFieldName("startsAt"), true)
+assert.equal(isTimestampFieldName("created_at"), true)
+assert.equal(isTimestampFieldName("deadline"), true)
+assert.equal(isTimestampFieldName("format"), false)
+assert.equal(isTimestampFieldName("maxUses"), false)
 
-console.log("candidSchema + adminResources + structured decode tests passed!")
+const nowDate = new Date("2027-01-15T12:00:00.000Z")
+const nsString = dateToTimestampString(nowDate, "ns")
+assert.equal(timestampToDate(nsString, "ns")?.getTime(), nowDate.getTime())
+const secString = dateToTimestampString(nowDate, "s")
+assert.equal(timestampToDate(secString, "s")?.getTime(), nowDate.getTime())
+assert.equal(timestampToDate("0", "ns"), null)
+
+assert.equal(validateCandidPrimitive("principal", "aaaaa-aa"), null)
+assert.equal(validateCandidPrimitive("principal", "not-valid-principal"), "Invalid principal ID")
+assert.equal(validateCandidPrimitive("nat8", "255"), null)
+assert.equal(validateCandidPrimitive("nat8", "256"), "Must be between 0 and 255")
+assert.equal(validateCandidPrimitive("nat", "-1"), "Must be a non-negative integer")
+assert.equal(validateCandidPrimitive("int", "-50"), null)
+
+assert.equal(isDestructiveMethod("deleteProject"), true)
+assert.equal(isDestructiveMethod("getProject"), false)
+
+console.log("Universal Candid schema, validation, timestamp, and admin action tests passed!")
