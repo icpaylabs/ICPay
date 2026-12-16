@@ -7,8 +7,8 @@ import {
   ChevronDownGlassIcon,
   CircleCheckGlassIcon,
   ClockGlassIcon,
-  CodeGlassIcon,
   DeleteGlassIcon,
+  EllipsisVerticalGlassIcon,
   PlayGlassIcon,
   TerminalGlassIcon,
   TriangleAlertGlassIcon,
@@ -48,7 +48,6 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
-import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/components/auth/auth-provider"
 import { fetchPublicCanisterState } from "@/services/canister/publicState"
 import {
@@ -81,6 +80,7 @@ type TerminalEntry = {
   mode: CandidCallMode
   methodName: string
   argsText: string
+  formValues?: Record<string, unknown>
   ok: boolean
   output: string
   structured?: unknown
@@ -94,7 +94,7 @@ type MethodDraft = {
   modeOverride?: CandidCallMode
 }
 
-type WorkspaceView = "form" | "raw" | "schema" | "history"
+type WorkspaceView = "form" | "schema" | "history"
 
 type AlertSummary = {
   variant: "success" | "destructive" | "warning" | "info"
@@ -147,6 +147,20 @@ function formatReadableValue(value: unknown): string {
     const v = value as { __variant: string; value?: unknown }
     const inner = formatReadableValue(v.value)
     return inner ? `${v.__variant}: ${inner}` : v.__variant
+  }
+  if (typeof value === "object" && "enabled" in (value as Record<string, unknown>)) {
+    const ov = value as { enabled: boolean; value?: unknown }
+    return ov.enabled ? formatReadableValue(ov.value) : "Not set"
+  }
+  if (typeof value === "object" && "tag" in (value as Record<string, unknown>)) {
+    const vv = value as { tag: string; value?: unknown }
+    const inner = formatReadableValue(vv.value)
+    return inner ? `${vv.tag}: ${inner}` : vv.tag
+  }
+  if (typeof value === "object" && "mode" in (value as Record<string, unknown>)) {
+    const bv = value as { mode: string; fileName?: string; bytes?: number[]; text?: string }
+    if (bv.mode === "file") return bv.fileName ? `${bv.fileName} (${bv.bytes?.length ?? 0} B)` : "No file"
+    return bv.text || "Empty"
   }
   return JSON.stringify(value, (_k, item) =>
     typeof item === "bigint" ? item.toString() : item
@@ -257,7 +271,6 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
 
   const [drafts, setDrafts] = useState<Record<string, MethodDraft>>({})
   const [workspaceView, setWorkspaceView] = useState<WorkspaceView>("form")
-  const [showRawPayload, setShowRawPayload] = useState(false)
   const [running, setRunning] = useState(false)
   const [selectedResponseIds, setSelectedResponseIds] = useState<Record<string, string>>({})
   const [sendConfirmOpen, setSendConfirmOpen] = useState(false)
@@ -402,7 +415,6 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     }
 
     setWorkspaceView(opts?.view ?? "form")
-    setShowRawPayload(false)
     router.replace(buildCanisterHref(canisterId, { tab: "query", method: clean }))
 
     if (
@@ -433,10 +445,12 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     targetMethod,
     targetMode,
     targetArgs,
+    targetFormValues,
   }: {
     targetMethod: string
     targetMode: CandidCallMode
     targetArgs: string
+    targetFormValues?: Record<string, unknown>
   }) => {
     const cleanMethod = targetMethod.trim()
     if (!cleanMethod || running) return
@@ -455,6 +469,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
         mode: targetMode,
         methodName: cleanMethod,
         argsText: targetArgs.trim() || "()",
+        formValues: targetFormValues,
         ok: res.ok,
         output: res.ok ? res.output : res.error,
         structured: res.ok ? res.structured : undefined,
@@ -464,7 +479,6 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
       appendCanisterHistory(canisterId, entry)
       const entryKey = `${canisterId}:${cleanMethod}`
       setSelectedResponseIds((prev) => ({ ...prev, [entryKey]: entry.id }))
-      setShowRawPayload(false)
     } finally {
       setRunning(false)
     }
@@ -496,6 +510,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
       targetMethod: activeMethodName,
       targetMode: currentMode,
       targetArgs: currentDraft.argsText,
+      targetFormValues: currentDraft.values,
     })
   }
 
@@ -504,14 +519,13 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     setDrafts((prev) => ({
       ...prev,
       [targetKey]: {
-        ...(prev[targetKey] ?? { values: {} }),
+        values: entry.formValues ?? prev[targetKey]?.values ?? defaultDraft.values,
         argsText: entry.argsText,
         modeOverride: entry.mode,
       },
     }))
     setSelectedResponseIds((prev) => ({ ...prev, [targetKey]: entry.id }))
-    setWorkspaceView("raw")
-    setShowRawPayload(false)
+    setWorkspaceView("form")
   }
 
   const handlePrefillRowAction = (
@@ -547,6 +561,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
       targetMethod: action.method,
       targetMode,
       targetArgs: nextArgsText,
+      targetFormValues: values,
     })
   }
 
@@ -557,12 +572,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const updateCount = methods.length - queryCount
 
   const activeVerb = classifyMethodVerb(activeMethodName, currentMode)
-  const submitLabel =
-    activeVerb.tag === "DEL"
-      ? "Delete"
-      : currentMode === "query"
-        ? "Run Query"
-        : "Submit"
+  const submitLabel = activeVerb.tag === "DEL" ? "Delete" : "Run"
 
   if (!activeMethodName) {
     return (
@@ -700,7 +710,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && customMethodInput.trim()) {
                   e.preventDefault()
-                  navigateToMethod(customMethodInput.trim(), { view: "raw" })
+                  navigateToMethod(customMethodInput.trim(), { view: "form" })
                 }
               }}
               placeholder="Or enter a custom method name..."
@@ -711,7 +721,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               variant="outline"
               size="sm"
               disabled={!customMethodInput.trim()}
-              onClick={() => navigateToMethod(customMethodInput.trim(), { view: "raw" })}
+              onClick={() => navigateToMethod(customMethodInput.trim(), { view: "form" })}
             >
               Open Method
             </Button>
@@ -806,7 +816,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           </DropdownMenu>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {selectedParams.length === 0 && (
             <Button
               type="button"
@@ -825,41 +835,84 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
             </Button>
           )}
 
-          <div className="flex items-center rounded-lg border border-border/70 bg-card p-0.5">
-            {(
-              [
-                { id: "form", label: "Form" },
-                { id: "raw", label: "Raw" },
-                { id: "schema", label: "Schema" },
-                {
-                  id: "history",
-                  label:
-                    scopedHistory.length > 0
-                      ? `History (${scopedHistory.length})`
-                      : "History",
-                },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setWorkspaceView(tab.id)}
-                className={cn(
-                  "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                  workspaceView === tab.id
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Endpoint options"
+                />
+              }
+            >
+              <Icon icon={EllipsisVerticalGlassIcon} className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem
+                onClick={() => setWorkspaceView("form")}
+                className="justify-between text-xs"
               >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+                <span>Form</span>
+                {workspaceView === "form" && (
+                  <Badge variant="outline" className="text-[10px]">
+                    Active
+                  </Badge>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setWorkspaceView("schema")}
+                className="justify-between text-xs"
+              >
+                <span>Schema</span>
+                {workspaceView === "schema" && (
+                  <Badge variant="outline" className="text-[10px]">
+                    Active
+                  </Badge>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setWorkspaceView("history")}
+                className="justify-between text-xs"
+              >
+                <span>History</span>
+                {scopedHistory.length > 0 && (
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    {scopedHistory.length}
+                  </Badge>
+                )}
+              </DropdownMenuItem>
+              {selectedParams.length > 0 && (
+                <DropdownMenuItem
+                  onClick={() => {
+                    handleResetForm()
+                    setWorkspaceView("form")
+                  }}
+                  className="text-xs text-muted-foreground"
+                >
+                  Reset Form
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
       {workspaceView === "schema" ? (
-        <Card className="p-4">
+        <Card className="gap-3 p-4">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+            <span className="text-xs font-semibold text-foreground">
+              Signature — {activeMethodName}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => setWorkspaceView("form")}
+            >
+              Back to Form
+            </Button>
+          </div>
           <pre className="whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
             {selectedMethod
               ? `${selectedMethod.name} : ${selectedMethod.signature}`
@@ -868,22 +921,32 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
         </Card>
       ) : workspaceView === "history" ? (
         <Card className="gap-3 p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
             <span className="text-xs font-semibold text-foreground">
               History for {activeMethodName}
             </span>
-            {scopedHistory.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              {scopedHistory.length > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => clearMethodHistory(canisterId, activeMethodName)}
+                  className="gap-1 text-[11px] text-muted-foreground"
+                >
+                  <Icon icon={DeleteGlassIcon} className="size-3" />
+                  <span>Clear</span>
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"
                 size="xs"
-                onClick={() => clearMethodHistory(canisterId, activeMethodName)}
-                className="gap-1 text-[11px] text-muted-foreground"
+                onClick={() => setWorkspaceView("form")}
               >
-                <Icon icon={DeleteGlassIcon} className="size-3" />
-                <span>Clear</span>
+                Back to Form
               </Button>
-            )}
+            </div>
           </div>
           {scopedHistory.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground">
@@ -913,7 +976,11 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                         {verb.tag}
                       </span>
                       <span className="truncate text-foreground">
-                        {item.argsText}
+                        {item.formValues
+                          ? Object.entries(item.formValues)
+                              .map(([k, v]) => `${k}: ${formatReadableValue(v)}`)
+                              .join(" · ") || "Default parameters"
+                          : item.methodName}
                       </span>
                     </div>
                     <span className="shrink-0 text-[10px] text-muted-foreground">
@@ -926,31 +993,16 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           )}
         </Card>
       ) : (
-        (selectedParams.length > 0 || workspaceView === "raw") && (
+        selectedParams.length > 0 && (
           <Card className="gap-4 p-4 sm:p-5">
-            {workspaceView === "raw" ? (
-              <Textarea
-                value={currentDraft.argsText}
-                onChange={(e) => updateCurrentDraft({ argsText: e.target.value })}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                    e.preventDefault()
-                    void handleSubmit()
-                  }
-                }}
-                placeholder="()"
-                className="min-h-[110px] font-mono text-xs"
-              />
-            ) : (
-              <CandidDynamicForm
-                params={selectedParams}
-                values={currentDraft.values}
-                onChange={handleFormValuesChange}
-                callerPrincipal={callerPrincipal}
-                disabled={running}
-                onSubmitShortcut={() => void handleSubmit()}
-              />
-            )}
+            <CandidDynamicForm
+              params={selectedParams}
+              values={currentDraft.values}
+              onChange={handleFormValuesChange}
+              callerPrincipal={callerPrincipal}
+              disabled={running}
+              onSubmitShortcut={() => void handleSubmit()}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
               <Button
@@ -969,10 +1021,14 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                 variant={activeVerb.tag === "DEL" ? "destructive" : "default"}
                 disabled={running}
                 onClick={() => void handleSubmit()}
-                className="min-w-[115px]"
+                className="min-w-[115px] gap-1.5"
               >
-                {running && <Spinner data-icon="inline-start" />}
-                {running ? "Submitting..." : submitLabel}
+                {running ? (
+                  <Spinner className="size-3.5" />
+                ) : (
+                  <Icon icon={PlayGlassIcon} className="size-3.5" />
+                )}
+                <span>{running ? "Running..." : submitLabel}</span>
               </Button>
             </div>
           </Card>
@@ -992,7 +1048,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
       {!running && activeResponse && activeAlert && (
         <Alert
           variant={activeAlert.variant}
-          className="has-data-[slot=alert-action]:pr-28"
+          className="has-data-[slot=alert-action]:pr-24"
         >
           <Icon
             icon={
@@ -1011,27 +1067,12 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               {activeResponse.durationMs} ms
             </span>
             <CopyButton
-              value={activeResponse.output}
+              value={activeAlert.description || activeResponse.output}
               size="icon-xs"
               variant="ghost"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label="Toggle raw Candid payload"
-              onClick={() => setShowRawPayload((prev) => !prev)}
-            >
-              <Icon icon={CodeGlassIcon} className="size-3.5" />
-            </Button>
           </AlertAction>
         </Alert>
-      )}
-
-      {!running && activeResponse && showRawPayload && (
-        <pre className="max-h-64 overflow-auto rounded-xl border border-border/70 bg-card p-4 font-mono text-xs leading-relaxed text-foreground">
-          {activeResponse.output}
-        </pre>
       )}
 
       {!running && activeResponse && activeResponseView && (
@@ -1075,9 +1116,23 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           </AlertDialogHeader>
 
           <div className="space-y-3">
-            <pre className="max-h-36 overflow-auto rounded-lg border border-border/70 bg-muted/30 p-2.5 font-mono text-xs text-foreground">
-              {currentDraft.argsText.trim() || "()"}
-            </pre>
+            {selectedParams.length > 0 && (
+              <dl className="max-h-40 space-y-1.5 overflow-auto rounded-lg border border-border/70 bg-muted/25 p-2.5">
+                {selectedParams.map((p) => (
+                  <div
+                    key={p.name}
+                    className="flex items-start justify-between gap-3 text-xs"
+                  >
+                    <dt className="shrink-0 font-medium text-muted-foreground">
+                      {p.label}
+                    </dt>
+                    <dd className="min-w-0 break-all text-right font-mono text-foreground">
+                      {formatReadableValue(currentDraft.values[p.name]) || "Not set"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <Field className="gap-1.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
               <FieldLabel className="text-xs font-medium text-foreground">
                 Type <span className="font-mono font-semibold text-destructive">delete</span> to confirm
@@ -1097,6 +1152,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                       targetMethod: activeMethodName,
                       targetMode: currentMode,
                       targetArgs: currentDraft.argsText,
+                      targetFormValues: currentDraft.values,
                     })
                   }
                 }}
@@ -1119,6 +1175,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                   targetMethod: activeMethodName,
                   targetMode: currentMode,
                   targetArgs: currentDraft.argsText,
+                  targetFormValues: currentDraft.values,
                 })
               }}
             >

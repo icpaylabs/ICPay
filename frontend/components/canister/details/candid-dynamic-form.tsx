@@ -789,7 +789,7 @@ function CandidTypeField({
                   icon={dateMode ? ClockGlassIcon : CalendarGlassIcon}
                   className="size-2.5"
                 />
-                <span>{dateMode ? "Date" : "Raw"}</span>
+                <span>{dateMode ? "Date" : "Number"}</span>
               </button>
             )}
             <span className="max-w-[140px] truncate font-mono text-[10px] text-muted-foreground">

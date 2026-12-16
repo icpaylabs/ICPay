@@ -114,6 +114,21 @@ function formatCellPlainText(value: unknown): string {
       ? v.__variant
       : `${v.__variant}: ${formatCellPlainText(v.value)}`
   }
+  if (typeof value === "object" && "enabled" in (value as Record<string, unknown>)) {
+    const ov = value as { enabled: boolean; value?: unknown }
+    return ov.enabled ? formatCellPlainText(ov.value) : "Not set"
+  }
+  if (typeof value === "object" && "tag" in (value as Record<string, unknown>)) {
+    const vv = value as { tag: string; value?: unknown }
+    return vv.value === null || vv.value === undefined
+      ? vv.tag
+      : `${vv.tag}: ${formatCellPlainText(vv.value)}`
+  }
+  if (typeof value === "object" && "mode" in (value as Record<string, unknown>)) {
+    const bv = value as { mode: string; fileName?: string; bytes?: number[]; text?: string }
+    if (bv.mode === "file") return bv.fileName ? `${bv.fileName} (${bv.bytes?.length ?? 0} B)` : "No file"
+    return bv.text || "Empty"
+  }
   if (Array.isArray(value)) {
     return `[${value.map(formatCellPlainText).join(", ")}]`
   }
@@ -722,10 +737,10 @@ export function CandidResponseTable({
 
           {pending && (
             <div className="space-y-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                    Candid Arguments
+                    Parameters
                   </span>
                   <Badge
                     variant="outline"
@@ -741,9 +756,27 @@ export function CandidResponseTable({
                         : "UPD"}
                   </Badge>
                 </div>
-                <pre className="max-h-36 overflow-auto rounded-lg border border-border/70 bg-muted/30 p-2.5 font-mono text-xs text-foreground">
-                  {pending.argsPreview}
-                </pre>
+                {(paramSpecsByMethod.get(pending.action.method) ?? []).length > 0 ? (
+                  <dl className="max-h-40 space-y-1.5 overflow-auto rounded-lg border border-border/70 bg-muted/25 p-2.5">
+                    {(paramSpecsByMethod.get(pending.action.method) ?? []).map((p) => (
+                      <div
+                        key={p.name}
+                        className="flex items-start justify-between gap-3 text-xs"
+                      >
+                        <dt className="shrink-0 font-medium text-muted-foreground">
+                          {p.label}
+                        </dt>
+                        <dd className="min-w-0 break-all text-right font-mono text-foreground">
+                          {formatCellPlainText(pending.values[p.name])}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+                    No input parameters required.
+                  </p>
+                )}
               </div>
 
               {requiresDeleteWord && (
