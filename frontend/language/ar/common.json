@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "المستكشف",
           "description": "اكتشف التطبيقات والمنصات الموثقة على ICP."
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "المزيد",
@@ -1514,7 +1518,8 @@
         "transparency": "الشفافية",
         "charity": "الخيرية",
         "downloads": "التنزيلات",
-        "ecosystem": "المستكشف"
+        "ecosystem": "المستكشف",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

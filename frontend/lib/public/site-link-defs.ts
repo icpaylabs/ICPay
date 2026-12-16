@@ -47,6 +47,7 @@ export const PUBLIC_LEGAL_MENU_DEFS: NavMenuItemDef[] = [
   { id: "brands", href: "/brand-protection" },
   { id: "terms", href: "/terms" },
   { id: "privacy", href: "/privacy" },
+  { id: "dmca", href: "/dmca" },
   { id: "transparency", href: "/transparency" },
 ]
 

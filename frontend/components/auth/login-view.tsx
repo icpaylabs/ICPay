@@ -6,12 +6,18 @@ import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Field } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item"
 import type { OpenIdProvider } from "@icp-sdk/auth/client"
 import { useAuth } from "@/components/auth/auth-provider"
 import { createAuthClient, resumeRedirectSignIn } from "@/services/auth/auth"
+import {
+  setLoginTermsAccepted,
+  useLoginTermsAccepted,
+} from "@/lib/legal/consent"
 import { primeLoginChime } from "@/lib/ui/successChime"
 import { APP_LOGO } from "@/lib/ui/brand-images"
 import { cn } from "@/lib/ui/utils"
@@ -27,6 +33,7 @@ export function LoginView() {
   const router = useRouter()
   const [connecting, setConnecting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const acceptedTerms = useLoginTermsAccepted()
   const t = useTranslations("login")
 
   useEffect(() => {
@@ -62,6 +69,10 @@ export function LoginView() {
   }
 
   const startLogin = (options?: { openIdProvider?: OpenIdProvider }) => {
+    if (!acceptedTerms) {
+      setError("Please confirm you are 18+ and accept the Terms and Privacy Policy.")
+      return
+    }
     primeLoginChime()
     setError(null)
     setConnecting(true)
@@ -111,7 +122,7 @@ export function LoginView() {
             size="lg"
             className="h-12 w-full rounded-2xl text-base font-semibold hover:opacity-90"
             onClick={() => startLogin()}
-            disabled={connecting}
+            disabled={connecting || !acceptedTerms}
           >
             {connecting ? <Spinner className="size-4" /> : null}
             {connecting ? t("connecting") : t("connect")}
@@ -136,7 +147,7 @@ export function LoginView() {
                   <button
                     type="button"
                     onClick={() => startLogin({ openIdProvider: id })}
-                    disabled={connecting}
+                    disabled={connecting || !acceptedTerms}
                     aria-label={t(`openId.${id}`)}
                   />
                 }
@@ -162,17 +173,31 @@ export function LoginView() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-          {t("legalPrefix")}{" "}
-          <Link href="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">
-            {t("legalTerms")}
-          </Link>{" "}
-          {t("legalAnd")}{" "}
-          <Link href="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">
-            {t("legalPrivacy")}
-          </Link>
-          .
-        </p>
+        <Field
+          orientation="horizontal"
+          className="mt-6 items-start gap-2.5 rounded-xl border border-border/60 bg-muted/20 p-3"
+        >
+          <Checkbox
+            id="login-legal-consent"
+            checked={acceptedTerms}
+            onCheckedChange={(checked) => setLoginTermsAccepted(Boolean(checked))}
+            className="mt-0.5"
+          />
+          <label
+            htmlFor="login-legal-consent"
+            className="cursor-pointer text-xs leading-relaxed text-muted-foreground"
+          >
+            I confirm I am at least 18 years old and accept the{" "}
+            <Link href="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">
+              {t("legalTerms")}
+            </Link>{" "}
+            {t("legalAnd")}{" "}
+            <Link href="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">
+              {t("legalPrivacy")}
+            </Link>{" "}
+            (custodial canister, immutable on-chain records).
+          </label>
+        </Field>
       </div>
     </div>
   )

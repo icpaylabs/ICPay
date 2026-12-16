@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "エクスプローラー",
           "description": "ICP上の検証済みdAppとプラットフォームを探索。"
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "その他",
@@ -1514,7 +1518,8 @@
         "transparency": "透明性",
         "charity": "チャリティ",
         "downloads": "ダウンロード",
-        "ecosystem": "エクスプローラー"
+        "ecosystem": "エクスプローラー",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

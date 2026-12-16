@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "익스플로러",
           "description": "ICP의 검증된 dApp 및 플랫폼을 탐색하세요."
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "더보기",
@@ -1514,7 +1518,8 @@
         "transparency": "투명성",
         "charity": "기부",
         "downloads": "다운로드",
-        "ecosystem": "익스플로러"
+        "ecosystem": "익스플로러",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

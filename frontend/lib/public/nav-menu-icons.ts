@@ -31,6 +31,7 @@ export const NAV_MENU_ICONS: Record<string, UiIcon> = {
   "/brand-protection": ShoppingBagGlassIcon,
   "/terms": FileGlassIcon,
   "/privacy": ShieldCheckGlassIcon,
+  "/dmca": ShieldCheckGlassIcon,
   "/transparency": EyeGlassIcon,
 }
 

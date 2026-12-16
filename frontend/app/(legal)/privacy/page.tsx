@@ -52,7 +52,7 @@ export default function PrivacyPage() {
     <div className="space-y-7">
       <div className="space-y-1.5">
         <h1 className="text-xl font-bold tracking-tight">Privacy Policy</h1>
-        <p className="text-xs text-muted-foreground">Last updated 2 August 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated 16 December 2026</p>
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -152,17 +152,34 @@ export default function PrivacyPage() {
         />
       </Section>
 
-      <Section title="Analytics">
+      <Section title="Analytics &amp; fonts">
         <p>
-          ICPay counts page views through Vercel Analytics. It records the page,
-          the referrer, the country and the device type, and it sets no cookies
-          and no persistent identifier — a visit cannot be linked to your last
-          one, so no profile of your behaviour is built. It never sees your
-          principal, your username or any amount.
+          Interface fonts (<span className="font-mono text-xs">Geist_Mono</span>)
+          are bundled during build and self-hosted directly from this site — no
+          runtime requests are sent to Google Fonts servers.
         </p>
         <p>
-          There are no advertising pixels, no session recording and no other
-          third-party trackers.
+          ICPay counts aggregate page views through cookieless Vercel Analytics,
+          which sets no persistent cookies and never records your principal,
+          username, or balances. If optional third-party analytics are enabled on
+          a deployment, they remain disabled unless you opt in explicitly, and no
+          keystroke or DOM session replay runs on ICPay.
+        </p>
+      </Section>
+
+      <Section title="Off-chain emails (icpay_notifier)">
+        <p>
+          Bucket expiry notifications and ICBucket Early Access applications are
+          strictly optional features where you explicitly submit an email
+          address. Emails are dispatched via Resend. You can remove a bucket
+          notification email anytime inside Bucket Settings or by contacting{" "}
+          <a
+            href="mailto:contact@icpay.cloud?subject=Unsubscribe"
+            className="underline underline-offset-2"
+          >
+            contact@icpay.cloud
+          </a>
+          .
         </p>
       </Section>
 

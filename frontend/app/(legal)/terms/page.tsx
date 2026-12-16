@@ -21,7 +21,7 @@ export default function TermsPage() {
     <div className="space-y-7">
       <div className="space-y-1.5">
         <h1 className="text-xl font-bold tracking-tight">Terms of Service</h1>
-        <p className="text-xs text-muted-foreground">Last updated 2 August 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated 16 December 2026</p>
       </div>
 
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -173,13 +173,53 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="10. Changes and contact">
+      <Section title="10. ICPay Cloud (icBucket) &amp; hosted content">
+        <p>
+          Storage plans (Monthly 30 days or Annual 365 days) are one-time prepaid
+          commitments and <strong>do not auto-renew</strong>. Unrenewed buckets
+          enter a read-only grace period after expiry, suspend public CDN
+          delivery on Day 7+, and are permanently purged (tombstoned) at Day 21+
+          without recovery. All bucket and coupon payments are final and
+          non-refundable.
+        </p>
+        <p>
+          You are solely responsible for all files, metadata, and API keys
+          created under your buckets. Do not upload copyrighted material without
+          permission, malware, or unlawful content. See our{" "}
+          <Link href="/dmca" className="underline underline-offset-2">
+            DMCA &amp; Content Abuse Policy
+          </Link>{" "}
+          for takedown procedures.
+        </p>
+      </Section>
+
+      <Section title="11. icCron automation, tokens &amp; Channels">
+        <Bullets
+          items={[
+            "icCron scheduled tasks execute target canister methods autonomously using cycles you fund. Verify target canister IDs, arguments, and cycle balances — scheduled update executions cannot be reversed.",
+            "Swaps, market pricing feeds, and token creation tools are technical interfaces only and do not constitute financial, tax, or investment advice. Token issuers are solely responsible for legal and regulatory compliance in their jurisdiction.",
+            "Messages and handles posted to public Channels are readable on-chain. Do not submit private secrets or unlawful material.",
+          ]}
+        />
+      </Section>
+
+      <Section title="12. Eligibility (18+) &amp; sanctions">
+        <p>
+          You must be at least 18 years old (or the age of legal majority in your
+          jurisdiction) to use ICPay. By signing in or submitting any on-chain
+          action, you represent that you meet this requirement and are not
+          located in a restricted or sanctioned jurisdiction barred from
+          cryptocurrency software.
+        </p>
+      </Section>
+
+      <Section title="13. Changes and contact">
         <p>
           These terms may change as the software does. The date at the top marks
           the current version, and the full history is in the public repository.
         </p>
         <p>
-          General inquiries, questions and support can be sent to{" "}
+          General inquiries, copyright notices, and support can be sent to{" "}
           <a
             href="mailto:contact@icpay.cloud"
             className="underline underline-offset-2 font-medium"

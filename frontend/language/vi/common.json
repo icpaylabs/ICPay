@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "Trình khám phá",
           "description": "Khám phá các dApp và nền tảng đã xác minh trên ICP."
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "Thêm",
@@ -1514,7 +1518,8 @@
         "transparency": "Minh bạch",
         "charity": "Từ thiện",
         "downloads": "Tải xuống",
-        "ecosystem": "Trình khám phá"
+        "ecosystem": "Trình khám phá",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

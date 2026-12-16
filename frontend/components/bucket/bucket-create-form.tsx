@@ -1,10 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -63,6 +65,7 @@ export function BucketCreateForm({
   ) => Promise<string | null>
 }) {
   const t = useTranslations("bucket")
+  const [agreedTerms, setAgreedTerms] = useState(false)
   const { identity } = useAuth()
   const searchParams = useSearchParams()
   const { cycleStatus } = useBucketCycleStatus()
@@ -510,10 +513,38 @@ export function BucketCreateForm({
             </Alert>
           )}
 
+          <Field
+            orientation="horizontal"
+            className="items-start gap-2.5 rounded-xl border border-border/60 bg-muted/20 p-3"
+          >
+            <Checkbox
+              id="bucket-terms-check"
+              checked={agreedTerms}
+              disabled={submitting}
+              onCheckedChange={(checked) => setAgreedTerms(Boolean(checked))}
+              className="mt-0.5"
+            />
+            <label
+              htmlFor="bucket-terms-check"
+              className="cursor-pointer text-[11px] leading-relaxed text-muted-foreground"
+            >
+              Prepaid one-time plan (no auto-renewal). Unrenewed buckets enter grace period and purge permanently at Day 21+. Payments are final, and uploads comply with the{" "}
+              <Link href="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/dmca" className="text-foreground underline underline-offset-2 hover:text-primary">
+                DMCA Policy
+              </Link>
+              .
+            </label>
+          </Field>
+
           <Button
             className="h-10 w-full text-sm font-semibold shadow-sm transition-all"
             disabled={
               submitting ||
+              !agreedTerms ||
               !canCreate ||
               Boolean(nameError) ||
               name.trim().length === 0 ||

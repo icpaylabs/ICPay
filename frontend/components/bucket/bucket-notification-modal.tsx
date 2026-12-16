@@ -192,6 +192,9 @@ export function BucketNotificationModal({
                 <li><strong className="text-foreground/80">Day 0 (Expiry):</strong> Notifies that the 7-day read-only grace period has started (CDN remains active).</li>
                 <li><strong className="text-foreground/80">Day 7 (Frozen):</strong> Critical notice before public access is paused.</li>
               </ul>
+              <p className="text-muted-foreground/80 pt-1">
+                Optional alerts only — remove your email anytime using Remove Email.
+              </p>
             </div>
 
             <DialogFooter className="gap-2 sm:gap-0 pt-2">

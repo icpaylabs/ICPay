@@ -6,6 +6,8 @@ import { APP_LOGO, APP_LOGO_ALT } from "@/lib/ui/brand-images"
 import type { SiteLink } from "@/lib/public/site-links"
 import { ThemeToggle } from "@/components/public/theme-toggle"
 import { usePublicSiteLinks } from "@/hooks/i18n/use-public-site-links"
+import { setAnalyticsConsent } from "@/lib/legal/consent"
+import { GA_MEASUREMENT_ID, YANDEX_METRIKA_ID } from "@/lib/public/site-verification"
 
 function getCommunityIcon(label: string, href: string) {
   const l = (label + href).toLowerCase()
@@ -151,8 +153,17 @@ export function PublicFooter() {
               </a>
             </div>
 
-            <div className="mt-10 lg:mt-auto lg:pt-10">
+            <div className="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
               <ThemeToggle />
+              {(GA_MEASUREMENT_ID.length > 0 || YANDEX_METRIKA_ID.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => setAnalyticsConsent(null)}
+                  className="cursor-pointer text-[11px] text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                >
+                  Cookie Preferences
+                </button>
+              )}
             </div>
           </aside>
 

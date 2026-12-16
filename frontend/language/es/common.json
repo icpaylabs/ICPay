@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "Explorador",
           "description": "Descubre dApps y plataformas verificadas en ICP."
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "Más",
@@ -1514,7 +1518,8 @@
         "transparency": "Transparencia",
         "charity": "Caridad",
         "downloads": "Descargas",
-        "ecosystem": "Explorador"
+        "ecosystem": "Explorador",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

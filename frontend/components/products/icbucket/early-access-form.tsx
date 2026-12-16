@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -130,6 +131,7 @@ export function EarlyAccessForm() {
   const [projectUrl, setProjectUrl] = useState("")
   const [useCase, setUseCase] = useState("")
   const [website, setWebsite] = useState("")
+  const [agreedTerms, setAgreedTerms] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -197,7 +199,8 @@ export function EarlyAccessForm() {
     !urlError &&
     words >= MIN_WORDS &&
     words <= MAX_WORDS &&
-    !useCaseError
+    !useCaseError &&
+    agreedTerms
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -371,6 +374,33 @@ export function EarlyAccessForm() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
+
+          <Field
+            orientation="horizontal"
+            className="items-start gap-2.5 rounded-xl border border-border/60 bg-muted/20 p-3"
+          >
+            <Checkbox
+              id="ea-terms-check"
+              checked={agreedTerms}
+              disabled={submitting}
+              onCheckedChange={(checked) => setAgreedTerms(Boolean(checked))}
+              className="mt-0.5"
+            />
+            <label
+              htmlFor="ea-terms-check"
+              className="cursor-pointer text-xs leading-relaxed text-muted-foreground"
+            >
+              I confirm I am at least 18 years old and agree to receive application review updates by email in accordance with the{" "}
+              <Link href="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">
+                Terms
+              </Link>
+              .
+            </label>
+          </Field>
 
           <Button
             type="submit"

@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "生态浏览器",
           "description": "探索 ICP 上经过验证的 dApp 与平台。"
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "更多",
@@ -1514,7 +1518,8 @@
         "transparency": "透明度",
         "charity": "慈善",
         "downloads": "下载",
-        "ecosystem": "生态浏览器"
+        "ecosystem": "生态浏览器",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "Обозреватель",
           "description": "Откройте проверенные dApps и платформы в сети ICP."
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "Ещё",
@@ -1514,7 +1518,8 @@
         "transparency": "Прозрачность",
         "charity": "Благотворительность",
         "downloads": "Загрузки",
-        "ecosystem": "Обозреватель"
+        "ecosystem": "Обозреватель",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

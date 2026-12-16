@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "เอ็กซ์พลอเรอร์",
           "description": "สำรวจ dApp และแพลตฟอร์มที่ยืนยันแล้วบน ICP"
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "เพิ่มเติม",
@@ -1514,7 +1518,8 @@
         "transparency": "ความโปร่งใส",
         "charity": "การกุศล",
         "downloads": "ดาวน์โหลด",
-        "ecosystem": "เอ็กซ์พลอเรอร์"
+        "ecosystem": "เอ็กซ์พลอเรอร์",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",
