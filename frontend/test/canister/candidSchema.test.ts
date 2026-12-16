@@ -184,4 +184,13 @@ assert.equal(classifyMethodVerb("listBuckets", "query").tag, "QRY")
 assert.equal(discoverCreateActionForTable("listBuckets", methods)?.name, "createBucket")
 assert.equal(discoverCreateActionForTable("listProjects", methods), null)
 
+const scalarView = extractResponseView(20000n)
+assert.ok(scalarView && scalarView.mode === "detail")
+assert.equal(scalarView.record.value, 20000n)
+
+const scalarVecView = extractResponseView(["alpha", "beta"])
+assert.ok(scalarVecView && scalarVecView.mode === "table")
+assert.deepEqual(scalarVecView.columns, ["index", "value"])
+assert.equal(scalarVecView.rows.length, 2)
+
 console.log("Universal Candid schema, validation, timestamp, and admin action tests passed!")

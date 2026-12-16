@@ -205,7 +205,7 @@ function buildAlertSummary(entry: TerminalEntry): AlertSummary {
         return {
           variant: "success",
           title: `${entry.methodName} completed`,
-          description: "Loaded record details.",
+          description: "Response details shown in the result table below.",
         }
       }
       return {
@@ -228,7 +228,7 @@ function buildAlertSummary(entry: TerminalEntry): AlertSummary {
     return {
       variant: "success",
       title: `${entry.methodName} completed`,
-      description: "Loaded record details.",
+      description: "Response details shown in the result table below.",
     }
   }
 
@@ -1036,7 +1036,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
       )}
 
       {running && (
-        <Alert variant="info">
+        <Alert variant="default">
           <Spinner className="size-4" />
           <AlertTitle>Executing {activeMethodName}</AlertTitle>
           <AlertDescription>
@@ -1047,7 +1047,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
 
       {!running && activeResponse && activeAlert && (
         <Alert
-          variant={activeAlert.variant}
+          variant={activeAlert.variant === "destructive" ? "destructive" : "default"}
           className="has-data-[slot=alert-action]:pr-24"
         >
           <Icon
@@ -1057,6 +1057,10 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                 ? TriangleAlertGlassIcon
                 : CircleCheckGlassIcon
             }
+            className={cn(
+              activeAlert.variant === "success" && "text-success",
+              activeAlert.variant === "warning" && "text-warning"
+            )}
           />
           <AlertTitle>{activeAlert.title}</AlertTitle>
           <AlertDescription className="break-words">
@@ -1067,7 +1071,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               {activeResponse.durationMs} ms
             </span>
             <CopyButton
-              value={activeAlert.description || activeResponse.output}
+              value={activeResponse.output}
               size="icon-xs"
               variant="ghost"
             />

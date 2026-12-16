@@ -164,14 +164,9 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
     return (
       <Badge
         variant="outline"
-        className={cn(
-          "gap-1 font-mono text-[11px]",
-          value
-            ? "border-success/40 bg-success/10 text-success"
-            : "border-border bg-muted/40 text-muted-foreground"
-        )}
+        className="gap-1.5 border-border bg-card font-mono text-[11px] text-foreground"
       >
-        {value && <Icon icon={CircleCheckGlassIcon} className="size-3" />}
+        {value && <Icon icon={CircleCheckGlassIcon} className="size-3 text-success" />}
         <span>{value ? "true" : "false"}</span>
       </Badge>
     )
@@ -187,15 +182,13 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
         <Badge
           variant="outline"
           className={cn(
-            "gap-1 font-mono text-[11px]",
+            "gap-1.5 font-mono text-[11px]",
             isDanger
               ? "border-destructive/40 bg-destructive/10 text-destructive"
-              : isOk
-                ? "border-success/40 bg-success/10 text-success"
-                : "border-border bg-muted/40 text-foreground"
+              : "border-border bg-card text-foreground"
           )}
         >
-          {isOk && <Icon icon={CircleCheckGlassIcon} className="size-3" />}
+          {isOk && <Icon icon={CircleCheckGlassIcon} className="size-3 text-success" />}
           <span>{v.__variant}</span>
         </Badge>
         {v.value !== null && v.value !== undefined && (
@@ -390,27 +383,37 @@ export function CandidResponseTable({
             )}
           </CardHeader>
 
-          <dl className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
-            {Object.entries(view.record).map(([key, val]) => {
-              const plain = formatCellPlainText(val)
-              return (
-                <div
-                  key={key}
-                  className="flex items-start justify-between gap-2 rounded-lg border border-border/60 bg-background/50 px-3 py-2.5"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <dt className="truncate font-mono text-[11px] text-muted-foreground">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/35 hover:bg-muted/35">
+                <TableHead className="h-9 w-48 font-mono text-[11px] font-medium text-muted-foreground">
+                  Field
+                </TableHead>
+                <TableHead className="h-9 font-mono text-[11px] font-medium text-muted-foreground">
+                  Value
+                </TableHead>
+                <TableHead className="h-9 w-12 text-right font-mono text-[11px] font-medium text-muted-foreground" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Object.entries(view.record).map(([key, val]) => {
+                const plain = formatCellPlainText(val)
+                return (
+                  <TableRow key={key}>
+                    <TableCell className="py-2.5 font-mono text-xs text-muted-foreground">
                       {key}
-                    </dt>
-                    <dd className="break-all text-xs text-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 break-all text-xs text-foreground">
                       <CellValue value={val} fieldName={key} />
-                    </dd>
-                  </div>
-                  <CopyButton value={plain} size="icon-xs" variant="ghost" />
-                </div>
-              )
-            })}
-          </dl>
+                    </TableCell>
+                    <TableCell className="py-2 pr-3 text-right">
+                      <CopyButton value={plain} size="icon-xs" variant="ghost" />
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
         </Card>
       ) : (
         <>

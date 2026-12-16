@@ -865,11 +865,21 @@ export function extractResponseView(structured: unknown): CandidResponseView | n
     badge = v.__variant
     if (v.__variant.toLowerCase() === "err") return null
     current = v.value ?? null
+    if (current === null) {
+      return { mode: "detail", record: { status: v.__variant }, badge }
+    }
   }
 
-  if (Array.isArray(current) && current.length > 0 && isPlainRecord(current[0])) {
-    const rows = current.filter(isPlainRecord)
-    return { mode: "table", columns: collectColumns(rows), rows, badge }
+  if (Array.isArray(current)) {
+    if (current.length > 0 && isPlainRecord(current[0])) {
+      const rows = current.filter(isPlainRecord)
+      return { mode: "table", columns: collectColumns(rows), rows, badge }
+    }
+    if (current.length > 0) {
+      const rows = current.map((item, idx) => ({ index: idx + 1, value: item }))
+      return { mode: "table", columns: ["index", "value"], rows, badge }
+    }
+    return { mode: "table", columns: [], rows: [], badge }
   }
 
   if (isPlainRecord(current)) {
@@ -882,9 +892,10 @@ export function extractResponseView(structured: unknown): CandidResponseView | n
     if (Object.keys(current).length > 0) {
       return { mode: "detail", record: current, badge }
     }
+    return null
   }
 
-  return null
+  return { mode: "detail", record: { value: current }, badge }
 }
 
 export async function executeCanisterCall(params: {
