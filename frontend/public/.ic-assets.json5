@@ -135,7 +135,7 @@
     "match": "**/*.txt",
     "headers": {
       "Content-Type": "text/x-component",
-      "Cache-Control": "public, max-age=300, stale-while-revalidate=86400"
+      "Cache-Control": "public, max-age=0, must-revalidate"
     }
   },
   {

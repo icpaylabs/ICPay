@@ -125,11 +125,11 @@ export async function storeFile(
     return { err: "Video and WAV uploads are blocked" }
   }
 
-  return call(identity, "Upload failed", async (actor) => {
-    if (file.size <= BUCKET_UPLOAD_SINGLE_MAX) {
-      return uploadSmall(actor, file, options, contentType)
-    }
+  if (file.size === 0) {
+    return { err: "File is empty — 0-byte uploads are not allowed" }
+  }
 
+  return call(identity, "Upload failed", async (actor) => {
     options.onProgress?.(2)
 
     try {
@@ -217,7 +217,13 @@ export async function storeFile(
         return direct
       }
     } catch {
-      // Fall back to icp_wallet_backend chunked upload if direct upload is unavailable.
+      if (file.size <= BUCKET_UPLOAD_SINGLE_MAX) {
+        return uploadSmall(actor, file, options, contentType)
+      }
+    }
+
+    if (file.size <= BUCKET_UPLOAD_SINGLE_MAX) {
+      return uploadSmall(actor, file, options, contentType)
     }
 
     const begin = (await actor.beginFileUpload(

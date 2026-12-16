@@ -187,12 +187,28 @@ switch (
   case (#err(e)) { assert false; Debug.print("FAIL [FILES]: begin upload: " # e) };
 };
 
-switch (BucketService.updateBucket(svc, owner, "cdn-assets", ?"site-cdn", null)) {
+switch (await BucketService.updateBucket(svc, owner, "cdn-assets", ?"site-cdn", null)) {
   case (#ok(b)) {
     assert b.name == "site-cdn";
     Debug.print("PASS [FILES]: updateBucket rename");
   };
   case (#err(e)) { assert false; Debug.print("FAIL [FILES]: updateBucket: " # e) };
+};
+
+switch (await BucketService.updateBucket(svc, owner, "site-cdn", null, ?#Private)) {
+  case (#ok(b)) {
+    assert b.visibility == #Private;
+    Debug.print("PASS [FILES]: updateBucket visibility toggle");
+  };
+  case (#err(e)) { assert false; Debug.print("FAIL [FILES]: updateBucket visibility: " # e) };
+};
+
+switch (await BucketService.beginDirectUpload(svc, owner, "site-cdn", "/direct.png", "image/png", 1024, null)) {
+  case (#err(e)) {
+    assert e == "Direct upload unavailable";
+    Debug.print("PASS [FILES]: beginDirectUpload requires remote blob actor cleanly");
+  };
+  case (#ok(_)) { assert false; Debug.print("FAIL [FILES]: beginDirectUpload without remote actor") };
 };
 
 switch (await BucketService.deleteBucket(svc, owner, "empty-bucket")) {

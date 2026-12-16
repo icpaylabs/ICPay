@@ -36,9 +36,29 @@ export const storageIdlFactory: IDL.InterfaceFactory = ({ IDL }) => {
       [IDL.Bool],
       []
     ),
+    authorizeUploadWithPolicy: IDL.Func(
+      [
+        IDL.Text,
+        IDL.Principal,
+        IDL.Nat,
+        IDL.Nat,
+        IDL.Text,
+        IDL.Opt(IDL.Vec(IDL.Nat8)),
+        IDL.Bool,
+        IDL.Text,
+      ],
+      [IDL.Bool],
+      []
+    ),
     putChunk: IDL.Func([IDL.Text, IDL.Nat, IDL.Vec(IDL.Nat8)], [IDL.Bool], []),
     commitSession: IDL.Func([IDL.Text, IDL.Text], [IDL.Bool], []),
+    commitSessionVerified: IDL.Func(
+      [IDL.Text, IDL.Text],
+      [IDL.Record({ ok: IDL.Bool, fingerprint: IDL.Text })],
+      []
+    ),
     cancelSession: IDL.Func([IDL.Text], [IDL.Bool], []),
+    setBlobsPrivate: IDL.Func([IDL.Vec(IDL.Text), IDL.Bool], [], []),
     http_request: IDL.Func([HttpRequest], [HttpResponse], ["query"]),
     stats: IDL.Func([], [IDL.Record({ count: IDL.Nat, bytes: IDL.Nat })], ["query"]),
     getCapacityLimit: IDL.Func([], [IDL.Nat], ["query"]),
@@ -70,9 +90,24 @@ export type StorageActor = {
     totalChunks: bigint,
     contentType: string
   ) => Promise<boolean>
+  authorizeUploadWithPolicy: (
+    uploadId: string,
+    userPrincipal: { toText: () => string },
+    totalBytes: bigint,
+    totalChunks: bigint,
+    contentType: string,
+    encKey: [] | [Uint8Array],
+    isPrivate: boolean,
+    ext: string
+  ) => Promise<boolean>
   putChunk: (uploadId: string, chunkIndex: bigint, chunkData: Uint8Array) => Promise<boolean>
   commitSession: (uploadId: string, targetBlobId: string) => Promise<boolean>
+  commitSessionVerified: (
+    uploadId: string,
+    targetBlobId: string
+  ) => Promise<{ ok: boolean; fingerprint: string }>
   cancelSession: (uploadId: string) => Promise<boolean>
+  setBlobsPrivate: (blobIds: string[], isPrivate: boolean) => Promise<void>
   http_request: (request: {
     method: string
     url: string

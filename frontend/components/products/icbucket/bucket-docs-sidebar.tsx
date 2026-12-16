@@ -64,7 +64,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
                   return (
                     <SidebarMenuItem key={item.slug}>
                       <SidebarMenuButton
-                        render={<Link href={href} />}
+                        render={<Link href={href} prefetch={false} />}
                         isActive={isActive}
                         aria-current={isActive ? "page" : undefined}
                         className="h-9 rounded-lg px-2.5 text-sm font-normal text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[active=true]:bg-accent data-[active=true]:font-medium data-[active=true]:text-accent-foreground"
@@ -86,7 +86,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
           <Button
             variant="ghost"
             size="xs"
-            render={<Link href="/icbucket" />}
+            render={<Link href="/icbucket" prefetch={false} />}
             className="text-xs text-muted-foreground hover:text-foreground"
           >
             Pricing
@@ -108,7 +108,7 @@ export function BucketDocsSidebar({ navGroups, onOpenSearch }: BucketDocsSidebar
           </Button>
           <Button
             size="xs"
-            render={<Link href="/bucket" />}
+            render={<Link href="/bucket" prefetch={false} />}
             className="text-xs font-medium cursor-pointer"
           >
             New bucket

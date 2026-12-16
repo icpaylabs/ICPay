@@ -63,6 +63,7 @@ export function NavMenuLinkRow({
   return (
     <Link
       href={item.href}
+      prefetch={false}
       onClick={onNavigate}
       className={cn("block rounded-xl px-3 py-2.5 transition-colors hover:bg-muted", className)}
     >

@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import useSWR from "swr"
 import { Icon } from "@/components/ui/icon"
-import { PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import { ArrowLeftGlassIcon, PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon, RefreshCwGlassIcon } from "@thesvg/ui-react"
+import { Spinner } from "@/components/ui/spinner"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -43,6 +44,9 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useSavedCanisterEntries } from "@/hooks/canister/useSavedCanisters"
 import { fetchCanisterIndexMeta } from "@/services/canister/controlledCanisters"
+import { fetchPublicCanisterState } from "@/services/canister/publicState"
+import { parseCandidMethods } from "@/services/canister/canisterQuery"
+import { classifyMethodVerb } from "@/lib/canister/adminResources"
 import { projectAvatarUriFor } from "@/lib/profile/avatar"
 import { shortCanisterId } from "@/lib/canister/savedCanisters"
 import { buildCanisterHref } from "@/lib/canister/canisterNav"
@@ -56,9 +60,11 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
   const principal = identity?.getPrincipal().toText() ?? null
   const savedEntries = useSavedCanisterEntries(principal)
   const [openCommand, setOpenCommand] = useState(false)
+  const [endpointFilter, setEndpointFilter] = useState<"all" | "query" | "update">("all")
 
   const activeTab = searchParams.get("tab") || "overview"
   const activeSection = searchParams.get("section") || "controllers"
+  const activeMethod = searchParams.get("method") || ""
 
   const currentEntry = savedEntries.find((e) => e.id === canisterId)
   const { data: indexMeta } = useSWR(
@@ -66,6 +72,34 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
     ([, id]) => fetchCanisterIndexMeta(id),
     { revalidateOnFocus: false, dedupingInterval: 120_000 },
   )
+  const {
+    data: publicState,
+    isLoading: loadingCandid,
+    mutate: refreshCandid,
+  } = useSWR(
+    activeTab === "query" && canisterId
+      ? (["canister-public-candid", canisterId] as const)
+      : null,
+    ([, id]) => fetchPublicCanisterState(id, identity),
+    { revalidateOnFocus: false, dedupingInterval: 120_000 },
+  )
+  const candidMethods = useMemo(
+    () => parseCandidMethods(publicState?.candid),
+    [publicState?.candid],
+  )
+  const queryEndpoints = useMemo(
+    () => candidMethods.filter((m) => m.mode === "query"),
+    [candidMethods],
+  )
+  const updateEndpoints = useMemo(
+    () => candidMethods.filter((m) => m.mode === "update"),
+    [candidMethods],
+  )
+
+  const handleSelectMethod = (method: string) => {
+    setOpenCommand(false)
+    router.replace(buildCanisterHref(canisterId, { tab: "query", method }))
+  }
   const displayName = currentEntry?.name || indexMeta?.name || shortCanisterId(canisterId)
   const avatarUri = useMemo(
     () => projectAvatarUriFor(canisterId || displayName),
@@ -204,14 +238,31 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 p-2">
-      <div className="px-1 pt-0.5">
+    <div
+      className={cn(
+        "flex flex-col",
+        activeTab === "query" ? "h-full min-h-0 gap-2 px-1.5 py-1" : "gap-2 p-2"
+      )}
+    >
+      <div className={cn("flex items-center gap-1.5", activeTab === "query" ? "px-0.5 pt-0" : "px-1 pt-0.5")}>
+        {activeTab === "query" && (
+          <Link
+            href={buildCanisterHref(canisterId, { tab: "overview" })}
+            aria-label="Back to canister overview"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 text-muted-foreground transition-colors hover:bg-sidebar-accent/40 hover:text-foreground"
+          >
+            <Icon icon={ArrowLeftGlassIcon} className="size-3.5" />
+          </Link>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <button
                 type="button"
-                className="flex h-10 w-full items-center justify-between gap-2.5 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 py-1.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group"
+                className={cn(
+                  "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group",
+                  activeTab === "query" ? "h-9 py-1" : "h-10 py-1.5"
+                )}
               />
             }
           >
@@ -292,7 +343,7 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
         </DropdownMenu>
       </div>
 
-      <div className="px-1">
+      <div className={cn(activeTab === "query" ? "hidden" : "px-1")}>
         <button
           type="button"
           onClick={() => setOpenCommand(true)}
@@ -306,8 +357,9 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
             ⌘K
           </kbd>
         </button>
+      </div>
 
-        <CommandDialog
+      <CommandDialog
           open={openCommand}
           onOpenChange={setOpenCommand}
           title={t("commandTitle")}
@@ -406,74 +458,236 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
                   </CommandGroup>
                 </>
               ) : null}
+
+              {candidMethods.length > 0 ? (
+                <>
+                  <CommandSeparator />
+                  <CommandGroup heading="Endpoints">
+                    {candidMethods.map((m) => {
+                      const verb = classifyMethodVerb(m.name, m.mode)
+                      return (
+                        <CommandItem
+                          key={m.name}
+                          value={m.name}
+                          data-checked={activeMethod === m.name}
+                          onSelect={() => handleSelectMethod(m.name)}
+                        >
+                          <span
+                            className={cn(
+                              "w-8 shrink-0 font-mono text-[10px] font-semibold uppercase",
+                              verb.tone
+                            )}
+                          >
+                            {verb.tag}
+                          </span>
+                          <span className="truncate font-mono text-xs">{m.name}</span>
+                        </CommandItem>
+                      )
+                    })}
+                  </CommandGroup>
+                </>
+              ) : null}
             </CommandList>
           </Command>
         </CommandDialog>
-      </div>
 
-      <SidebarGroup className="p-0">
-        <SidebarGroupLabel className="h-6 px-2 text-[10px] font-medium text-muted-foreground">
-          {t("navigation")}
-        </SidebarGroupLabel>
+      {activeTab !== "query" ? (
+        <SidebarGroup className="p-0">
+          <SidebarGroupLabel className="h-6 px-2 text-[10px] font-medium text-muted-foreground">
+            {t("navigation")}
+          </SidebarGroupLabel>
 
-        <SidebarGroupContent>
-          <MotionHighlight
-            hover
-            value={null}
-            className="w-full"
-            highlightClassName="rounded-lg bg-sidebar-accent/80"
-          >
-            <SidebarMenu className="gap-0.5">
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <MotionHighlightItem asChild value={item.id}>
-                    <SidebarMenuButton
-                      isActive={item.isActive}
-                      render={<Link href={item.href} />}
-                      className={cn(
-                        "h-8 gap-2.5 rounded-lg px-2.5 text-xs font-medium transition-colors data-active:bg-accent data-active:text-foreground data-active:font-semibold",
-                        item.isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                      )}
+          <SidebarGroupContent>
+            <MotionHighlight
+              hover
+              value={null}
+              className="w-full"
+              highlightClassName="rounded-lg bg-sidebar-accent/80"
+            >
+              <SidebarMenu className="gap-0.5">
+                {navItems.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <MotionHighlightItem asChild value={item.id}>
+                      <SidebarMenuButton
+                        isActive={item.isActive}
+                        render={<Link href={item.href} />}
+                        className={cn(
+                          "h-8 gap-2.5 rounded-lg px-2.5 text-xs font-medium transition-colors data-active:bg-accent data-active:text-foreground data-active:font-semibold",
+                          item.isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <Icon
+                          icon={item.icon}
+                          className={cn(
+                            "size-4 shrink-0 transition-colors",
+                            item.isActive
+                              ? "text-foreground"
+                              : "text-muted-foreground group-hover/menu-button:text-foreground",
+                          )}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </SidebarMenuButton>
+                    </MotionHighlightItem>
+
+                    {item.subItems ? (
+                      <SidebarMenuSub className="my-0.5 ml-3.5 border-l border-sidebar-border/60 pl-2">
+                        {item.subItems.map((sub) => (
+                          <SidebarMenuSubItem key={sub.id}>
+                            <SidebarMenuSubButton
+                              isActive={sub.isActive}
+                              render={<Link href={sub.href} />}
+                              className={cn(
+                                "h-6 rounded-md px-2 text-[10px] font-normal transition-colors",
+                                sub.isActive
+                                  ? "bg-accent text-foreground font-medium"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-accent/40",
+                              )}
+                            >
+                              <span className="truncate">{sub.label}</span>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    ) : null}
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </MotionHighlight>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ) : (
+        <SidebarGroup className="flex min-h-0 flex-1 flex-col gap-1.5 p-0">
+          <SidebarGroupContent className="flex min-h-0 flex-1 flex-col">
+            {loadingCandid ? (
+              <div className="flex items-center gap-2 px-2 py-4 text-xs text-muted-foreground">
+                <Spinner className="size-3.5" />
+                <span>Loading interface...</span>
+              </div>
+            ) : (
+              <Command className="flex h-full min-h-0 flex-1 flex-col rounded-none bg-transparent p-0">
+                <div className="space-y-1.5 px-0.5 pb-1">
+                  <CommandInput
+                    placeholder="Search endpoints... (⌘K)"
+                    className="h-8 text-xs"
+                  />
+
+                  <div className="flex items-center gap-1.5 px-0.5">
+                    <div className="grid flex-1 grid-cols-3 rounded-lg border border-sidebar-border/60 bg-background/50 p-0.5">
+                      {(["all", "query", "update"] as const).map((filterVal) => (
+                        <button
+                          key={filterVal}
+                          type="button"
+                          onClick={() => setEndpointFilter(filterVal)}
+                          className={cn(
+                            "cursor-pointer rounded-md py-0.5 text-[10px] font-medium capitalize transition-colors",
+                            endpointFilter === filterVal
+                              ? "bg-accent text-foreground shadow-xs"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {filterVal}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void refreshCandid()}
+                      disabled={loadingCandid}
+                      aria-label="Refresh Candid endpoints"
+                      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-sidebar-border/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                     >
                       <Icon
-                        icon={item.icon}
-                        className={cn(
-                          "size-4 shrink-0 transition-colors",
-                          item.isActive
-                            ? "text-foreground"
-                            : "text-muted-foreground group-hover/menu-button:text-foreground",
-                        )}
+                        icon={RefreshCwGlassIcon}
+                        className={cn("size-3", loadingCandid && "animate-spin")}
                       />
-                      <span className="truncate">{item.label}</span>
-                    </SidebarMenuButton>
-                  </MotionHighlightItem>
+                    </button>
+                  </div>
+                </div>
 
-                  {item.subItems ? (
-                    <SidebarMenuSub className="my-0.5 ml-3.5 border-l border-sidebar-border/60 pl-2">
-                      {item.subItems.map((sub) => (
-                        <SidebarMenuSubItem key={sub.id}>
-                          <SidebarMenuSubButton
-                            isActive={sub.isActive}
-                            render={<Link href={sub.href} />}
+                <CommandList className="min-h-0 flex-1 max-h-none px-0 pt-0.5">
+                  <CommandEmpty className="py-6 text-xs text-muted-foreground">
+                    {candidMethods.length === 0 ? "No public interface" : "No matching endpoints."}
+                  </CommandEmpty>
+
+                  {endpointFilter !== "update" && queryEndpoints.length > 0 && (
+                    <CommandGroup
+                      heading={`Queries · ${queryEndpoints.length}`}
+                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
+                    >
+                      {queryEndpoints.map((m) => {
+                        const verb = classifyMethodVerb(m.name, m.mode)
+                        const isActive = activeMethod === m.name
+                        return (
+                          <CommandItem
+                            key={m.name}
+                            value={m.name}
+                            data-checked={isActive}
+                            onSelect={() => handleSelectMethod(m.name)}
                             className={cn(
-                              "h-6 rounded-md px-2 text-[10px] font-normal transition-colors",
-                              sub.isActive
-                                ? "bg-accent text-foreground font-medium"
-                                : "text-muted-foreground hover:text-foreground hover:bg-accent/40",
+                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
+                              !isActive && "[&>svg:last-child]:hidden",
+                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
                             )}
                           >
-                            <span className="truncate">{sub.label}</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      ))}
-                    </SidebarMenuSub>
-                  ) : null}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </MotionHighlight>
-        </SidebarGroupContent>
-      </SidebarGroup>
+                            <span
+                              className={cn(
+                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                                verb.tone
+                              )}
+                            >
+                              {verb.tag}
+                            </span>
+                            <span className="truncate font-mono text-[11px]">
+                              {m.name}
+                            </span>
+                          </CommandItem>
+                        )
+                      })}
+                    </CommandGroup>
+                  )}
+
+                  {endpointFilter !== "query" && updateEndpoints.length > 0 && (
+                    <CommandGroup
+                      heading={`Mutations · ${updateEndpoints.length}`}
+                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
+                    >
+                      {updateEndpoints.map((m) => {
+                        const verb = classifyMethodVerb(m.name, m.mode)
+                        const isActive = activeMethod === m.name
+                        return (
+                          <CommandItem
+                            key={m.name}
+                            value={m.name}
+                            data-checked={isActive}
+                            onSelect={() => handleSelectMethod(m.name)}
+                            className={cn(
+                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
+                              !isActive && "[&>svg:last-child]:hidden",
+                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                                verb.tone
+                              )}
+                            >
+                              {verb.tag}
+                            </span>
+                            <span className="truncate font-mono text-[11px]">
+                              {m.name}
+                            </span>
+                          </CommandItem>
+                        )
+                      })}
+                    </CommandGroup>
+                  )}
+                </CommandList>
+              </Command>
+            )}
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
     </div>
   )
 }

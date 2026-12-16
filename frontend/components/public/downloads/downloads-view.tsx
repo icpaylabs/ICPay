@@ -146,7 +146,7 @@ export function DownloadsView() {
             </a>
           </motion.div>
 
-          <h1 className="tracking-tight bg-linear-to-b from-foreground via-foreground/95 to-foreground/50 bg-clip-text text-transparent sm:text-5xl md:text-6xl">
+          <h1 className="text-3xl leading-[1.12] tracking-tight bg-linear-to-b from-foreground via-foreground/95 to-foreground/50 bg-clip-text text-transparent sm:text-5xl md:text-6xl">
             {t("hero.title")}
           </h1>
 

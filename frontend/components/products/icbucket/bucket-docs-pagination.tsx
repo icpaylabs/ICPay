@@ -33,6 +33,7 @@ export function BucketDocsPagination({ currentSlug, navGroups }: BucketDocsPagin
         <motion.div className="flex-1 flex" whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.16 }}>
           <Link
             href={prevHref}
+            prefetch={false}
             className="group flex flex-1 flex-col items-start rounded-xl border border-border/60 bg-card p-4 transition-colors hover:border-border hover:bg-muted/30"
           >
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
@@ -56,6 +57,7 @@ export function BucketDocsPagination({ currentSlug, navGroups }: BucketDocsPagin
         <motion.div className="flex-1 flex" whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.16 }}>
           <Link
             href={nextHref}
+            prefetch={false}
             className="group flex flex-1 flex-col items-end text-right rounded-xl border border-border/60 bg-card p-4 transition-colors hover:border-border hover:bg-muted/30"
           >
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">

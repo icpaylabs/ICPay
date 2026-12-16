@@ -469,7 +469,7 @@ module {
       case (#err(e)) { return #err(e) };
       case (#ok(a)) a;
     };
-    switch (Limits.allowMutate(service, auth.owner)) {
+    switch (Limits.allowMutate(service, auth.ratePrincipal)) {
       case (?msg) { return #err(msg) };
       case (null) {};
     };
@@ -477,11 +477,15 @@ module {
       case (?err) { return #err(err) };
       case (null) {};
     };
-    let normalized = switch (FileValidator.mimeFromExtension(FileValidator.pathExtension(path))) {
+    let ext = FileValidator.pathExtension(path);
+    let normalized = switch (FileValidator.mimeFromExtension(ext)) {
       case (null) { return #err("Invalid file format — file type not allowed or video blocked") };
       case (?ct) ct;
     };
     ignore contentType;
+    if (totalSize == 0) {
+      return #err("File is empty — 0-byte uploads are not allowed");
+    };
     if (not FileValidator.validateFileSizeForPath(path, totalSize)) {
       return #err("File too large — max 10 MB");
     };
@@ -495,10 +499,6 @@ module {
     if (not Auth.canWrite(bucket)) {
       return #err("Bucket expired — renew to enable uploads");
     };
-    switch (bucket.visibility) {
-      case (#Private) { return #err("Direct upload only supported for public buckets") };
-      case (#Public) {};
-    };
     let existing = BucketRepo.getFileByPath(service.store, bucket.id, path);
     let oldSize = switch (existing) {
       case (null) 0;
@@ -508,10 +508,18 @@ module {
     if (baseUsed + totalSize > bucket.capacity) {
       return #err("Storage limit reached");
     };
+    let isPrivate = bucket.visibility == #Private;
+    let encKey : ?Blob = if (isPrivate) {
+      ?Blob.fromArray(BucketCrypto.deriveKey(bucket.owner, bucket.id))
+    } else {
+      null
+    };
     let chunkSize = Config.BLOB_STORE_CHUNK_BYTES;
-    let totalChunks = if (totalSize == 0) { 1 } else { Nat.sub(totalSize + chunkSize, 1) / chunkSize };
+    let totalChunks = Nat.sub(totalSize + chunkSize, 1) / chunkSize;
     let uploadId = "dir-" # service.nextId();
-    let authorized = await remote.authorizeUpload(uploadId, caller, totalSize, totalChunks, normalized);
+    let authorized = await remote.authorizeUploadWithPolicy(
+      uploadId, caller, totalSize, totalChunks, normalized, encKey, isPrivate, ext,
+    );
     if (not authorized) {
       return #err("Blob store rejected upload session");
     };
@@ -573,9 +581,10 @@ module {
     };
     Map.remove(service.uploadSessions.directMap, Text.compare, uploadId);
     let fileId = service.nextId();
-    let committed = await remote.commitSession(uploadId, fileId);
-    if (not committed) {
-      return #err("Direct upload incomplete or expired");
+    let committed = await remote.commitSessionVerified(uploadId, fileId);
+    if (not committed.ok) {
+      ignore await remote.cancelSession(uploadId);
+      return #err("Direct upload invalid, incomplete, or expired");
     };
     switch (existing) {
       case (null) {};
@@ -590,7 +599,7 @@ module {
       name = FilePath.fileName(session.path);
       size = session.totalSize;
       contentType = session.contentType;
-      checksum = "direct-raw";
+      checksum = committed.fingerprint;
       createdAt = Time.now();
       updatedAt = null;
       metadata = null;

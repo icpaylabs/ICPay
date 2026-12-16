@@ -135,7 +135,7 @@ export function LandingHero() {
 
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-7 lg:col-span-7">
-            <h1 className="max-w-xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+            <h1 className="max-w-xl text-3xl leading-[1.12] tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/45 bg-clip-text text-transparent sm:text-4xl md:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               {t("title")}
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-[17px]">

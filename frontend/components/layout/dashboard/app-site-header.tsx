@@ -28,6 +28,7 @@ import {
   shortCanisterId,
 } from "@/lib/canister/savedCanisters"
 import { fetchCanisterIndexMeta } from "@/services/canister/controlledCanisters"
+import { buildCanisterHref } from "@/lib/canister/canisterNav"
 import { cn } from "@/lib/ui/utils"
 
 function HeaderTitleOrBreadcrumb({ pathname }: { pathname: string }) {
@@ -72,6 +73,8 @@ function HeaderTitleOrBreadcrumb({ pathname }: { pathname: string }) {
 
     if (canisterId) {
       const displayName = savedCanisterName || indexMeta?.name || shortCanisterId(canisterId)
+      const tabParam = searchParams.get("tab")
+      const methodParam = searchParams.get("method")
       return (
         <Breadcrumb className="flex-1 min-w-0">
           <BreadcrumbList className="text-xs sm:text-sm">
@@ -82,10 +85,48 @@ function HeaderTitleOrBreadcrumb({ pathname }: { pathname: string }) {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage className="font-medium text-foreground truncate max-w-40 sm:max-w-xs">
-                {displayName}
-              </BreadcrumbPage>
+              {tabParam === "query" ? (
+                <BreadcrumbLink
+                  render={<Link href={buildCanisterHref(canisterId, { tab: "overview" })} />}
+                  className="text-muted-foreground hover:text-foreground truncate max-w-36 sm:max-w-xs"
+                >
+                  {displayName}
+                </BreadcrumbLink>
+              ) : (
+                <BreadcrumbPage className="font-medium text-foreground truncate max-w-40 sm:max-w-xs">
+                  {displayName}
+                </BreadcrumbPage>
+              )}
             </BreadcrumbItem>
+            {tabParam === "query" && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  {methodParam ? (
+                    <BreadcrumbLink
+                      render={<Link href={buildCanisterHref(canisterId, { tab: "query" })} />}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      Query
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="font-medium text-foreground">
+                      Query
+                    </BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </>
+            )}
+            {tabParam === "query" && methodParam && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-mono text-xs font-semibold text-foreground truncate max-w-40 sm:max-w-sm">
+                    {methodParam}
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            )}
           </BreadcrumbList>
         </Breadcrumb>
       )
@@ -189,12 +230,17 @@ function HeaderTitleOrBreadcrumb({ pathname }: { pathname: string }) {
   return <h1 className="flex-1 truncate text-sm font-normal">{title}</h1>
 }
 
-export function AppSiteHeader() {
+export function AppSiteHeader({ alwaysShowMobile = false }: { alwaysShowMobile?: boolean } = {}) {
   const pathname = usePathname()
   const t = useTranslations()
 
   return (
-    <header className="sticky top-0 z-20 hidden h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/80 backdrop-blur-sm md:flex">
+    <header
+      className={cn(
+        "sticky top-0 z-20 h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/80 backdrop-blur-sm",
+        alwaysShowMobile ? "flex" : "hidden md:flex",
+      )}
+    >
       <div className="flex w-full items-center gap-2 px-4 lg:gap-3 lg:px-6">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 h-4 data-vertical:self-auto" />

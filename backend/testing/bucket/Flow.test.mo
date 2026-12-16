@@ -255,4 +255,48 @@ switch (BucketService.listFiles(svc, owner, "my-assets", 0, 20, null)) {
   case (#err(e)) { assert false; Debug.print("FAIL [FLOW]: list by name: " # e) };
 };
 
+// Tombstoned buckets cannot list/delete files, so deleteBucket must purge them cleanly.
+BucketRepository.save(
+  store,
+  names,
+  {
+    id = "bucket-tombstoned";
+    owner = owner;
+    var name = "tombstoned-assets";
+    capacity = 10_000_000;
+    var storageUsed = 0;
+    var visibility = #Private;
+    var status = #EXPIRED;
+    var expiresAt = now - Config.BUCKET_TOMBSTONE_DELAY_NS - 1_000_000_000;
+    createdAt = now;
+  },
+);
+BucketStorage.putFile(
+  store,
+  {
+    id = "file-tombstoned-1";
+    bucketId = "bucket-tombstoned";
+    path = "/old.webp";
+    name = "old.webp";
+    size = 128;
+    contentType = "image/webp";
+    checksum = "";
+    createdAt = now - Config.BUCKET_TOMBSTONE_DELAY_NS;
+    updatedAt = ?(now - Config.BUCKET_TOMBSTONE_DELAY_NS);
+    metadata = null;
+    tags = [];
+  },
+);
+switch (await BucketService.deleteBucket(svc, owner, "bucket-flow-1")) {
+  case (#err(_)) { Debug.print("PASS [FLOW]: deleteBucket still blocks non-empty active bucket") };
+  case (#ok()) { assert false; Debug.print("FAIL [FLOW]: deleted non-empty active bucket") };
+};
+switch (await BucketService.deleteBucket(svc, owner, "bucket-tombstoned")) {
+  case (#ok()) {
+    assert (switch (BucketRepository.get(store, "bucket-tombstoned")) { case (null) true; case (_) false });
+    Debug.print("PASS [FLOW]: deleteBucket purges non-empty tombstoned bucket");
+  };
+  case (#err(e)) { assert false; Debug.print("FAIL [FLOW]: delete tombstoned bucket: " # e) };
+};
+
 Debug.print("Bucket e2e flow tests done");

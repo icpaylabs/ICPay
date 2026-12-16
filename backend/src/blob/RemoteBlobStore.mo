@@ -24,9 +24,12 @@ module {
     stats: shared query () -> async { count: Nat; bytes: Nat };
     beginSession: shared (Text, Nat, Nat, Text) -> async Bool;
     authorizeUpload: shared (Text, Principal, Nat, Nat, Text) -> async Bool;
+    authorizeUploadWithPolicy: shared (Text, Principal, Nat, Nat, Text, ?Blob, Bool, Text) -> async Bool;
     putChunk: shared (Text, Nat, Blob) -> async Bool;
     commitSession: shared (Text, Text) -> async Bool;
+    commitSessionVerified: shared (Text, Text) -> async { ok: Bool; fingerprint: Text };
     cancelSession: shared (Text) -> async Bool;
+    setBlobsPrivate: shared ([Text], Bool) -> async ();
   };
 
   public func connect(canisterId: Principal) : Actor {

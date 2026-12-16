@@ -61,7 +61,7 @@ export function CronDocsSidebar({ navGroups, onOpenSearch }: CronDocsSidebarProp
                   return (
                     <SidebarMenuItem key={item.slug}>
                       <SidebarMenuButton
-                        render={<Link href={href} />}
+                        render={<Link href={href} prefetch={false} />}
                         isActive={isActive}
                         aria-current={isActive ? "page" : undefined}
                         className="h-9 rounded-lg px-2.5 text-sm font-normal text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[active=true]:bg-accent data-[active=true]:font-medium data-[active=true]:text-accent-foreground"
@@ -80,6 +80,7 @@ export function CronDocsSidebar({ navGroups, onOpenSearch }: CronDocsSidebarProp
       <SidebarFooter className="p-3 border-t border-border/40">
         <Link
           href="/cron"
+          prefetch={false}
           className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <Icon icon={ArrowLeftGlassIcon} className="size-3.5" />

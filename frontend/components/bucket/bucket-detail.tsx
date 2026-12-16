@@ -6,10 +6,20 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSWRConfig } from "swr"
 import { Icon } from "@/components/ui/icon"
-import { ArrowLeftGlassIcon, BellGlassIcon, BookGlassIcon, CoinsGlassIcon, FolderGlassIcon, KeyGlassIcon, EllipsisVerticalGlassIcon, PlugGlassIcon, RefreshCwGlassIcon, TriangleAlertGlassIcon } from "@thesvg/ui-react"
+import { ArrowLeftGlassIcon, BellGlassIcon, BookGlassIcon, CoinsGlassIcon, DeleteGlassIcon, FolderGlassIcon, KeyGlassIcon, EllipsisVerticalGlassIcon, PlugGlassIcon, RefreshCwGlassIcon, TriangleAlertGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -47,6 +57,7 @@ import {
 import { useAuth } from "@/components/auth/auth-provider"
 import { useRefreshWallet } from "@/hooks/wallet/useWalletData"
 import {
+  deleteBucket,
   deleteFile,
   bulkDeleteFiles,
   renewBucket,
@@ -85,6 +96,9 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
   const listBucket = buckets.find((b) => b.id === bucketId || b.name === bucketId)
   const isTombstoned = listBucket ? isBucketTombstoned(listBucket.status, listBucket.expiresAt) : false
   const [isManualRefreshing, setIsManualRefreshing] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [isDeletingBucket, setIsDeletingBucket] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [renewOpen, setRenewOpen] = useState(false)
   const [apiKeysOpen, setApiKeysOpen] = useState(false)
   const [connectOpen, setConnectOpen] = useState(false)
@@ -102,6 +116,29 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
       setIsManualRefreshing(false)
     }
   }, [refreshStats, refreshBuckets])
+
+  const handleDeleteBucket = useCallback(async () => {
+    if (!listBucket && !bucketId) return
+    const targetId = listBucket?.id || bucketId
+    const targetName = listBucket?.name || bucketId
+    setIsDeletingBucket(true)
+    setDeleteError(null)
+    try {
+      const res = await deleteBucket(identity, targetId)
+      if ("err" in res) {
+        setDeleteError(res.err)
+        setDeleteOpen(false)
+        toast.error(res.err)
+        return
+      }
+      await Promise.all([refreshBuckets(), invalidateBucketCache()])
+      toast.success(`Bucket "${targetName}" deleted`)
+      setDeleteOpen(false)
+      router.replace("/bucket")
+    } finally {
+      setIsDeletingBucket(false)
+    }
+  }, [bucketId, identity, invalidateBucketCache, listBucket, refreshBuckets, router])
 
   useEffect(() => {
     if (!bucketId || stats || isTombstoned) return
@@ -613,7 +650,7 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
                 This bucket reached Day 21+ without renewal. In strict compliance with Internet Computer canister storage and cycle conservation policy, all associated files and data chunks were permanently erased from canister memory and cannot be recovered.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-border/60 bg-muted/30 p-3.5 text-xs">
                 <div>
                   <div className="text-muted-foreground">Bucket Name</div>
@@ -628,6 +665,12 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
                   <div className="font-mono text-foreground mt-0.5 truncate" title={listBucket.id}>{listBucket.id}</div>
                 </div>
               </div>
+              {deleteError ? (
+                <Alert variant="destructive">
+                  <Icon icon={TriangleAlertGlassIcon} className="size-4" strokeWidth={1.75} />
+                  <AlertDescription>{deleteError}</AlertDescription>
+                </Alert>
+              ) : null}
             </CardContent>
             <CardFooter className="flex flex-wrap items-center gap-2.5 border-t border-border/40 pt-4">
               <Button nativeButton={false} render={<Link href="/bucket" />}>
@@ -635,24 +678,68 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
                 <span>Back to Buckets</span>
               </Button>
               <Button
-                variant="outline"
+                variant="destructive"
                 type="button"
-                onClick={() => void handleManualRefresh()}
-                disabled={isCheckingCanister}
+                onClick={() => {
+                  setDeleteError(null)
+                  setDeleteOpen(true)
+                }}
+                disabled={isDeletingBucket}
                 className="gap-1.5"
               >
-                {isCheckingCanister ? (
+                {isDeletingBucket ? (
                   <Spinner className="size-4" />
                 ) : (
-                  <Icon icon={RefreshCwGlassIcon} className="size-4" strokeWidth={1.75} />
+                  <Icon icon={DeleteGlassIcon} className="size-4" strokeWidth={1.75} />
                 )}
-                <span>{isCheckingCanister ? "Checking Canister..." : "Check Live Status"}</span>
+                <span>{isDeletingBucket ? "Deleting..." : "Delete Bucket"}</span>
               </Button>
               <Button variant="outline" nativeButton={false} render={<Link href="/bucket/pricing" />}>
                 <span>View Storage Plans</span>
               </Button>
             </CardFooter>
           </Card>
+          <AlertDialog
+            open={deleteOpen}
+            onOpenChange={(open) => {
+              if (!isDeletingBucket) setDeleteOpen(open)
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete &ldquo;{listBucket.name}&rdquo;?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently remove this tombstoned bucket from your account and release its name. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <ButtonGroup>
+                  <AlertDialogCancel disabled={isDeletingBucket}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    variant="destructive"
+                    disabled={isDeletingBucket}
+                    className="gap-2"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      void handleDeleteBucket()
+                    }}
+                  >
+                    {isDeletingBucket ? (
+                      <>
+                        <Spinner data-icon="inline-start" />
+                        <span>Deleting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Icon icon={DeleteGlassIcon} className="size-4" strokeWidth={1.75} />
+                        <span>Delete Bucket</span>
+                      </>
+                    )}
+                  </AlertDialogAction>
+                </ButtonGroup>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </AppPage>
       )
     }

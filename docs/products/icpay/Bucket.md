@@ -134,7 +134,7 @@ API keys are the feature that turns ICPay Cloud from “wallet UI only” into *
 
 ### What each permission does
 
-- **Write** — `beginFileUpload`, `uploadFileChunk`, `completeFileUpload`, and small `uploadFile` calls
+- **Write** — `beginDirectUpload`, `completeDirectUpload`, `cancelDirectUpload`, plus legacy `uploadFile` / `beginFileUpload` calls
 - **Delete** — `deleteFile`
 - **Read** — reserved for listing/download automation (public GET still needs no key)
 
@@ -155,14 +155,14 @@ const result = await storeFile(undefined, file, {
 if ("err" in result) throw new Error(result.err)
 ```
 
-### curl / dfx example (small file)
+### icp-cli example (direct delete)
 
 ```bash
-dfx canister --network ic call 6vbhm-nqaaa-aaaan-q6muq-cai deleteFile \
-  '(record { bucketId = "…"; path = "/old.webp"; apiKey = opt "icp_cloud_…" })'
+icp canister call -e ic icp_wallet_backend deleteFile \
+  '("your-bucket-id", "/old.webp", opt "icp_cloud_…")'
 ```
 
-Chunked uploads for files larger than ~700 KB use `beginFileUpload` → multiple `uploadFileChunk` → `completeFileUpload` with the same optional API key on each step.
+All uploads (`Public` & `Private`) use `beginDirectUpload` → `icp_blob_store.putChunk` → `completeDirectUpload` with the same optional API key on `beginDirectUpload` and `completeDirectUpload`.
 
 ---
 
@@ -390,8 +390,8 @@ These are **two different things**. Do not confuse them.
 | Constant | Value | Meaning |
 |----------|-------|---------|
 | `IC_INGRESS_MAX_BYTES` | **2,097,152** (2 MiB) | **IC protocol hard cap** per update message. Cannot be changed in config. |
-| `BUCKET_UPLOAD_CHUNK_BYTES` | **700,000** (~700 KB) | Each chunk in a chunked upload. Stays safely under 2 MiB with Candid overhead. |
-| `BUCKET_UPLOAD_SINGLE_MAX` | **700,000** | Max size for direct `uploadFile()` (API/scripts). UI always chunks. |
+| `BLOB_STORE_CHUNK_BYTES` | **1,048,576** (1 MiB) | Direct upload chunk streamed straight to `icp_blob_store` (`putChunk`). |
+| `BUCKET_UPLOAD_SINGLE_MAX` | **1,850,000** (~1.85 MB) | Legacy fallback cap for single-call `uploadFile()`. Unified clients use `beginDirectUpload`. |
 | `BUCKET_MAX_FILE_BYTES` | **10,000,000** (10 MB) | **ICPay product cap** — max assembled file after all chunks are joined. |
 | `HTTP_MAX_BODY_BYTES` | **1,900,000** | Max bytes per HTTP response chunk when serving files via `http_request`. |
 
@@ -401,43 +401,27 @@ These are **two different things**. Do not confuse them.
 
 ---
 
-## 4. Upload flow (chunked — default path)
+## 4. Upload flow (unified direct pipeline — Public & Private)
 
 ```
- Browser                         Backend canister
- ───────                         ────────────────
-
- User picks file
+ Client / Browser           icp_wallet_backend (Control)          icp_blob_store (Data)
+ ────────────────           ────────────────────────────          ─────────────────────
+ storeFile() / upload()
       │
- prepareUploadFile()            (frontend only)
-   · check extension
-   · check size ≤ 10 MB
-   · build path + MIME
-   · optional WebP compression (images)
+      ├── 1. beginDirectUpload(bucketId, path, mime, totalSize, apiKey?)
+      │      · auth, rate limit, extension, quota, lease
+      │      · authorizeUploadWithPolicy(uploadId, caller, size, encKey?, isPrivate, ext)
+      │      ← { uploadId, blobStoreId, chunkSize (1 MiB) }
       │
- storeFile() / uploadFile()
+      ├── 2. putChunk(uploadId, chunkIndex, chunkBytes) × N ────────> transient session
+      │      · zero raw file bytes hit icp_wallet_backend
       │
- ┌────▼──────────────────────────────────────────────────┐
- │ 1. beginFileUpload(bucketId, path, mime, totalSize) │
- │    · auth (II principal or API key)                   │
- │    · validate extension, capacity, bucket not expired │
- │    · create transient FileUploadSession               │
- │    ← returns uploadId                                 │
- └────┬──────────────────────────────────────────────────┘
-      │
- ┌────▼──────────────────────────────────────────────────┐
- │ 2. uploadFileChunk(uploadId, chunkBytes)  × N         │
- │    · each chunk ≤ 700 KB                              │
- └────┬──────────────────────────────────────────────────┘
-      │
- ┌────▼──────────────────────────────────────────────────┐
- │ 3. completeFileUpload(uploadId)                       │
- │    · BlobUtil.concat(chunks) → encrypt → persist      │
- │    ← returns fileId                                   │
- └───────────────────────────────────────────────────────┘
+      └── 3. completeDirectUpload(uploadId, apiKey?) ───> commitSessionVerified
+             · checks totalBytes + chunk 0 magic bytes + XOR encrypts if Private -> Region
+             · saves StoredFile + updates usage, returns fileId
 ```
 
-**Session lifetime:** Upload sessions are **transient** (lost on upgrade). Stale sessions purge after 30 minutes.
+**Session lifetime:** Direct upload sessions expire after 24 hours on `icp_blob_store` (`SESSION_TTL_NS`) and 30 minutes on control-plane `directMap`.
 
 **Rate limit:** 40 upload calls per minute per principal.
 

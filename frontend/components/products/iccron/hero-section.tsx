@@ -76,7 +76,7 @@ export function HeroSection() {
             </MotionListItem>
 
             <MotionListItem>
-              <h1 className="tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+              <h1 className="text-3xl leading-[1.12] tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
                 <WordReveal text={t("title")} />
               </h1>
             </MotionListItem>

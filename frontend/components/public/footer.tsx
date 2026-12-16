@@ -66,7 +66,7 @@ function FooterLink({ link }: { link: SiteLink }) {
   }
 
   return (
-    <Link href={link.href} className={className}>
+    <Link href={link.href} prefetch={false} className={className}>
       {icon}
       <span>{link.label}</span>
     </Link>
