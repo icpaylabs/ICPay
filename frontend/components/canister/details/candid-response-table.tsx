@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import {
@@ -496,10 +497,10 @@ export function CandidResponseTable({
               </div>
 
               {requiresDeleteWord && (
-                <div className="space-y-1.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                  <label className="block text-xs font-medium text-foreground">
+                <Field className="gap-1.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                  <FieldLabel className="text-xs font-medium text-foreground">
                     Type <span className="font-mono font-semibold text-destructive">delete</span> to confirm
-                  </label>
+                  </FieldLabel>
                   <Input
                     value={confirmInput}
                     onChange={(e) => setConfirmInput(e.target.value)}
@@ -513,7 +514,7 @@ export function CandidResponseTable({
                     disabled={executing}
                     className="h-8 font-mono text-xs"
                   />
-                </div>
+                </Field>
               )}
             </div>
           )}
