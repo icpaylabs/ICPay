@@ -26,8 +26,14 @@ export function useIndexedPersistedSWR<T>(
   const hydrated = useHydrated()
   const [snapshot, setSnapshot] = useState<SnapshotState<T> | null>(null)
 
+  const syncCached =
+    hydrated && cacheKey && swrOpts.fallbackData === undefined
+      ? idbReadSync<T>(cacheKey, maxAgeMs)
+      : undefined
+
   const swr = useSWR<T>(swrKey, fetcher, {
     ...swrOpts,
+    fallbackData: swrOpts.fallbackData ?? syncCached,
     onSuccess: (data, key, config) => {
       if (cacheKey && data !== undefined && (!shouldPersist || shouldPersist(data))) {
         void idbWrite(cacheKey, data)
@@ -35,11 +41,6 @@ export function useIndexedPersistedSWR<T>(
       onSuccess?.(data, key, config)
     },
   })
-
-  const syncCached =
-    hydrated && cacheKey && swr.data === undefined
-      ? idbReadSync<T>(cacheKey, maxAgeMs)
-      : undefined
 
   useEffect(() => {
     if (!hydrated || !cacheKey || swr.data !== undefined || syncCached !== undefined) return

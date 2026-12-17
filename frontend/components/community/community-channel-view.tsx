@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
+import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { CommunityIcon } from "@/components/community/community-icon"
 import { CommunityAvatar } from "@/components/community/community-avatar"
@@ -219,13 +220,19 @@ export function CommunityChannelView({
         )}
       </header>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
+      <motion.div
+        key={slug}
+        initial={{ opacity: 0.88, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.14, ease: "easeOut" }}
+        className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
         {canRead ? (
           <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">{messagesSlot}</div>
         ) : (
           <div className="min-h-0 flex-1" />
         )}
-      </div>
+      </motion.div>
 
       {isOwner && canRead && (
         <div className="relative z-10 shrink-0">

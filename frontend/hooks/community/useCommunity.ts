@@ -1,8 +1,8 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import useSWR from "swr"
-import { useSWRConfig } from "swr"
+import { unstable_serialize, useSWRConfig } from "swr"
 import { IDB_CONFIG } from "@/constant/idb/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
@@ -103,13 +103,28 @@ export function useMyCommunityChannels() {
 
 export function useCommunityChannel(slug: string) {
   const { identity, isLoading: authLoading } = useAuth()
+  const { cache } = useSWRConfig()
   const principal = identity?.getPrincipal().toText() ?? "anon"
+
+  const listFallback = useMemo(() => {
+    if (!slug) return undefined
+    const keys = [communityPublicListKey(identity), communityMineKey(identity)]
+    for (const k of keys) {
+      if (!k) continue
+      const list = cache.get(unstable_serialize(k))?.data as CommunityChannelPublic[] | undefined
+      const hit = list?.find((c) => c.slug === slug)
+      if (hit) return hit
+    }
+    return undefined
+  }, [cache, identity, slug])
+
   const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityChannelKey(identity, slug),
     () => getCommunityChannel(identity, slug),
     {
       ...QUERY_OPTS,
       keepPreviousData: true,
+      fallbackData: listFallback,
       cacheKey: slug ? `icpay:community:channel:${principal}:${slug}` : null,
       maxAgeMs: IDB_CONFIG.ttl.channelsMs,
       authPending: authLoading,

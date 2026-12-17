@@ -89,7 +89,7 @@ function CommunityChannelScreenBody({ slug }: { slug: string }) {
       isJoined ||
       (isCommunityOpen(channel.visibility) && !isCommunityPaid(channel.access)))
 
-  const { messages } = useCommunityMessages(slug, canReadMessages)
+  const { messages, isLoading: messagesLoading } = useCommunityMessages(slug, canReadMessages)
   const postMessage = useCommunityPostMessage(slug)
   const pinMessage = useCommunityPinMessage(slug)
   const reactToMessage = useCommunityReaction(slug)
@@ -265,6 +265,7 @@ function CommunityChannelScreenBody({ slug }: { slug: string }) {
           key={slug}
           channel={channel}
           messages={messages}
+          isLoading={messagesLoading}
           pendingMessages={visiblePending}
           deliveredIds={deliveredIds}
           pinnedId={pinnedId}
