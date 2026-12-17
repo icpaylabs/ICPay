@@ -55,3 +55,20 @@ export function patchHoldings(
   writeHoldings(principal, next)
   return next
 }
+
+export function setHoldingsBalances(
+  principal: string,
+  balances: Map<string, bigint>
+): TokenHolding[] | undefined {
+  const current = readHoldings(principal)
+  if (!current?.length) return undefined
+  let changed = false
+  const next = current.map((h) => {
+    const live = balances.get(h.ledgerId)
+    if (live === undefined || live === h.balance) return h
+    changed = true
+    return { ...h, balance: live }
+  })
+  if (changed) writeHoldings(principal, next)
+  return next
+}

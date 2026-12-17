@@ -5,6 +5,7 @@ import useSWR, { useSWRConfig } from "swr"
 import useSWRImmutable from "swr/immutable"
 import { Principal } from "@icp-sdk/core/principal"
 import { IDB_CONFIG } from "@/constant/idb/config"
+import { idbDelete } from "@/lib/cache/idbCache"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
@@ -259,17 +260,16 @@ export function useRefreshWallet() {
     const principal = identity.getPrincipal().toText()
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(`icpay:wallet:dashboard:${principal}`)
-        localStorage.removeItem(`icpay:wallet:txs:${principal}:0:20`)
+        localStorage.removeItem(dashboardCacheKey(principal))
       } catch {}
     }
-    mutate(
+    void idbDelete(txsCacheKey(principal, 20))
+    void idbDelete(txsCacheKey(principal, 50))
+    void mutate(
       (key) =>
         Array.isArray(key) &&
         key[key.length - 1] === principal &&
-        FUNDS_KEYS.includes(key[0] as string),
-      undefined,
-      { revalidate: true }
+        FUNDS_KEYS.includes(key[0] as string)
     )
   }
 }
