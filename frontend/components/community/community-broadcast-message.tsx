@@ -146,7 +146,7 @@ export const BroadcastMessage = memo(function BroadcastMessage({
     <Bubble
       variant="muted"
       className={cn(
-        "max-w-[min(100%,22rem)] transition-shadow duration-500",
+        "max-w-[min(100%,38rem)] transition-shadow duration-500",
         canInteract && "cursor-context-menu",
         deleting && "pointer-events-none scale-[0.98] opacity-40"
       )}
