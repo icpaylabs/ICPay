@@ -143,6 +143,12 @@ export const BroadcastMessage = memo(function BroadcastMessage({
     }, 160)
   }
 
+  const footerParts = [
+    deleting ? t("deleting") : null,
+    delivered && !deleting ? t("delivered") : null,
+    time,
+  ].filter(Boolean)
+
   const bubble = (
     <Bubble
       variant="outline"
@@ -158,6 +164,12 @@ export const BroadcastMessage = memo(function BroadcastMessage({
         )}
       >
         <CommunityMessageContent text={message.text} />
+        {(footerParts.length > 0 || !deleting) && (
+          <div className="mt-1.5 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+            {!deleting && <CommunityIcon name="checkCheck" size={14} className="text-success" />}
+            <span>{footerParts.join(" · ")}</span>
+          </div>
+        )}
       </BubbleContent>
       {canReact && hasReactions && (
         <BubbleReactions aria-label="Message reactions">
@@ -171,12 +183,6 @@ export const BroadcastMessage = memo(function BroadcastMessage({
       )}
     </Bubble>
   )
-
-  const footerParts = [
-    deleting ? t("deleting") : null,
-    delivered && !deleting ? t("delivered") : null,
-    time,
-  ].filter(Boolean)
 
   const body = (
     <motion.div
@@ -259,12 +265,6 @@ export const BroadcastMessage = memo(function BroadcastMessage({
               </div>
             ) : null}
           </div>
-        )}
-        {(footerParts.length > 0 || !deleting) && (
-          <MessageFooter className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            {!deleting && <CommunityIcon name="checkCheck" size={14} className="text-success" />}
-            <span>{footerParts.join(" · ")}</span>
-          </MessageFooter>
         )}
       </MessageContent>
       </Message>
