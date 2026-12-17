@@ -147,7 +147,7 @@ export const BroadcastMessage = memo(function BroadcastMessage({
     <Bubble
       variant="outline"
       className={cn(
-        "max-w-full sm:max-w-[min(100%,38rem)] transition-shadow duration-300 *:data-[slot=bubble-content]:border-border/50 *:data-[slot=bubble-content]:bg-transparent",
+        "max-w-full sm:max-w-[min(100%,38rem)] transition-shadow duration-300 *:data-[slot=bubble-content]:border-border/50 *:data-[slot=bubble-content]:bg-card/25",
         canInteract && "cursor-context-menu",
         deleting && "pointer-events-none scale-[0.98] opacity-40"
       )}
@@ -181,9 +181,9 @@ export const BroadcastMessage = memo(function BroadcastMessage({
 
   const body = (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
     >
       <Message className="px-2.5 py-1 sm:px-4" data-message-id={message.id.toString()}>
       <MessageContent>

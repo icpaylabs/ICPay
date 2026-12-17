@@ -165,7 +165,7 @@ export function CommunityMessageList({
         onScroll={handleScroll}
         className="flex-1"
       >
-        <div className={cn("flex flex-col py-2 pr-1", showEmpty && "min-h-full justify-center")}>
+        <div className={cn("flex flex-col py-3 pr-1", showEmpty && "min-h-full justify-center")}>
           {showEmpty ? (
             <div className="px-6 py-20 text-center">
               <p className="text-sm font-medium text-foreground">{t("noMessages")}</p>
