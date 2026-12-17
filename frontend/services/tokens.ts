@@ -2,6 +2,7 @@ import type { Identity } from "@icp-sdk/core/agent"
 import { Principal } from "@icp-sdk/core/principal"
 import { IcrcLedgerCanister, mapTokenMetadata } from "@icp-sdk/canisters/ledger/icrc"
 import { createAgent } from "@/services/icp"
+import { LEDGER_QUERY_CONCURRENCY, mapWithConcurrency } from "@/lib/async/concurrency"
 import { fetchSnsRegistryList } from "@/services/sns/registry"
 import { query } from "@/services/client"
 import { getCustomLedgerIdsSnapshot } from "@/lib/wallet/customTokens"
@@ -133,8 +134,10 @@ export async function fetchBalances(
 ): Promise<Map<string, bigint>> {
   const agent = await createAgent(identity)
 
-  const entries = await Promise.all(
-    ledgerIds.map(async (ledgerId): Promise<[string, bigint]> => {
+  const entries = await mapWithConcurrency(
+    ledgerIds,
+    LEDGER_QUERY_CONCURRENCY,
+    async (ledgerId): Promise<[string, bigint]> => {
       try {
         const ledger = IcrcLedgerCanister.create({
           agent,
@@ -149,7 +152,7 @@ export async function fetchBalances(
       } catch {
         return [ledgerId, 0n]
       }
-    })
+    }
   )
 
   return new Map(entries)
