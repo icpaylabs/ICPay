@@ -340,8 +340,8 @@ export function UsernamePurchaseView() {
                             src={ICP_LOGO}
                             alt=""
                             width={40}
-                            height={40}
-                            className="size-5 object-contain"
+                            height={20}
+                            className="h-3.5 w-auto shrink-0 object-contain"
                           />
                           {formatAmount(priceIcp)}
                         </>

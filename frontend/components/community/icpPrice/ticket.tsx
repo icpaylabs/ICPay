@@ -23,9 +23,9 @@ export function IcpPriceTicket({ className }: { className?: string }) {
       <Image
         src={ICP_LOGO}
         alt=""
-        width={22}
-        height={22}
-        className="size-[22px] shrink-0 rounded-full"
+        width={28}
+        height={14}
+        className="h-3.5 w-auto shrink-0"
       />
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="text-xs font-semibold leading-none">ICP</span>
