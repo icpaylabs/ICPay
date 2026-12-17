@@ -1,10 +1,5 @@
+import { IDB_CONFIG } from "@/constant/idb/config"
 import { deserializeWithBigInt, serializeWithBigInt } from "@/lib/cache/persistCache"
-
-export const IDB_DB_NAME = "icpay-cache"
-export const IDB_STORE_NAME = "kv"
-export const IDB_DB_VERSION = 1
-export const IDB_MAX_ENTRIES = 50
-export const IDB_MAX_VALUE_CHARS = 512_000
 
 export type IdbRecord = {
   key: string
@@ -18,7 +13,7 @@ let dbPromise: Promise<IDBDatabase | null> | null = null
 export function buildIdbRecord(key: string, data: unknown, now = Date.now()): IdbRecord | null {
   try {
     const payload = serializeWithBigInt(data)
-    if (payload.length > IDB_MAX_VALUE_CHARS) return null
+    if (payload.length > IDB_CONFIG.maxValueChars) return null
     return { key, at: now, touchedAt: now, payload }
   } catch {
     return null
@@ -47,10 +42,19 @@ export function parseIdbRecord<T>(
 
 export function selectLruEvictionKeys(
   entries: Pick<IdbRecord, "key" | "touchedAt">[],
-  maxEntries = IDB_MAX_ENTRIES
+  maxEntries = IDB_CONFIG.maxEntries
 ): string[] {
-  if (entries.length <= maxEntries) return []
   const overflow = entries.length - maxEntries
+  if (overflow <= 0) return []
+  if (overflow === 1) {
+    let oldest = entries[0]
+    for (let i = 1; i < entries.length; i++) {
+      if (entries[i].touchedAt < oldest.touchedAt) {
+        oldest = entries[i]
+      }
+    }
+    return [oldest.key]
+  }
   return [...entries]
     .sort((a, b) => a.touchedAt - b.touchedAt)
     .slice(0, overflow)
@@ -65,11 +69,11 @@ function openCacheDb(): Promise<IDBDatabase | null> {
 
   dbPromise = new Promise<IDBDatabase | null>((resolve) => {
     try {
-      const request = indexedDB.open(IDB_DB_NAME, IDB_DB_VERSION)
+      const request = indexedDB.open(IDB_CONFIG.dbName, IDB_CONFIG.version)
       request.onupgradeneeded = () => {
         const db = request.result
-        if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-          db.createObjectStore(IDB_STORE_NAME, { keyPath: "key" })
+        if (!db.objectStoreNames.contains(IDB_CONFIG.storeName)) {
+          db.createObjectStore(IDB_CONFIG.storeName, { keyPath: "key" })
         }
       }
       request.onsuccess = () => {
@@ -99,8 +103,8 @@ export async function idbRead<T>(key: string, maxAgeMs: number): Promise<T | und
 
   return new Promise<T | undefined>((resolve) => {
     try {
-      const tx = db.transaction(IDB_STORE_NAME, "readwrite")
-      const store = tx.objectStore(IDB_STORE_NAME)
+      const tx = db.transaction(IDB_CONFIG.storeName, "readwrite")
+      const store = tx.objectStore(IDB_CONFIG.storeName)
       const req = store.get(key)
       req.onsuccess = () => {
         const rec = req.result as IdbRecord | undefined
@@ -134,13 +138,13 @@ export async function idbWrite<T>(key: string, data: T): Promise<void> {
 
   return new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(IDB_STORE_NAME, "readwrite")
-      const store = tx.objectStore(IDB_STORE_NAME)
+      const tx = db.transaction(IDB_CONFIG.storeName, "readwrite")
+      const store = tx.objectStore(IDB_CONFIG.storeName)
       store.put(record)
       const listReq = store.getAll()
       listReq.onsuccess = () => {
         const all = (listReq.result as IdbRecord[]) ?? []
-        const toDelete = selectLruEvictionKeys(all, IDB_MAX_ENTRIES)
+        const toDelete = selectLruEvictionKeys(all, IDB_CONFIG.maxEntries)
         for (const victimKey of toDelete) {
           store.delete(victimKey)
         }
@@ -160,8 +164,8 @@ export async function idbDelete(key: string): Promise<void> {
 
   return new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(IDB_STORE_NAME, "readwrite")
-      tx.objectStore(IDB_STORE_NAME).delete(key)
+      const tx = db.transaction(IDB_CONFIG.storeName, "readwrite")
+      tx.objectStore(IDB_CONFIG.storeName).delete(key)
       tx.oncomplete = () => resolve()
       tx.onerror = () => resolve()
       tx.onabort = () => resolve()
@@ -177,8 +181,8 @@ export async function idbClearAll(): Promise<void> {
 
   return new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(IDB_STORE_NAME, "readwrite")
-      tx.objectStore(IDB_STORE_NAME).clear()
+      const tx = db.transaction(IDB_CONFIG.storeName, "readwrite")
+      tx.objectStore(IDB_CONFIG.storeName).clear()
       tx.oncomplete = () => resolve()
       tx.onerror = () => resolve()
       tx.onabort = () => resolve()

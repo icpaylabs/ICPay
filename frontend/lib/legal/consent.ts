@@ -1,11 +1,9 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
+import { LEGAL_CONFIG } from "@/constant/legal/config"
 
 export type AnalyticsConsent = "accepted" | "essential" | null
-
-export const ANALYTICS_CONSENT_KEY = "icpay:analytics-consent"
-export const LOGIN_TERMS_KEY = "icpay:terms-accepted-v2"
 
 const consentListeners = new Set<() => void>()
 
@@ -25,7 +23,7 @@ export function subscribeAnalyticsConsent(fn: () => void): () => void {
 export function getAnalyticsConsentSnapshot(): AnalyticsConsent {
   if (typeof window === "undefined") return null
   try {
-    const val = localStorage.getItem(ANALYTICS_CONSENT_KEY)
+    const val = localStorage.getItem(LEGAL_CONFIG.analyticsConsentKey)
     if (val === "accepted" || val === "essential") return val
     return null
   } catch {
@@ -41,9 +39,9 @@ export function setAnalyticsConsent(next: "accepted" | "essential" | null): void
   if (typeof window === "undefined") return
   try {
     if (next === null) {
-      localStorage.removeItem(ANALYTICS_CONSENT_KEY)
+      localStorage.removeItem(LEGAL_CONFIG.analyticsConsentKey)
     } else {
-      localStorage.setItem(ANALYTICS_CONSENT_KEY, next)
+      localStorage.setItem(LEGAL_CONFIG.analyticsConsentKey, next)
     }
   } catch {
     return
@@ -77,7 +75,7 @@ export function subscribeLoginTerms(fn: () => void): () => void {
 export function getLoginTermsAcceptedSnapshot(): boolean {
   if (typeof window === "undefined") return false
   try {
-    return localStorage.getItem(LOGIN_TERMS_KEY) === "1"
+    return localStorage.getItem(LEGAL_CONFIG.loginTermsKey) === "1"
   } catch {
     return false
   }
@@ -87,9 +85,9 @@ export function setLoginTermsAccepted(accepted: boolean): void {
   if (typeof window === "undefined") return
   try {
     if (accepted) {
-      localStorage.setItem(LOGIN_TERMS_KEY, "1")
+      localStorage.setItem(LEGAL_CONFIG.loginTermsKey, "1")
     } else {
-      localStorage.removeItem(LOGIN_TERMS_KEY)
+      localStorage.removeItem(LEGAL_CONFIG.loginTermsKey)
     }
   } catch {
     return

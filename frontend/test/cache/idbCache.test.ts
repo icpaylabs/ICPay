@@ -1,10 +1,9 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { IDB_CONFIG } from "@/constant/idb/config"
 import {
   buildIdbRecord,
-  IDB_MAX_ENTRIES,
-  IDB_MAX_VALUE_CHARS,
   parseIdbRecord,
   selectLruEvictionKeys,
 } from "@/lib/cache/idbCache"
@@ -27,14 +26,23 @@ assert.equal(hit.data.items[0].amount, 123_456_789n)
 const stale = parseIdbRecord<typeof sample>(rec, 5_000, 20_000)
 assert.ok(stale && stale.expired)
 
-const huge = { blob: "x".repeat(IDB_MAX_VALUE_CHARS + 100) }
+const huge = { blob: "x".repeat(IDB_CONFIG.maxValueChars + 100) }
 assert.equal(buildIdbRecord("too-big", huge, 10_000), null)
 
-const entries = Array.from({ length: IDB_MAX_ENTRIES + 4 }, (_, i) => ({
+const singleOverflow = Array.from({ length: IDB_CONFIG.maxEntries + 1 }, (_, i) => ({
+  key: `k-${i}`,
+  touchedAt: i === 7 ? 500 : 1_000 + i,
+}))
+assert.deepEqual(
+  selectLruEvictionKeys(singleOverflow, IDB_CONFIG.maxEntries),
+  ["k-7"]
+)
+
+const entries = Array.from({ length: IDB_CONFIG.maxEntries + 4 }, (_, i) => ({
   key: `k-${i}`,
   touchedAt: 1_000 + i,
 }))
-assert.deepEqual(selectLruEvictionKeys(entries, IDB_MAX_ENTRIES), [
+assert.deepEqual(selectLruEvictionKeys(entries, IDB_CONFIG.maxEntries), [
   "k-0",
   "k-1",
   "k-2",

@@ -5,6 +5,8 @@ import useSWR, { preload } from "swr"
 import useSWRImmutable from "swr/immutable"
 import { useSWRConfig } from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
@@ -46,12 +48,7 @@ import {
 import type { BucketBillingPeriod, FileListPage, FilePublic } from "@/services/bucket/types"
 import { apiListFolderPrefix } from "@/lib/bucket/folderPath"
 
-export const BUCKET_QUERY = {
-  revalidateOnFocus: false,
-  revalidateIfStale: true,
-  revalidateOnMount: true,
-  errorRetryCount: 3,
-} as const
+export const BUCKET_QUERY = SWR_CONFIG.query
 
 const bucketListCacheKey = (principal: string) => `icpay:bucket:list:${principal}`
 const bucketStatsCacheKey = (principal: string, bucketId: string) =>
@@ -187,7 +184,7 @@ export function useBucketAllFiles(bucketId: string | null) {
       keepPreviousData: true,
       dedupingInterval: 4_000,
       cacheKey: bucketId && principal ? `icpay:bucket:allfiles:${principal}:${bucketId}` : null,
-      maxAgeMs: 10 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.bucketFilesMs,
       authPending: authLoading,
     }
   )

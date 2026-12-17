@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useState } from "react"
 import useSWR, { type Key, type MutatorCallback, type MutatorOptions, type SWRConfiguration, type SWRResponse } from "swr"
+import { useHydrated } from "@/hooks/cache/useHydrated"
 import { idbDelete, idbRead, idbWrite } from "@/lib/cache/idbCache"
 
 export type IndexedPersistedSWROptions<T> = SWRConfiguration<T> & {
@@ -14,14 +15,6 @@ export type IndexedPersistedSWROptions<T> = SWRConfiguration<T> & {
 type SnapshotState<T> = {
   key: string
   data: T | undefined
-}
-
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  )
 }
 
 export function useIndexedPersistedSWR<T>(

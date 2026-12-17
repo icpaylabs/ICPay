@@ -2,9 +2,9 @@
 
 import Link from "next/link"
 import Script from "next/script"
-import { useSyncExternalStore } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { useHydrated } from "@/hooks/cache/useHydrated"
 import {
   setAnalyticsConsent,
   useAnalyticsConsent,
@@ -13,14 +13,6 @@ import {
   GA_MEASUREMENT_ID,
   YANDEX_METRIKA_ID,
 } from "@/lib/public/site-verification"
-
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  )
-}
 
 export function SiteAnalytics() {
   const hydrated = useHydrated()

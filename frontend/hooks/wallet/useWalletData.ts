@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react"
 import useSWR, { useSWRConfig } from "swr"
 import useSWRImmutable from "swr/immutable"
 import { Principal } from "@icp-sdk/core/principal"
+import { IDB_CONFIG } from "@/constant/idb/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
@@ -215,7 +216,7 @@ export function useTransactions(page = 0, pageSize = 20) {
       revalidateOnMount: true,
       dedupingInterval: 4_000,
       cacheKey: page === 0 && principal ? txsCacheKey(principal, pageSize) : null,
-      maxAgeMs: 10 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.transactionsMs,
       authPending: authLoading,
     }
   )

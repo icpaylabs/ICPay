@@ -39,10 +39,16 @@ All data comes from the canister, in the browser, after hydration.
 | `components/public/` | `nav.tsx`, `footer.tsx`, `layout.tsx`, landing sections |
 | `components/` | Domain UI + shadcn primitives |
 | `services/` | Canister client layer — the only place that talks to the IC |
-| `hooks/` | React hooks holding view logic |
-| `lib/` | Pure helpers by module |
+| `hooks/` | Reusable React hooks holding view logic (`useHydrated`, `useIndexedPersistedSWR`, etc.) |
+| `constant/` | Externalized config & tuning constants (`constant/<domain>/config.ts`: `idb`, `swr`, `legal`) |
+| `lib/` | Pure helpers & algorithms by module |
 | `lib/public/site-links.ts` | Nav/footer link lists for public pages |
 | `language/` | The 10 message catalogs plus `config.ts` |
+
+## Externalized Configuration & Reusable Code
+
+- **Never inline config constants in logic or UI files.** Place TTLs, storage keys, limits, and SWR presets in `frontend/constant/<domain>/config.ts` (e.g., `constant/idb/config.ts`, `constant/swr/config.ts`, `constant/legal/config.ts`) and import via `@/constant/...`.
+- **Reuse canonical hooks and components.** Never duplicate client utilities like `useHydrated()` across components; put shared primitives under `hooks/` or `components/ui/` so feature files stay minimal and clean.
 
 ## Public desktop shell
 

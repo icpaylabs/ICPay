@@ -3,6 +3,7 @@
 import { useCallback } from "react"
 import useSWR from "swr"
 import { useSWRConfig } from "swr"
+import { IDB_CONFIG } from "@/constant/idb/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
 import { syncChannelAvatarCache } from "@/lib/community/channelAvatarCache"
@@ -76,7 +77,7 @@ export function usePublicCommunityChannels() {
     {
       ...QUERY_OPTS,
       cacheKey: `icpay:community:public:${principal}`,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
       authPending: authLoading,
     }
   )
