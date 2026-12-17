@@ -18,6 +18,7 @@ import { SITE_VERIFICATION } from "@/lib/public/site-verification"
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icpay.app"
