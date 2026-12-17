@@ -9,6 +9,27 @@ export type IdbRecord = {
 }
 
 let dbPromise: Promise<IDBDatabase | null> | null = null
+const memoryCache = new Map<string, { data: unknown; at: number }>()
+
+function setMemoryEntry(key: string, data: unknown, at: number) {
+  memoryCache.delete(key)
+  memoryCache.set(key, { data, at })
+  while (memoryCache.size > IDB_CONFIG.maxEntries) {
+    const oldest = memoryCache.keys().next().value
+    if (oldest === undefined) break
+    memoryCache.delete(oldest)
+  }
+}
+
+export function idbReadSync<T>(key: string, maxAgeMs: number): T | undefined {
+  const entry = memoryCache.get(key)
+  if (!entry) return undefined
+  if (Date.now() - entry.at > maxAgeMs) {
+    memoryCache.delete(key)
+    return undefined
+  }
+  return entry.data as T
+}
 
 export function buildIdbRecord(key: string, data: unknown, now = Date.now()): IdbRecord | null {
   try {
@@ -114,11 +135,13 @@ export async function idbRead<T>(key: string, maxAgeMs: number): Promise<T | und
           return
         }
         if (parsed.expired) {
+          memoryCache.delete(key)
           store.delete(key)
           resolve(undefined)
           return
         }
         if (rec) {
+          setMemoryEntry(key, parsed.data, rec.at)
           store.put({ ...rec, touchedAt: Date.now() })
         }
         resolve(parsed.data)
@@ -131,7 +154,9 @@ export async function idbRead<T>(key: string, maxAgeMs: number): Promise<T | und
 }
 
 export async function idbWrite<T>(key: string, data: T): Promise<void> {
-  const record = buildIdbRecord(key, data)
+  const now = Date.now()
+  setMemoryEntry(key, data, now)
+  const record = buildIdbRecord(key, data, now)
   if (!record) return
   const db = await openCacheDb()
   if (!db) return
@@ -159,6 +184,7 @@ export async function idbWrite<T>(key: string, data: T): Promise<void> {
 }
 
 export async function idbDelete(key: string): Promise<void> {
+  memoryCache.delete(key)
   const db = await openCacheDb()
   if (!db) return
 
@@ -176,6 +202,7 @@ export async function idbDelete(key: string): Promise<void> {
 }
 
 export async function idbClearAll(): Promise<void> {
+  memoryCache.clear()
   const db = await openCacheDb()
   if (!db) return
 

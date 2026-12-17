@@ -4,6 +4,9 @@ import { join } from "node:path"
 import { IDB_CONFIG } from "@/constant/idb/config"
 import {
   buildIdbRecord,
+  idbDelete,
+  idbReadSync,
+  idbWrite,
   parseIdbRecord,
   selectLruEvictionKeys,
 } from "@/lib/cache/idbCache"
@@ -119,5 +122,11 @@ assert.equal(
   "max-age=31536000; includeSubDomains"
 )
 assert.equal(vercelMap.get("Cross-Origin-Resource-Policy"), "same-origin")
+
+await idbWrite("sync-k1", { value: 42n })
+assert.deepEqual(idbReadSync<{ value: bigint }>("sync-k1", 60_000), { value: 42n })
+assert.equal(idbReadSync<{ value: bigint }>("sync-k1", -1), undefined)
+await idbDelete("sync-k1")
+assert.equal(idbReadSync<{ value: bigint }>("sync-k1", 60_000), undefined)
 
 console.log("IndexedDB LRU + Header/CSP parity tests passed!")

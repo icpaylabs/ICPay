@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import useSWR, { type Key, type MutatorCallback, type MutatorOptions, type SWRConfiguration, type SWRResponse } from "swr"
 import { useHydrated } from "@/hooks/cache/useHydrated"
-import { idbDelete, idbRead, idbWrite } from "@/lib/cache/idbCache"
+import { idbDelete, idbRead, idbReadSync, idbWrite } from "@/lib/cache/idbCache"
 
 export type IndexedPersistedSWROptions<T> = SWRConfiguration<T> & {
   cacheKey: string | null
@@ -36,8 +36,13 @@ export function useIndexedPersistedSWR<T>(
     },
   })
 
+  const syncCached =
+    hydrated && cacheKey && swr.data === undefined
+      ? idbReadSync<T>(cacheKey, maxAgeMs)
+      : undefined
+
   useEffect(() => {
-    if (!hydrated || !cacheKey || swr.data !== undefined) return
+    if (!hydrated || !cacheKey || swr.data !== undefined || syncCached !== undefined) return
     let cancelled = false
     void idbRead<T>(cacheKey, maxAgeMs).then((cached) => {
       if (cancelled || cached === undefined) return
@@ -46,7 +51,7 @@ export function useIndexedPersistedSWR<T>(
     return () => {
       cancelled = true
     }
-  }, [hydrated, cacheKey, maxAgeMs, swr.data])
+  }, [hydrated, cacheKey, maxAgeMs, swr.data, syncCached])
 
   const mutateWithCache = useCallback(
     async (
@@ -67,7 +72,7 @@ export function useIndexedPersistedSWR<T>(
   )
 
   const cachedForKey = hydrated && cacheKey && snapshot?.key === cacheKey ? snapshot.data : undefined
-  const resolved = swr.data ?? cachedForKey
+  const resolved = swr.data ?? syncCached ?? cachedForKey
   const isInitialLoading = (swr.isLoading || authPending) && resolved === undefined
 
   return {
