@@ -12,6 +12,7 @@ import { formatTokenAmount } from "@/lib/wallet/utils"
 import { playSuccessChime } from "@/lib/ui/successChime"
 import { toast } from "@/components/ui/toast"
 import { syncDeposits } from "@/services/deposit/deposit"
+import type { DashboardData, TransactionPublic } from "@/services/types"
 import { idbDelete } from "@/lib/cache/idbCache"
 import { cachedBalanceMap, setHoldingsBalances } from "@/lib/wallet/holdingsCache"
 import { walletKey } from "@/lib/wallet/walletCache"
@@ -163,6 +164,94 @@ export function useIncomingBalanceDetector() {
 
         const p = identity.getPrincipal().toText()
 
+        const handleIncreases = (increases: BalanceCheckResult[]) => {
+          playSuccessChime()
+          for (const inc of increases) {
+            const formatted = formatTokenAmount(inc.delta, inc.decimals, 4)
+            const title = `+${formatted} ${inc.symbol} Received successfully`
+            const description = "Your balance has been updated."
+
+            toast.success(title, {
+              description,
+              duration: 6000,
+            })
+
+            if (
+              typeof window !== "undefined" &&
+              "Notification" in window &&
+              Notification.permission === "granted" &&
+              localStorage.getItem("icpay_device_notifications") !== "false"
+            ) {
+              try {
+                new Notification(title, {
+                  body: description,
+                  icon: "/images/logo/icpay-logo.png",
+                })
+              } catch {}
+            }
+          }
+
+          syncLiveBalancesToCache(p)
+
+          void Promise.allSettled(
+            increases.map((inc) => syncDeposits(identity, inc.ledgerId))
+          ).then((results) => {
+            const newTxs: TransactionPublic[] = []
+            for (const r of results) {
+              if (r.status === "fulfilled" && "ok" in r.value) {
+                newTxs.push(r.value.ok)
+              }
+            }
+            if (newTxs.length > 0) {
+              const dashKey = walletKey(identity, "dashboard", ICP_LEDGER_ID)
+              if (dashKey) {
+                void globalMutate(
+                  dashKey,
+                  (prev: DashboardData | undefined) => {
+                    if (!prev) return prev
+                    const existingIds = new Set(prev.recentTransactions.map((t) => t.id))
+                    const fresh = newTxs.filter((t) => !existingIds.has(t.id))
+                    if (fresh.length === 0) return prev
+                    return {
+                      ...prev,
+                      recentTransactions: [...fresh, ...prev.recentTransactions].slice(0, 20),
+                    }
+                  },
+                  { revalidate: false }
+                )
+              }
+              for (const pageSize of ["20", "50"]) {
+                const txKey = walletKey(identity, "transactions", "0", pageSize)
+                if (txKey) {
+                  void globalMutate(
+                    txKey,
+                    (prev: { items: TransactionPublic[]; total: bigint } | undefined) => {
+                      if (!prev) return prev
+                      const existingIds = new Set(prev.items.map((t) => t.id))
+                      const fresh = newTxs.filter((t) => !existingIds.has(t.id))
+                      if (fresh.length === 0) return prev
+                      return {
+                        items: [...fresh, ...prev.items].slice(0, Number(pageSize)),
+                        total: prev.total + BigInt(fresh.length),
+                      }
+                    },
+                    { revalidate: false }
+                  )
+                }
+              }
+            }
+          }).finally(() => {
+            if (typeof window !== "undefined") {
+              try {
+                localStorage.removeItem(`icpay:wallet:dashboard:${p}`)
+              } catch {}
+            }
+            void idbDelete(`icpay:wallet:txs:${p}:0:20`)
+            void idbDelete(`icpay:wallet:txs:${p}:0:50`)
+            refreshWallet()
+          })
+        }
+
         if (previousBalancesRef.current === null) {
           previousBalancesRef.current = currentMap
           const cached = cachedBalanceMap(p)
@@ -172,6 +261,12 @@ export function useIncomingBalanceDetector() {
           if (hasDiff) {
             syncLiveBalancesToCache(p)
           }
+          if (cached.size > 0) {
+            const initialIncreases = detectBalanceIncreases(cached, currentMap, metaMap)
+            if (initialIncreases.length > 0) {
+              handleIncreases(initialIncreases)
+            }
+          }
         } else {
           const increases = detectBalanceIncreases(
             previousBalancesRef.current,
@@ -180,46 +275,7 @@ export function useIncomingBalanceDetector() {
           )
 
           if (increases.length > 0) {
-            playSuccessChime()
-            for (const inc of increases) {
-              const formatted = formatTokenAmount(inc.delta, inc.decimals, 4)
-              const title = `+${formatted} ${inc.symbol} Received successfully`
-              const description = "Your balance has been updated."
-
-              toast.success(title, {
-                description,
-                duration: 6000,
-              })
-
-              if (
-                typeof window !== "undefined" &&
-                "Notification" in window &&
-                Notification.permission === "granted" &&
-                localStorage.getItem("icpay_device_notifications") !== "false"
-              ) {
-                try {
-                  new Notification(title, {
-                    body: description,
-                    icon: "/images/logo/icpay-logo.png",
-                  })
-                } catch {}
-              }
-            }
-
-            syncLiveBalancesToCache(p)
-
-            void Promise.allSettled(
-              increases.map((inc) => syncDeposits(identity, inc.ledgerId))
-            ).finally(() => {
-              if (typeof window !== "undefined") {
-                try {
-                  localStorage.removeItem(`icpay:wallet:dashboard:${p}`)
-                } catch {}
-              }
-              void idbDelete(`icpay:wallet:txs:${p}:0:20`)
-              void idbDelete(`icpay:wallet:txs:${p}:0:50`)
-              refreshWallet()
-            })
+            handleIncreases(increases)
           }
 
           previousBalancesRef.current = currentMap

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { CommunityIcon } from "@/components/community/community-icon"
@@ -32,7 +31,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { copyText } from "@/lib/wallet/utils"
 import { formatCommunityPriceE8s } from "@/lib/community/format"
-import { useCommunityWallpaper } from "@/hooks/community/useCommunityWallpaper"
 import { cn } from "@/lib/ui/utils"
 import {
   isCommunityOpen,
@@ -98,8 +96,6 @@ export function CommunityChannelView({
     (isCommunityOpen(channel.visibility) && !isCommunityPaid(channel.access))
   const needsJoin = !canRead
   const paid = isCommunityPaid(channel.access)
-  const { wallpaperUrl } = useCommunityWallpaper(slug)
-  const onWallpaper = Boolean(wallpaperUrl)
 
   const copyInvite = async () => {
     if (!inviteCode) return
@@ -138,24 +134,8 @@ export function CommunityChannelView({
         "relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background"
       )}
     >
-      {wallpaperUrl ? (
-        <Image
-          aria-hidden
-          src={wallpaperUrl}
-          alt=""
-          fill
-          unoptimized
-          priority
-          className="pointer-events-none object-cover object-center"
-          draggable={false}
-        />
-      ) : null}
-
       <header
-        className={cn(
-          "relative z-10 mx-2 mt-2 shrink-0 overflow-hidden rounded-2xl border border-border/50 bg-background shadow-sm",
-          onWallpaper && "bg-background/95 backdrop-blur-md"
-        )}
+        className="relative z-10 mx-2 mt-2 shrink-0 overflow-hidden rounded-2xl border border-border/50 bg-background shadow-sm"
       >
         <div className="flex items-center gap-2 px-3 py-2.5 md:px-4">
           <Button
@@ -263,7 +243,6 @@ export function CommunityChannelView({
           balance={tipBalance}
           onTip={onTip}
           onSelectMessage={onSelectMessage}
-          onWallpaper={onWallpaper}
           isJoined={isMember}
           onJoin={handleJoinClick}
           joinBusy={joinBusy}

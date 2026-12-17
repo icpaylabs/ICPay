@@ -16,7 +16,6 @@ export function CommunityMemberBar({
   balance,
   onTip,
   onSelectMessage,
-  onWallpaper = false,
   isJoined = true,
   onJoin,
   joinBusy = false,
@@ -29,7 +28,6 @@ export function CommunityMemberBar({
   balance?: bigint
   onTip?: (amount: bigint, memo?: string) => Promise<string | null>
   onSelectMessage: (messageId: bigint) => void
-  onWallpaper?: boolean
   isJoined?: boolean
   onJoin?: () => void
   joinBusy?: boolean
@@ -45,10 +43,7 @@ export function CommunityMemberBar({
   return (
     <>
       <div
-        className={cn(
-          "relative z-10 flex shrink-0 items-center gap-2 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2",
-          onWallpaper && "bg-gradient-to-t from-background/80 to-transparent backdrop-blur-sm"
-        )}
+        className="relative z-10 flex shrink-0 items-center gap-2 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
       >
         <Button
           type="button"
@@ -67,10 +62,7 @@ export function CommunityMemberBar({
 
         {isJoined ? (
           <div
-            className={cn(
-              "flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border border-border/50 px-4 text-sm font-medium text-foreground shadow-sm",
-              onWallpaper ? "bg-background/90 backdrop-blur-md" : "bg-muted/60"
-            )}
+            className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full border border-border/50 bg-muted/60 px-4 text-sm font-medium text-foreground shadow-sm"
           >
             {t("joined")}
           </div>
@@ -80,10 +72,7 @@ export function CommunityMemberBar({
               type="button"
               disabled={joinBusy || !onJoin}
               onClick={onJoin}
-              className={cn(
-                "h-11 w-full rounded-full border border-transparent px-4 text-sm font-semibold shadow-sm",
-                onWallpaper && "backdrop-blur-md"
-              )}
+              className="h-11 w-full rounded-full border border-transparent px-4 text-sm font-semibold shadow-sm"
             >
               {joinBusy ? t("joining") : (joinLabel ?? t("join"))}
             </Button>
