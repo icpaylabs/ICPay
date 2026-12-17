@@ -134,10 +134,8 @@ export function CommunityChannelView({
         "relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background"
       )}
     >
-      <header
-        className="relative z-10 mx-2 mt-2 shrink-0 overflow-hidden rounded-2xl border border-border/50 bg-background shadow-sm"
-      >
-        <div className="flex items-center gap-2 px-3 py-2.5 md:px-4">
+      <header className="relative z-10 shrink-0 border-b border-border/60 bg-card/85 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 px-3 py-2.5 md:px-5">
           <Button
             variant="ghost"
             size="icon"
@@ -212,7 +210,7 @@ export function CommunityChannelView({
           </DropdownMenu>
         </div>
         {pinnedPreview && canRead && (
-          <div className="flex items-center gap-2 border-t border-border/40 px-4 py-1.5">
+          <div className="flex items-center gap-2 border-t border-border/40 bg-muted/30 px-4 py-1.5 md:px-5">
             <CommunityIcon name="pin" size={14} className="shrink-0 text-primary" />
             <p className="min-w-0 truncate text-xs text-muted-foreground">
               {pinnedPreview.text.replace(/\*\*/g, '').replace(/\*/g, '').replace(/__|_/g, '').replace(/~~/g, '').replace(/`/g, '')}

@@ -48,7 +48,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 
   return (
-    <AppDashboardShell hidePublicNavMobile={channelChat} hidePublicNav={canisterQueryMode}>
+    <AppDashboardShell
+      hidePublicNavMobile={channelChat}
+      hidePublicNav={channels || canisterQueryMode}
+      showHeader={!channelChat}
+    >
       <div
         className={cn(
           "mx-auto flex w-full flex-1 flex-col max-w-md md:max-w-none",

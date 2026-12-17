@@ -145,7 +145,7 @@ export function CommunityComposer({
   const remaining = 2000 - text.length
 
   return (
-    <div className="shrink-0 m-2 rounded-3xl border border-border/60 bg-card/85 p-2 shadow-lg backdrop-blur-xl transition-all">
+    <div className="shrink-0 mx-3 mb-3 mt-1 rounded-2xl border border-border/70 bg-card p-2 shadow-sm transition-all">
       <div className="flex items-center justify-between border-b border-border/40 pb-1.5 px-2 mb-1.5">
         <div className="flex items-center gap-0.5">
           <Tooltip>
