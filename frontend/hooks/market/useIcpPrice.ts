@@ -1,19 +1,20 @@
 "use client"
 
-import useSWR from "swr"
+import { ICP_PRICE_CACHE } from "@/constant/market/config"
+import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import type { IcpPrice } from "@/lib/market/icpPrice"
 import { fetchIcpPrice } from "@/services/market/icpPrice"
-
-const PRICE_KEY = "icp-price"
 
 export function useIcpPrice(
   opts?: { refreshInterval?: number }
 ): { price: IcpPrice | null; loading: boolean; refresh: () => Promise<void> } {
-  const { data, isLoading, mutate } = useSWR<IcpPrice | null>(
-    PRICE_KEY,
+  const { resolved, isInitialLoading, mutate } = usePersistedSWR<IcpPrice>(
+    ICP_PRICE_CACHE.swrKey,
     () => fetchIcpPrice(),
     {
-      dedupingInterval: 300_000,
+      cacheKey: ICP_PRICE_CACHE.cacheKey,
+      maxAgeMs: ICP_PRICE_CACHE.maxAgeMs,
+      dedupingInterval: ICP_PRICE_CACHE.dedupingIntervalMs,
       revalidateOnFocus: false,
       revalidateIfStale: false,
       revalidateOnReconnect: false,
@@ -27,5 +28,5 @@ export function useIcpPrice(
     await mutate()
   }
 
-  return { price: data ?? null, loading: isLoading, refresh }
+  return { price: resolved ?? null, loading: isInitialLoading, refresh }
 }

@@ -4,6 +4,8 @@ import Image from "next/image"
 import { reactionGifUrl, REACTIONS, type ReactionCode } from "@/lib/community/reactions"
 import { cn } from "@/lib/ui/utils"
 
+const REACTION_LABEL_MAP = new Map(REACTIONS.map((r) => [r.code, r.id]))
+
 export function CommunityReactionIcon({
   code,
   size = 22,
@@ -13,7 +15,7 @@ export function CommunityReactionIcon({
   size?: number
   className?: string
 }) {
-  const label = REACTIONS.find((r) => r.code === code)?.id ?? "reaction"
+  const label = REACTION_LABEL_MAP.get(code) ?? "reaction"
 
   return (
     <Image

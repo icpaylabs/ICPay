@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import useSWR from "swr"
 import {
   ChevronDownGlassIcon,
   CircleCheckGlassIcon,
@@ -49,7 +48,7 @@ import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useAuth } from "@/components/auth/auth-provider"
-import { fetchPublicCanisterState } from "@/services/canister/publicState"
+import { useCanisterPublicState } from "@/hooks/canister/useCanisterPublicState"
 import {
   executeCanisterCall,
   extractResponseView,
@@ -288,11 +287,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     () => EMPTY_HISTORY
   )
 
-  const { data: publicState } = useSWR(
-    canisterId ? (["canister-public-candid", canisterId] as const) : null,
-    ([, id]) => fetchPublicCanisterState(id, identity),
-    { revalidateOnFocus: false, dedupingInterval: 120_000 }
-  )
+  const { data: publicState } = useCanisterPublicState(canisterId)
 
   const methods = useMemo(
     () => parseCandidMethods(publicState?.candid),

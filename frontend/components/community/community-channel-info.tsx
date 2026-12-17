@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl"
 import { CommunityAvatar } from "@/components/community/community-avatar"
 import { CommunityChannelAvatarPicker } from "@/components/community/community-channel-avatar-picker"
-import { CommunityWallpaperPicker } from "@/components/community/community-wallpaper-picker"
 import {
   CommunityCopyLinkButton,
   CommunityShareLinkButton,
@@ -100,8 +99,6 @@ export function CommunityChannelInfo({
               onRemove={onAvatarRemove}
             />
           )}
-
-          <CommunityWallpaperPicker slug={slug} />
 
           <div className="mt-4 divide-y divide-border/50 rounded-xl border border-border/50">
             <MetaRow label={t("createdBy")} value={ownerHandle(channel)} />

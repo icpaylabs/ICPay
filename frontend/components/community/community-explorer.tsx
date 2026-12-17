@@ -105,21 +105,20 @@ export function CommunityExplorer() {
 
   return (
     <Tabs defaultValue="explore" className="flex h-full min-h-0 flex-col gap-0">
-      <div className="shrink-0 border-b border-border/60 px-4 py-2 md:py-3">
+      <div className="shrink-0 border-b border-border/60 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="truncate text-lg font-semibold tracking-tight md:hidden">{t("title")}</h1>
-          <Button size="sm" className="ml-auto" nativeButton={false} render={<Link href="/channels/new" />}>
+          <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+            {t("title")}
+          </h1>
+          <Button size="sm" className="rounded-xl" nativeButton={false} render={<Link href="/channels/new" />}>
             {t("newChannel")}
           </Button>
         </div>
-        <p className="mt-0.5 hidden truncate text-xs text-muted-foreground md:block">
-          {t("subtitle")}
-        </p>
-        <TabsList className="mt-3 grid w-full grid-cols-2">
-          <TabsTrigger value="explore">{t("explore")}</TabsTrigger>
-          <TabsTrigger value="mine">{t("mine")}</TabsTrigger>
+        <TabsList className="mt-2.5 grid h-9 w-full grid-cols-2 rounded-xl">
+          <TabsTrigger value="explore" className="rounded-lg">{t("explore")}</TabsTrigger>
+          <TabsTrigger value="mine" className="rounded-lg">{t("mine")}</TabsTrigger>
         </TabsList>
-        <div className="relative mt-3">
+        <div className="relative mt-2.5">
           <CommunityIcon
             name="search"
             size={16}
@@ -129,7 +128,7 @@ export function CommunityExplorer() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("searchChannelsPlaceholder")}
-            className="pl-10"
+            className="rounded-xl border-border/50 bg-muted/40 pl-10"
             aria-label={t("searchChannels")}
             autoComplete="off"
             spellCheck={false}

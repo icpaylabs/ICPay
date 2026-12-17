@@ -37,7 +37,7 @@ export function CommunityReactionRow({
         const active = mine === code
         return (
           <Button
-            key={`${code}-${row.count.toString()}`}
+            key={code}
             variant="ghost"
             size="xs"
             disabled={disabled}

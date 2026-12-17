@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icon"
-import { ArrowDownGlassIcon, ArrowLeftGlassIcon, CopyGlassIcon, LayoutGridGlassIcon, DeleteGlassIcon, ForwardGlassIcon, BookOpenGlassIcon, GiftGlassIcon, MessageSquareGlassIcon, EllipsisVerticalGlassIcon, PinGlassIcon, SearchGlassIcon, SendGlassIcon, SettingsGlassIcon, Share2GlassIcon, CheckGlassOutlineIcon, UploadGlassIcon } from "@thesvg/ui-react"
+import { ArrowDownGlassIcon, ArrowLeftGlassIcon, CheckCheckGlassIcon, CopyGlassIcon, LayoutGridGlassIcon, DeleteGlassIcon, ForwardGlassIcon, BookOpenGlassIcon, GiftGlassIcon, MessageSquareGlassIcon, EllipsisVerticalGlassIcon, PinGlassIcon, SearchGlassIcon, SendGlassIcon, SettingsGlassIcon, Share2GlassIcon, CheckGlassOutlineIcon, UploadGlassIcon } from "@thesvg/ui-react"
 import { cn } from "@/lib/ui/utils"
 
 const ICONS = {
@@ -20,6 +20,7 @@ const ICONS = {
   upload: UploadGlassIcon,
   settings: SettingsGlassIcon,
   check: CheckGlassOutlineIcon,
+  checkCheck: CheckCheckGlassIcon,
 } as const
 
 export type CommunityIconName = keyof typeof ICONS

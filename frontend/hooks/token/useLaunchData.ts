@@ -4,6 +4,8 @@ import useSWR from "swr"
 import useSWRImmutable from "swr/immutable"
 import type { Identity } from "@icp-sdk/core/agent"
 import { useAuth } from "@/components/auth/auth-provider"
+import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
+import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
 import type { TokenPublic } from "@/services/types"
 import {
   isSymbolAvailable,
@@ -65,15 +67,27 @@ export function useLaunchReady() {
 }
 
 export function useMyTokens(limit = 50) {
-  const { identity } = useAuth()
+  const { identity, isLoading: authLoading } = useAuth()
+  const { principal } = useEffectivePrincipal()
 
-  const { data, error, isLoading, mutate } = useSWR(
+  const { resolved, error, isInitialLoading, mutate } = usePersistedSWR<TokenPublic[]>(
     keyFor(identity, "my-tokens", String(limit)),
     () => getMyTokens(identity, limit, 0),
-    { ...QUERY, keepPreviousData: true }
+    {
+      ...QUERY,
+      keepPreviousData: true,
+      cacheKey: principal ? `icpay:launch:my-tokens:${principal}:${limit}` : null,
+      maxAgeMs: 5 * 60_000,
+      authPending: authLoading,
+    }
   )
 
-  return { tokens: (data ?? []) as TokenPublic[], error, isLoading, refresh: mutate }
+  return {
+    tokens: resolved ?? [],
+    error,
+    isLoading: isInitialLoading,
+    refresh: mutate,
+  }
 }
 
 export function useToken(id: string | null) {

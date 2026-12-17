@@ -1,9 +1,11 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import useSWR from "swr"
-import { useSWRConfig } from "swr"
+import { unstable_serialize, useSWRConfig } from "swr"
+import { IDB_CONFIG } from "@/constant/idb/config"
 import { useAuth } from "@/components/auth/auth-provider"
+import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
 import { syncChannelAvatarCache } from "@/lib/community/channelAvatarCache"
 import {
   communityChannelKey,
@@ -68,32 +70,67 @@ export function useInvalidateCommunityLists(slug?: string) {
 
 export function usePublicCommunityChannels() {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityPublicListKey(identity),
     () => listPublicCommunityChannels(identity),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      cacheKey: `icpay:community:public:${principal}`,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { channels: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channels: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useMyCommunityChannels() {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityMineKey(identity),
     () => listMyCommunityChannels(identity),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      cacheKey: `icpay:community:mine:${principal}`,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { channels: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channels: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityChannel(slug: string) {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const { cache } = useSWRConfig()
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+
+  const listFallback = useMemo(() => {
+    if (!slug) return undefined
+    const keys = [communityPublicListKey(identity), communityMineKey(identity)]
+    for (const k of keys) {
+      if (!k) continue
+      const list = cache.get(unstable_serialize(k))?.data as CommunityChannelPublic[] | undefined
+      const hit = list?.find((c) => c.slug === slug)
+      if (hit) return hit
+    }
+    return undefined
+  }, [cache, identity, slug])
+
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityChannelKey(identity, slug),
     () => getCommunityChannel(identity, slug),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      fallbackData: listFallback,
+      cacheKey: slug ? `icpay:community:channel:${principal}:${slug}` : null,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { channel: data, error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channel: resolved, error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityChannelLookup(slug: string | null) {
@@ -109,12 +146,19 @@ export function useCommunityChannelLookup(slug: string | null) {
 
 export function useCommunityMessages(slug: string, enabled: boolean) {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     enabled ? communityMessagesKey(identity, slug) : null,
     () => listCommunityMessages(identity, slug, 0n, 50),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      cacheKey: enabled && slug ? `icpay:community:messages:${principal}:${slug}` : null,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { messages: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { messages: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityMembership(slug: string) {

@@ -18,6 +18,7 @@ import { SITE_VERIFICATION } from "@/lib/public/site-verification"
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://icpay.app"
@@ -194,6 +195,7 @@ export default function RootLayout({
                   <MotionProvider>
                     <AuthProvider>
                       {children}
+                      <DeferredShellExtras />
                     </AuthProvider>
                   </MotionProvider>
                 </SwrProvider>
@@ -201,7 +203,6 @@ export default function RootLayout({
             </FiatProvider>
           </LocaleProvider>
         </ThemeProvider>
-        <DeferredShellExtras />
         <SiteAnalytics />
         <VercelAnalytics />
       </body>

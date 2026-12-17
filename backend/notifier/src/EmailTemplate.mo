@@ -89,10 +89,14 @@ module {
     "<a href=\"https://x.com/IcpayOfficial\" target=\"_blank\" style=\"color:#6b7280;text-decoration:none;margin:0 6px;\">X</a> &bull; " #
     "<a href=\"https://www.linkedin.com/company/icpay\" target=\"_blank\" style=\"color:#6b7280;text-decoration:none;margin:0 6px;\">LinkedIn</a> &bull; " #
     "<a href=\"" # SITE_URL # "/transparency\" target=\"_blank\" style=\"color:#6b7280;text-decoration:none;margin:0 6px;\">Transparency</a> &bull; " #
+    "<a href=\"" # SITE_URL # "/dmca\" target=\"_blank\" style=\"color:#6b7280;text-decoration:none;margin:0 6px;\">DMCA</a> &bull; " #
     "<a href=\"mailto:contact@icpay.cloud\" style=\"color:#6b7280;text-decoration:none;margin:0 6px;\">contact@icpay.cloud</a>" #
     "</p>" #
+    "<p style=\"margin:0 0 6px 0;font-size:11px;line-height:16px;color:#9ca3af;\">" #
+    "Open-source notification &bull; <a href=\"" # SITE_URL # "/bucket\" target=\"_blank\" style=\"color:#6b7280;text-decoration:underline;\">Manage alerts</a> or <a href=\"mailto:contact@icpay.cloud?subject=Unsubscribe\" style=\"color:#6b7280;text-decoration:underline;\">Unsubscribe</a>" #
+    "</p>" #
     "<p style=\"margin:0;font-size:11px;line-height:16px;color:#9ca3af;\">" #
-    "&copy; 2026 ICPay Cloud &bull; Automated transactional notification for your storage account." #
+    "&copy; 2026 ICPay Labs &bull; Automated notification via icpay_notifier." #
     "</p></td></tr></table></td></tr></table></body></html>"
   };
 

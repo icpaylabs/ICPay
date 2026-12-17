@@ -12,6 +12,7 @@ import {
   type LoginOptions,
 } from "@/services/auth/auth"
 import { clearActorCache } from "@/services/wallet"
+import { idbClearAll } from "@/lib/cache/idbCache"
 import { toast } from "sonner"
 import { playLoginChime } from "@/lib/ui/successChime"
 
@@ -133,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [acceptIdentity])
 
   const logout = useCallback(async () => {
-    await iiLogout()
+    await Promise.all([iiLogout(), idbClearAll()])
     window.location.replace("/login")
   }, [])
 

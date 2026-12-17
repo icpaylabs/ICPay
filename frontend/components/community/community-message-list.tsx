@@ -11,6 +11,7 @@ import { CommunityForwardModal } from "@/components/community/community-forward-
 import { Button } from "@/components/ui/button"
 import { MessageGroup } from "@/components/ui/message"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Spinner } from "@/components/ui/spinner"
 import { formatMessageDateHeader } from "@/lib/community/format"
 import { cn } from "@/lib/ui/utils"
 import type { ReactionCode } from "@/lib/community/reactions"
@@ -20,6 +21,7 @@ import type { CommunityChannelPublic, CommunityMessagePublic } from "@/services/
 export function CommunityMessageList({
   channel,
   messages,
+  isLoading = false,
   pendingMessages = [],
   deliveredIds = new Set<string>(),
   pinnedId,
@@ -37,6 +39,7 @@ export function CommunityMessageList({
 }: {
   channel: CommunityChannelPublic
   messages: CommunityMessagePublic[]
+  isLoading?: boolean
   pendingMessages?: PendingMessage[]
   deliveredIds?: Set<string>
   pinnedId?: bigint
@@ -165,12 +168,18 @@ export function CommunityMessageList({
         onScroll={handleScroll}
         className="flex-1"
       >
-        <div className={cn("flex flex-col py-2 pr-1", showEmpty && "min-h-full justify-center")}>
+        <div className={cn("flex flex-col py-3 pr-1", showEmpty && "min-h-full justify-center")}>
           {showEmpty ? (
-            <div className="px-6 py-20 text-center">
-              <p className="text-sm font-medium text-foreground">{t("noMessages")}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t("emptyPostsHint")}</p>
-            </div>
+            isLoading ? (
+              <div className="flex items-center justify-center py-20">
+                <Spinner className="size-5 text-muted-foreground" />
+              </div>
+            ) : (
+              <div className="px-6 py-20 text-center">
+                <p className="text-sm font-medium text-foreground">{t("noMessages")}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t("emptyPostsHint")}</p>
+              </div>
+            )
           ) : (
             <MessageGroup className="gap-1">
               {(() => {

@@ -44,7 +44,7 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useSavedCanisterEntries } from "@/hooks/canister/useSavedCanisters"
 import { fetchCanisterIndexMeta } from "@/services/canister/controlledCanisters"
-import { fetchPublicCanisterState } from "@/services/canister/publicState"
+import { useCanisterPublicState } from "@/hooks/canister/useCanisterPublicState"
 import { parseCandidMethods } from "@/services/canister/canisterQuery"
 import { classifyMethodVerb } from "@/lib/canister/adminResources"
 import { projectAvatarUriFor } from "@/lib/profile/avatar"
@@ -76,13 +76,7 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
     data: publicState,
     isLoading: loadingCandid,
     mutate: refreshCandid,
-  } = useSWR(
-    activeTab === "query" && canisterId
-      ? (["canister-public-candid", canisterId] as const)
-      : null,
-    ([, id]) => fetchPublicCanisterState(id, identity),
-    { revalidateOnFocus: false, dedupingInterval: 120_000 },
-  )
+  } = useCanisterPublicState(canisterId, activeTab === "query")
   const candidMethods = useMemo(
     () => parseCandidMethods(publicState?.candid),
     [publicState?.candid],

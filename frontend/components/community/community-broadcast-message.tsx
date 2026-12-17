@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { memo, useState } from "react"
+import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { CommunityIcon } from "@/components/community/community-icon"
 import { CommunityMessageContent } from "@/components/community/community-message-content"
@@ -60,7 +61,7 @@ export function PendingBroadcastMessage({ pending }: { pending: PendingMessage }
   )
 }
 
-export function BroadcastMessage({
+export const BroadcastMessage = memo(function BroadcastMessage({
   message,
   channelSlug,
   pinned = false,
@@ -142,22 +143,36 @@ export function BroadcastMessage({
     }, 160)
   }
 
+  const footerParts = [
+    deleting ? t("deleting") : null,
+    delivered && !deleting ? t("delivered") : null,
+    time,
+  ].filter(Boolean)
+
   const bubble = (
     <Bubble
-      variant="muted"
+      variant="outline"
       className={cn(
-        "max-w-[min(100%,22rem)] transition-shadow duration-500",
-        canInteract && "cursor-context-menu",
+        "max-w-full sm:max-w-[min(100%,38rem)] transition-shadow duration-300 *:data-[slot=bubble-content]:border-border/50 *:data-[slot=bubble-content]:bg-card/25",
         deleting && "pointer-events-none scale-[0.98] opacity-40"
       )}
     >
       <BubbleContent
         className={cn(
+          "flex flex-wrap items-end gap-x-3 gap-y-1",
           highlighted &&
             "border-transparent shadow-[0_10px_28px_-8px_rgba(15,23,42,0.28)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)]"
         )}
       >
-        <CommunityMessageContent text={message.text} />
+        <div className="min-w-0 flex-1">
+          <CommunityMessageContent text={message.text} />
+        </div>
+        {(footerParts.length > 0 || !deleting) && (
+          <div className="ml-auto flex shrink-0 items-center gap-1 text-[10px] leading-none text-muted-foreground">
+            {!deleting && <CommunityIcon name="checkCheck" size={13} className="text-success" />}
+            <span>{footerParts.join(" · ")}</span>
+          </div>
+        )}
       </BubbleContent>
       {canReact && hasReactions && (
         <BubbleReactions aria-label="Message reactions">
@@ -172,14 +187,13 @@ export function BroadcastMessage({
     </Bubble>
   )
 
-  const footerParts = [
-    deleting ? t("deleting") : null,
-    delivered && !deleting ? t("delivered") : null,
-    time,
-  ].filter(Boolean)
-
   const body = (
-    <Message className="px-3 py-1" data-message-id={message.id.toString()}>
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
+    >
+      <Message className="px-2.5 py-1 sm:px-4" data-message-id={message.id.toString()}>
       <MessageContent>
         {canInteract ? (
           <ContextMenu>
@@ -193,7 +207,7 @@ export function BroadcastMessage({
                 ) : null}
               </div>
             </ContextMenuTrigger>
-            <ContextMenuContent className="w-48">
+            <ContextMenuContent className="w-56 max-w-[calc(100vw-2rem)]">
               {canReact && onReact && (
                 <>
                   <CommunityReactionPicker onPick={react} activeCode={myReactionCode(message)} />
@@ -217,7 +231,6 @@ export function BroadcastMessage({
                 )}
                 {canManage && onPin && (
                   <ContextMenuItem
-                    className="gap-0"
                     disabled={busy}
                     onClick={() =>
                       run(async () => {
@@ -225,6 +238,7 @@ export function BroadcastMessage({
                       })
                     }
                   >
+                    <CommunityIcon name="pin" size={16} />
                     {pinned ? t("unpin") : t("pin")}
                   </ContextMenuItem>
                 )}
@@ -234,7 +248,6 @@ export function BroadcastMessage({
                   <ContextMenuSeparator />
                   <ContextMenuGroup>
                     <ContextMenuItem
-                      className="gap-0"
                       variant="destructive"
                       disabled={busy || deleting}
                       onClick={handleDelete}
@@ -256,12 +269,10 @@ export function BroadcastMessage({
             ) : null}
           </div>
         )}
-        {footerParts.length > 0 && (
-          <MessageFooter>{footerParts.join(" · ")}</MessageFooter>
-        )}
       </MessageContent>
-    </Message>
+      </Message>
+    </motion.div>
   )
 
   return body
-}
+})

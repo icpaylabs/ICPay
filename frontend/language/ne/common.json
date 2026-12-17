@@ -1446,6 +1446,10 @@
         "ecosystem": {
           "title": "एक्सप्लोरर",
           "description": "ICP मा प्रमाणित dApps र प्लेटफर्महरू पत्ता लगाउनुहोस्।"
+        },
+        "dmca": {
+          "title": "DMCA & Abuse",
+          "description": "Copyright takedown notices and prohibited upload rules."
         }
       },
       "sectionMore": "थप",
@@ -1514,7 +1518,8 @@
         "transparency": "पारदर्शिता",
         "charity": "च्यारिटी",
         "downloads": "डाउनलोडहरू",
-        "ecosystem": "एक्सप्लोरर"
+        "ecosystem": "एक्सप्लोरर",
+        "dmca": "DMCA & Abuse"
       },
       "community": {
         "github": "GitHub",

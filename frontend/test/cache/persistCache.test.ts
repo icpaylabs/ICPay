@@ -87,4 +87,26 @@ describe("persistCache", () => {
     removeCache("test:rm")
     assert.equal(readCache("test:rm", 60_000), undefined)
   })
+
+  it("roundtrips Principal and Uint8Array and upgrades legacy _isPrincipal entries", async () => {
+    const { Principal } = await import("@icp-sdk/core/principal")
+    const owner = Principal.fromText("6vbhm-nqaaa-aaaan-q6muq-cai")
+    const bytes = new Uint8Array([1, 2, 3, 255])
+    const raw = serializeWithBigInt({ owner, bytes })
+    const parsed = deserializeWithBigInt<{ owner: typeof owner; bytes: Uint8Array }>(raw)
+    assert.equal(typeof parsed?.owner.toText, "function")
+    assert.equal(parsed?.owner.toText(), "6vbhm-nqaaa-aaaan-q6muq-cai")
+    assert.ok(parsed?.bytes instanceof Uint8Array)
+    assert.deepEqual(Array.from(parsed?.bytes ?? []), [1, 2, 3, 255])
+
+    const legacyRaw = JSON.stringify({
+      owner: {
+        _isPrincipal: true,
+        _arr: Object.fromEntries(Array.from(owner.toUint8Array()).map((b, i) => [String(i), b])),
+      },
+    })
+    const upgraded = deserializeWithBigInt<{ owner: typeof owner }>(legacyRaw)
+    assert.equal(typeof upgraded?.owner.toText, "function")
+    assert.equal(upgraded?.owner.toText(), "6vbhm-nqaaa-aaaan-q6muq-cai")
+  })
 })
