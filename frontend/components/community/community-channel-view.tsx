@@ -148,7 +148,7 @@ export function CommunityChannelView({
           </Button>
           <Button
             variant="ghost"
-            className="h-auto min-w-0 flex-1 items-center gap-3 p-0 text-left"
+            className="h-auto min-w-0 flex-1 items-center justify-start gap-3 p-0 text-left hover:bg-transparent"
             onClick={() => setInfoOpen(true)}
           >
             <CommunityAvatar
