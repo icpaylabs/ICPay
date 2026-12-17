@@ -148,7 +148,6 @@ export const BroadcastMessage = memo(function BroadcastMessage({
       variant="outline"
       className={cn(
         "max-w-full sm:max-w-[min(100%,38rem)] transition-shadow duration-300 *:data-[slot=bubble-content]:border-border/50 *:data-[slot=bubble-content]:bg-card/25",
-        canInteract && "cursor-context-menu",
         deleting && "pointer-events-none scale-[0.98] opacity-40"
       )}
     >
@@ -199,7 +198,7 @@ export const BroadcastMessage = memo(function BroadcastMessage({
                 ) : null}
               </div>
             </ContextMenuTrigger>
-            <ContextMenuContent className="w-48">
+            <ContextMenuContent className="w-56 max-w-[calc(100vw-2rem)]">
               {canReact && onReact && (
                 <>
                   <CommunityReactionPicker onPick={react} activeCode={myReactionCode(message)} />
@@ -223,7 +222,6 @@ export const BroadcastMessage = memo(function BroadcastMessage({
                 )}
                 {canManage && onPin && (
                   <ContextMenuItem
-                    className="gap-0"
                     disabled={busy}
                     onClick={() =>
                       run(async () => {
@@ -231,6 +229,7 @@ export const BroadcastMessage = memo(function BroadcastMessage({
                       })
                     }
                   >
+                    <CommunityIcon name="pin" size={16} />
                     {pinned ? t("unpin") : t("pin")}
                   </ContextMenuItem>
                 )}
@@ -240,7 +239,6 @@ export const BroadcastMessage = memo(function BroadcastMessage({
                   <ContextMenuSeparator />
                   <ContextMenuGroup>
                     <ContextMenuItem
-                      className="gap-0"
                       variant="destructive"
                       disabled={busy || deleting}
                       onClick={handleDelete}
