@@ -32,7 +32,8 @@ without a TTY, which is why CI can never trigger one.
 | `backend:register` | **confirm** → allowlist every already-launched token ledger |
 | `backend:reclaim <canister-id>` | recover cycles from a canister a failed launch orphaned |
 | `frontend:build` | typecheck + `next build` |
-| `frontend:deploy` | typecheck → **confirm** → upload to the asset canister |
+| `frontend:deploy` | typecheck → **confirm** → upload to the asset canister (`--reinstall` wipes stale assets) |
+| `frontend:sync` | typecheck → **confirm** → build + `icp sync` changed assets only (no Wasm reinstall, zero chunk breakage) |
 | `canister:list` / `:status` / `:id` / `:info` / `:call` | inspection; `canister:call <method> ['(args)'] [--update]` |
 | `cycles:balance` | balance, idle burn, runway in days |
 | `cycles:address` | the ledger account to send ICP to |

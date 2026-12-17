@@ -67,6 +67,7 @@ const COMMANDS: Record<string, string> = {
   "index:hash": "index/hash.ts",
   "frontend:build": "frontend/build.ts",
   "frontend:deploy": "frontend/deploy.ts",
+  "frontend:sync": "frontend/sync.ts",
   "canister:list": "canister/list.ts",
   "canister:status": "canister/status.ts",
   "canister:health": "canister/health.ts",
