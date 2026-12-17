@@ -159,14 +159,17 @@ export const BroadcastMessage = memo(function BroadcastMessage({
     >
       <BubbleContent
         className={cn(
+          "flex flex-wrap items-end gap-x-3 gap-y-1",
           highlighted &&
             "border-transparent shadow-[0_10px_28px_-8px_rgba(15,23,42,0.28)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)]"
         )}
       >
-        <CommunityMessageContent text={message.text} />
+        <div className="min-w-0 flex-1">
+          <CommunityMessageContent text={message.text} />
+        </div>
         {(footerParts.length > 0 || !deleting) && (
-          <div className="mt-1.5 flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
-            {!deleting && <CommunityIcon name="checkCheck" size={14} className="text-success" />}
+          <div className="ml-auto flex shrink-0 items-center gap-1 text-[10px] leading-none text-muted-foreground">
+            {!deleting && <CommunityIcon name="checkCheck" size={13} className="text-success" />}
             <span>{footerParts.join(" · ")}</span>
           </div>
         )}
