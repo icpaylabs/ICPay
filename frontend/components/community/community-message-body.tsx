@@ -123,7 +123,7 @@ export function CommunityMessageBody({ text }: { text: string }) {
   )
 
   return (
-    <span className="whitespace-pre-wrap break-words text-[15px] leading-[1.5]">
+    <span className="whitespace-pre-wrap break-words text-[13px] font-normal leading-relaxed text-foreground/90">
       {blocks.map((block, index) => (
         <span key={index}>
           {renderBlock(block, index, sourceUrl, firstQuoteIndex)}

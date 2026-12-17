@@ -1,6 +1,7 @@
 "use client"
 
 import { memo, useState } from "react"
+import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { CommunityIcon } from "@/components/community/community-icon"
 import { CommunityMessageContent } from "@/components/community/community-message-content"
@@ -144,9 +145,9 @@ export const BroadcastMessage = memo(function BroadcastMessage({
 
   const bubble = (
     <Bubble
-      variant="muted"
+      variant="outline"
       className={cn(
-        "max-w-[min(100%,38rem)] transition-shadow duration-500",
+        "max-w-full sm:max-w-[min(100%,38rem)] transition-shadow duration-300 *:data-[slot=bubble-content]:border-border/50 *:data-[slot=bubble-content]:bg-transparent",
         canInteract && "cursor-context-menu",
         deleting && "pointer-events-none scale-[0.98] opacity-40"
       )}
@@ -179,7 +180,12 @@ export const BroadcastMessage = memo(function BroadcastMessage({
   ].filter(Boolean)
 
   const body = (
-    <Message className="px-3 py-1" data-message-id={message.id.toString()}>
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+    >
+      <Message className="px-2.5 py-1 sm:px-4" data-message-id={message.id.toString()}>
       <MessageContent>
         {canInteract ? (
           <ContextMenu>
@@ -260,7 +266,8 @@ export const BroadcastMessage = memo(function BroadcastMessage({
           <MessageFooter>{footerParts.join(" · ")}</MessageFooter>
         )}
       </MessageContent>
-    </Message>
+      </Message>
+    </motion.div>
   )
 
   return body
