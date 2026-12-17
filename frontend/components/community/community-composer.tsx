@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl"
 import { Icon } from "@/components/ui/icon"
 import { CodeGlassIcon, LinkGlassIcon, QuoteGlassIcon, SendGlassIcon, EmojiReactGlassIcon, TypeGlassIcon, TypeOutlineGlassIcon, EyeOffGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import {
   Popover,
   PopoverContent,
@@ -36,9 +35,8 @@ export function CommunityComposer({
   const t = useTranslations("community")
   const [text, setText] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const canSend = !submitting && !!text.trim()
+  const canSend = !!text.trim()
 
   useLayoutEffect(() => {
     const el = textareaRef.current
@@ -74,21 +72,17 @@ export function CommunityComposer({
     applyEdit({ value: next, selectionStart: pos, selectionEnd: pos })
   }
 
-  const submit = async () => {
+  const submit = () => {
     const trimmed = text.trim()
-    if (!trimmed || submitting) return
-    setSubmitting(true)
+    if (!trimmed) return
     setError(null)
-    try {
-      const err = await onPost(trimmed)
+    setText("")
+    void onPost(trimmed).then((err) => {
       if (err) {
         setError(err)
-      } else {
-        setText("")
+        setText((current) => (current ? current : trimmed))
       }
-    } finally {
-      setSubmitting(false)
-    }
+    })
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -323,19 +317,15 @@ export function CommunityComposer({
         <Button
           type="button"
           size="icon-sm"
-          disabled={!canSend || submitting}
+          disabled={!canSend}
           className={cn(
             "size-9 shrink-0 rounded-full transition-all active:scale-95",
-            !canSend || submitting ? "opacity-40" : "shadow-md"
+            !canSend ? "opacity-40" : "shadow-md"
           )}
           aria-label={t("sendAria")}
-          onClick={() => void submit()}
+          onClick={() => submit()}
         >
-          {submitting ? (
-            <Spinner className="size-4" />
-          ) : (
-            <Icon icon={SendGlassIcon} className="size-4" strokeWidth={2} />
-          )}
+          <Icon icon={SendGlassIcon} className="size-4" strokeWidth={2} />
         </Button>
       </div>
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { memo, useState } from "react"
 import { useTranslations } from "next-intl"
 import { CommunityIcon } from "@/components/community/community-icon"
 import { CommunityMessageContent } from "@/components/community/community-message-content"
@@ -60,7 +60,7 @@ export function PendingBroadcastMessage({ pending }: { pending: PendingMessage }
   )
 }
 
-export function BroadcastMessage({
+export const BroadcastMessage = memo(function BroadcastMessage({
   message,
   channelSlug,
   pinned = false,
@@ -264,4 +264,4 @@ export function BroadcastMessage({
   )
 
   return body
-}
+})

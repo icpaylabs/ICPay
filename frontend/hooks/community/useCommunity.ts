@@ -86,22 +86,36 @@ export function usePublicCommunityChannels() {
 
 export function useMyCommunityChannels() {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityMineKey(identity),
     () => listMyCommunityChannels(identity),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      cacheKey: `icpay:community:mine:${principal}`,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { channels: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channels: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityChannel(slug: string) {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityChannelKey(identity, slug),
     () => getCommunityChannel(identity, slug),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      cacheKey: slug ? `icpay:community:channel:${principal}:${slug}` : null,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { channel: data, error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channel: resolved, error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityChannelLookup(slug: string | null) {
@@ -117,12 +131,19 @@ export function useCommunityChannelLookup(slug: string | null) {
 
 export function useCommunityMessages(slug: string, enabled: boolean) {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     enabled ? communityMessagesKey(identity, slug) : null,
     () => listCommunityMessages(identity, slug, 0n, 50),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      keepPreviousData: true,
+      cacheKey: enabled && slug ? `icpay:community:messages:${principal}:${slug}` : null,
+      maxAgeMs: IDB_CONFIG.ttl.channelsMs,
+      authPending: authLoading,
+    }
   )
-  return { messages: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { messages: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useCommunityMembership(slug: string) {
