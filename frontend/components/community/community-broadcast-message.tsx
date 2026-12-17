@@ -260,8 +260,11 @@ export const BroadcastMessage = memo(function BroadcastMessage({
             ) : null}
           </div>
         )}
-        {footerParts.length > 0 && (
-          <MessageFooter>{footerParts.join(" · ")}</MessageFooter>
+        {(footerParts.length > 0 || !deleting) && (
+          <MessageFooter className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            {!deleting && <CommunityIcon name="checkCheck" size={14} className="text-success" />}
+            <span>{footerParts.join(" · ")}</span>
+          </MessageFooter>
         )}
       </MessageContent>
       </Message>
