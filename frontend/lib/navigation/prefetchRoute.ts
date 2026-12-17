@@ -3,6 +3,7 @@ import { Principal } from "@icp-sdk/core/principal"
 import { preload } from "swr"
 import { searchUsers } from "@/services/profile/profile"
 import { bucketListKey } from "@/lib/bucket/cacheKeys"
+import { communityMineKey, communityPublicListKey } from "@/lib/community/cacheKeys"
 import { listBuckets } from "@/services/bucket/bucket"
 import {
   custodialSubaccount,
@@ -48,13 +49,29 @@ export function prefetchAppRoute(href: string, identity: Identity | undefined) {
       preload(bucketListKey(identity), () => listBuckets(identity))
       break
     case "/channels":
-      preload(walletKey(identity, "community-public")!, () =>
+      preload(communityPublicListKey(identity), () =>
         import("@/services/community/community").then((m) => m.listPublicCommunityChannels(identity))
       )
-      preload(walletKey(identity, "community-mine")!, () =>
+      preload(communityMineKey(identity), () =>
         import("@/services/community/community").then((m) => m.listMyCommunityChannels(identity))
       )
       break
+    case "/transactions":
+      preload(walletKey(identity, "transactions", "0", "20")!, () =>
+        import("@/services/transactions/transactions").then((m) =>
+          m.getTransactions(identity, 0, 20)
+        )
+      )
+      break
+    case "/canister": {
+      const principal = identity.getPrincipal().toText()
+      preload(["controlled-canisters", principal] as const, () =>
+        import("@/services/canister/controlledCanisters").then((m) =>
+          m.fetchControlledCanisters(principal)
+        )
+      )
+      break
+    }
     case "/transfer":
       preload(walletKey(identity, "token-balance", ICP_LEDGER_ID)!, async () => {
         const owner = await custodianForPrefetch(identity)

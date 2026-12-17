@@ -4,6 +4,7 @@ import { useCallback } from "react"
 import useSWR from "swr"
 import { useSWRConfig } from "swr"
 import { useAuth } from "@/components/auth/auth-provider"
+import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
 import { syncChannelAvatarCache } from "@/lib/community/channelAvatarCache"
 import {
   communityChannelKey,
@@ -68,12 +69,18 @@ export function useInvalidateCommunityLists(slug?: string) {
 
 export function usePublicCommunityChannels() {
   const { identity, isLoading: authLoading } = useAuth()
-  const { data, error, isLoading, mutate } = useSWR(
+  const principal = identity?.getPrincipal().toText() ?? "anon"
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     communityPublicListKey(identity),
     () => listPublicCommunityChannels(identity),
-    QUERY_OPTS
+    {
+      ...QUERY_OPTS,
+      cacheKey: `icpay:community:public:${principal}`,
+      maxAgeMs: 5 * 60_000,
+      authPending: authLoading,
+    }
   )
-  return { channels: data ?? [], error, isLoading: isLoading || authLoading, refresh: mutate }
+  return { channels: resolved ?? [], error, isLoading: isInitialLoading, refresh: mutate }
 }
 
 export function useMyCommunityChannels() {

@@ -6,6 +6,7 @@ import useSWRImmutable from "swr/immutable"
 import { Principal } from "@icp-sdk/core/principal"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
+import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
 import { readHoldings, writeHoldings, patchHoldings, cachedBalanceMap } from "@/lib/wallet/holdingsCache"
 import {
@@ -205,7 +206,7 @@ export function useTransactions(page = 0, pageSize = 20) {
   const { identity, isLoading: authLoading } = useAuth()
   const { principal } = useEffectivePrincipal()
 
-  const { resolved, error, isInitialLoading, mutate } = usePersistedSWR(
+  const { resolved, error, isInitialLoading, mutate } = useIndexedPersistedSWR(
     keyFor(identity, "transactions", String(page), String(pageSize)),
     () => getTransactions(identity, page, pageSize),
     {
@@ -214,7 +215,7 @@ export function useTransactions(page = 0, pageSize = 20) {
       revalidateOnMount: true,
       dedupingInterval: 4_000,
       cacheKey: page === 0 && principal ? txsCacheKey(principal, pageSize) : null,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: 10 * 60_000,
       authPending: authLoading,
     }
   )
