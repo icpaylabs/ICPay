@@ -51,7 +51,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     <AppDashboardShell
       hidePublicNavMobile={channelChat}
       hidePublicNav={channels || canisterQueryMode}
-      showHeader={!channelChat}
     >
       <div
         className={cn(
