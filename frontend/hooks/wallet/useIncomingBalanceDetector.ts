@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { mutate as globalMutate } from "swr"
+import { useSWRConfig } from "swr"
 import { Principal } from "@icp-sdk/core/principal"
 import { IcrcLedgerCanister } from "@icp-sdk/canisters/ledger/icrc"
 import { useAuth } from "@/components/auth/auth-provider"
@@ -55,6 +55,7 @@ export function detectBalanceIncreases(
 
 export function useIncomingBalanceDetector() {
   const { identity } = useAuth()
+  const { mutate: swrMutate } = useSWRConfig()
   const { data: deposit } = useDepositAddress()
   const { holdings } = useTokenHoldings()
   const refreshWallet = useRefreshWallet()
@@ -144,9 +145,9 @@ export function useIncomingBalanceDetector() {
           setHoldingsBalances(p, currentMap)
           for (const [id, bal] of currentMap.entries()) {
             const tokenKey = walletKey(identity, "token-balance", id)
-            if (tokenKey) void globalMutate(tokenKey, bal, { revalidate: false })
+            if (tokenKey) void swrMutate(tokenKey, bal, { revalidate: false })
           }
-          void globalMutate(
+          void swrMutate(
             (key) =>
               Array.isArray(key) &&
               key[0] === "token-balances" &&
@@ -205,7 +206,7 @@ export function useIncomingBalanceDetector() {
             if (newTxs.length > 0) {
               const dashKey = walletKey(identity, "dashboard", ICP_LEDGER_ID)
               if (dashKey) {
-                void globalMutate(
+                void swrMutate(
                   dashKey,
                   (prev: DashboardData | undefined) => {
                     if (!prev) return prev
@@ -223,7 +224,7 @@ export function useIncomingBalanceDetector() {
               for (const pageSize of ["20", "50"]) {
                 const txKey = walletKey(identity, "transactions", "0", pageSize)
                 if (txKey) {
-                  void globalMutate(
+                  void swrMutate(
                     txKey,
                     (prev: { items: TransactionPublic[]; total: bigint } | undefined) => {
                       if (!prev) return prev
@@ -309,5 +310,5 @@ export function useIncomingBalanceDetector() {
       }
       isPollingRef.current = false
     }
-  }, [identity, custodian, refreshWallet])
+  }, [identity, custodian, refreshWallet, swrMutate])
 }

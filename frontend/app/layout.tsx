@@ -195,6 +195,7 @@ export default function RootLayout({
                   <MotionProvider>
                     <AuthProvider>
                       {children}
+                      <DeferredShellExtras />
                     </AuthProvider>
                   </MotionProvider>
                 </SwrProvider>
@@ -202,7 +203,6 @@ export default function RootLayout({
             </FiatProvider>
           </LocaleProvider>
         </ThemeProvider>
-        <DeferredShellExtras />
         <SiteAnalytics />
         <VercelAnalytics />
       </body>
