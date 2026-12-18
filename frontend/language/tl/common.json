@@ -419,7 +419,11 @@
     "aliasHandle": "Alyas",
     "setPrimary": "Itakda bilang primary",
     "primaryUpdated": "Na-update ang primary handle sa @{handle}",
-    "primaryFailed": "Nabigong i-update ang primary handle"
+    "primaryFailed": "Nabigong i-update ang primary handle",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "wallet",

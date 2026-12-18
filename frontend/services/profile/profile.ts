@@ -1,5 +1,11 @@
 import type { Identity } from "@icp-sdk/core/agent"
 import { call, query, type Outcome } from "@/services/client"
+import { DELEGATION_TTL } from "@/lib/auth/config"
+import { createAuthClient } from "@/services/auth/auth"
+import {
+  finishAttributeVerification,
+  startAttributeRequest,
+} from "@/services/auth/attributes"
 import { getWalletActor } from "@/services/wallet"
 import type { UserPublic } from "@/services/types"
 
@@ -93,5 +99,39 @@ export async function getProPerkStatus(
     }
     return null
   })
+}
+
+export async function getMyVerifiedEmail(
+  identity: Identity | undefined
+): Promise<string | null> {
+  if (!identity) return null
+  return query(identity, async (actor) => {
+    const [email] = await actor.getMyVerifiedEmail()
+    return email ?? null
+  })
+}
+
+export async function verifyEmailWithIdAi(
+  identity: Identity | undefined
+): Promise<Outcome<string>> {
+  if (!identity) return { err: "Sign in first to verify your email" }
+  try {
+    const authClient = await createAuthClient()
+    const [freshIdentity, attrs] = await Promise.all([
+      authClient.signIn({
+        maxTimeToLive: DELEGATION_TTL,
+        maxTimeToIdle: DELEGATION_TTL,
+      }),
+      startAttributeRequest(authClient, identity),
+    ])
+    await finishAttributeVerification(freshIdentity ?? identity, attrs)
+    const email = await getMyVerifiedEmail(identity)
+    if (!email) {
+      return { err: "No verified email was shared from id.ai" }
+    }
+    return { ok: email }
+  } catch (e) {
+    return { err: e instanceof Error ? e.message : "Failed to verify email with id.ai" }
+  }
 }
 

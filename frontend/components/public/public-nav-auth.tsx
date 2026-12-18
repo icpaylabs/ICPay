@@ -321,7 +321,6 @@ export function PublicNavMobileUser() {
         width={32}
         height={32}
         className="size-8 rounded-lg object-cover"
-        priority
         loading="eager"
       />
     </Link>

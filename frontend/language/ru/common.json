@@ -369,7 +369,11 @@
     "aliasHandle": "Алиас",
     "setPrimary": "Сделать основным",
     "primaryUpdated": "Основное имя пользователя обновлено на @{handle}",
-    "primaryFailed": "Не удалось обновить основное имя"
+    "primaryFailed": "Не удалось обновить основное имя",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Кошелёк",

@@ -13,12 +13,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Separator } from "@/components/ui/separator"
 import { PremiumBadge } from "@/components/verified/premium-badge"
 import { Icon } from "@/components/ui/icon"
-import { UserGlassIcon, CheckGlassOutlineIcon, XGlassIcon, ShoppingBagGlassIcon, ArrowRightGlassIcon, ExternalLinkGlassIcon } from "@thesvg/ui-react"
+import { UserGlassIcon, CheckGlassOutlineIcon, XGlassIcon, ShoppingBagGlassIcon, ArrowRightGlassIcon, ExternalLinkGlassIcon, MailGlassIcon } from "@thesvg/ui-react"
 import type { UserPublic } from "@/services/types"
 import Link from "next/link"
 import { useAuth } from "@/components/auth/auth-provider"
-import { useUsernameAvailability, useOwnUsernames, useRefreshWallet } from "@/hooks/wallet/useWalletData"
-import { setPrimaryUsername } from "@/services/profile/profile"
+import { useUsernameAvailability, useOwnUsernames, useRefreshWallet, useVerifiedEmail } from "@/hooks/wallet/useWalletData"
+import { setPrimaryUsername, verifyEmailWithIdAi } from "@/services/profile/profile"
 import { primeSuccessChime } from "@/lib/ui/successChime"
 import { toast } from "sonner"
 import {
@@ -41,8 +41,10 @@ export function ProfileCard({ user, onUpdateUsername }: ProfileCardProps) {
   const [username, setUsername] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [verifyingEmail, setVerifyingEmail] = useState(false)
   const [switchingPrimary, setSwitchingPrimary] = useState<string | null>(null)
 
+  const { data: verifiedEmail, mutate: mutateVerifiedEmail } = useVerifiedEmail()
   const { data: fetchedUsernames, mutate: mutateUsernames } = useOwnUsernames()
   const handles =
     fetchedUsernames && fetchedUsernames.length > 0
@@ -67,6 +69,20 @@ export function ProfileCard({ user, onUpdateUsername }: ProfileCardProps) {
       await Promise.all([mutateUsernames(), refreshWallet()])
     } else {
       toast.error(res.err || t("primaryFailed"))
+    }
+  }
+
+  const handleVerifyEmail = async () => {
+    if (!identity || verifyingEmail) return
+    setVerifyingEmail(true)
+    const res = await verifyEmailWithIdAi(identity)
+    setVerifyingEmail(false)
+    if ("ok" in res) {
+      primeSuccessChime()
+      mutateVerifiedEmail(res.ok, { revalidate: false })
+      toast.success(res.ok)
+    } else {
+      toast.error(res.err)
     }
   }
 
@@ -99,6 +115,36 @@ export function ProfileCard({ user, onUpdateUsername }: ProfileCardProps) {
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t("userId")}</Label>
           <p className="font-mono text-xs text-muted-foreground">{user.id}</p>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">{t("emailLabel")}</Label>
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/30 px-3 py-2 text-xs">
+            <div className="flex min-w-0 items-center gap-2">
+              <Icon icon={MailGlassIcon} className="size-3.5 shrink-0 text-muted-foreground" />
+              {verifiedEmail ? (
+                <span className="truncate font-medium text-foreground">{verifiedEmail}</span>
+              ) : (
+                <span className="text-muted-foreground">{t("emailNotSet")}</span>
+              )}
+            </div>
+            {verifiedEmail ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-success">
+                <Icon icon={CheckGlassOutlineIcon} className="size-3 text-success" strokeWidth={2.5} />
+                <span>{t("emailVerified")}</span>
+              </span>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleVerifyEmail}
+                disabled={verifyingEmail}
+                className="h-7 shrink-0 px-2.5 text-[11px]"
+              >
+                {verifyingEmail ? <Spinner className="size-3" /> : t("verifyEmailButton")}
+              </Button>
+            )}
+          </div>
         </div>
         {handles.length > 0 && (
           <div className="space-y-3">

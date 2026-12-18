@@ -42,20 +42,24 @@ export function FeaturesSection() {
               transition={{ type: "spring", stiffness: 340, damping: 28, delay: index * 0.04 }}
               className="h-full"
             >
-              <Card className="h-full border-border/60 bg-card rounded-2xl shadow-sm">
-                <CardHeader className="gap-3">
-                  <Icon
-                    icon={FEATURE_ICONS[index]}
-                    className="size-5 text-primary"
-                    strokeWidth={1.75}
-                  />
+              <Card className="h-full rounded-2xl border border-border/60 bg-card/70 shadow-none backdrop-blur-xs transition-colors hover:border-border">
+                <CardHeader className="gap-3.5 pb-2">
+                  <div className="flex size-10 items-center justify-center rounded-xl border border-border/70 bg-muted/40">
+                    <Icon
+                      icon={FEATURE_ICONS[index]}
+                      className="size-4.5 text-primary"
+                      strokeWidth={1.75}
+                    />
+                  </div>
                   <CardTitle className="text-base font-semibold text-foreground">
                     {t(`items.${id}.title`)}
                   </CardTitle>
-                  <CardContent className="p-0">
-                    <p className="text-sm leading-relaxed text-muted-foreground">{t(`items.${id}.description`)}</p>
-                  </CardContent>
                 </CardHeader>
+                <CardContent>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {t(`items.${id}.description`)}
+                  </p>
+                </CardContent>
               </Card>
             </motion.div>
           ))}

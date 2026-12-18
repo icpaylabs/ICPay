@@ -419,7 +419,11 @@
     "aliasHandle": "اسم مستعار",
     "setPrimary": "تعيين كأساسي",
     "primaryUpdated": "تم تحديث المعرف الأساسي إلى @{handle}",
-    "primaryFailed": "فشل تحديث المعرف الأساسي"
+    "primaryFailed": "فشل تحديث المعرف الأساسي",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "محفظة",

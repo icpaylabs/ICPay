@@ -31,6 +31,156 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "cyberattack-americas-largest-accounting-firm-deloitte-389450-us-breach",
+    title:
+      "Cyberattack on America's Largest Accounting Firm: Deloitte Breach Exposes 389,450 People in the US",
+    description:
+      "Deloitte, America's largest accounting firm, confirmed a major cyberattack exposing personal and financial information—including bank accounts, credit card numbers, and Social Security numbers—of 389,450 people in the US.",
+    publishedAt: "2026-12-19",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "microsoft-windows-11-kb5135566-0x800f081f-reinstall-warning-december-2026",
+    title:
+      "Windows 11 KB5135566 Error 0x800f081f Forces OS Reinstalls: Why Zero-Install Web3 Infrastructure Matters",
+    description:
+      "Microsoft warned Windows 11 24H2, 25H2, and 26H2 users hitting 0x800f081f on December's KB5135566 security update they may need to reinstall Windows—highlighting the fragility of local OS state.",
+    publishedAt: "2026-12-19",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "thinking-machines-inkling-interaction-background-agents-2026",
+    title:
+      "Thinking Machines' Inkling Interaction (December 2026): Why Always-On Multimodal AI Needs Background Cron & Storage",
+    description:
+      "Mira Murati's Thinking Machines Lab just launched Inkling Interaction—continuous multimodal AI that delegates heavy work to background agents. Here is the infrastructure stack it requires.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 6,
+    category: "AI & Agents",
+  },
+  {
+    slug: "ai-systems-security-boom-claude-conjectures-on-prem-2026",
+    title:
+      "AI Systems Security Tops $1B Forecast as Anthropic Launches $100M Claude Conjectures & Enterprises Pull AI On-Prem",
+    description:
+      "December 18, 2026 market data shows AI Systems Security surging past 2024–2025 combined, while Vectara, Lenovo, and Anthropic reshape how teams govern AI data.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "umptee-labs-open-saas-aiware-icp-cloud-engines-2026",
+    title:
+      "Umptee Labs & Open SaaS: How AIware on Internet Computer Cloud Engines Challenges Rented Enterprise Software",
+    description:
+      "What Umptee Labs is building with Open SaaS and AIware on Internet Computer Cloud Engines—and why sovereign, agent-native software beats per-seat SaaS lock-in.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "AI & Agents",
+  },
+  {
+    slug: "hashicorp-hcp-terraform-cloud-breach-december-2026",
+    title:
+      "HashiCorp HCP Terraform Cloud Breach (December 2026): Why Hosted CI Secrets Are a High-Value Target",
+    description:
+      "An analysis of the December 2026 HCP Terraform cloud breach, how compromised CI automation accounts exposed provider tokens and state files, and how teams isolate infrastructure secrets.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "nemesiis-cve-2026-142748-ai-cyberattacks-doj-allstate",
+    title:
+      "NemesIIS (CVE-2026-142748) & Autonomous AI Attacks: Defending Infrastructure When Exploits Take Minutes",
+    description:
+      "How December 2026 AI-driven intrusions targeting U.S. government agencies and Allstate collapsed patch-window assumptions, and why pre-consensus canister filtering matters.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "mercor-ai-vendor-breach-supply-chain-isolation-2026",
+    title:
+      "Mercor AI Vendor Breach (December 2026): Isolating Training Data & Object Storage Blast Radius",
+    description:
+      "What the December 2026 Mercor data-labeling breach—and its ripple effects on major AI labs—teaches engineering teams about third-party bucket isolation and access control.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 6,
+    category: "AI & Agents",
+  },
+  {
+    slug: "cgi-illinois-state-payment-outage-onchain-settlement-2026",
+    title:
+      "CGI & Illinois Payment System Outage (December 2026): Why Public Payout Rails Need On-Chain Resilience",
+    description:
+      "When a vendor cyber incident forced the Illinois Comptroller's payment system offline for days in December 2026, it exposed the fragility of single-host payment rails.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "binance-6b-heist-2026-crypto-crime-record-custody-lessons",
+    title:
+      "After the $6.3B Binance Heist & $10B Crypto Crime Year: Why Custody Architecture Matters in 2027",
+    description:
+      "2026 closed with $9B–$10B in stolen digital assets led by the October 2026 Binance breach. Here is why credential concentration fails and how principal-derived custody changes the model.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 8,
+    category: "Security",
+  },
+  {
+    slug: "hydration-bebop-december-2026-defi-oracle-signature-exploits",
+    title:
+      "Hydration & Bebop December 2026 Exploits: Hardening Cross-Chain Oracles and Signature Checks",
+    description:
+      "A technical look at December 2026's Hydration oracle manipulation and Bebop signature verification flaws, and how pre-await debiting and strict ledger block validation close them.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "Security",
+  },
+  {
+    slug: "apechain-yield-mint-bug-checked-math-invariants-2026",
+    title:
+      "ApeChain Yield Minting Bug (December 2026): Why Checked Arithmetic & Strict Bounds Prevent Infinite Mints",
+    description:
+      "Lessons from the December 2026 ApeChain native yield minting bug on overflow checks, bounded state transitions, and deterministic smart contract invariants.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 6,
+    category: "Security",
+  },
+  {
+    slug: "codex-linux-inside-icp-canister-tamperproof-agents-2026",
+    title:
+      "Running Codex on Linux Inside ICP Canisters: Why Tamperproof Agent Runtimes Are Here",
+    description:
+      "Following DFINITY's December 2026 reveal of Codex running on Linux inside Internet Computer canisters, here is what verifiable agent compute means for storage, cron, and payments.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "AI & Agents",
+  },
+  {
+    slug: "memory-safe-languages-ai-generated-code-rattle-rust-motoko-2026",
+    title:
+      "Rattle, Rust, and Motoko: Why AI-Written Code Demands Memory-Safe & Strongly Typed Languages",
+    description:
+      "As Anthropic's Rattle highlights the push toward safer languages for AI-generated code in December 2026, here is why Rust and Motoko canisters excel under AI-assisted engineering.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 6,
+    category: "AI & Agents",
+  },
+  {
+    slug: "icp-cloud-engines-vs-big-tech-blockchain-exit-2026",
+    title:
+      "Internet Computer Cloud Engines Gain Traction as Big Tech Exits Managed Blockchain Services",
+    description:
+      "As legacy Big Tech cloud providers wind down managed blockchain offerings in late 2026, sovereign Cloud Engines, zero-egress storage, and canister compute are winning production workloads.",
+    publishedAt: "2026-12-18",
+    readingMinutes: 7,
+    category: "Infrastructure",
+  },
+  {
     slug: "microsoft-azure-365-outage-december-2026-rdagent-lessons",
     title:
       "Microsoft Azure & 365 December 2026 Outage: What RDAgent Memory Corruption Teaches Cloud Architects",

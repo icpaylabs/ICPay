@@ -2,9 +2,10 @@
 
 import Link from "next/link"
 import { Icon } from "@/components/ui/icon"
-import { CircleCheckGlassIcon, FolderGlassIcon } from "@thesvg/ui-react"
+import { DatabaseGlassIcon, FolderGlassIcon, ShieldGlassIcon, UserGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { DottedBackground } from "@/components/ui/background/dotted"
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
@@ -29,25 +30,11 @@ export function BlogSidebar({
 }) {
   return (
     <div className="space-y-5 p-4 sm:p-5">
-      {/* Join ICPay Card */}
-      <Card className="relative overflow-hidden border-primary/20 bg-primary/5 dark:bg-primary/10 shadow-sm">
-        {/* Organic hero background floating shapes */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-10 -top-6 size-32 rotate-12 rounded-[2rem] bg-primary/20 dark:bg-primary/15"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-8 -bottom-6 size-36 -rotate-6 rounded-[2.5rem] bg-primary/15 dark:bg-primary/10"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-1/4 top-1/2 size-20 -translate-y-1/2 rotate-45 rounded-[1.2rem] bg-primary/10 dark:bg-primary/10"
-        />
-
+      <Card className="relative overflow-hidden border-border/60 bg-card shadow-none">
+        <DottedBackground density="fine" fade="top" className="opacity-45" />
         <CardContent className="relative z-10 space-y-4 p-5">
           <div className="space-y-1.5">
-            <h3 className="text-base font-bold tracking-tight text-foreground">
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
               Get started with ICPay
             </h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -56,17 +43,17 @@ export function BlogSidebar({
             </p>
           </div>
 
-          <ul className="space-y-1.5 text-xs text-muted-foreground">
+          <ul className="space-y-2 text-xs text-muted-foreground">
             <li className="flex items-center gap-2">
-              <Icon icon={CircleCheckGlassIcon} className="size-3.5 text-primary" />
+              <Icon icon={UserGlassIcon} className="size-3.5 shrink-0 text-primary" />
               <span>Instant @username sends</span>
             </li>
             <li className="flex items-center gap-2">
-              <Icon icon={CircleCheckGlassIcon} className="size-3.5 text-primary" />
+              <Icon icon={ShieldGlassIcon} className="size-3.5 shrink-0 text-primary" />
               <span>Zero seed phrases required</span>
             </li>
             <li className="flex items-center gap-2">
-              <Icon icon={CircleCheckGlassIcon} className="size-3.5 text-primary" />
+              <Icon icon={DatabaseGlassIcon} className="size-3.5 shrink-0 text-primary" />
               <span>ICRC-1 &amp; canister management</span>
             </li>
           </ul>
@@ -78,7 +65,7 @@ export function BlogSidebar({
               render={<Link href="/login" />}
               className="w-full font-medium"
             >
-              Open Wallet Free
+              Get started
             </Button>
             <div className="text-center">
               <Link

@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useMemo, useState } from "react"
 import {
   CheckGlassOutlineIcon,
@@ -107,9 +108,12 @@ export function BucketImageTransformPopover({
         </div>
 
         <div className="flex h-36 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/30 p-2">
-          <img
+          <Image
             src={transformedUrl}
             alt={fileName}
+            width={Number(width) || 256}
+            height={Number(height) || 256}
+            unoptimized
             className="max-h-full max-w-full rounded-lg object-contain"
           />
         </div>

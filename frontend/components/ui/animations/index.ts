@@ -1,5 +1,6 @@
 export { ScrollProgress } from "./scroll/scroll-progress"
 export { ScrollReveal } from "./scroll/scroll-reveal"
+export { ScrollFocus } from "./scroll/scroll-focus"
 export { Parallax } from "./scroll/parallax"
 export { StickyShowcase } from "./scroll/sticky-showcase"
 export { HorizontalScroll } from "./scroll/horizontal-scroll"

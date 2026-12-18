@@ -369,7 +369,11 @@
     "aliasHandle": "エイリアス",
     "setPrimary": "プライマリに設定",
     "primaryUpdated": "プライマリハンドルを @{handle} に更新しました",
-    "primaryFailed": "プライマリハンドルの更新に失敗しました"
+    "primaryFailed": "プライマリハンドルの更新に失敗しました",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "ウォレット",

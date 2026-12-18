@@ -6,6 +6,7 @@ import {
   LandingFeatures,
   LandingHero,
 } from "@/components/public/landing"
+import { ScrollFocus } from "@/components/ui/animations"
 import { LANDING_MEDIA } from "@/lib/public/landing-media"
 
 const LandingProducts = dynamic(() =>
@@ -58,14 +59,26 @@ export default function LandingPage() {
     <>
       <LandingAuthRedirect />
       <LandingHero />
-      <LandingStats />
+      <ScrollFocus>
+        <LandingStats />
+      </ScrollFocus>
       <LandingFeatures />
-      <LandingProducts />
+      <ScrollFocus>
+        <LandingProducts />
+      </ScrollFocus>
       <LandingHowItWorks />
-      <LandingTrust />
-      <LandingTransparency />
-      <LandingDownloads />
-      <LandingFaq />
+      <ScrollFocus>
+        <LandingTrust />
+      </ScrollFocus>
+      <ScrollFocus>
+        <LandingTransparency />
+      </ScrollFocus>
+      <ScrollFocus>
+        <LandingDownloads />
+      </ScrollFocus>
+      <ScrollFocus>
+        <LandingFaq />
+      </ScrollFocus>
       <LandingCookieConsent />
     </>
   )

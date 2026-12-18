@@ -419,7 +419,11 @@
     "aliasHandle": "Takma Ad",
     "setPrimary": "Birincil yap",
     "primaryUpdated": "Birincil kullanıcı adı @{handle} olarak güncellendi",
-    "primaryFailed": "Birincil kullanıcı adı güncellenemedi"
+    "primaryFailed": "Birincil kullanıcı adı güncellenemedi",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Cüzdan",

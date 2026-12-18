@@ -36,6 +36,7 @@ export interface WalletActor {
   _internet_identity_sign_in_finish: () => Promise<{ ok: null } | { err: string }>
   register: (username: string) => Promise<AuthResult>
   getUser: () => Promise<[] | [UserPublic]>
+  getMyVerifiedEmail: () => Promise<[] | [string]>
   getUsernames: () => Promise<string[]>
   getMyUsernames: () => Promise<string[]>
   updateUsername: (newUsername: string) => Promise<ApiResult_2>

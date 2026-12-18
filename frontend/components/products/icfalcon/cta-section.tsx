@@ -7,27 +7,20 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ShineBorder } from "@/components/ui/shine-border"
+import { ChainBackground } from "@/components/ui/background/chain"
 import { Icon } from "@/components/ui/icon"
 import { CopyGlassIcon, CheckGlassIcon, ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { NpmIcon } from "@dev.icons/react"
 
 export function CtaSection() {
   const [copiedCurl, setCopiedCurl] = useState(false)
-  const [copiedRaw, setCopiedRaw] = useState(false)
 
   const curlCmd = "npm create icfalcon@latest my-app"
-  const rawEndpoint = "curl -fsSL https://raw.githubusercontent.com/icpaylabs/icfalcon/main/docs/landing/fullcontentwithrawendpointofgithubdata.md"
 
   const handleCopyCurl = () => {
     navigator.clipboard.writeText(curlCmd)
     setCopiedCurl(true)
     setTimeout(() => setCopiedCurl(false), 2000)
-  }
-
-  const handleCopyRaw = () => {
-    navigator.clipboard.writeText(rawEndpoint)
-    setCopiedRaw(true)
-    setTimeout(() => setCopiedRaw(false), 2000)
   }
 
   return (
@@ -46,9 +39,10 @@ export function CtaSection() {
               shineColor={["var(--primary)", "var(--accent)", "var(--success)"]}
               className="opacity-40"
             />
+            <ChainBackground />
 
             <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-              <Badge variant="outline" className="border-primary/40 bg-primary/10 text-primary">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
                 Ready to Ship
               </Badge>
 
@@ -95,19 +89,6 @@ export function CtaSection() {
               </div>
 
               <div className="pt-4 border-t border-border/50 flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopyRaw}
-                  className="gap-2 rounded-full border-border/60 text-xs"
-                >
-                  <Icon
-                    icon={copiedRaw ? CheckGlassIcon : CopyGlassIcon}
-                    className={`size-3.5 ${copiedRaw ? "text-success" : "text-muted-foreground"}`}
-                  />
-                  <span>Copy Raw Markdown API Endpoint</span>
-                </Button>
-
                 <Button
                   variant="ghost"
                   size="sm"

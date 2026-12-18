@@ -25,8 +25,8 @@ const STEP_CONFIG = [
 
 const CARD_SPRING = {
   type: "spring" as const,
-  stiffness: 340,
-  damping: 28,
+  stiffness: 260,
+  damping: 30,
 }
 
 export function LandingHowItWorks() {
@@ -52,7 +52,7 @@ export function LandingHowItWorks() {
   useMotionValueEvent(smoothProgress, "change", (latest) => {
     const next = Math.min(
       STEP_CONFIG.length - 1,
-      Math.max(0, Math.floor((latest / 0.78) * STEP_CONFIG.length))
+      Math.max(0, Math.floor((latest / 0.88) * STEP_CONFIG.length))
     )
     setScrollIndex((prev) => (prev === next ? prev : next))
   })
@@ -61,7 +61,7 @@ export function LandingHowItWorks() {
 
   return (
     <section className="relative overflow-x-clip border-b border-border/60 bg-background">
-      <div ref={scrollRef} className="hidden lg:block lg:h-[210vh]">
+      <div ref={scrollRef} className="hidden lg:block lg:h-[280vh]">
         <div className="sticky top-14 flex min-h-[calc(100vh-3.5rem)] items-center">
           <div className="mx-auto w-full max-w-7xl px-6 py-12">
             <div className="grid items-center gap-10 lg:grid-cols-12">

@@ -17,7 +17,7 @@ interface AnimatedCounterProps {
 
 export function AnimatedCounter({
   value,
-  from = 0,
+  from,
   duration = 1.1,
   prefix = "",
   suffix = "",
@@ -29,13 +29,16 @@ export function AnimatedCounter({
   const isInView = useInView(ref, { once, amount: 0.2 })
   const shouldReduceMotion = useReducedMotion()
   const [displayValue, setDisplayValue] = useState(value)
+  const prevValueRef = useRef(from ?? 0)
 
   useEffect(() => {
     if (!isInView || shouldReduceMotion) {
       return
     }
 
-    const controls = animate(from, value, {
+    const start = from !== undefined ? from : prevValueRef.current
+    prevValueRef.current = value
+    const controls = animate(start, value, {
       duration,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest) => {
