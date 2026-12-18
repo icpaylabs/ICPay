@@ -419,7 +419,11 @@
     "aliasHandle": "Alias",
     "setPrimary": "Jadikan utama",
     "primaryUpdated": "Nama pengguna utama diperbarui ke @{handle}",
-    "primaryFailed": "Gagal memperbarui nama pengguna utama"
+    "primaryFailed": "Gagal memperbarui nama pengguna utama",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Dompet",

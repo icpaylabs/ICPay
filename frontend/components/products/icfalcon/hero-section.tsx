@@ -10,6 +10,7 @@ import Image from "next/image"
 import { PAGE_IMAGES } from "@/lib/public/page-images"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { AnimatedCounter } from "@/components/ui/animations"
 import { Particles } from "@/components/ui/particles"
 import { ShineBorder } from "@/components/ui/shine-border"
 
@@ -190,10 +191,10 @@ export function HeroSection() {
         <div className="mt-14 w-full border-t border-border/60 sm:mt-16">
           <div className="grid grid-cols-2 text-left md:grid-cols-4 md:divide-x md:divide-border/60">
             {[
-              { value: "3,460+", label: "npm downloads", accent: true },
-              { value: "117+", label: "Motoko packages", accent: false },
-              { value: "18+", label: "CLI releases", accent: false },
-              { value: "100%", label: "Layered architecture", accent: false },
+              { value: 5500, suffix: "+", label: "npm downloads", accent: true },
+              { value: 117, suffix: "+", label: "Motoko packages", accent: false },
+              { value: 18, suffix: "+", label: "CLI releases", accent: false },
+              { value: 100, suffix: "%", label: "Layered architecture", accent: false },
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -210,7 +211,7 @@ export function HeroSection() {
                       : "text-4xl font-light tracking-tight tabular-nums text-foreground md:text-5xl"
                   }
                 >
-                  {stat.value}
+                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
                   {stat.label}

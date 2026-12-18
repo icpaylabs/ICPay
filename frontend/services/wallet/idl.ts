@@ -497,6 +497,7 @@ export const walletIdl: IDL.InterfaceFactory = ({ IDL }) => {
     ),
     register: IDL.Func([IDL.Text], [AuthResult], []),
     getUser: IDL.Func([], [IDL.Opt(UserPublic)], ["query"]),
+    getMyVerifiedEmail: IDL.Func([], [IDL.Opt(IDL.Text)], ["query"]),
     getUsernames: IDL.Func([], [IDL.Vec(IDL.Text)], ["query"]),
     getMyUsernames: IDL.Func([], [IDL.Vec(IDL.Text)], ["query"]),
     updateUsername: IDL.Func([IDL.Text], [ApiResult_2], []),

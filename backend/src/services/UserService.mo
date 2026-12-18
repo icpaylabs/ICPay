@@ -34,6 +34,13 @@ module {
     };
   };
 
+  public func getVerifiedEmail(service: UserService, caller: Principal): ?Text {
+    switch (UserRepo.getByPrincipal(service.users, caller)) {
+      case (?user) { user.verifiedEmail };
+      case (null) { null };
+    };
+  };
+
   // A username is a payment destination: other people memorise it and send funds
   // to it. Letting it be reassigned would let one user inherit another's inbound
   // tips, so the first claim is permanent and there is no release path.

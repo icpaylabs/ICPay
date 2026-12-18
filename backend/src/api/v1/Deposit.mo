@@ -14,6 +14,10 @@ mixin (deposit: DepositService.DepositService, tokens: TokenService.TokenService
 
   public shared ({ caller }) func syncDeposits(ledgerId: Text) : async Types.ApiResult<Types.TransactionPublic> {
     let effective = MiddlewareAuth.effectiveCaller(mwConfig, caller);
+    switch (DepositService.canSync(deposit, effective)) {
+      case (#err(e)) { return #err(e) };
+      case (#ok(())) {};
+    };
     let custodied = await TokenService.ensureCustodiedLedgerAsync(tokens, ledgerId);
     if (not custodied) {
       return #err("Unsupported token ledger: " # ledgerId);

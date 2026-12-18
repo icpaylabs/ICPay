@@ -17,6 +17,9 @@ module {
   };
 
   public func validate(platform: Types.SocialPlatform, url: Text): ?Text {
+    if (url.size() > 500) {
+      return ?"URL must be 500 characters or fewer";
+    };
     if (not Text.startsWith(url, #text "https://")) {
       return ?"URL must start with https://";
     };

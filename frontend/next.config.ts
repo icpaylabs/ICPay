@@ -15,7 +15,7 @@ const frontendRoot = path.dirname(fileURLToPath(import.meta.url))
 // cloud.icpay.app → *.raw.icp0.io/cloud/* with the correct upstream Host.
 const staticExport = process.env.ICP_STATIC_EXPORT === "1"
 
-export default (phase: string): NextConfig => {
+const nextConfig = (phase: string): NextConfig => {
   const isStatic = staticExport && phase === PHASE_PRODUCTION_BUILD
   return {
     turbopack: {
@@ -57,5 +57,7 @@ export default (phase: string): NextConfig => {
         }),
   }
 }
+
+export default nextConfig
 
 

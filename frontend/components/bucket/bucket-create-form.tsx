@@ -217,8 +217,8 @@ export function BucketCreateForm({
             <FieldLabel htmlFor="bucket-name" className="text-xs font-medium">
               {t("name")}
             </FieldLabel>
-            <span className="truncate text-[11px] text-muted-foreground">
-              a-z, 0-9, hyphens
+            <span className="truncate text-[11px] font-medium tabular-nums text-muted-foreground">
+              {balance !== undefined ? `${formatAmount(balance)} ICP` : "—"}
             </span>
           </div>
           <Input

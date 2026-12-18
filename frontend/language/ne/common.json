@@ -419,7 +419,11 @@
     "aliasHandle": "उपनाम",
     "setPrimary": "प्राथमिक बनाउनुहोस्",
     "primaryUpdated": "प्राथमिक ह्यान्डल @{handle} मा अद्यावधिक गरियो",
-    "primaryFailed": "प्राथमिक ह्यान्डल अद्यावधिक गर्न असफल"
+    "primaryFailed": "प्राथमिक ह्यान्डल अद्यावधिक गर्न असफल",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "वालेट",

@@ -7,6 +7,10 @@ mixin (users: UserService.UserService, mwConfig: MiddlewareAuth.Config) {
     UserService.getProfile(users, MiddlewareAuth.effectiveCaller(mwConfig, caller));
   };
 
+  public shared query ({ caller }) func getMyVerifiedEmail() : async ?Text {
+    UserService.getVerifiedEmail(users, MiddlewareAuth.effectiveCaller(mwConfig, caller));
+  };
+
   public shared query ({ caller }) func getUsernames() : async [Text] {
     UserService.getUsernames(users, MiddlewareAuth.effectiveCaller(mwConfig, caller));
   };

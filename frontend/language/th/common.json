@@ -419,7 +419,11 @@
     "aliasHandle": "ชื่อแทน",
     "setPrimary": "ตั้งเป็นชื่อหลัก",
     "primaryUpdated": "อัปเดตชื่อผู้ใช้หลักเป็น @{handle} แล้ว",
-    "primaryFailed": "ไม่สามารถอัปเดตชื่อผู้ใช้หลักได้"
+    "primaryFailed": "ไม่สามารถอัปเดตชื่อผู้ใช้หลักได้",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "กระเป๋าเงิน",

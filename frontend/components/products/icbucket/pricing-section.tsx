@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ShineBorder } from "@/components/ui/shine-border"
+import { AnimatedCounter } from "@/components/ui/animations"
 import { Icon } from "@/components/ui/icon"
 import { CircleCheckGlassIcon, KeyGlassIcon, ClockGlassIcon, CoinsGlassIcon } from "@thesvg/ui-react"
 import { useBucketPricingTiers } from "@/hooks/bucket/useBucket"
@@ -284,7 +285,12 @@ export function PricingSection() {
 
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-4xl font-semibold text-foreground tabular-nums tracking-tight">
-                            {formatIcp(priceE8s)}
+                            <AnimatedCounter
+                              value={Number(priceE8s) / 100_000_000}
+                              decimals={2}
+                              duration={0.6}
+                              suffix=" ICP"
+                            />
                           </span>
                           <span className="text-xs font-medium text-muted-foreground">
                             {isYearly ? "/ year" : "/ 30 days"}

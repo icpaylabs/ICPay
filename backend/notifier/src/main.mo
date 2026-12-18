@@ -19,10 +19,12 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
   var lastSweepAt : Int = 0;
   var timerActive : Bool = true;
   var activeTimerId : ?Nat = null;
+  transient var isSweeping : Bool = false;
   let COOLDOWN_NANOS : Int = 20 * 3600 * 1_000_000_000;
 
   // Stable registry: bucketId -> NotificationSubscriber
   let subscribers = Map.empty<Text, Types.NotificationSubscriber>();
+  let registerLimits = Map.empty<Principal, { var windowStart: Int; var count: Nat }>();
   var earlyAccessInbox : Text = "icbucket@icpay.app";
   let earlyAccessByEmail = Map.empty<Text, Int>();
   var earlyAccessWindowStart : Int = 0;
@@ -115,19 +117,64 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
     Principal.isController(caller)
   };
 
+  func allowRegisterRate(caller: Principal, now: Int) : Bool {
+    let windowNanos : Int = 60 * 1_000_000_000;
+    switch (registerLimits.get(caller)) {
+      case (null) {
+        registerLimits.add(caller, { var windowStart = now; var count = 1 });
+        true
+      };
+      case (?w) {
+        if (now - w.windowStart >= windowNanos) {
+          w.windowStart := now;
+          w.count := 1;
+          true
+        } else if (w.count < 5) {
+          w.count += 1;
+          true
+        } else {
+          false
+        }
+      };
+    }
+  };
+
+  func isValidBucketId(id: Text) : Bool {
+    let len = id.size();
+    if (len < 1 or len > 80) return false;
+    for (c in id.chars()) {
+      let code = Char.toNat32(c);
+      let ok =
+        (code >= 97 and code <= 122) or
+        (code >= 65 and code <= 90) or
+        (code >= 48 and code <= 57) or
+        c == '-' or c == '_';
+      if (not ok) return false;
+    };
+    true
+  };
+
   // -------------------------------------------------------------------------
   // Public Subscriber APIs
   // -------------------------------------------------------------------------
-  public shared(msg) func registerEmail(bucketId: Text, email: Text) : async { #ok: (); #err: Text } {
+  public shared(msg) func registerEmail(rawBucketId: Text, rawEmail: Text) : async { #ok: (); #err: Text } {
     let caller = msg.caller;
     if (Principal.isAnonymous(caller)) {
       return #err("Anonymous caller not allowed");
     };
-    if (Text.equal(bucketId, "") or Text.equal(email, "")) {
-      return #err("Bucket ID and email are required");
+    if (rawBucketId.size() > 100 or rawEmail.size() > 160) {
+      return #err("Input exceeds maximum allowed length");
     };
-    if (not (Text.contains(email, #text("@")) and Text.contains(email, #text(".")))) {
+    let bucketId = Text.trim(rawBucketId, #char ' ');
+    let email = Text.toLower(Text.trim(rawEmail, #char ' '));
+    if (not isValidBucketId(bucketId)) {
+      return #err("Invalid bucket ID");
+    };
+    if (not isValidEmailAddress(email)) {
       return #err("Invalid email address format");
+    };
+    if (not allowRegisterRate(caller, Time.now())) {
+      return #err("Rate limit exceeded. Retry in 60s.");
     };
 
     switch (subscribers.get(bucketId)) {
@@ -137,6 +184,16 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
         };
       };
       case (null) ();
+    };
+
+    let statsRes = try {
+      await getWalletBackend().getBucketStats(bucketId)
+    } catch (_) {
+      return #err("Unable to verify bucket")
+    };
+    let stats = switch (statsRes) {
+      case (#ok(s)) { s };
+      case (#err(e)) { return #err(e) };
     };
 
     let sub : Types.NotificationSubscriber = {
@@ -149,26 +206,18 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
     };
     subscribers.add(bucketId, sub);
 
-    // Dispatches welcome email upon bucket registration with idempotency key
     if (not Text.equal(apiKey, "")) {
       try {
-        let statsRes = await getWalletBackend().getBucketStats(bucketId);
-        let (bucketName, capLabel) = switch (statsRes) {
-          case (#ok(s)) {
-            let formatted = if (s.capacity <= 20_000_000) {
-              "20 MB (Nano)"
-            } else if (s.capacity > 1000) {
-              Nat.toText(s.capacity / (1024 * 1024 * 1024)) # " GB"
-            } else {
-              Nat.toText(s.capacity) # " GB"
-            };
-            (s.name, formatted)
-          };
-          case (#err(_)) (bucketId, "1 GB");
+        let capLabel = if (stats.capacity <= 20_000_000) {
+          "20 MB (Nano)"
+        } else if (stats.capacity > 1000) {
+          Nat.toText(stats.capacity / (1024 * 1024 * 1024)) # " GB"
+        } else {
+          Nat.toText(stats.capacity) # " GB"
         };
-        let subject = "Your ICPay Cloud bucket '" # bucketName # "' is ready";
-        let html = EmailTemplate.renderBucketCreated(bucketName, bucketId, capLabel);
-        let text = EmailTemplate.renderBucketCreatedText(bucketName, bucketId, capLabel);
+        let subject = "Your ICPay Cloud bucket '" # stats.name # "' is ready";
+        let html = EmailTemplate.renderBucketCreated(stats.name, bucketId, capLabel);
+        let text = EmailTemplate.renderBucketCreatedText(stats.name, bucketId, capLabel);
         let idempotencyKey = "created-" # bucketId;
 
         ignore await HttpOutcall.sendResendEmail(
@@ -224,90 +273,96 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
   // -------------------------------------------------------------------------
   // Autonomous 24-Hour Timer Sweep
   // -------------------------------------------------------------------------
-  public func runDailySweep() : async Nat {
-    lastSweepAt := Time.now();
-    var sentThisRun = 0;
-    let now = Time.now();
+  func runDailySweep() : async Nat {
+    if (isSweeping) return 0;
+    isSweeping := true;
+    try {
+      lastSweepAt := Time.now();
+      var sentThisRun = 0;
+      let now = Time.now();
 
-    let entries = subscribers.entries();
-    for ((_bId, sub) in entries) {
-      try {
-        let statsRes = await getWalletBackend().getBucketStats(sub.bucketId);
-        switch (statsRes) {
-          case (#err(_)) (); // Bucket not found or query error, skip
-          case (#ok(stats)) {
-            let daysLeft = stats.daysRemaining;
-            let isCooledDown = (now - sub.lastNotifiedAt) >= COOLDOWN_NANOS;
+      let entries = subscribers.entries();
+      for ((_bId, sub) in entries) {
+        try {
+          let statsRes = await getWalletBackend().getBucketStats(sub.bucketId);
+          switch (statsRes) {
+            case (#err(_)) (); // Bucket not found or query error, skip
+            case (#ok(stats)) {
+              let daysLeft = stats.daysRemaining;
+              let isCooledDown = (now - sub.lastNotifiedAt) >= COOLDOWN_NANOS;
 
-            // Scenario 1: Expiring Soon Warning (<= 3 days left and Active)
-            if (stats.status == #ACTIVE and daysLeft <= 3 and sub.lastNotifiedStage != "soon" and isCooledDown) {
-              let subject = "Storage lease renewal notice: " # stats.name # " (" # Nat.toText(daysLeft) # " day(s) remaining)";
-              let html = EmailTemplate.renderExpirySoon(stats.name, stats.id, daysLeft);
-              let text = EmailTemplate.renderExpirySoonText(stats.name, stats.id, daysLeft);
-              let idempotencyKey = "expiry-" # sub.bucketId # "-" # Nat.toText(daysLeft);
+              // Scenario 1: Expiring Soon Warning (<= 3 days left and Active)
+              if (stats.status == #ACTIVE and daysLeft <= 3 and sub.lastNotifiedStage != "soon" and isCooledDown) {
+                let subject = "Storage lease renewal notice: " # stats.name # " (" # Nat.toText(daysLeft) # " day(s) remaining)";
+                let html = EmailTemplate.renderExpirySoon(stats.name, stats.id, daysLeft);
+                let text = EmailTemplate.renderExpirySoonText(stats.name, stats.id, daysLeft);
+                let idempotencyKey = "expiry-" # sub.bucketId # "-" # Nat.toText(daysLeft);
 
-              let sendRes = await HttpOutcall.sendResendEmail(
-                apiKey,
-                fromEmail,
-                sub.email,
-                subject,
-                html,
-                text,
-                idempotencyKey,
-                ?(transform)
-              );
+                let sendRes = await HttpOutcall.sendResendEmail(
+                  apiKey,
+                  fromEmail,
+                  sub.email,
+                  subject,
+                  html,
+                  text,
+                  idempotencyKey,
+                  ?(transform)
+                );
 
-              switch (sendRes) {
-                case (#ok(_)) {
-                  sub.lastNotifiedStage := "soon";
-                  sub.lastNotifiedAt := Time.now();
-                  totalEmailsSent := totalEmailsSent + 1;
-                  sentThisRun := sentThisRun + 1;
+                switch (sendRes) {
+                  case (#ok(_)) {
+                    sub.lastNotifiedStage := "soon";
+                    sub.lastNotifiedAt := Time.now();
+                    totalEmailsSent := totalEmailsSent + 1;
+                    sentThisRun := sentThisRun + 1;
+                  };
+                  case (#err(_)) ();
                 };
-                case (#err(_)) ();
-              };
-            }
-            // Scenario 2: Plan Expired — Grace Period Warning (Day 1-7)
-            else if (stats.status == #EXPIRED and sub.lastNotifiedStage != "grace" and isCooledDown) {
-              let subject = "Storage lease expired: " # stats.name # " (grace period)";
-              let html = EmailTemplate.renderGracePeriod(stats.name, stats.id);
-              let text = EmailTemplate.renderGracePeriodText(stats.name, stats.id);
-              let idempotencyKey = "grace-" # sub.bucketId;
+              }
+              // Scenario 2: Plan Expired — Grace Period Warning (Day 1-7)
+              else if (stats.status == #EXPIRED and sub.lastNotifiedStage != "grace" and isCooledDown) {
+                let subject = "Storage lease expired: " # stats.name # " (grace period)";
+                let html = EmailTemplate.renderGracePeriod(stats.name, stats.id);
+                let text = EmailTemplate.renderGracePeriodText(stats.name, stats.id);
+                let idempotencyKey = "grace-" # sub.bucketId;
 
-              let sendRes = await HttpOutcall.sendResendEmail(
-                apiKey,
-                fromEmail,
-                sub.email,
-                subject,
-                html,
-                text,
-                idempotencyKey,
-                ?(transform)
-              );
+                let sendRes = await HttpOutcall.sendResendEmail(
+                  apiKey,
+                  fromEmail,
+                  sub.email,
+                  subject,
+                  html,
+                  text,
+                  idempotencyKey,
+                  ?(transform)
+                );
 
-              switch (sendRes) {
-                case (#ok(_)) {
-                  sub.lastNotifiedStage := "grace";
-                  sub.lastNotifiedAt := Time.now();
-                  totalEmailsSent := totalEmailsSent + 1;
-                  sentThisRun := sentThisRun + 1;
+                switch (sendRes) {
+                  case (#ok(_)) {
+                    sub.lastNotifiedStage := "grace";
+                    sub.lastNotifiedAt := Time.now();
+                    totalEmailsSent := totalEmailsSent + 1;
+                    sentThisRun := sentThisRun + 1;
+                  };
+                  case (#err(_)) ();
                 };
-                case (#err(_)) ();
+              }
+              // Reset notification stage once bucket has been renewed
+              else if (stats.status == #ACTIVE and daysLeft > 7 and sub.lastNotifiedStage != "none") {
+                sub.lastNotifiedStage := "none";
               };
-            }
-            // Reset notification stage once bucket has been renewed
-            else if (stats.status == #ACTIVE and daysLeft > 7 and sub.lastNotifiedStage != "none") {
-              sub.lastNotifiedStage := "none";
             };
           };
+        } catch (_) {
+          // Individual bucket network failure does not crash the sweep
+          ();
         };
-      } catch (_) {
-        // Individual bucket network failure does not crash the sweep
-        ();
       };
-    };
 
-    sentThisRun
+      sentThisRun
+    } finally {
+      isSweeping := false;
+    }
   };
 
   // Normalizes headers and empties response body to guarantee deterministic subnet consensus.
@@ -330,6 +385,9 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
   ) : async { #ok: (); #err: Text } {
     if (Text.equal(apiKey, "")) {
       return #err("Email service is temporarily unavailable");
+    };
+    if (rawName.size() > 160 or rawEmail.size() > 160 or rawProjectUrl.size() > 300 or rawUseCase.size() > 3000) {
+      return #err("Input exceeds maximum allowed length");
     };
 
     let name = Text.trim(rawName, #char ' ');
@@ -407,6 +465,11 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
       case (#ok(_)) {};
     };
 
+    for ((k, at) in earlyAccessByEmail.entries()) {
+      if (now - at >= DAY_NANOS) {
+        ignore earlyAccessByEmail.remove(k);
+      };
+    };
     earlyAccessByEmail.add(email, now);
     earlyAccessWindowCount += 1;
     totalEmailsSent += 1;
@@ -498,6 +561,32 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
       };
     });
     activeTimerId := ?tid;
+  };
+
+  system func inspect({
+    caller : Principal;
+    arg : Blob;
+    msg : {
+      #submitEarlyAccess : () -> (rawName : Text, rawEmail : Text, rawProjectUrl : Text, rawUseCase : Text);
+      #getEmail : Any;
+      #getStatus : Any;
+      #registerEmail : Any;
+      #restartTimer : Any;
+      #setApiKey : Any;
+      #setBackendPrincipal : Any;
+      #setEarlyAccessInbox : Any;
+      #setFromEmail : Any;
+      #setTimerActive : Any;
+      #transform : Any;
+      #triggerManualSweep : Any;
+      #unregisterEmail : Any;
+    };
+  }) : Bool {
+    if (arg.size() > 16_384) return false;
+    switch (msg) {
+      case (#submitEarlyAccess(_)) { true };
+      case (_) { not Principal.isAnonymous(caller) };
+    }
   };
 
   armSweepTimer<system>();

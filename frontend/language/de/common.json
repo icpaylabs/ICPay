@@ -369,7 +369,11 @@
     "aliasHandle": "Alias",
     "setPrimary": "Als primär festlegen",
     "primaryUpdated": "Primärer Benutzername auf @{handle} aktualisiert",
-    "primaryFailed": "Fehler beim Aktualisieren des primären Benutzernamens"
+    "primaryFailed": "Fehler beim Aktualisieren des primären Benutzernamens",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Wallet",

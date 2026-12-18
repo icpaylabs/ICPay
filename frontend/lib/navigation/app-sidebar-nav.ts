@@ -127,7 +127,6 @@ export function resolveAppPageTitle(
   if (pathname.startsWith("/channels")) return translate("settings.items.community")
   if (pathname.startsWith("/governance")) return translate("settings.items.governance")
   if (pathname.startsWith("/username")) return translate("settings.items.buyPremium")
-  if (pathname.startsWith("/icpay/presale")) return translate("settings.items.icpayToken")
   if (pathname.startsWith("/profile")) return translate("settings.items.profile")
   if (pathname.startsWith("/transfer")) return translate("common.send")
   if (pathname.startsWith("/deposit")) return translate("common.receive")

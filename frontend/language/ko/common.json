@@ -369,7 +369,11 @@
     "aliasHandle": "별칭",
     "setPrimary": "기본으로 설정",
     "primaryUpdated": "기본 핸들이 @{handle}(으)로 업데이트되었습니다",
-    "primaryFailed": "기본 핸들 업데이트 실패"
+    "primaryFailed": "기본 핸들 업데이트 실패",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "지갑",

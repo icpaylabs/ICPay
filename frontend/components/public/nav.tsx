@@ -136,7 +136,6 @@ export function PublicNav() {
               width={36}
               height={36}
               className="size-9 rounded-lg object-cover"
-              priority
               loading="eager"
             />
             <span className="h-4.5 w-px bg-border/80" aria-hidden="true" />

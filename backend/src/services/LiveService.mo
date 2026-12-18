@@ -58,7 +58,10 @@ module {
     let (inviteHash, inviteToken) = switch (visibility) {
       case (#inviteOnly) {
         let token = switch (inviteSecret) {
-          case (?s) s;
+          case (?s) {
+            if (s.size() > 128) { return #err("Invite secret too long") };
+            s
+          };
           case (null) ApiKeyCrypto.generateSecret(caller, roomId);
         };
         (?ApiKeyCrypto.hashSecret(token), ?token);

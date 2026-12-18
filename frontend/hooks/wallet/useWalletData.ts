@@ -24,7 +24,7 @@ import { useTokenRegistry } from "@/lib/token/registry"
 import { requiredBalance, requiredIcpSwapBalance, icpServiceDebit } from "@/lib/swap/utils"
 import type { DashboardData, UserPublic } from "@/services/types"
 import { getTransactions, getTransactionDetail } from "@/services/transactions/transactions"
-import { resolveUsername, searchUsers, hasClaimedProPerk, getProPerkStatus, getUsernames } from "@/services/profile/profile"
+import { resolveUsername, searchUsers, hasClaimedProPerk, getProPerkStatus, getUsernames, getMyVerifiedEmail } from "@/services/profile/profile"
 import { listBookmarks } from "@/services/bookmark/bookmark"
 import { USERNAME_MIN_LENGTH } from "@/lib/profile/username"
 import { checkUsername, getUsernameTreasury } from "@/services/buy/buy"
@@ -472,6 +472,22 @@ export function useOwnProfile() {
       revalidateIfStale: false,
       revalidateOnReconnect: false,
       cacheKey: principal ? `icpay:wallet:profile:${principal}` : null,
+      maxAgeMs: 10 * 60_000,
+    }
+  )
+}
+
+export function useVerifiedEmail() {
+  const { identity } = useAuth()
+  const { principal } = useEffectivePrincipal()
+  return usePersistedSWR(
+    keyFor(identity, "verified-email"),
+    () => getMyVerifiedEmail(identity),
+    {
+      revalidateOnFocus: false,
+      revalidateIfStale: false,
+      revalidateOnReconnect: false,
+      cacheKey: principal ? `icpay:wallet:verified-email:${principal}` : null,
       maxAgeMs: 10 * 60_000,
     }
   )

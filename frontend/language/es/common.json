@@ -369,7 +369,11 @@
     "aliasHandle": "Alias",
     "setPrimary": "Establecer principal",
     "primaryUpdated": "Nombre de usuario principal actualizado a @{handle}",
-    "primaryFailed": "Error al actualizar el nombre principal"
+    "primaryFailed": "Error al actualizar el nombre principal",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Monedero",

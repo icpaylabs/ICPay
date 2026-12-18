@@ -225,6 +225,45 @@ fn validate_target_url(url: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn validate_job_target(target: &JobTarget) -> Result<(), String> {
+    match target {
+        JobTarget::CanisterCall {
+            canister_id,
+            method,
+            payload,
+        } => {
+            if *canister_id == Principal::anonymous() {
+                return Err("Target canister ID cannot be anonymous".to_string());
+            }
+            let m = method.trim();
+            if m.is_empty() || m.len() > 128 {
+                return Err("Method name must be 1..=128 characters".to_string());
+            }
+            if payload.len() > 16_384 {
+                return Err("Target payload exceeds 16 KiB limit".to_string());
+            }
+        }
+        JobTarget::HttpWebhook {
+            url,
+            headers,
+            body,
+            ..
+        } => {
+            if url.len() > 2048 {
+                return Err("Webhook URL exceeds 2048 characters".to_string());
+            }
+            if headers.len() > 32 {
+                return Err("Too many webhook headers (max 32)".to_string());
+            }
+            if body.as_ref().map(|b| b.len()).unwrap_or(0) > 16_384 {
+                return Err("Webhook body exceeds 16 KiB limit".to_string());
+            }
+            validate_target_url(url)?;
+        }
+    }
+    Ok(())
+}
+
 fn create_job_inner(
     caller: Principal,
     is_controller: bool,
@@ -241,23 +280,14 @@ fn create_job_inner(
     }
 
     let label = args.label.trim();
-    if label.is_empty() {
-        return Err("Job label cannot be empty".to_string());
+    if label.is_empty() || label.len() > 128 {
+        return Err("Job label must be 1..=128 characters".to_string());
+    }
+    if args.cron_expression.trim().len() > 128 {
+        return Err("Cron expression exceeds 128 characters".to_string());
     }
 
-    match &args.target {
-        JobTarget::CanisterCall { canister_id, method, .. } => {
-            if *canister_id == Principal::anonymous() {
-                return Err("Target canister ID cannot be anonymous".to_string());
-            }
-            if method.trim().is_empty() {
-                return Err("Method name cannot be empty".to_string());
-            }
-        }
-        JobTarget::HttpWebhook { url, .. } => {
-            validate_target_url(url)?;
-        }
-    }
+    validate_job_target(&args.target)?;
 
     let compiled_cron = cron::parse_cron(&args.cron_expression)?;
     let now_nanos = ic_cdk::api::time();
@@ -308,31 +338,22 @@ fn update_job(args: UpdateJobArgs) -> Result<JobRecord, String> {
 
     if let Some(lbl) = args.label {
         let trimmed = lbl.trim();
-        if trimmed.is_empty() {
-            return Err("Job label cannot be empty".to_string());
+        if trimmed.is_empty() || trimmed.len() > 128 {
+            return Err("Job label must be 1..=128 characters".to_string());
         }
         job.label = trimmed.to_string();
     }
 
     if let Some(target) = args.target {
-        match &target {
-            JobTarget::CanisterCall { canister_id, method, .. } => {
-                if *canister_id == Principal::anonymous() {
-                    return Err("Target canister ID cannot be anonymous".to_string());
-                }
-                if method.trim().is_empty() {
-                    return Err("Method name cannot be empty".to_string());
-                }
-            }
-            JobTarget::HttpWebhook { url, .. } => {
-                validate_target_url(url)?;
-            }
-        }
+        validate_job_target(&target)?;
         job.target = target;
     }
 
     if let Some(cron_expr) = args.cron_expression {
         let trimmed = cron_expr.trim();
+        if trimmed.len() > 128 {
+            return Err("Cron expression exceeds 128 characters".to_string());
+        }
         let compiled = cron::parse_cron(trimmed)?;
         job.cron_expression = trimmed.to_string();
         job.compiled_cron = compiled;
@@ -507,8 +528,13 @@ fn create_api_key(project_id: u64, label: String) -> Result<String, String> {
         return Err("Unauthorized".to_string());
     }
 
+    let trimmed_label = label.trim();
+    if trimmed_label.is_empty() || trimmed_label.len() > 128 {
+        return Err("API key label must be 1..=128 characters".to_string());
+    }
+
     let now_nanos = ic_cdk::api::time();
-    let (raw_key, _) = api_keys::generate_key(project_id, label, caller, now_nanos);
+    let (raw_key, _) = api_keys::generate_key(project_id, trimmed_label.to_string(), caller, now_nanos);
     Ok(raw_key)
 }
 
@@ -586,8 +612,23 @@ fn get_my_credits() -> CreditBalance {
     }
 }
 
+#[ic_cdk::inspect_message]
+fn inspect_message() {
+    let method = ic_cdk::api::msg_method_name();
+    if ic_cdk::api::msg_arg_data().len() > 65_536 {
+        ic_cdk::trap("Payload exceeds 64 KiB limit");
+    }
+    if method != "http_request_update" && ic_cdk::api::msg_caller() == Principal::anonymous() {
+        ic_cdk::trap("Anonymous callers are not allowed");
+    }
+    ic_cdk::api::accept_message();
+}
+
 #[ic_cdk::update]
 async fn quote_credits(credits: u64) -> PackQuote {
+    if ic_cdk::api::msg_caller() == Principal::anonymous() {
+        ic_cdk::trap("Anonymous callers are not allowed");
+    }
     credits::quote_credits(credits).await
 }
 
@@ -604,6 +645,9 @@ async fn buy_credits(credits: u64, block_index: u64) -> Result<u64, String> {
 
 #[ic_cdk::update]
 async fn get_pack_quotes() -> Vec<PackQuote> {
+    if ic_cdk::api::msg_caller() == Principal::anonymous() {
+        ic_cdk::trap("Anonymous callers are not allowed");
+    }
     credits::get_pack_quotes().await
 }
 

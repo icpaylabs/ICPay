@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -148,7 +148,7 @@ export function TransferForm({
     }
   }
 
-  const applyScan = (hit: ScannedAddress, raw: string) => {
+  const applyScan = useCallback((hit: ScannedAddress, raw: string) => {
     if (hit.kind === "account" && !isIcp) {
       setError(tSendToken("accountIdIcpOnly", { symbol }))
       return
@@ -167,7 +167,7 @@ export function TransferForm({
 
     const icrcPay = parseIcrcPaymentUri(raw)
     if (icrcPay?.amount) setAmount(icrcPay.amount)
-  }
+  }, [isIcp, symbol, tSendToken])
 
   const handleRecipientChange = (raw: string) => {
     const trimmed = raw.trim()
@@ -190,7 +190,7 @@ export function TransferForm({
         applyScan(scanned.hit, scanned.raw)
       })
     }
-  }, [])
+  }, [applyScan])
 
   const cleanTo = to.trim().replace(/^@/, "")
   const parsed = parseTokenAmount(amount, decimals)

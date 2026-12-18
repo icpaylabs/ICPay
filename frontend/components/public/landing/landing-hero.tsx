@@ -18,7 +18,7 @@ import {
   type GlobeCountryNode,
   type GlobePaymentRoute,
 } from "@/components/ui/globe"
-import { TextureOverlay } from "@/components/ui/texture-overlay"
+import { DottedBackground } from "@/components/ui/background/dotted"
 
 const HERO_GLOBE_NODES: GlobeCountryNode[] = [
   {
@@ -105,11 +105,7 @@ export function LandingHero() {
 
   return (
     <section className="relative overflow-hidden border-b border-border/60 bg-background">
-      <TextureOverlay
-        texture="dots"
-        opacity={0.6}
-        className="[mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,black_30%,transparent_100%)]"
-      />
+      <DottedBackground density="normal" fade="center" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-12 pb-16 md:px-6 md:pt-14 md:pb-20">
         <div className="mb-8 flex justify-center sm:mb-10">
           <Link

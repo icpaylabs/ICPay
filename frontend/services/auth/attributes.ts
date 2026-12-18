@@ -1,10 +1,10 @@
-import { HttpAgent, Actor } from "@icp-sdk/core/agent"
+import { Actor } from "@icp-sdk/core/agent"
 import { AttributesIdentity } from "@icp-sdk/core/identity"
 import { Principal } from "@icp-sdk/core/principal"
 import type { Identity } from "@icp-sdk/core/agent"
 import { AuthClient, scopedKeys, type OpenIdProvider } from "@icp-sdk/auth/client"
 import { II_BACKEND_CANISTER_ID } from "@/lib/auth/config"
-import { createAgent, getHost, getIsLocal, WALLET_CANISTER_ID } from "@/services/icp"
+import { createIsolatedAgent, WALLET_CANISTER_ID } from "@/services/icp"
 import { walletIdl } from "@/services/wallet"
 
 function attributeKeys(openIdProvider?: OpenIdProvider): string[] {
@@ -16,12 +16,12 @@ function attributeKeys(openIdProvider?: OpenIdProvider): string[] {
 
 export function startAttributeRequest(
   authClient: AuthClient,
+  identity?: Identity,
   openIdProvider?: OpenIdProvider,
 ) {
   const keys = attributeKeys(openIdProvider)
   const nonce = async () => {
-    const agent = await HttpAgent.create({ host: getHost() })
-    if (getIsLocal()) await agent.fetchRootKey()
+    const agent = await createIsolatedAgent(identity)
     const actor = Actor.createActor(walletIdl, {
       agent,
       canisterId: WALLET_CANISTER_ID,
@@ -40,7 +40,7 @@ export async function finishAttributeVerification(
     attributes,
     signer: { canisterId: Principal.fromText(II_BACKEND_CANISTER_ID) },
   })
-  const agent = await createAgent(wrapped)
+  const agent = await createIsolatedAgent(wrapped)
   const actor = Actor.createActor(walletIdl, {
     agent,
     canisterId: WALLET_CANISTER_ID,

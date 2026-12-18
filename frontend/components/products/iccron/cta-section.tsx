@@ -6,6 +6,7 @@ import { motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ShineBorder } from "@/components/ui/shine-border"
+import { ParticleBackground } from "@/components/ui/background/particle"
 import { Icon } from "@/components/ui/icon"
 import { CursorFollower, MagneticButton, ScrollReveal } from "@/components/ui/animations"
 import {
@@ -28,8 +29,9 @@ export function CtaSection() {
                 duration={10}
                 shineColor={["var(--primary)", "var(--accent)", "var(--success)"]}
               />
+              <ParticleBackground position="top" density="subtle" />
 
-              <div className="mx-auto max-w-2xl space-y-6">
+              <div className="relative z-10 mx-auto max-w-2xl space-y-6">
                 <h2 className="text-3xl tracking-tight text-balance sm:text-4xl text-foreground">
                   {t("title")}
                 </h2>

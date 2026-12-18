@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { isIgnoredSystemEntry } from "../../hooks/bucket/useBucketUpload"
 import { uploadChunkCount, chunkByteRange, BUCKET_UPLOAD_MIN_CHUNK_BYTES } from "../../lib/bucket/uploadChunk"
+import { uploadValidationError } from "../../lib/bucket/uploadValidate"
 
 test("isIgnoredSystemEntry filters macOS, Windows, and system directories correctly", () => {
   const dsStore = new File([""], ".DS_Store")
@@ -40,4 +41,14 @@ test("uploadChunkCount and chunkByteRange partition large uploads within safety 
     coveredBytes = end
   }
   assert.equal(coveredBytes, largeSize)
+})
+
+test("uploadValidationError blocks videos and allows all other non-empty files", () => {
+  assert.equal(uploadValidationError(new File(["v"], "clip.mp4", { type: "video/mp4" })), "video")
+  assert.equal(uploadValidationError(new File(["v"], "movie.webm")), "video")
+  assert.equal(uploadValidationError(new File(["<h1>hi</h1>"], "index.html", { type: "text/html" })), null)
+  assert.equal(uploadValidationError(new File(["console.log(1)"], "app.js")), null)
+  assert.equal(uploadValidationError(new File(["# doc"], "SKILL.md")), null)
+  assert.equal(uploadValidationError(new File(["audio"], "sound.wav", { type: "audio/wav" })), null)
+  assert.equal(uploadValidationError(new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" })), null)
 })

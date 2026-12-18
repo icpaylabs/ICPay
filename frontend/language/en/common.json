@@ -419,7 +419,11 @@
     "aliasHandle": "Alias",
     "setPrimary": "Set primary",
     "primaryUpdated": "Primary handle updated to @{handle}",
-    "primaryFailed": "Failed to update primary handle"
+    "primaryFailed": "Failed to update primary handle",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Wallet",

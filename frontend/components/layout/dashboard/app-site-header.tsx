@@ -1,9 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname, useSearchParams } from "next/navigation"
 import useSWR from "swr"
 import { useTranslations } from "next-intl"
@@ -248,24 +246,6 @@ export function AppSiteHeader({ alwaysShowMobile = false }: { alwaysShowMobile?:
           <HeaderTitleOrBreadcrumb pathname={pathname} />
         </React.Suspense>
         <div className="flex shrink-0 items-center gap-1.5">
-          <Link
-            href="/presale"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "icon-sm" }),
-              "size-8 rounded-full p-1 transition-transform hover:scale-105 active:scale-95",
-            )}
-            title={t("nav.presale" as never) || "ICPAY Token Presale"}
-            aria-label={t("nav.presale" as never) || "ICPAY Token Presale"}
-          >
-            <Image
-              src={icbucketUrl("images/pages/dashboard/presale.webp")}
-              alt="Presale"
-              width={20}
-              height={20}
-              className="size-5 shrink-0 object-contain rounded-sm"
-              priority
-            />
-          </Link>
           <Link
             href="/username"
             className={cn(

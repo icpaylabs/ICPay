@@ -8,6 +8,7 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { useDepositAddress, useTokenHoldings, useRefreshWallet } from "@/hooks/wallet/useWalletData"
 import { custodialSubaccount, ICP_LEDGER_ID, ICPAY_LEDGER_ID, PINNED_LEDGER_IDS } from "@/services/tokens"
 import { createAgent } from "@/services/icp"
+import { LEDGER_QUERY_CONCURRENCY, mapWithConcurrency } from "@/lib/async/concurrency"
 import { formatTokenAmount } from "@/lib/wallet/utils"
 import { playSuccessChime } from "@/lib/ui/successChime"
 import { toast } from "@/components/ui/toast"
@@ -111,8 +112,10 @@ export function useIncomingBalanceDetector() {
 
         const ledgerIds = Array.from(ledgerIdsSet)
 
-        const queryResults = await Promise.all(
-          ledgerIds.map(async (ledgerId): Promise<[string, bigint | null]> => {
+        const queryResults = await mapWithConcurrency(
+          ledgerIds,
+          LEDGER_QUERY_CONCURRENCY,
+          async (ledgerId): Promise<[string, bigint | null]> => {
             try {
               const canister = IcrcLedgerCanister.create({
                 agent,
@@ -127,7 +130,7 @@ export function useIncomingBalanceDetector() {
             } catch {
               return [ledgerId, null]
             }
-          })
+          }
         )
 
         if (isCancelled) return

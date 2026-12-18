@@ -369,7 +369,11 @@
     "aliasHandle": "Alias",
     "setPrimary": "Définir comme principal",
     "primaryUpdated": "Identifiant principal mis à jour vers @{handle}",
-    "primaryFailed": "Échec de la mise à jour de l'identifiant principal"
+    "primaryFailed": "Échec de la mise à jour de l'identifiant principal",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Portefeuille",

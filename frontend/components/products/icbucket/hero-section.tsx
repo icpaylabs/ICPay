@@ -6,6 +6,7 @@ import { motion } from "motion/react"
 import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Icon } from "@/components/ui/icon"
 import { HeroSignOptions } from "@/components/public/hero-sign-options"
+import { AnimatedCounter } from "@/components/ui/animations"
 import { Button } from "@/components/ui/button"
 import { BucketDemoStack } from "@/components/products/icbucket/bucket-demo-stack"
 
@@ -73,10 +74,10 @@ export function HeroSection() {
         <div className="mt-8 w-full border-t border-border/60 sm:mt-10">
           <div className="grid grid-cols-2 md:grid-cols-4 md:divide-x md:divide-border/60">
             {[
-              { value: "1,390+", label: "npm downloads", accent: true },
-              { value: "400 GB", label: "Capacity per canister", accent: false },
-              { value: "$0", label: "Bandwidth & download fees", accent: false },
-              { value: "100%", label: "S3-compatible API", accent: false },
+              { value: 2430, prefix: "", suffix: "+", label: "npm downloads", accent: true },
+              { value: 400, prefix: "", suffix: " GB", label: "Capacity per canister", accent: false },
+              { value: 0, prefix: "$", suffix: "", label: "Bandwidth & download fees", accent: false },
+              { value: 100, prefix: "", suffix: "%", label: "S3-compatible API", accent: false },
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -93,7 +94,11 @@ export function HeroSection() {
                       : "text-4xl font-light tracking-tight tabular-nums text-foreground md:text-5xl"
                   }
                 >
-                  {stat.value}
+                  <AnimatedCounter
+                    value={stat.value}
+                    prefix={stat.prefix}
+                    suffix={stat.suffix}
+                  />
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
                   {stat.label}

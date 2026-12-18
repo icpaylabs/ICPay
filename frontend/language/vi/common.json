@@ -419,7 +419,11 @@
     "aliasHandle": "Bí danh",
     "setPrimary": "Đặt làm chính",
     "primaryUpdated": "Đã cập nhật tên người dùng chính thành @{handle}",
-    "primaryFailed": "Không thể cập nhật tên người dùng chính"
+    "primaryFailed": "Không thể cập nhật tên người dùng chính",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "Ví",

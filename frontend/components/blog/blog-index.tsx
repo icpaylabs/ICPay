@@ -8,6 +8,14 @@ import {
   filterBlogPostsByCategory,
   type BlogPost,
 } from "@/services/blog/blog"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 function formatDate(iso: string) {
@@ -20,7 +28,7 @@ function formatDate(iso: string) {
 
 function CategoryBadge({ category }: { category: string }) {
   return (
-    <span className="inline-flex w-fit rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+    <span className="inline-flex w-fit rounded-full border border-border/70 bg-transparent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
       {category}
     </span>
   )
@@ -31,18 +39,20 @@ function BlogFeaturedCard({ post }: { post: BlogPost }) {
     <Link
       href={blogPostPath(post.slug)}
       prefetch={false}
-      className="group block rounded-2xl border border-border/60 bg-card p-6 shadow-sm transition-shadow hover:shadow-md md:p-8"
+      className="group block rounded-2xl border border-border/60 bg-card p-6 transition-colors hover:border-border hover:bg-card/80 md:p-8"
     >
       <div className="space-y-3">
-        {post.category && <CategoryBadge category={post.category} />}
-        <h2 className="text-2xl font-bold tracking-tight text-foreground group-hover:text-primary md:text-3xl">
+        <div className="flex flex-wrap items-center gap-3">
+          {post.category && <CategoryBadge category={post.category} />}
+          <span className="text-xs text-muted-foreground">
+            {formatDate(post.publishedAt)} · {post.readingMinutes} min read
+          </span>
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary md:text-3xl">
           {post.title}
         </h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">
           {post.description}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {formatDate(post.publishedAt)} · {post.readingMinutes} min read
         </p>
       </div>
     </Link>
@@ -54,11 +64,11 @@ function BlogGridCard({ post }: { post: BlogPost }) {
     <Link
       href={blogPostPath(post.slug)}
       prefetch={false}
-      className="group flex h-full flex-col rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+      className="group flex h-full flex-col rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-border hover:bg-card/80"
     >
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-2.5">
         {post.category && <CategoryBadge category={post.category} />}
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-foreground group-hover:text-primary">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
           {post.title}
         </h3>
         <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
@@ -76,6 +86,17 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
   const categories = useMemo(() => ["all", ...blogCategories()], [])
   const [activeCategory, setActiveCategory] = useState("all")
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    counts.set("all", posts.length)
+    for (const post of posts) {
+      if (post.category) {
+        counts.set(post.category, (counts.get(post.category) ?? 0) + 1)
+      }
+    }
+    return counts
+  }, [posts])
+
   const filteredPosts = useMemo(
     () => filterBlogPostsByCategory(posts, activeCategory),
     [posts, activeCategory]
@@ -85,11 +106,24 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
   const gridPosts = filteredPosts.slice(1)
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">Blog</h1>
+    <div className="space-y-8">
+      <header className="space-y-3 border-b border-border/50 pb-6">
+        <Breadcrumb>
+          <BreadcrumbList className="text-xs">
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">Home</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Blog</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          ICPay Blog
+        </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-          Guides for ICP and ICPay, plus developer resources for our open packages.
+          Engineering notes, security breakdowns, and guides for ICP, icBucket, and icCron.
         </p>
       </header>
 
@@ -103,9 +137,12 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
               <TabsTrigger
                 key={category}
                 value={category}
-                className="h-9 shrink-0 flex-none rounded-full border border-border/60 bg-transparent px-4 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground data-active:border-primary data-active:bg-primary/10 data-active:text-primary"
+                className="inline-flex h-9 shrink-0 flex-none items-center gap-2 rounded-full border border-border/60 bg-transparent px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-border hover:text-foreground data-active:border-primary data-active:bg-transparent data-active:text-primary"
               >
-                {category === "all" ? "All" : category}
+                <span>{category === "all" ? "All" : category}</span>
+                <span className="rounded-full border border-border/70 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+                  {categoryCounts.get(category) ?? 0}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>

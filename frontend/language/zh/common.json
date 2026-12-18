@@ -369,7 +369,11 @@
     "aliasHandle": "别名",
     "setPrimary": "设为主要",
     "primaryUpdated": "主要用户名已更新为 @{handle}",
-    "primaryFailed": "更新主要用户名失败"
+    "primaryFailed": "更新主要用户名失败",
+    "emailLabel": "Verified Email",
+    "emailVerified": "Verified",
+    "verifyEmailButton": "Verify with id.ai",
+    "emailNotSet": "Not verified yet"
   },
   "wallet": {
     "title": "钱包",

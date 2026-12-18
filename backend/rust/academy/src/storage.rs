@@ -495,6 +495,14 @@ pub fn complete_lesson(
     lesson_id: &str,
     now_nanos: u64,
 ) -> Result<UserProgress, String> {
+    if course_id.is_empty() || course_id.len() > 128 || lesson_id.is_empty() || lesson_id.len() > 128 {
+        return Err("Invalid course or lesson identifier".to_string());
+    }
+    let course_lessons = list_all_lessons_for_course(course_id);
+    if !course_lessons.iter().any(|l| l.id == lesson_id) {
+        return Err("Lesson does not belong to this course".to_string());
+    }
+
     let key = UserCourseKey {
         user,
         course_id: course_id.to_string(),

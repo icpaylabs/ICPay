@@ -95,7 +95,7 @@
       document.write(xhr.responseText)
       document.close()
     }
-  } catch (_err) {
+  } catch {
     // Leave the default SPA fallback in place.
   }
 })()
