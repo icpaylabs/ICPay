@@ -34,12 +34,20 @@ module {
     AccountHelper.toAccountIdentifier(LedgerService.depositAccount(service.ledger, caller));
   };
 
-  // Credits only the difference between the on-ledger balance and the amount
-  // already recorded, so repeated calls cannot credit the same funds twice.
-  public func syncDeposits(service: DepositService, caller: Principal, ledgerId: Text): async Types.ApiResult<Types.TransactionPublic> {
+  public func canSync(service: DepositService, caller: Principal): Types.ApiResult<()> {
+    switch (UserRepo.getByPrincipal(service.users, caller)) {
+      case (null) { return #err("User not found") };
+      case (?_) {};
+    };
     if (not RateLimitService.allow(service.limits, caller, Config.RATE_SYNC_DEPOSITS, Time.now())) {
       return #err(RateLimitService.message(Config.RATE_SYNC_DEPOSITS));
     };
+    #ok(())
+  };
+
+  // Credits only the difference between the on-ledger balance and the amount
+  // already recorded, so repeated calls cannot credit the same funds twice.
+  public func syncDeposits(service: DepositService, caller: Principal, ledgerId: Text): async Types.ApiResult<Types.TransactionPublic> {
     if (not LedgerService.isAllowed(service.ledger, ledgerId)) {
       return #err("Unsupported token ledger: " # ledgerId);
     };

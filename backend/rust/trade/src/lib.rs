@@ -19,6 +19,17 @@ use types::{ApiResult, InitArgs, SwapResult};
 
 use crate::config::DEFAULT_SLIPPAGE_BPS;
 
+#[ic_cdk::inspect_message]
+fn inspect_message() {
+    if ic_cdk::api::msg_arg_data().len() > 16_384 {
+        ic_cdk::trap("Payload exceeds 16 KiB limit");
+    }
+    if ic_cdk::api::msg_caller() == Principal::anonymous() {
+        ic_cdk::trap("Anonymous callers are not allowed");
+    }
+    ic_cdk::api::accept_message();
+}
+
 #[init]
 fn init(args: InitArgs) {
     set_config(CanisterConfig {

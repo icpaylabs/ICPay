@@ -456,15 +456,16 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   public shared query ({ caller }) func getBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
     if (not isPrivateAccessAllowed(caller, id)) return null;
+    let capped = if (limit > 2_000_000) { 2_000_000 } else { limit };
     switch (regionBlobs.get(id)) {
-      case (?rb) ?readRegionRange(rb, offset, offset + limit);
+      case (?rb) ?readRegionRange(rb, offset, offset + capped);
       case (null) {
         switch (chunkedBlobs.get(id)) {
-          case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+          case (?cb) ?readChunkedRange(cb, offset, offset + capped);
           case (null) {
             switch (blobs.get(id)) {
               case (null) null;
-              case (?data) ?blobSlice(data, offset, offset + limit);
+              case (?data) ?blobSlice(data, offset, offset + capped);
             }
           };
         }
@@ -487,15 +488,16 @@ persistent actor class BlobStore(initAuthorized: Principal) {
 
   public shared composite query ({ caller }) func fetchBlobSlice(id: Text, offset: Nat, limit: Nat) : async ?Blob {
     if (not isPrivateAccessAllowed(caller, id)) return null;
+    let capped = if (limit > 2_000_000) { 2_000_000 } else { limit };
     switch (regionBlobs.get(id)) {
-      case (?rb) ?readRegionRange(rb, offset, offset + limit);
+      case (?rb) ?readRegionRange(rb, offset, offset + capped);
       case (null) {
         switch (chunkedBlobs.get(id)) {
-          case (?cb) ?readChunkedRange(cb, offset, offset + limit);
+          case (?cb) ?readChunkedRange(cb, offset, offset + capped);
           case (null) {
             switch (blobs.get(id)) {
               case (null) null;
-              case (?data) ?blobSlice(data, offset, offset + limit);
+              case (?data) ?blobSlice(data, offset, offset + capped);
             }
           };
         }
@@ -616,6 +618,10 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     contentType: Text,
   ) : Bool {
     pruneExpiredSessions();
+    if (uploadId.size() == 0 or uploadId.size() > 128) return false;
+    if (contentType.size() > 128) return false;
+    if (totalChunks == 0 or totalChunks > 500) return false;
+    if (totalBytes == 0 or totalBytes > totalChunks * CHUNK_SIZE) return false;
     if (totalStoredBytes + totalBytes > capacityLimitBytes) return false;
     switch (sessions.get(uploadId)) {
       case (?_) return false;
@@ -638,12 +644,14 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     chunkIndex: Nat,
     chunkData: Blob,
   ) : async Bool {
+    if (Principal.isAnonymous(caller)) return false;
+    if (uploadId.size() == 0 or uploadId.size() > 128) return false;
     switch (sessions.get(uploadId)) {
       case (null) false;
       case (?session) {
         if (not canAccessSession(caller, session)) return false;
         if (chunkIndex >= session.totalChunks) return false;
-        if (chunkData.size() == 0 or chunkData.size() > CHUNK_SIZE) return false;
+        if (chunkData.size() == 0 or chunkData.size() > CHUNK_SIZE or chunkData.size() > session.totalBytes) return false;
         session.chunks.add(chunkIndex, chunkData);
         true
       };
@@ -724,6 +732,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     uploadId: Text,
     targetBlobId: Text,
   ) : async Bool {
+    assertWriter(caller);
     doCommitSession(caller, uploadId, targetBlobId).ok
   };
 
@@ -731,6 +740,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     uploadId: Text,
     targetBlobId: Text,
   ) : async { ok: Bool; fingerprint: Text } {
+    assertWriter(caller);
     doCommitSession(caller, uploadId, targetBlobId)
   };
 
@@ -1034,7 +1044,14 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   };
 
   public shared ({ caller }) func setAuthorized(principal: Principal) : async () {
-    assertWriter(caller);
+    if (not Principal.isController(caller)) {
+      assertWriter(caller);
+    };
     authorized := principal;
+  };
+
+  system func inspect({ caller : Principal; arg : Blob }) : Bool {
+    if (arg.size() > 2_000_000) return false;
+    not Principal.isAnonymous(caller)
   };
 };

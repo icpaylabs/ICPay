@@ -109,7 +109,7 @@ module {
     let newName = switch (name) {
       case (null) file.name;
       case (?n) {
-        if (n.size() == 0) { return #err("Name cannot be empty") };
+        if (n.size() == 0 or n.size() > 255) { return #err("Name must be 1 to 255 characters") };
         n
       };
     };
@@ -117,8 +117,16 @@ module {
     let newContentType = switch (contentType) {
       case (null) file.contentType;
       case (?ct) {
-        if (ct.size() == 0) { return #err("Content type cannot be empty") };
+        if (ct.size() == 0 or ct.size() > 128) { return #err("Content type must be 1 to 128 characters") };
         ct
+      };
+    };
+
+    let newMetadata = switch (metadata) {
+      case (null) file.metadata;
+      case (?m) {
+        if (m.size() > 4096) { return #err("Metadata must be 4096 characters or fewer") };
+        ?m
       };
     };
 
@@ -132,7 +140,7 @@ module {
       checksum = file.checksum;
       createdAt = file.createdAt;
       updatedAt = ?Time.now();
-      metadata = switch (metadata) { case (null) file.metadata; case (?m) ?m };
+      metadata = newMetadata;
       tags = file.tags;
     };
     BucketRepo.updateFile(ctx.store, updated);

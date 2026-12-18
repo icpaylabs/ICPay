@@ -98,7 +98,7 @@ pub async fn execute_single_job(mut job: JobRecord) {
     let start_nanos = ic_cdk::api::time();
     let (success, status_code, snippet, err_msg) = match &job.target {
         JobTarget::CanisterCall { canister_id, method, payload } => {
-            let call_res = Call::unbounded_wait(*canister_id, method)
+            let call_res = Call::bounded_wait(*canister_id, method)
                 .with_raw_args(payload)
                 .await;
             match call_res {

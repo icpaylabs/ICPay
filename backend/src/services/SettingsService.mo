@@ -32,6 +32,9 @@ module {
   };
 
   public func updateSettings(service: SettingsService, caller: Principal, theme: Text, language: Text, notifications: Bool): Types.ApiResult<Types.SettingsPublic> {
+    if (theme.size() > 32 or language.size() > 16) {
+      return #err("Settings value too long");
+    };
     if (not RateLimitService.allow(service.limits, caller, Config.RATE_UPDATE_SETTINGS, Time.now())) {
       return #err(RateLimitService.message(Config.RATE_UPDATE_SETTINGS));
     };

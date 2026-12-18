@@ -6,7 +6,7 @@ module {
     var out : [Text] = [];
     for (tag in tags.vals()) {
       let trimmed = Text.trim(tag, #text " ");
-      if (trimmed.size() > 0 and not contains(out, trimmed)) {
+      if (trimmed.size() > 0 and trimmed.size() <= 64 and out.size() < 20 and not contains(out, trimmed)) {
         out := Array.concat(out, [trimmed]);
       };
     };

@@ -147,14 +147,89 @@ pub async fn quote_credits(credits: u64) -> PackQuote {
     }
 }
 
+fn crc32_ieee(data: &[u8]) -> u32 {
+    let mut crc: u32 = 0xFFFF_FFFF;
+    for &byte in data {
+        crc ^= byte as u32;
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
+        }
+    }
+    !crc
+}
+
+fn treasury_account_id() -> [u8; 32] {
+    use sha2::{Digest, Sha224};
+    let treasury = Principal::from_text(TREASURY_PRINCIPAL_TEXT)
+        .expect("TREASURY_PRINCIPAL_TEXT must be a valid principal");
+    let mut hasher = Sha224::new();
+    hasher.update(b"\x0Aaccount-id");
+    hasher.update(treasury.as_slice());
+    hasher.update([0u8; 32]);
+    let hash = hasher.finalize();
+    let crc = crc32_ieee(&hash);
+    let mut out = [0u8; 32];
+    out[..4].copy_from_slice(&crc.to_be_bytes());
+    out[4..].copy_from_slice(&hash);
+    out
+}
+
+async fn verify_icp_payment_block(block_index: u64, expected_e8s: u64) -> Result<(), String> {
+    let ledger_principal = Principal::from_text(ICP_LEDGER_CANISTER_ID)
+        .map_err(|_| "Invalid ICP ledger canister ID".to_string())?;
+
+    let args = GetBlocksArgs {
+        start: block_index,
+        length: 1,
+    };
+
+    let res = Call::bounded_wait(ledger_principal, "query_blocks")
+        .with_arg(args)
+        .await
+        .map_err(|err| format!("Failed to verify block on ICP ledger: {err:?}"))?;
+
+    let (resp,): (QueryBlocksResponse,) = res
+        .candid_tuple()
+        .map_err(|e| format!("Failed to decode query_blocks response: {e:?}"))?;
+
+    if block_index >= resp.chain_length {
+        return Err("Block index exceeds ledger chain length".to_string());
+    }
+
+    let block = resp
+        .blocks
+        .first()
+        .ok_or_else(|| "Block not found in ledger response".to_string())?;
+
+    let transfer = match &block.transaction.operation {
+        Some(LedgerOperation::Transfer(t)) => t,
+        _ => return Err("Block is not an ICP transfer operation".to_string()),
+    };
+
+    let expected_to = treasury_account_id();
+    if transfer.to.as_slice() != expected_to.as_slice() {
+        return Err("Block transfer recipient does not match treasury account".to_string());
+    }
+
+    if transfer.amount.e8s < expected_e8s {
+        return Err(format!(
+            "Block payment amount {} e8s is less than required {} e8s",
+            transfer.amount.e8s, expected_e8s
+        ));
+    }
+
+    Ok(())
+}
+
 pub async fn buy_credits(
     buyer: Principal,
     credits: u64,
     block_index: u64,
     now_nanos: u64,
 ) -> Result<u64, String> {
-    if credits < 100 {
-        return Err("Minimum credit purchase is 100 runs".to_string());
+    if credits < 100 || credits > 1_000_000 {
+        return Err("Credit purchase must be between 100 and 1,000,000 runs".to_string());
     }
     if storage::has_processed_block(block_index) {
         return Err("This payment block has already been claimed".to_string());
@@ -162,73 +237,26 @@ pub async fn buy_credits(
 
     let cents_per_icp = get_icp_price_cents().await;
     let rate_micros = storage::get_rate_per_run_usd_micros();
-    let usd_cents = (((credits as u128 * rate_micros as u128) + 9_999) / 10_000) as u32;
-    let expected_e8s = ((usd_cents as u128 * 100_000_000) / cents_per_icp as u128) as u64;
-
-    let ledger_principal = Principal::from_text(ICP_LEDGER_CANISTER_ID)
-        .unwrap_or(Principal::anonymous());
+    let usd_cents: u128 = ((credits as u128 * rate_micros as u128) + 9_999) / 10_000;
+    let expected_e8s_u128 = (usd_cents * 100_000_000) / (cents_per_icp as u128).max(1);
+    let expected_e8s = u64::try_from(expected_e8s_u128)
+        .map_err(|_| "Required payment amount overflow".to_string())?;
 
     let now_sec = now_nanos / 1_000_000_000;
     let current_month = cron::current_month_epoch(now_sec);
 
-    if ledger_principal == Principal::anonymous() {
-        storage::record_processed_block(ProcessedBlockRecord {
-            block_index,
-            buyer,
-            pack_tier: 0,
-            amount_e8s: expected_e8s,
-            claimed_at: now_sec,
-        });
-        let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
-        return Ok(new_balance);
-    }
+    verify_icp_payment_block(block_index, expected_e8s).await?;
 
-    let args = GetBlocksArgs {
-        start: block_index,
-        length: 1,
-    };
+    storage::record_processed_block(ProcessedBlockRecord {
+        block_index,
+        buyer,
+        pack_tier: 0,
+        amount_e8s: expected_e8s,
+        claimed_at: now_sec,
+    });
 
-    let call_res = Call::bounded_wait(ledger_principal, "query_blocks")
-        .with_arg(args)
-        .await;
-
-    match call_res {
-        Ok(res) => {
-            let (resp,): (QueryBlocksResponse,) = res
-                .candid_tuple()
-                .map_err(|e| format!("Failed to decode query_blocks response: {e:?}"))?;
-
-            if block_index >= resp.chain_length {
-                return Err("Block index exceeds ledger chain length".to_string());
-            }
-
-            if !resp.blocks.is_empty() {
-                let block = &resp.blocks[0];
-                if let Some(LedgerOperation::Transfer(t)) = &block.transaction.operation {
-                    if t.amount.e8s < expected_e8s {
-                        return Err(format!(
-                            "Block payment amount {} e8s is less than required {} e8s",
-                            t.amount.e8s, expected_e8s
-                        ));
-                    }
-                } else if block.transaction.operation.is_some() {
-                    return Err("Block is not an ICP transfer operation".to_string());
-                }
-            }
-
-            storage::record_processed_block(ProcessedBlockRecord {
-                block_index,
-                buyer,
-                pack_tier: 0,
-                amount_e8s: expected_e8s,
-                claimed_at: now_sec,
-            });
-
-            let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
-            Ok(new_balance)
-        }
-        Err(err) => Err(format!("Failed to verify block on ICP ledger: {err:?}")),
-    }
+    let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
+    Ok(new_balance)
 }
 
 pub async fn buy_pack(
@@ -248,75 +276,21 @@ pub async fn buy_pack(
 
     let (_, credits, usd_cents) = *config;
     let cents_per_icp = get_icp_price_cents().await;
-    let expected_e8s = ((usd_cents as u128 * 100_000_000) / cents_per_icp as u128) as u64;
+    let expected_e8s = ((usd_cents as u128 * 100_000_000) / (cents_per_icp as u128).max(1)) as u64;
 
-    // Verify block against ICP Ledger
-    let ledger_principal = Principal::from_text(ICP_LEDGER_CANISTER_ID)
-        .unwrap_or(Principal::anonymous());
+    verify_icp_payment_block(block_index, expected_e8s).await?;
 
-    let args = GetBlocksArgs {
-        start: block_index,
-        length: 1,
-    };
+    let now_sec = now_nanos / 1_000_000_000;
+    let current_month = cron::current_month_epoch(now_sec);
 
-    let call_res = Call::bounded_wait(ledger_principal, "query_blocks")
-        .with_arg(args)
-        .await;
+    storage::record_processed_block(ProcessedBlockRecord {
+        block_index,
+        buyer,
+        pack_tier: tier,
+        amount_e8s: expected_e8s,
+        claimed_at: now_sec,
+    });
 
-    match call_res {
-        Ok(res) => {
-            let (resp,): (QueryBlocksResponse,) = res
-                .candid_tuple()
-                .map_err(|e| format!("Failed to decode query_blocks response: {e:?}"))?;
-
-            if block_index >= resp.chain_length {
-                return Err("Block index exceeds ledger chain length".to_string());
-            }
-
-            if !resp.blocks.is_empty() {
-                let block = &resp.blocks[0];
-                if let Some(LedgerOperation::Transfer(t)) = &block.transaction.operation {
-                    if t.amount.e8s < expected_e8s {
-                        return Err(format!(
-                            "Block payment amount {} e8s is less than required {} e8s",
-                            t.amount.e8s, expected_e8s
-                        ));
-                    }
-                } else if block.transaction.operation.is_some() {
-                    return Err("Block is not an ICP transfer operation".to_string());
-                }
-            }
-
-            let now_sec = now_nanos / 1_000_000_000;
-            let current_month = cron::current_month_epoch(now_sec);
-
-            storage::record_processed_block(ProcessedBlockRecord {
-                block_index,
-                buyer,
-                pack_tier: tier,
-                amount_e8s: expected_e8s,
-                claimed_at: now_sec,
-            });
-
-            let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
-            Ok(new_balance)
-        }
-        Err(err) => {
-            // In local/test mode where ledger might not be listening
-            if ledger_principal == Principal::anonymous() {
-                let now_sec = now_nanos / 1_000_000_000;
-                let current_month = cron::current_month_epoch(now_sec);
-                storage::record_processed_block(ProcessedBlockRecord {
-                    block_index,
-                    buyer,
-                    pack_tier: tier,
-                    amount_e8s: expected_e8s,
-                    claimed_at: now_sec,
-                });
-                let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
-                return Ok(new_balance);
-            }
-            Err(format!("Failed to verify block on ICP ledger: {err:?}"))
-        }
-    }
+    let new_balance = storage::add_prepaid_credits(buyer, credits, current_month, now_sec);
+    Ok(new_balance)
 }

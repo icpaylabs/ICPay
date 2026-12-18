@@ -30,6 +30,17 @@ fn admin_or_trap() -> Principal {
     caller
 }
 
+#[ic_cdk::inspect_message]
+fn inspect_message() {
+    if ic_cdk::api::msg_arg_data().len() > 65_536 {
+        ic_cdk::trap("Payload exceeds 64 KiB limit");
+    }
+    if ic_cdk::api::msg_caller() == Principal::anonymous() {
+        ic_cdk::trap("Anonymous callers are not allowed");
+    }
+    ic_cdk::api::accept_message();
+}
+
 #[init]
 fn init(owner_opt: Option<Principal>) {
     let caller = ic_cdk::api::msg_caller();
@@ -573,6 +584,7 @@ fn get_treasury_address() -> String {
 
 #[update]
 async fn get_treasury_balance() -> Result<u64, String> {
+    let _admin = admin_or_trap();
     ledger::get_treasury_balance().await
 }
 

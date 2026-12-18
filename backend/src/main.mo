@@ -338,4 +338,7 @@ persistent actor self {
     };
   });
 
+  system func inspect({ caller : Principal }) : Bool {
+    not Principal.isAnonymous(caller)
+  };
 };

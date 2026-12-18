@@ -43,10 +43,6 @@ async fn execute_swap(
     }
 
     let svc = service_fee(amount_in_u64);
-    if balances::get(caller, &token_in) < amount_in_u64 {
-        return ApiResult::err("insufficient trading balance — deposit first");
-    }
-
     let token_in_id = match Principal::from_text(&token_in) {
         Ok(p) => p,
         Err(e) => return ApiResult::err(format!("invalid token_in: {e}")),
@@ -56,28 +52,39 @@ async fn execute_swap(
         Err(e) => return ApiResult::err(format!("invalid token_out: {e}")),
     };
 
+    // Debit before any inter-canister await to prevent TOCTOU double-spend.
+    if let Err(e) = balances::debit(caller, &token_in, amount_in_u64) {
+        return ApiResult::err(e);
+    }
+
     let fee_in = match transfer_fee(token_in_id).await {
         Ok(f) => f,
-        Err(e) => return ApiResult::err(e),
+        Err(e) => {
+            balances::credit(caller, &token_in, amount_in_u64);
+            return ApiResult::err(e);
+        }
     };
     let fee_out = match transfer_fee(token_out_id).await {
         Ok(f) => f,
-        Err(e) => return ApiResult::err(e),
+        Err(e) => {
+            balances::credit(caller, &token_in, amount_in_u64);
+            return ApiResult::err(e);
+        }
     };
 
     let swap_amount = amount_after_service_fee(amount_in_u64).saturating_sub(fee_in);
     if swap_amount == 0 {
+        balances::credit(caller, &token_in, amount_in_u64);
         return ApiResult::err("amount_in too small after service and ledger fees");
     }
 
     let pool = match resolve_pool(&token_in, &token_out).await {
         Ok(p) => p,
-        Err(e) => return ApiResult::err(e),
+        Err(e) => {
+            balances::credit(caller, &token_in, amount_in_u64);
+            return ApiResult::err(e);
+        }
     };
-
-    if let Err(e) = balances::debit(caller, &token_in, amount_in_u64) {
-        return ApiResult::err(e);
-    }
 
     let allowance = icrc2_allowance_amount(swap_amount, fee_in);
     if let Err(e) = approve_spender(token_in_id, pool.pool_id, allowance, fee_in).await {

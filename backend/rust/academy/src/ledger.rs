@@ -15,8 +15,74 @@ pub struct GetBlocksArgs {
 }
 
 #[derive(CandidType, Deserialize, Debug)]
-pub struct QueryBlocksResponseHeader {
+pub struct Tokens {
+    pub e8s: u64,
+}
+
+#[derive(CandidType, Deserialize, Debug)]
+pub struct OperationTransfer {
+    pub from: Vec<u8>,
+    pub to: Vec<u8>,
+    pub amount: Tokens,
+    pub fee: Tokens,
+}
+
+#[derive(CandidType, Deserialize, Debug)]
+pub enum LedgerOperation {
+    Transfer(OperationTransfer),
+    Mint { to: Vec<u8>, amount: Tokens },
+    Burn { from: Vec<u8>, amount: Tokens },
+    Approve {
+        from: Vec<u8>,
+        spender: Vec<u8>,
+        allowance: Tokens,
+        expected_allowance: Option<Tokens>,
+        expires_at: Option<u64>,
+        fee: Tokens,
+    },
+}
+
+#[derive(CandidType, Deserialize, Debug)]
+pub struct LedgerTransaction {
+    pub memo: u64,
+    pub operation: Option<LedgerOperation>,
+}
+
+#[derive(CandidType, Deserialize, Debug)]
+pub struct LedgerBlock {
+    pub transaction: LedgerTransaction,
+}
+
+#[derive(CandidType, Deserialize, Debug)]
+pub struct QueryBlocksResponse {
     pub chain_length: u64,
+    pub blocks: Vec<LedgerBlock>,
+}
+
+fn crc32_ieee(data: &[u8]) -> u32 {
+    let mut crc: u32 = 0xFFFF_FFFF;
+    for &byte in data {
+        crc ^= byte as u32;
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
+        }
+    }
+    !crc
+}
+
+fn canister_account_id() -> [u8; 32] {
+    use sha2::{Digest, Sha224};
+    let mut hasher = Sha224::new();
+    hasher.update(b"\x0Aaccount-id");
+    hasher.update(ic_cdk::api::canister_self().as_slice());
+    hasher.update([0u8; 32]);
+    let hash = hasher.finalize();
+    let crc = crc32_ieee(&hash);
+    let mut out = [0u8; 32];
+    out[..4].copy_from_slice(&crc.to_be_bytes());
+    out[4..].copy_from_slice(&hash);
+    out
 }
 
 pub fn get_canister_account() -> Account {
@@ -91,43 +157,56 @@ pub async fn verify_and_record_payment(
     }
 
     let cfg = storage::get_config();
+    if cfg.ledger_canister == Principal::anonymous() {
+        return Err("Ledger canister is not configured".to_string());
+    }
 
     let args = GetBlocksArgs {
         start: block_index,
         length: 1,
     };
 
-    let call_res = Call::bounded_wait(cfg.ledger_canister, "query_blocks")
+    let res = Call::bounded_wait(cfg.ledger_canister, "query_blocks")
         .with_arg(args)
-        .await;
+        .await
+        .map_err(|err| format!("Failed to verify payment on ledger: {err:?}"))?;
 
-    match call_res {
-        Ok(res) => {
-            let (_header,): (QueryBlocksResponseHeader,) = res
-                .candid_tuple()
-                .map_err(|e| format!("Failed to decode query_blocks response: {e:?}"))?;
+    let (resp,): (QueryBlocksResponse,) = res
+        .candid_tuple()
+        .map_err(|e| format!("Failed to decode query_blocks response: {e:?}"))?;
 
-            storage::record_payment(PaymentRecord {
-                block_index,
-                payer,
-                course_id: course_id.to_string(),
-                amount_e8s: expected_amount_e8s,
-                timestamp: now_nanos,
-            });
-            Ok(())
-        }
-        Err(err) => {
-            if cfg.ledger_canister == Principal::anonymous() {
-                storage::record_payment(PaymentRecord {
-                    block_index,
-                    payer,
-                    course_id: course_id.to_string(),
-                    amount_e8s: expected_amount_e8s,
-                    timestamp: now_nanos,
-                });
-                return Ok(());
-            }
-            Err(format!("Failed to verify payment on ledger: {err:?}"))
-        }
+    if block_index >= resp.chain_length {
+        return Err("Block index exceeds ledger chain length".to_string());
     }
+
+    let block = resp
+        .blocks
+        .first()
+        .ok_or_else(|| "Block not found in ledger response".to_string())?;
+
+    let transfer = match &block.transaction.operation {
+        Some(LedgerOperation::Transfer(t)) => t,
+        _ => return Err("Block is not an ICP transfer operation".to_string()),
+    };
+
+    let expected_to = canister_account_id();
+    if transfer.to.as_slice() != expected_to.as_slice() {
+        return Err("Block transfer recipient does not match academy treasury".to_string());
+    }
+
+    if transfer.amount.e8s < expected_amount_e8s {
+        return Err(format!(
+            "Block payment amount {} e8s is less than required {} e8s",
+            transfer.amount.e8s, expected_amount_e8s
+        ));
+    }
+
+    storage::record_payment(PaymentRecord {
+        block_index,
+        payer,
+        course_id: course_id.to_string(),
+        amount_e8s: expected_amount_e8s,
+        timestamp: now_nanos,
+    });
+    Ok(())
 }
