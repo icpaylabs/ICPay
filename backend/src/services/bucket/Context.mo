@@ -41,7 +41,13 @@ module {
     var onCyclesRateUpdate: ?(Nat -> ());
     var marginPercent: Nat;
     var nanoCyclesMonth: Nat;
+    var subnetMultiplierBps: Nat;
+    var firstPeriodUploadBps: Nat;
+    var monthlyUploadBps: Nat;
+    var tiers: [Nat];
     var onPricingUpdate: ?((Nat, Nat) -> ());
+    var onPricingConfigUpdate: ?((Nat, Nat, Nat, Nat, Nat, [Nat]) -> ());
+    var uploadUsage: Map.Map<Types.BucketId, Types.BucketUploadUsage>;
     var coupons: Map.Map<Text, Types.BucketCoupon>;
     var couponClaims: Map.Map<Text, Bool>;
     var couponPeriods: Map.Map<Text, Types.BucketCouponPeriod>;
@@ -62,6 +68,28 @@ module {
       service.nanoCyclesMonth := nanoCyclesMonth;
     };
     service.onPricingUpdate := ?onUpdate;
+  };
+
+  public func setPricingConfigPersistence(
+    service: BucketService,
+    subnetBps: Nat,
+    firstUploadBps: Nat,
+    monthlyUploadBps: Nat,
+    tiers: [Nat],
+    onUpdate: (Nat, Nat, Nat, Nat, Nat, [Nat]) -> (),
+  ) {
+    if (subnetBps >= 10_000) { service.subnetMultiplierBps := subnetBps };
+    if (firstUploadBps > 0) { service.firstPeriodUploadBps := firstUploadBps };
+    if (monthlyUploadBps > 0) { service.monthlyUploadBps := monthlyUploadBps };
+    if (tiers.size() > 0) { service.tiers := tiers };
+    service.onPricingConfigUpdate := ?onUpdate;
+  };
+
+  public func setUploadUsageStore(
+    service: BucketService,
+    uploadUsage: Map.Map<Types.BucketId, Types.BucketUploadUsage>,
+  ) {
+    service.uploadUsage := uploadUsage;
   };
 
   public func setCouponStore(
@@ -119,9 +147,15 @@ module {
       var cyclesPerIcp = 1_000_000_000_000;
       var cyclesRateUpdatedAt = 0;
       var onCyclesRateUpdate = null;
-      var marginPercent = 60;
+      var marginPercent = 500;
       var nanoCyclesMonth = 150_000_000_000;
+      var subnetMultiplierBps = 10_000;
+      var firstPeriodUploadBps = 15_000;
+      var monthlyUploadBps = 5_000;
+      var tiers = [0, 1, 5, 10, 25, 50, 100, 250, 500];
       var onPricingUpdate = null;
+      var onPricingConfigUpdate = null;
+      var uploadUsage = Map.empty<Types.BucketId, Types.BucketUploadUsage>();
       var coupons = Map.empty<Text, Types.BucketCoupon>();
       var couponClaims = Map.empty<Text, Bool>();
       var couponPeriods = Map.empty<Text, Types.BucketCouponPeriod>();

@@ -15,23 +15,39 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
     BucketService.getYearlyPrice(buckets, capacityGB)
   };
 
-  public shared query func getBucketPricing() : async {
-    marginPercent: Nat;
-    nanoCyclesMonth: Nat;
-    cyclesPerIcp: Nat;
-  } {
+  public shared query func getBucketPricing() : async Types.BucketPricingInfo {
     BucketService.getBucketPricing(buckets)
   };
 
   public shared ({ caller }) func setBucketPricing(
     marginPercent: ?Nat,
     nanoCyclesMonth: ?Nat,
-  ) : async Types.ApiResult<{ marginPercent: Nat; nanoCyclesMonth: Nat; cyclesPerIcp: Nat }> {
+  ) : async Types.ApiResult<Types.BucketPricingInfo> {
     BucketService.setBucketPricing(
       buckets,
       MiddlewareAuth.effectiveCaller(mwConfig, caller),
       marginPercent,
       nanoCyclesMonth,
+    )
+  };
+
+  public shared ({ caller }) func setBucketPricingConfig(
+    marginPercent: ?Nat,
+    nanoCyclesMonth: ?Nat,
+    subnetMultiplierBps: ?Nat,
+    firstPeriodUploadBps: ?Nat,
+    monthlyUploadBps: ?Nat,
+    tiers: ?[Nat],
+  ) : async Types.ApiResult<Types.BucketPricingInfo> {
+    BucketService.setBucketPricingConfig(
+      buckets,
+      MiddlewareAuth.effectiveCaller(mwConfig, caller),
+      marginPercent,
+      nanoCyclesMonth,
+      subnetMultiplierBps,
+      firstPeriodUploadBps,
+      monthlyUploadBps,
+      tiers,
     )
   };
 
@@ -71,6 +87,10 @@ mixin (buckets: BucketService.BucketService, mwConfig: MiddlewareAuth.Config) {
 
   public shared query ({ caller }) func getBucketStats(id: Types.BucketId) : async Types.ApiResult<Types.BucketStats> {
     BucketService.getBucketStats(buckets, MiddlewareAuth.effectiveCaller(mwConfig, caller), id)
+  };
+
+  public shared query ({ caller }) func getBucketUploadQuota(id: Types.BucketId) : async Types.ApiResult<Types.BucketUploadQuota> {
+    BucketService.getBucketUploadQuota(buckets, MiddlewareAuth.effectiveCaller(mwConfig, caller), id)
   };
 
   public shared query ({ caller }) func getRenewQuote(bucketId: Types.BucketId) : async Types.ApiResult<Types.BucketRenewQuote> {

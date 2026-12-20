@@ -57,7 +57,7 @@ export function PackagesHero() {
                 <span className="font-bold text-foreground text-lg sm:text-xl">
                   Falcon Packages
                 </span>
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                <span className="rounded-full border border-border/70 bg-transparent px-2 py-0.5 text-[10px] font-semibold text-primary">
                   ICP-Hub
                 </span>
               </div>

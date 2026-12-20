@@ -6,9 +6,14 @@ import Debug "mo:core/Debug";
 import Types "../types";
 
 module {
-  private let CYCLES_PER_GB_MONTH : Nat = 333_860_000_000;
+  // 13-node subnet: 317,500 cycles/GiB/s = 766.4B cycles/decimal-GB/30d; ingress = 2,000 cycles/byte.
+  private let CYCLES_PER_GB_MONTH : Nat = 766_400_000_000;
+  private let INGRESS_CYCLES_PER_GB : Nat = 2_000_000_000_000;
   private let CYCLES_PER_ICP : Nat = 1_000_000_000_000;
-  private let MARGIN_PERCENT : Nat = 60;
+  private let MARGIN_PERCENT : Nat = 500;
+  public let DEFAULT_SUBNET_BPS : Nat = 10_000;
+  public let DEFAULT_FIRST_UPLOAD_BPS : Nat = 15_000;
+  public let DEFAULT_MONTHLY_UPLOAD_BPS : Nat = 5_000;
 
   private let CRITICAL_THRESHOLD : Nat = 1_000_000_000_000;
   private let LOW_THRESHOLD : Nat = 10_000_000_000_000;
@@ -20,11 +25,30 @@ module {
   public let CAPACITY_GB_TIERS : [Nat] = [0, 1, 5, 10, 25, 50, 100, 250, 500];
 
   public func capacityBytesFromGB(gb: Nat) : ?Nat {
-    if (gb == 0) return ?NANO_CAPACITY_BYTES;
-    for (tier in CAPACITY_GB_TIERS.vals()) {
-      if (tier == gb) return ?(gb * 1_000_000_000);
+    capacityBytesFromGBWithTiers(gb, CAPACITY_GB_TIERS)
+  };
+
+  public func capacityBytesFromGBWithTiers(gb: Nat, tiers: [Nat]) : ?Nat {
+    for (tier in tiers.vals()) {
+      if (tier == gb) {
+        if (gb == 0) return ?NANO_CAPACITY_BYTES;
+        return ?(gb * 1_000_000_000);
+      };
     };
     null
+  };
+
+  public func isPricingSustainable(
+    marginPercent: Nat,
+    subnetBps: Nat,
+    firstUploadBps: Nat,
+    monthlyUploadBps: Nat,
+  ) : Bool {
+    if (subnetBps < 10_000 or marginPercent > 1_000) return false;
+    let revenue = CYCLES_PER_GB_MONTH * (100 + marginPercent) / 100;
+    let firstMonthCost = CYCLES_PER_GB_MONTH + (INGRESS_CYCLES_PER_GB * firstUploadBps / 10_000);
+    let ongoingCost = CYCLES_PER_GB_MONTH + (INGRESS_CYCLES_PER_GB * monthlyUploadBps / 10_000);
+    revenue >= firstMonthCost and ongoingCost * 10 <= revenue * 6
   };
 
   public func calculatePrice(capacityBytes: Nat) : Nat {
@@ -41,12 +65,24 @@ module {
     marginPercent: Nat,
     nanoCyclesMonth: Nat,
   ) : Nat {
+    calculatePriceWithConfig(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth, DEFAULT_SUBNET_BPS)
+  };
+
+  public func calculatePriceWithConfig(
+    capacityBytes: Nat,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+    subnetBps: Nat,
+  ) : Nat {
     let rate = if (cyclesPerIcp == 0) CYCLES_PER_ICP else cyclesPerIcp;
+    let subBps = if (subnetBps == 0) DEFAULT_SUBNET_BPS else subnetBps;
     let cyclesTarget = if (capacityBytes == NANO_CAPACITY_BYTES) {
-      if (nanoCyclesMonth == 0) NANO_CYCLES_MONTH else nanoCyclesMonth
+      let baseNano = if (nanoCyclesMonth == 0) NANO_CYCLES_MONTH else nanoCyclesMonth;
+      baseNano * subBps / 10_000
     } else {
       let capacityGB = capacityBytes / 1_000_000_000;
-      capacityGB * CYCLES_PER_GB_MONTH * (100 + marginPercent) / 100
+      capacityGB * CYCLES_PER_GB_MONTH * subBps / 10_000 * (100 + marginPercent) / 100
     };
     let priceE8s = cyclesTarget * 100_000_000 / rate;
     roundToCentICP(priceE8s)
@@ -68,6 +104,30 @@ module {
     nanoCyclesMonth: Nat,
   ) : Nat {
     calculatePriceWithParams(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth) * 10
+  };
+
+  public func calculateYearlyPriceWithConfig(
+    capacityBytes: Nat,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+    subnetBps: Nat,
+  ) : Nat {
+    calculatePriceWithConfig(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth, subnetBps) * 10
+  };
+
+  public func calculatePriceForPeriodWithConfig(
+    capacityBytes: Nat,
+    period: Types.BucketBillingPeriod,
+    cyclesPerIcp: Nat,
+    marginPercent: Nat,
+    nanoCyclesMonth: Nat,
+    subnetBps: Nat,
+  ) : Nat {
+    switch (period) {
+      case (#Monthly) calculatePriceWithConfig(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth, subnetBps);
+      case (#Yearly) calculateYearlyPriceWithConfig(capacityBytes, cyclesPerIcp, marginPercent, nanoCyclesMonth, subnetBps);
+    }
   };
 
   public func calculatePriceForPeriod(capacityBytes: Nat, period: Types.BucketBillingPeriod) : Nat {
@@ -123,7 +183,7 @@ module {
     };
 
     let storageGB = totalStorageBytes / 1_000_000_000;
-    let cyclesPerSecond = storageGB * 127_000;
+    let cyclesPerSecond = storageGB * 295_693;
     let dailyBurn = cyclesPerSecond * 86_400;
 
     let daysRemaining = if (dailyBurn > 0) {

@@ -120,6 +120,13 @@ export function EcosystemDirectoryView() {
   const { pagedProjects, totalPages, currentPage, isGridLoading } = useMemo(() => {
     if (isSearching) {
       const q = query.trim().toLowerCase()
+      const qCompact = q.replace(/[\s\-_]+/g, "")
+      const matches = (value?: string) => {
+        if (!value) return false
+        const lower = value.toLowerCase()
+        if (lower.includes(q)) return true
+        return qCompact.length > 0 && lower.replace(/[\s\-_]+/g, "").includes(qCompact)
+      }
       const mergedMap = new Map<string, EcosystemProjectSummary>()
       for (const p of searchList ?? []) {
         mergedMap.set(p.id, p)
@@ -139,10 +146,10 @@ export function EcosystemDirectoryView() {
           return false
         }
         return (
-          p.name.toLowerCase().includes(q) ||
-          p.tagline.toLowerCase().includes(q) ||
-          p.tags?.some((t) => t.toLowerCase().includes(q)) ||
-          p.canisterIds?.some((cid) => cid.toLowerCase().includes(q))
+          matches(p.name) ||
+          matches(p.tagline) ||
+          p.tags?.some((t) => matches(t)) ||
+          p.canisterIds?.some((cid) => matches(cid))
         )
       })
       const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))

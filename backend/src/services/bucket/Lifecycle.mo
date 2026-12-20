@@ -51,15 +51,15 @@ module {
     BucketRepo.resolveBucketId(service.store, service.names, segment)
   };
 
-  public func getBucketPricing(service: Context.BucketService) : {
-    marginPercent: Nat;
-    nanoCyclesMonth: Nat;
-    cyclesPerIcp: Nat;
-  } {
+  public func getBucketPricing(service: Context.BucketService) : Types.BucketPricingInfo {
     {
       marginPercent = service.marginPercent;
       nanoCyclesMonth = service.nanoCyclesMonth;
       cyclesPerIcp = service.cyclesPerIcp;
+      subnetMultiplierBps = service.subnetMultiplierBps;
+      firstPeriodUploadBps = service.firstPeriodUploadBps;
+      monthlyUploadBps = service.monthlyUploadBps;
+      tiers = service.tiers;
     }
   };
 
@@ -68,41 +68,85 @@ module {
     caller: Principal,
     marginPercent: ?Nat,
     nanoCyclesMonth: ?Nat,
-  ) : Types.ApiResult<{ marginPercent: Nat; nanoCyclesMonth: Nat; cyclesPerIcp: Nat }> {
+  ) : Types.ApiResult<Types.BucketPricingInfo> {
+    setBucketPricingConfig(service, caller, marginPercent, nanoCyclesMonth, null, null, null, null)
+  };
+
+  public func setBucketPricingConfig(
+    service: Context.BucketService,
+    caller: Principal,
+    marginPercent: ?Nat,
+    nanoCyclesMonth: ?Nat,
+    subnetMultiplierBps: ?Nat,
+    firstPeriodUploadBps: ?Nat,
+    monthlyUploadBps: ?Nat,
+    tiers: ?[Nat],
+  ) : Types.ApiResult<Types.BucketPricingInfo> {
     if (not Principal.isController(caller)) {
       return #err("Not authorized");
     };
     let nextMargin = switch (marginPercent) { case (?m) m; case (null) service.marginPercent };
     let nextNano = switch (nanoCyclesMonth) { case (?n) n; case (null) service.nanoCyclesMonth };
-    if (nextMargin > 300) {
-      return #err("marginPercent must be between 0 and 300");
+    let nextSubnet = switch (subnetMultiplierBps) { case (?s) s; case (null) service.subnetMultiplierBps };
+    let nextFirstUpload = switch (firstPeriodUploadBps) { case (?f) f; case (null) service.firstPeriodUploadBps };
+    let nextMonthlyUpload = switch (monthlyUploadBps) { case (?u) u; case (null) service.monthlyUploadBps };
+    let nextTiers = switch (tiers) { case (?t) t; case (null) service.tiers };
+
+    if (nextMargin > 1_000) {
+      return #err("marginPercent must be between 0 and 1000");
     };
     if (nextNano < 10_000_000_000 or nextNano > 5_000_000_000_000) {
       return #err("nanoCyclesMonth must be between 0.01 XDR and 5.0 XDR");
     };
+    if (nextSubnet < 10_000 or nextSubnet > 50_000) {
+      return #err("subnetMultiplierBps must be between 10000 and 50000");
+    };
+    if (nextFirstUpload < 1_000 or nextFirstUpload > 100_000 or nextMonthlyUpload < 1_000 or nextMonthlyUpload > 100_000) {
+      return #err("upload quota bps must be between 1000 and 100000");
+    };
+    if (nextTiers.size() == 0) {
+      return #err("tiers cannot be empty");
+    };
+    if (not BillingService.isPricingSustainable(nextMargin, nextSubnet, nextFirstUpload, nextMonthlyUpload)) {
+      return #err("Pricing violates sustainability guard: margin too low for configured upload allowance");
+    };
+
     service.marginPercent := nextMargin;
     service.nanoCyclesMonth := nextNano;
+    service.subnetMultiplierBps := nextSubnet;
+    service.firstPeriodUploadBps := nextFirstUpload;
+    service.monthlyUploadBps := nextMonthlyUpload;
+    service.tiers := nextTiers;
+
     switch (service.onPricingUpdate) {
       case (?cb) cb(nextMargin, nextNano);
+      case (null) ();
+    };
+    switch (service.onPricingConfigUpdate) {
+      case (?cb) cb(nextMargin, nextNano, nextSubnet, nextFirstUpload, nextMonthlyUpload, nextTiers);
       case (null) ();
     };
     #ok(getBucketPricing(service))
   };
 
   public func getPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
-    switch (BillingService.capacityBytesFromGB(capacityGB)) {
-      case (null) { #err("Invalid capacity — choose Nano (20 MB) or 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
+    switch (BillingService.capacityBytesFromGBWithTiers(capacityGB, service.tiers)) {
+      case (null) { #err("Invalid capacity tier") };
       case (?bytes) {
-        #ok(BillingService.calculatePriceWithParams(bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth))
+        #ok(BillingService.calculatePriceWithConfig(
+          bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth, service.subnetMultiplierBps,
+        ))
       };
     }
   };
 
   public func getYearlyPrice(service: Context.BucketService, capacityGB: Nat) : Types.ApiResult<Nat> {
-    switch (BillingService.capacityBytesFromGB(capacityGB)) {
-      case (null) { #err("Invalid capacity — choose Nano (20 MB) or 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
+    switch (BillingService.capacityBytesFromGBWithTiers(capacityGB, service.tiers)) {
+      case (null) { #err("Invalid capacity tier") };
       case (?bytes) {
-        #ok(BillingService.calculateYearlyPriceWithParams(bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth))
+        #ok(BillingService.calculateYearlyPriceWithConfig(
+          bytes, service.cyclesPerIcp, service.marginPercent, service.nanoCyclesMonth, service.subnetMultiplierBps,
+        ))
       };
     }
   };
@@ -167,8 +211,8 @@ module {
       return #err("Bucket name already taken");
     };
 
-    let capacityBytes = switch (BillingService.capacityBytesFromGB(capacityGB)) {
-      case (null) { return #err("Invalid capacity — choose 1, 5, 10, 25, 50, 100, 250, or 500 GB") };
+    let capacityBytes = switch (BillingService.capacityBytesFromGBWithTiers(capacityGB, service.tiers)) {
+      case (null) { return #err("Invalid capacity tier") };
       case (?bytes) bytes;
     };
 
@@ -196,12 +240,13 @@ module {
     var appliedCoupon : ?Types.BucketCoupon = null;
     if (not isFreePerk) {
       let cyclesPerIcp = await refreshCyclesRate(service);
-      let basePrice = BillingService.calculatePriceForPeriodWithParams(
+      let basePrice = BillingService.calculatePriceForPeriodWithConfig(
         capacityBytes,
         period,
         cyclesPerIcp,
         service.marginPercent,
         service.nanoCyclesMonth,
+        service.subnetMultiplierBps,
       );
       let price = switch (couponCode) {
         case (null) basePrice;
@@ -256,6 +301,11 @@ module {
       createdAt = now;
     };
     BucketRepo.save(service.store, service.names, bucket);
+    service.uploadUsage.add(bucketId, {
+      var periodStart = now;
+      var bytesUsed = 0;
+      var isFirstPeriod = true;
+    });
     switch (appliedCoupon) {
       case (?c) Coupons.recordRedemption(service, caller, c);
       case (null) ();
@@ -298,7 +348,14 @@ module {
           return #err("Bucket not found");
         };
         Auth.refreshBucketStatus(service.store, service.names, bucket);
-        #ok(Stats.buildStatsWithRate(service.store, bucket, service.cyclesPerIcp))
+        #ok(Stats.buildStatsWithConfig(
+          service.store,
+          bucket,
+          service.cyclesPerIcp,
+          service.marginPercent,
+          service.nanoCyclesMonth,
+          service.subnetMultiplierBps,
+        ))
       };
     }
   };
@@ -334,12 +391,13 @@ module {
         };
         Auth.refreshBucketStatus(service.store, service.names, bucket);
         let now = Time.now();
-        let price = BillingService.calculatePriceForPeriodWithParams(
+        let price = BillingService.calculatePriceForPeriodWithConfig(
           bucket.capacity,
           period,
           service.cyclesPerIcp,
           service.marginPercent,
           service.nanoCyclesMonth,
+          service.subnetMultiplierBps,
         );
         #ok({
           bucketId = bucket.id;
@@ -413,12 +471,13 @@ module {
     };
 
     let cyclesPerIcp = await refreshCyclesRate(service);
-    let basePrice = BillingService.calculatePriceForPeriodWithParams(
+    let basePrice = BillingService.calculatePriceForPeriodWithConfig(
       bucket.capacity,
       period,
       cyclesPerIcp,
       service.marginPercent,
       service.nanoCyclesMonth,
+      service.subnetMultiplierBps,
     );
     var appliedCoupon : ?Types.BucketCoupon = null;
     let price = switch (couponCode) {
@@ -468,6 +527,11 @@ module {
     bucket.expiresAt := newExpires;
     bucket.status := #ACTIVE;
     BucketRepo.save(service.store, service.names, bucket);
+    service.uploadUsage.add(bucketId, {
+      var periodStart = now;
+      var bytesUsed = 0;
+      var isFirstPeriod = true;
+    });
     switch (appliedCoupon) {
       case (?c) Coupons.recordRedemption(service, caller, c);
       case (null) ();

@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react"
+import { useSWRConfig } from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
 import {
   login as iiLogin,
@@ -12,6 +13,7 @@ import {
   type LoginOptions,
 } from "@/services/auth/auth"
 import { clearActorCache } from "@/services/wallet"
+import { clearLastPrincipal } from "@/lib/auth/lastPrincipal"
 import { idbClearAll } from "@/lib/cache/idbCache"
 import { toast } from "sonner"
 import { playLoginChime } from "@/lib/ui/successChime"
@@ -46,6 +48,7 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [identity, setIdentity] = useState<Identity | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
+  const { mutate } = useSWRConfig()
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined
@@ -64,6 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           try {
             const nextId = await authClient.getIdentity()
+            await openBackendSession(nextId).catch((e) => {
+              console.warn("Backend session sync warning:", e)
+            })
             if (!cancelled) {
               setIdentity(nextId)
             }
@@ -117,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const acceptIdentity = useCallback(async (id: Identity) => {
+    clearActorCache()
     try {
       await openBackendSession(id)
     } catch (e) {
@@ -134,9 +141,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [acceptIdentity])
 
   const logout = useCallback(async () => {
-    await Promise.all([iiLogout(), idbClearAll()])
-    window.location.replace("/login")
-  }, [])
+    clearActorCache()
+    clearLastPrincipal()
+    setIdentity(undefined)
+    await Promise.all([
+      iiLogout(),
+      idbClearAll(),
+      mutate(() => true, undefined, { revalidate: false }),
+    ])
+    if (window.location.pathname !== "/login") {
+      window.location.replace("/login")
+    }
+  }, [mutate])
 
   return (
     <AuthContext.Provider

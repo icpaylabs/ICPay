@@ -161,7 +161,7 @@ export async function login(options?: LoginOptions): Promise<Identity | null> {
 
 export async function logout(): Promise<void> {
   const authClient = await createAuthClient()
-  await authClient.signOut({ returnTo: "/login" })
+  await authClient.signOut()
   authClient.dispose()
 
   clientPromise = null

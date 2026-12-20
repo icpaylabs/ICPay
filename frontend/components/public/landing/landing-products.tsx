@@ -86,7 +86,8 @@ export function LandingProducts() {
               <motion.div
                 key={product.id}
                 variants={PRODUCT_CARD_VARIANTS}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/75 bg-card p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg md:p-6"
+                whileHover={{ y: -2 }}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/75 bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-lg md:p-6"
               >
                 <TextureOverlay
                   texture="dots"

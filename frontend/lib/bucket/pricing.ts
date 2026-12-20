@@ -1,11 +1,11 @@
 import { CAPACITY_TIERS_GB } from "@/lib/bucket/bucket"
 
-const CYCLES_PER_GB_MONTH = 333_860_000_000n
+const CYCLES_PER_GB_MONTH = 766_400_000_000n
 const NANO_CYCLES_MONTH = 150_000_000_000n
 const CYCLES_PER_ICP = 1_000_000_000_000n
 const E8S_PER_ICP = 100_000_000n
-const MARGIN_PERCENT = 60n
-const LIST_MARGIN_PERCENT = 220n
+const MARGIN_PERCENT = 500n
+const LIST_MARGIN_PERCENT = 500n
 const CENT_ICP_E8S = 1_000_000n
 
 export const BUCKET_POPULAR_TIER_GB = 5
@@ -27,9 +27,7 @@ const NANO_COST_E8S = 670_000n
 
 function priceWithMarginE8s(capacityGB: number, marginPercent: bigint): bigint {
   if (capacityGB === 0) {
-    const cycles =
-      marginPercent === LIST_MARGIN_PERCENT ? NANO_CYCLES_MONTH * 2n : NANO_CYCLES_MONTH
-    return roundToCentIcp((cycles * E8S_PER_ICP) / CYCLES_PER_ICP)
+    return roundToCentIcp((NANO_CYCLES_MONTH * E8S_PER_ICP) / CYCLES_PER_ICP)
   }
   const gb = BigInt(capacityGB)
   const cycles = gb * CYCLES_PER_GB_MONTH

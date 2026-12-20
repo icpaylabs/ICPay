@@ -138,7 +138,7 @@ export default function IcpayGithubDetailsPage() {
 
       <header className="space-y-4">
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
+          <span className="rounded-full border border-border/70 bg-transparent px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
             Open Source Transparency
           </span>
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -273,7 +273,7 @@ export default function IcpayGithubDetailsPage() {
             <Card key={idx} className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-sm text-foreground">{item.month}</p>
-                <Badge variant="outline" className="border-primary/30 text-primary font-mono text-xs">
+                <Badge variant="outline" className="font-mono text-xs text-primary">
                   {item.commits} Commits
                 </Badge>
               </div>

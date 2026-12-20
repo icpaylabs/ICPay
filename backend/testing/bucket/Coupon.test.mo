@@ -68,9 +68,9 @@ assert BillingService.calculatePrice(20_000_000) == 15_000_000;
 assert BillingService.calculateYearlyPrice(20_000_000) == 150_000_000;
 assert BillingService.calculatePriceWithRate(20_000_000, 3_000_000_000_000) == 5_000_000;
 assert BillingService.calculatePriceWithRate(20_000_000, 15_000_000_000_000) == 1_000_000;
-assert BillingService.calculatePriceWithRate(1_000_000_000, 1_000_000_000_000) == 54_000_000;
-assert BillingService.calculatePriceWithRate(1_000_000_000, 3_000_000_000_000) == 18_000_000;
-assert BillingService.calculatePriceWithRate(1_000_000_000, 15_000_000_000_000) == 4_000_000;
+assert BillingService.calculatePriceWithRate(1_000_000_000, 1_000_000_000_000) == 460_000_000;
+assert BillingService.calculatePriceWithRate(1_000_000_000, 3_000_000_000_000) == 154_000_000;
+assert BillingService.calculatePriceWithRate(1_000_000_000, 15_000_000_000_000) == 31_000_000;
 switch (BucketService.getPrice(buckets, 0)) {
   case (#ok(p)) assert p == 15_000_000;
   case (#err(_)) assert false;

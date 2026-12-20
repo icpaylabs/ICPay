@@ -63,9 +63,7 @@ export default function LandingPage() {
         <LandingStats />
       </ScrollFocus>
       <LandingFeatures />
-      <ScrollFocus>
-        <LandingProducts />
-      </ScrollFocus>
+      <LandingProducts />
       <LandingHowItWorks />
       <ScrollFocus>
         <LandingTrust />

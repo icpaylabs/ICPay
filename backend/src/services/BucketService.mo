@@ -8,6 +8,8 @@ module {
   public let create = Bucket.create;
   public let setProPerks = Bucket.setProPerks;
   public let setPricingPersistence = Bucket.setPricingPersistence;
+  public let setPricingConfigPersistence = Bucket.setPricingConfigPersistence;
+  public let setUploadUsageStore = Bucket.setUploadUsageStore;
   public let setCouponStore = Bucket.setCouponStore;
   public let setCyclesRatePersistence = Bucket.setCyclesRatePersistence;
   public let refreshCyclesRate = Bucket.refreshCyclesRate;
@@ -20,6 +22,7 @@ module {
   public let getYearlyPrice = Bucket.getYearlyPrice;
   public let getBucketPricing = Bucket.getBucketPricing;
   public let setBucketPricing = Bucket.setBucketPricing;
+  public let setBucketPricingConfig = Bucket.setBucketPricingConfig;
   public let createBucket = Bucket.createBucket;
   public let createBucketWithPeriod = Bucket.createBucketWithPeriod;
   public let createBucketWithCoupon = Bucket.createBucketWithCoupon;
@@ -46,6 +49,7 @@ module {
   public let beginDirectUpload = Bucket.beginDirectUpload;
   public let completeDirectUpload = Bucket.completeDirectUpload;
   public let cancelDirectUpload = Bucket.cancelDirectUpload;
+  public let getBucketUploadQuota = Bucket.getBucketUploadQuota;
 
   public let downloadFile = Bucket.downloadFile;
   public let servePublicFile = Bucket.servePublicFile;

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
 import {
+  ArrowRightGlassIcon,
   CloudGlassIcon,
   CodeGlassIcon,
   DatabaseGlassIcon,
@@ -13,6 +15,7 @@ import {
   TerminalGlassIcon,
 } from "@thesvg/ui-react"
 import { Card } from "@/components/ui/card"
+import { Icon } from "@/components/ui/icon"
 import { DottedBackground } from "@/components/ui/background/dotted"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
 
@@ -119,13 +122,22 @@ export function ArchitectureSection() {
     <section className="relative overflow-hidden border-b border-border/60 bg-background">
       <DottedBackground density="fine" fade="center" className="opacity-45" />
       <div className="relative z-10 mx-auto max-w-7xl space-y-12 px-4 py-16 md:px-6 md:py-20">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
-            {t("title")}
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
-            {t("subtitle")}
-          </p>
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-3xl tracking-tight text-foreground sm:text-4xl">
+              {t("title")}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
+              {t("subtitle")}
+            </p>
+          </div>
+          <Link
+            href="/icbucket/workflow"
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            <span>Explore workflow</span>
+            <Icon icon={ArrowRightGlassIcon} className="size-3.5" />
+          </Link>
         </div>
 
         <div ref={stageRef} className="relative grid items-center gap-6 lg:grid-cols-12">
@@ -197,10 +209,6 @@ export function ArchitectureSection() {
           </div>
 
           <div className="relative z-10 flex flex-col items-center justify-center gap-3 py-6 lg:col-span-4 lg:py-10">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute size-32 rounded-full bg-primary/15 blur-2xl"
-            />
             <div
               ref={centerRef}
               className="relative z-10 flex size-20 items-center justify-center rounded-full border border-border/80 bg-card shadow-xl ring-1 ring-primary/25"

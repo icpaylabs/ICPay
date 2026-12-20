@@ -106,7 +106,7 @@ export default function BackUpStaticWebsitesOnChainPage() {
 
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-medium text-primary">
+          <span className="rounded-full border border-border/70 bg-transparent px-2.5 py-0.5 font-medium text-primary">
             Storage
           </span>
           <span>Published {PUBLISHED_AT}</span>

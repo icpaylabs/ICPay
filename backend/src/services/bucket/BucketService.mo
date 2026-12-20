@@ -15,6 +15,8 @@ module {
   public let create = Context.create;
   public let setProPerks = Context.setProPerks;
   public let setPricingPersistence = Context.setPricingPersistence;
+  public let setPricingConfigPersistence = Context.setPricingConfigPersistence;
+  public let setUploadUsageStore = Context.setUploadUsageStore;
   public let setCouponStore = Context.setCouponStore;
   public let setCyclesRatePersistence = Context.setCyclesRatePersistence;
   public let refreshCyclesRate = Lifecycle.refreshCyclesRate;
@@ -27,6 +29,7 @@ module {
   public let getYearlyPrice = Lifecycle.getYearlyPrice;
   public let getBucketPricing = Lifecycle.getBucketPricing;
   public let setBucketPricing = Lifecycle.setBucketPricing;
+  public let setBucketPricingConfig = Lifecycle.setBucketPricingConfig;
   public let createBucket = Lifecycle.createBucket;
   public let createBucketWithPeriod = Lifecycle.createBucketWithPeriod;
   public let createBucketWithCoupon = Lifecycle.createBucketWithCoupon;
@@ -53,6 +56,7 @@ module {
   public let beginDirectUpload = Upload.beginDirectUpload;
   public let completeDirectUpload = Upload.completeDirectUpload;
   public let cancelDirectUpload = Upload.cancelDirectUpload;
+  public let getBucketUploadQuota = Upload.getBucketUploadQuota;
 
   public let downloadFile = Serve.downloadFile;
   public let servePublicFile = Serve.servePublicFile;

@@ -143,7 +143,31 @@ assert BucketRepository.countExpiredBuckets(store) == 0;
 assert BucketRepository.countFiles(store) == 1;
 assert BucketRepository.getTotalStorageUsed(store) > 0;
 assert BucketRepository.getTotalCapacity(store) == 1_000_000_000;
-assert BillingService.calculatePrice(1_000_000_000) == 54_000_000;
+assert BillingService.calculatePrice(1_000_000_000) == 460_000_000;
+assert BillingService.isPricingSustainable(500, 10_000, 15_000, 5_000);
+assert not BillingService.isPricingSustainable(60, 10_000, 15_000, 5_000);
+assert not BillingService.isPricingSustainable(150, 10_000, 20_000, 5_000);
+switch (BucketService.getBucketUploadQuota(svc, owner, "stats-bucket")) {
+  case (#ok(q)) {
+    assert q.bytesAllowance == 1_500_000_000;
+    assert q.bytesUsed > 0;
+    assert q.isFirstPeriod;
+    Debug.print("PASS [STATS]: upload quota Month-1 1.5x allowance tracked");
+  };
+  case (#err(e)) { assert false; Debug.print("FAIL [STATS]: upload quota: " # e) };
+};
+switch (BucketService.setBucketPricing(svc, owner, ?60, null)) {
+  case (#err(_)) { Debug.print("PASS [STATS]: non-controller or unsustainable pricing rejected") };
+  case (#ok(_)) { assert false };
+};
+switch (BillingService.capacityBytesFromGBWithTiers(20, [0, 1, 5, 10, 20, 50])) {
+  case (?bytes) {
+    assert bytes == 20_000_000_000;
+    assert BillingService.calculatePrice(bytes) == 9_197_000_000;
+    Debug.print("PASS [STATS]: custom 20 GB tier pricing");
+  };
+  case (null) { assert false };
+};
 Debug.print("PASS [STATS]: cloud rollup counts (cycle balance tested on-chain)");
 
 switch (BucketRepository.get(store, "stats-bucket")) {

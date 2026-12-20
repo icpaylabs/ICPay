@@ -4,10 +4,23 @@ export type SubnetOption = {
   nodeCount: number
 }
 
+export type SubnetNodeInfo = {
+  nodeId: string
+  region: string
+  countryCode: string | null
+  dcName: string
+  provider: string
+  status: string
+}
+
 type IcApiNode = {
+  node_id?: string | null
   subnet_id?: string | null
   region?: string | null
   node_type?: string | null
+  dc_name?: string | null
+  node_provider_name?: string | null
+  status?: string | null
 }
 
 type SubnetAgg = {
@@ -62,6 +75,33 @@ export async function fetchSubnetMetaMap(): Promise<Record<string, { countries: 
     return out
   } catch {
     return {}
+  }
+}
+
+export async function fetchSubnetNodes(subnetId: string): Promise<SubnetNodeInfo[]> {
+  try {
+    const res = await fetch(
+      "https://ic-api.internetcomputer.org/api/v3/nodes?limit=5000",
+      { method: "GET", signal: AbortSignal.timeout(12_000) }
+    )
+    if (!res.ok) return []
+    const data = (await res.json()) as { nodes?: IcApiNode[] }
+    const out: SubnetNodeInfo[] = []
+    for (const node of data.nodes ?? []) {
+      if (!node.node_id || node.subnet_id !== subnetId) continue
+      if (node.node_type && node.node_type !== "REPLICA") continue
+      out.push({
+        nodeId: node.node_id,
+        region: node.region ?? "Unknown",
+        countryCode: countryCodeFromRegion(node.region),
+        dcName: node.dc_name ?? "Data Center",
+        provider: node.node_provider_name ?? "Independent Provider",
+        status: node.status ?? "UP",
+      })
+    }
+    return out
+  } catch {
+    return []
   }
 }
 

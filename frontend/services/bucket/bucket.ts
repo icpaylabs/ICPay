@@ -42,6 +42,59 @@ export type {
   BucketBillingPeriodVariant,
 } from "@/services/bucket/types"
 
+export type BucketUploadQuota = {
+  periodStart: bigint
+  bytesUsed: bigint
+  bytesAllowance: bigint
+  resetsAt: bigint
+  isFirstPeriod: boolean
+}
+
+export type BucketPricingConfig = {
+  marginPercent: bigint
+  nanoCyclesMonth: bigint
+  cyclesPerIcp: bigint
+  subnetMultiplierBps: bigint
+  firstPeriodUploadBps: bigint
+  monthlyUploadBps: bigint
+  tiers: number[]
+}
+
+export async function getBucketPricingConfig(
+  identity: Identity | undefined
+): Promise<Outcome<BucketPricingConfig>> {
+  try {
+    const { getWalletActor } = await import("@/services/wallet")
+    const actor = await getWalletActor(identity)
+    if (!actor.getBucketPricing) return { err: "Unavailable" }
+    const res = await actor.getBucketPricing()
+    return {
+      ok: {
+        ...res,
+        tiers: res.tiers.map((t) => Number(t)),
+      },
+    }
+  } catch (e) {
+    console.error(e)
+    return { err: "Failed to load pricing config" }
+  }
+}
+
+export async function getBucketUploadQuota(
+  identity: Identity | undefined,
+  bucketId: string
+): Promise<Outcome<BucketUploadQuota>> {
+  try {
+    const { getWalletActor } = await import("@/services/wallet")
+    const actor = await getWalletActor(identity)
+    if (!actor.getBucketUploadQuota) return { err: "Unavailable" }
+    return (await actor.getBucketUploadQuota(bucketId)) as Outcome<BucketUploadQuota>
+  } catch (e) {
+    console.error(e)
+    return { err: "Failed to load upload quota" }
+  }
+}
+
 export async function getBucketPrice(
   identity: Identity | undefined,
   capacityGB: number

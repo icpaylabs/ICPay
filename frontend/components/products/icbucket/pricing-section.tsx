@@ -45,7 +45,7 @@ const ALL_PLANS: PlanDefinition[] = [
       "API key authentication",
       "Chunked parallel uploads",
       "Global Edge CDN (cdn.icpay.cloud)",
-      "Encrypted at rest in stable memory",
+      "Principal-gated & XOR-obfuscated in stable memory",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -92,7 +92,8 @@ const ALL_PLANS: PlanDefinition[] = [
       "Automated lease expiry alert webhooks",
       "Dedicated canister partition backing",
       "Parallel multi-part upload streaming",
-      "Unlimited downloads · $0 bandwidth fees",
+      "Zero egress fees (fair use)",
+      "12.5 GB/mo upload quota (37.5 GB Month 1)",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -107,7 +108,8 @@ const ALL_PLANS: PlanDefinition[] = [
       "High-throughput concurrent writes",
       "Priority global CDN boundary routing",
       "Multi-principal consensus controller support",
-      "Unlimited downloads · $0 bandwidth fees",
+      "Zero egress fees (fair use)",
+      "25 GB/mo upload quota (75 GB Month 1)",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -123,7 +125,8 @@ const ALL_PLANS: PlanDefinition[] = [
       "Sovereign threshold cryptography",
       "Unrestricted API throughput limits",
       "DAO / multi-sig governance integration",
-      "Unlimited downloads · $0 bandwidth fees",
+      "Zero egress fees (fair use)",
+      "50 GB/mo upload quota (150 GB Month 1)",
       "Renew anytime — unused time stacks",
     ],
   },
@@ -252,9 +255,9 @@ export function PricingSection() {
 
                   {!popular && plan.badge && (
                     <div className="absolute -top-3 right-4 z-10 whitespace-nowrap">
-                      <div className="rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-[10px] font-bold text-primary shadow-xs">
+                      <Badge variant="outline" className="bg-card px-3 py-0.5 text-[10px] font-bold text-primary shadow-xs">
                         {plan.badge}
-                      </div>
+                      </Badge>
                     </div>
                   )}
 
@@ -277,9 +280,9 @@ export function PricingSection() {
                             <span className="text-sm text-muted-foreground line-through tabular-nums">
                               {formatIcp(listPriceE8s)}
                             </span>
-                            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                            <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-bold text-primary">
                               {isYearly ? "SAVE 17% (2 MO FREE)" : `SAVE ${savePct}%`}
-                            </span>
+                            </Badge>
                           </div>
                         ) : null}
 
@@ -420,7 +423,7 @@ export function PricingSection() {
           <div className="rounded-2xl border border-border/60 bg-muted/20 p-5 space-y-2">
             <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
               <Icon icon={CoinsGlassIcon} className="size-4 text-primary" />
-              <span>Unlimited Downloads · $0 Bandwidth Fees</span>
+              <span>Zero Egress Fees · Fair Use</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Say goodbye to surprise cloud invoices. Public Edge CDN delivery and direct canister streaming are 100% included in the base lease price with no per-gigabyte bandwidth charges.

@@ -1,12 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import useSWRImmutable from "swr/immutable"
 import { useTranslations } from "next-intl"
 import { Icon } from "@/components/ui/icon"
 import { CopyGlassIcon, DeleteGlassIcon, DownloadGlassIcon, ExternalLinkGlassIcon, CheckGlassOutlineIcon } from "@thesvg/ui-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { LocaleFlag } from "@/components/i18n/locale-flag"
+import { SubnetCountryFlags } from "@/components/canister/subnet-country-flags"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +44,9 @@ import {
 } from "@/lib/bucket/bucket"
 import { downloadBlob, fetchBucketFileBlob } from "@/lib/bucket/filePreview"
 import { copyText } from "@/lib/wallet/utils"
+import { BLOB_STORE_CANISTER_ID } from "@/lib/ic/constants"
+import { resolveCanisterSubnetId } from "@/services/canister/subnetResolver"
+import { fetchSubnetNodes, flagCountryCode, shortSubnetId } from "@/services/canister/subnetLocations"
 import { useAuth } from "@/components/auth/auth-provider"
 import { toast } from "@/components/ui/toast"
 import type { FilePublic } from "@/services/bucket/types"
@@ -61,6 +74,23 @@ export function BucketFilePreviewPane({
   const [downloading, setDownloading] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [replicationOpen, setReplicationOpen] = useState(false)
+
+  const { data: subnetId } = useSWRImmutable(
+    ["canister-subnet", BLOB_STORE_CANISTER_ID],
+    () => resolveCanisterSubnetId(BLOB_STORE_CANISTER_ID, identity)
+  )
+  const { data: subnetNodes = [], isLoading: nodesLoading } = useSWRImmutable(
+    subnetId ? ["subnet-nodes", subnetId] : null,
+    () => fetchSubnetNodes(subnetId!)
+  )
+  const replicatedCountries = useMemo(() => {
+    const set = new Set<string>()
+    for (const n of subnetNodes) {
+      if (n.countryCode) set.add(n.countryCode)
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [subnetNodes])
 
   const fileName = file.path.split("/").pop() ?? file.path
   const publicRaw = optionalText(file.publicUrl)
@@ -175,6 +205,40 @@ export function BucketFilePreviewPane({
           <p className="font-mono text-[10.5px] text-muted-foreground truncate select-all">{cdnUrl}</p>
         </div>
       ) : null}
+
+      <div className="mx-4 mb-2 rounded-xl border border-border/70 bg-card/60 p-2.5 backdrop-blur-xs space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs font-medium text-foreground">On-Chain Storage</span>
+            {replicatedCountries.length > 0 ? (
+              <SubnetCountryFlags countries={replicatedCountries} max={4} />
+            ) : null}
+          </div>
+          {subnetId ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => setReplicationOpen(true)}
+              className="h-5 px-2 text-[10.5px] font-medium text-primary hover:text-primary cursor-pointer"
+            >
+              {subnetNodes.length > 0 ? `${subnetNodes.length} Nodes` : "View Nodes"}
+            </Button>
+          ) : null}
+        </div>
+        <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[10.5px]">
+          <span className="text-muted-foreground">Canister</span>
+          <span className="font-mono text-foreground truncate select-all">{BLOB_STORE_CANISTER_ID}</span>
+          {subnetId ? (
+            <>
+              <span className="text-muted-foreground">Subnet</span>
+              <span className="font-mono text-muted-foreground truncate select-all">{subnetId}</span>
+            </>
+          ) : null}
+          <span className="text-muted-foreground">File ID</span>
+          <span className="font-mono text-muted-foreground truncate select-all">{file.id}</span>
+        </div>
+      </div>
 
       {deleteError && (
         <Alert variant="destructive" className="mx-4 mb-2">
@@ -308,6 +372,76 @@ export function BucketFilePreviewPane({
         deleting={deleting}
         onConfirm={handleDelete}
       />
+
+      <Dialog open={replicationOpen} onOpenChange={setReplicationOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="truncate">{fileName}</DialogTitle>
+            <DialogDescription>
+              This file is replicated in stable memory across {subnetNodes.length || "multiple"} Internet Computer nodes
+              {replicatedCountries.length > 0 ? ` in ${replicatedCountries.length} countries` : ""}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-border/70 bg-card/60 p-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+              <span className="text-muted-foreground">Canister</span>
+              <span className="font-mono text-foreground truncate select-all">{BLOB_STORE_CANISTER_ID}</span>
+              {subnetId ? (
+                <>
+                  <span className="text-muted-foreground">Subnet</span>
+                  <span className="font-mono text-muted-foreground truncate select-all">{subnetId}</span>
+                </>
+              ) : null}
+              <span className="text-muted-foreground">File ID</span>
+              <span className="font-mono text-muted-foreground truncate select-all">{file.id}</span>
+            </div>
+
+            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+              {nodesLoading ? (
+                <p className="py-6 text-center text-xs text-muted-foreground">Loading subnet nodes…</p>
+              ) : subnetNodes.length === 0 ? (
+                <p className="py-6 text-center text-xs text-muted-foreground">Node list unavailable right now.</p>
+              ) : (
+                subnetNodes.map((node) => (
+                  <div
+                    key={node.nodeId}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/70 px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {node.countryCode ? (
+                        <LocaleFlag
+                          country={flagCountryCode(node.countryCode)}
+                          label={node.countryCode}
+                          size="sm"
+                          className="shrink-0 rounded-[2px]"
+                        />
+                      ) : null}
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground truncate">{node.dcName}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {node.region} · {node.provider}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-[10.5px] text-muted-foreground">
+                        {shortSubnetId(node.nodeId)}
+                      </span>
+                      <span
+                        className={
+                          node.status === "UP"
+                            ? "size-2 rounded-full bg-success"
+                            : "size-2 rounded-full bg-warning"
+                        }
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
