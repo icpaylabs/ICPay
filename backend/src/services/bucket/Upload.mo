@@ -17,6 +17,94 @@ import Auth "Auth";
 import Limits "Limits";
 
 module {
+  func ensureUploadWindow(
+    service: Context.BucketService,
+    bucket: Types.Bucket,
+    now: Int,
+  ) : Types.BucketUploadUsage {
+    let usage = switch (service.uploadUsage.get(bucket.id)) {
+      case (?u) u;
+      case (null) {
+        let u : Types.BucketUploadUsage = {
+          var periodStart = bucket.createdAt;
+          var bytesUsed = 0;
+          var isFirstPeriod = true;
+        };
+        service.uploadUsage.add(bucket.id, u);
+        u
+      };
+    };
+    if (now >= usage.periodStart + Config.BUCKET_PERIOD_NS) {
+      let periods = (now - usage.periodStart) / Config.BUCKET_PERIOD_NS;
+      usage.periodStart += periods * Config.BUCKET_PERIOD_NS;
+      usage.bytesUsed := 0;
+      usage.isFirstPeriod := false;
+    };
+    usage
+  };
+
+  func allowanceBytes(
+    service: Context.BucketService,
+    bucket: Types.Bucket,
+    usage: Types.BucketUploadUsage,
+  ) : Nat {
+    let bps = if (usage.isFirstPeriod) service.firstPeriodUploadBps else service.monthlyUploadBps;
+    (bucket.capacity * bps) / 10_000
+  };
+
+  func reserveUploadQuota(
+    service: Context.BucketService,
+    bucket: Types.Bucket,
+    bytes: Nat,
+  ) : ?Text {
+    let usage = ensureUploadWindow(service, bucket, Time.now());
+    let allowance = allowanceBytes(service, bucket, usage);
+    if (usage.bytesUsed + bytes > allowance) {
+      return ?"Monthly upload quota exceeded — resets at the end of your 30-day window";
+    };
+    usage.bytesUsed += bytes;
+    null
+  };
+
+  func releaseUploadQuota(
+    service: Context.BucketService,
+    bucketId: Types.BucketId,
+    bytes: Nat,
+  ) {
+    switch (service.uploadUsage.get(bucketId)) {
+      case (null) {};
+      case (?usage) {
+        usage.bytesUsed := if (usage.bytesUsed >= bytes) {
+          Nat.sub(usage.bytesUsed, bytes)
+        } else { 0 };
+      };
+    };
+  };
+
+  public func getBucketUploadQuota(
+    service: Context.BucketService,
+    caller: Principal,
+    bucketId: Types.BucketId,
+  ) : Types.ApiResult<Types.BucketUploadQuota> {
+    switch (Auth.requireBucket(service, bucketId)) {
+      case (#err(e)) { #err(e) };
+      case (#ok(bucket)) {
+        if (not Auth.canRead(bucket, caller)) {
+          return #err("Bucket not found");
+        };
+        let usage = ensureUploadWindow(service, bucket, Time.now());
+        let allowance = allowanceBytes(service, bucket, usage);
+        #ok({
+          periodStart = usage.periodStart;
+          bytesUsed = usage.bytesUsed;
+          bytesAllowance = allowance;
+          resetsAt = usage.periodStart + Config.BUCKET_PERIOD_NS;
+          isFirstPeriod = usage.isFirstPeriod;
+        })
+      };
+    }
+  };
+
   func uploadChunkCount(totalSize: Nat) : Nat {
     if (totalSize == 0) { 1 } else {
       (totalSize + Config.BUCKET_UPLOAD_MIN_CHUNK_BYTES - 1) / Config.BUCKET_UPLOAD_MIN_CHUNK_BYTES
@@ -130,6 +218,10 @@ module {
     let newUsed = baseUsed + fileSize;
     if (newUsed > bucket.capacity) {
       return #err("Storage limit reached");
+    };
+    switch (reserveUploadQuota(service, bucket, fileSize)) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     switch (existing) {
@@ -247,6 +339,10 @@ module {
     } else { 0 };
     if (baseUsed + totalSize > bucket.capacity) {
       return #err("Storage limit reached");
+    };
+    switch (reserveUploadQuota(service, bucket, totalSize)) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     let uploadId = service.nextId();
@@ -446,6 +542,8 @@ module {
     for ((id, session) in service.uploadSessions.directMap.entries()) {
       if (session.createdAt >= cutoff) {
         Map.add(next, Text.compare, id, session);
+      } else {
+        releaseUploadQuota(service, session.bucketId, session.totalSize);
       };
     };
     service.uploadSessions.directMap := next;
@@ -508,6 +606,10 @@ module {
     if (baseUsed + totalSize > bucket.capacity) {
       return #err("Storage limit reached");
     };
+    switch (reserveUploadQuota(service, bucket, totalSize)) {
+      case (?err) { return #err(err) };
+      case (null) {};
+    };
     let isPrivate = bucket.visibility == #Private;
     let encKey : ?Blob = if (isPrivate) {
       ?Blob.fromArray(BucketCrypto.deriveKey(bucket.owner, bucket.id))
@@ -521,6 +623,7 @@ module {
       uploadId, caller, totalSize, totalChunks, normalized, encKey, isPrivate, ext,
     );
     if (not authorized) {
+      releaseUploadQuota(service, bucket.id, totalSize);
       return #err("Blob store rejected upload session");
     };
     Map.add(service.uploadSessions.directMap, Text.compare, uploadId, {
@@ -623,6 +726,7 @@ module {
           return #err("Access denied");
         };
         Map.remove(service.uploadSessions.directMap, Text.compare, uploadId);
+        releaseUploadQuota(service, session.bucketId, session.totalSize);
         switch (service.remoteBlobActor) {
           case (?remote) { ignore await remote.cancelSession(uploadId) };
           case (null) {};

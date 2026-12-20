@@ -541,6 +541,37 @@ export const walletIdl: IDL.InterfaceFactory = ({ IDL }) => {
     removeBookmark: IDL.Func([IDL.Text], [IDL.Variant({ ok: IDL.Null, err: IDL.Text })], []),
     getBucketPrice: IDL.Func([IDL.Nat], [ApiResultNat], ["query"]),
     getBucketYearlyPrice: IDL.Func([IDL.Nat], [ApiResultNat], ["query"]),
+    getBucketPricing: IDL.Func(
+      [],
+      [
+        IDL.Record({
+          marginPercent: IDL.Nat,
+          nanoCyclesMonth: IDL.Nat,
+          cyclesPerIcp: IDL.Nat,
+          subnetMultiplierBps: IDL.Nat,
+          firstPeriodUploadBps: IDL.Nat,
+          monthlyUploadBps: IDL.Nat,
+          tiers: IDL.Vec(IDL.Nat),
+        }),
+      ],
+      ["query"]
+    ),
+    getBucketUploadQuota: IDL.Func(
+      [IDL.Text],
+      [
+        IDL.Variant({
+          ok: IDL.Record({
+            periodStart: IDL.Int,
+            bytesUsed: IDL.Nat,
+            bytesAllowance: IDL.Nat,
+            resetsAt: IDL.Int,
+            isFirstPeriod: IDL.Bool,
+          }),
+          err: IDL.Text,
+        }),
+      ],
+      ["query"]
+    ),
     createBucket: IDL.Func([IDL.Text, IDL.Nat, BucketVisibility], [ApiResultBucketId], []),
     createBucketPlan: IDL.Func(
       [IDL.Text, IDL.Nat, BucketVisibility, BucketBillingPeriod],

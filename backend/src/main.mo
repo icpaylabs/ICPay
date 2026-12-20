@@ -156,8 +156,20 @@ persistent actor self {
   let bucketCouponClaims = Map.empty<Text, Bool>();
   let bucketCouponPeriods = Map.empty<Text, Types.BucketCouponPeriod>();
   var bucketCyclesPerIcp : Nat = 1_000_000_000_000;
-  var bucketMarginPercent : Nat = 60;
+  var bucketMarginPercent : Nat = 500;
   var bucketNanoCyclesMonth : Nat = 150_000_000_000;
+  var bucketSubnetBps : Nat = 10_000;
+  var bucketFirstUploadBps : Nat = 15_000;
+  var bucketMonthlyUploadBps : Nat = 5_000;
+  var bucketTiers : [Nat] = [0, 1, 5, 10, 25, 50, 100, 250, 500];
+  var bucketPricingV2Migrated : Bool = false;
+  let bucketUploadUsage = Map.empty<Text, Types.BucketUploadUsage>();
+  if (not bucketPricingV2Migrated) {
+    if (bucketMarginPercent < 500) {
+      bucketMarginPercent := 500;
+    };
+    bucketPricingV2Migrated := true;
+  };
   BucketStorage.reindexNames(bucketStore, bucketNameIndex);
   transient let remoteBlobBacking = BlobStore.emptyStore();
   transient let remoteBlobActor = if (Config.BLOB_STORE_CANISTER_ID.size() > 0) {
@@ -266,6 +278,22 @@ persistent actor self {
       bucketNanoCyclesMonth := nano;
     },
   );
+  BucketService.setPricingConfigPersistence(
+    bucketService,
+    bucketSubnetBps,
+    bucketFirstUploadBps,
+    bucketMonthlyUploadBps,
+    bucketTiers,
+    func (margin, nano, subnetBps, firstUploadBps, monthlyUploadBps, tiers) {
+      bucketMarginPercent := margin;
+      bucketNanoCyclesMonth := nano;
+      bucketSubnetBps := subnetBps;
+      bucketFirstUploadBps := firstUploadBps;
+      bucketMonthlyUploadBps := monthlyUploadBps;
+      bucketTiers := tiers;
+    },
+  );
+  BucketService.setUploadUsageStore(bucketService, bucketUploadUsage);
   BucketService.setCyclesRatePersistence(bucketService, bucketCyclesPerIcp, func (rate) {
     bucketCyclesPerIcp := rate;
   });

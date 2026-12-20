@@ -77,6 +77,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   let PAGE_BYTES: Nat64 = 65_536;
   let GROW_FAILED: Nat64 = 0xFFFF_FFFF_FFFF_FFFF;
   let CHUNK_SIZE: Nat = 1_500_000; // 1.5 MB streaming chunk
+  let MAX_CHUNK_WRITES: Nat = 2;
   let SESSION_TTL_NS: Int = 86_400_000_000_000; // 24 hours
   let EMPTY_BLOB: Blob = Text.encodeUtf8("");
   let CORS_HEADERS: [HeaderField] = [
@@ -97,6 +98,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
   let contentTypes = Map.empty<Text, Text>();
   let sessions = Map.empty<Text, UploadSession>();
   let sessionPolicies = Map.empty<Text, SessionPolicy>();
+  let sessionChunkWrites = Map.empty<Text, Map.Map<Nat, Nat>>();
   let privateBlobs = Map.empty<Text, Bool>();
   var capacityLimitBytes: Nat = 400_000_000_000; // 400 GB maximum per canister
   var totalStoredBytes: Nat = 0;
@@ -556,6 +558,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
     for (sid in expired.values()) {
       sessions.remove(sid);
       sessionPolicies.remove(sid);
+      sessionChunkWrites.remove(sid);
     };
   };
 
@@ -652,6 +655,17 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         if (not canAccessSession(caller, session)) return false;
         if (chunkIndex >= session.totalChunks) return false;
         if (chunkData.size() == 0 or chunkData.size() > CHUNK_SIZE or chunkData.size() > session.totalBytes) return false;
+        let writesMap = switch (sessionChunkWrites.get(uploadId)) {
+          case (?m) m;
+          case (null) {
+            let m = Map.empty<Nat, Nat>();
+            sessionChunkWrites.add(uploadId, m);
+            m
+          };
+        };
+        let prevWrites = switch (writesMap.get(chunkIndex)) { case (?n) n; case (null) 0 };
+        if (prevWrites >= MAX_CHUNK_WRITES) return false;
+        writesMap.add(chunkIndex, prevWrites + 1);
         session.chunks.add(chunkIndex, chunkData);
         true
       };
@@ -723,6 +737,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         };
         sessions.remove(uploadId);
         sessionPolicies.remove(uploadId);
+        sessionChunkWrites.remove(uploadId);
         { ok = true; fingerprint }
       };
     }
@@ -751,6 +766,7 @@ persistent actor class BlobStore(initAuthorized: Principal) {
         if (not canAccessSession(caller, session)) return false;
         sessions.remove(uploadId);
         sessionPolicies.remove(uploadId);
+        sessionChunkWrites.remove(uploadId);
         true
       };
     }

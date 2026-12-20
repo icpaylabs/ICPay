@@ -56,7 +56,7 @@ const SPEC_GROUPS: SpecGroup[] = [
         id: "egress",
         label: "Egress Fees",
         values: {
-          icbucket: "$0 / GB Unlimited",
+          icbucket: "$0 / GB (Fair Use)",
           s3: "$0.09 / GB",
           gcs: "$0.12 / GB",
           azure: "$0.087 / GB",
@@ -134,7 +134,7 @@ const SPEC_GROUPS: SpecGroup[] = [
         id: "s3api",
         label: "SDK Compatibility",
         values: {
-          icbucket: "Drop-In S3 / TS / Py / Go",
+          icbucket: "S3-style TS / Py / Go SDK",
           s3: "Native S3 SDK",
           gcs: "GCS / S3 Interop",
           azure: "Azure Blob SDK",

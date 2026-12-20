@@ -198,10 +198,6 @@ export function ArchitectureSection() {
 
           <div className="relative z-10 flex flex-col items-center justify-center gap-3 py-6 lg:col-span-4 lg:py-10">
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute size-32 rounded-full bg-primary/15 blur-2xl"
-            />
-            <div
               ref={centerRef}
               className="relative z-10 flex size-20 items-center justify-center rounded-full border border-border/80 bg-card shadow-xl ring-1 ring-primary/25"
             >

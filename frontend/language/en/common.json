@@ -1345,11 +1345,11 @@
     "docsSdkPythonTitle": "Python SDK",
     "docsSdkPythonBody": "Install icpay-bucket and connect with your bucket API key.",
     "docsSdkClientTitle": "Client",
-    "docsStorageBody": "Buckets are paid monthly from your ICPay balance. Files stay encrypted at rest on the canister.",
+    "docsStorageBody": "Buckets are paid monthly from your ICPay balance. Private files are principal-gated and XOR-obfuscated in stable memory.",
     "docsImagesOnly": "Images, documents, code, archives, audio, and fonts (see Pricing for the full list).",
     "docsWebpNote": "Native format up to 10 MB. Large files are chunked automatically (IC ingress limit is 2 MiB per call).",
     "docsMaxFile": "Max {size} per upload",
-    "docsEncrypted": "Encrypted at rest with per-bucket keys",
+    "docsEncrypted": "Principal-gated with per-bucket keys",
     "docsPeriod": "30-day plans — renew anytime, time stacks",
     "docsTiersTitle": "Capacity tiers",
     "docsTiersBody": "Prices are fetched live from the canister — calculated dynamically from the live IC XDR/cycle rate and rounded to 0.01 ICP.",
@@ -1366,7 +1366,7 @@
     "pricingColFeature": "Feature",
     "pricingAllPlansTitle": "All plans include",
     "pricingFeaturePublic": "Public or private bucket",
-    "pricingFeatureEncrypted": "Encrypted at rest",
+    "pricingFeatureEncrypted": "Principal-gated in stable memory",
     "pricingFeatureCdn": "Global CDN delivery",
     "pricingFeatureWebp": "Native image formats (PNG, WebP, …)",
     "pricingFeatureFormats": "TXT, PY, ZIP support",
@@ -1856,7 +1856,7 @@
       "hero": {
         "eyebrow": "On-Chain Cloud Storage · S3-Compatible",
         "title": "On-Chain Cloud Storage Without the AWS Bill.",
-        "tagline": "Store files directly inside Internet Computer canisters and serve them globally through our Edge CDN (cdn.icpay.cloud). Pay upfront in ICP — no credit cards, no servers, and unlimited downloads.",
+        "tagline": "Store files directly inside Internet Computer canisters and serve them globally through our Edge CDN (cdn.icpay.cloud). Pay upfront in ICP — no credit cards, no servers, and zero egress fees.",
         "tryIcBucket": "Create Your First Bucket",
         "github": "GitHub",
         "packages": "Packages",
@@ -1889,7 +1889,7 @@
             "problemTitle": "Expensive Monthly Bills",
             "problemDescription": "AWS S3, Google Cloud Storage, and Azure Blob charge monthly. Costs compound over years — a 10 GB project can exceed $240 over five years.",
             "solutionTitle": "Simple 30-Day Plans",
-            "solutionDescription": "Pay upfront in ICP from your ICPay balance — from 20 MB Nano to 100 GB+ plans, priced live from the IC cycle rate. Unlimited downloads, no credit card, and unused time stacks when you renew."
+            "solutionDescription": "Pay upfront in ICP from your ICPay balance — from 20 MB Nano to 100 GB+ plans, priced live from the IC cycle rate. Zero egress fees, no credit card, and unused time stacks when you renew."
           },
           "1": {
             "problemTitle": "Centralized Control",
@@ -1933,7 +1933,7 @@
               "2": "API key authentication",
               "3": "Chunked uploads",
               "4": "Global CDN URLs",
-              "5": "Encrypted at rest",
+              "5": "Principal-gated in stable memory",
               "6": "Renew anytime — time stacks"
             }
           },
@@ -1984,8 +1984,8 @@
         "subtitle": "Decentralized object storage built inside Internet Computer canisters — no AWS bills, no server maintenance, and direct global delivery.",
         "items": {
           "0": {
-            "title": "Flat ICP Plans, Unlimited Downloads",
-            "description": "Pay upfront in ICP for 30-day or annual plans priced live from the IC cycle rate. Scale up anytime and serve unlimited traffic with $0 bandwidth charges."
+            "title": "Flat ICP Plans, Zero Egress Fees",
+            "description": "Pay upfront in ICP for 30-day or annual plans priced live from the IC cycle rate. Scale up anytime and serve traffic with $0 bandwidth charges under fair use."
           },
           "1": {
             "title": "Resilient 2 MB Chunked Uploads",
@@ -2000,7 +2000,7 @@
             "description": "Host public websites and media over HTTPS, or lock sensitive files behind Principal-gated authentication."
           },
           "4": {
-            "title": "Drop-In S3-Compatible API",
+            "title": "S3-Style SDK & Canister API",
             "description": "Familiar SDK methods (createBucket, uploadFile, listFiles) for TypeScript, Python, Go, Rust, PHP, and Flutter."
           },
           "5": {

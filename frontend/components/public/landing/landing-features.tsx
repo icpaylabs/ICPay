@@ -286,10 +286,6 @@ export function LandingFeatures() {
 
               <div className="relative z-10 flex items-center justify-center py-10 lg:col-span-4">
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute size-32 rounded-full bg-primary/12 blur-2xl"
-                />
-                <div
                   ref={centerRef}
                   className="relative z-10 flex size-20 items-center justify-center rounded-full border border-border/80 bg-card shadow-xl ring-1 ring-primary/25"
                 >

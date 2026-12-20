@@ -38,6 +38,8 @@ import {
   getBucketCycleStatus,
   getBucketPrice,
   getBucketYearlyPrice,
+  getBucketPricingConfig,
+  getBucketUploadQuota,
   getBucketStats,
   getRenewQuote,
   listBuckets,
@@ -270,8 +272,11 @@ export function useBucketPricingTiers(period: BucketBillingPeriod = "monthly") {
   const { data, error, isLoading } = useSWRImmutable(
     bucketPricingTableKey(period),
     async (): Promise<BucketPricingTier[]> => {
+      const cfg = await getBucketPricingConfig(identity)
+      const activeTiers =
+        "ok" in cfg && cfg.ok.tiers.length > 0 ? cfg.ok.tiers : [...CAPACITY_TIERS_GB]
       const rows = await Promise.all(
-        CAPACITY_TIERS_GB.map(async (gb) => {
+        activeTiers.map(async (gb) => {
           if (period === "yearly") {
             const res = await getBucketYearlyPrice(identity, gb)
             const priceE8s =
@@ -333,6 +338,23 @@ export function useBucketCycleStatus() {
   )
 
   return { cycleStatus: data ?? null, isLoading }
+}
+
+export function useBucketUploadQuota(bucketId: string | null) {
+  const { identity } = useAuth()
+
+  const { data, error, isLoading, mutate } = useSWR(
+    identity && bucketId ? ["bucket:upload-quota", bucketId] : null,
+    () => getBucketUploadQuota(identity, bucketId!),
+    { ...BUCKET_QUERY, dedupingInterval: 15_000 }
+  )
+
+  return {
+    quota: data && "ok" in data ? data.ok : null,
+    quotaError: data && "err" in data ? data.err : error ? "Failed to load quota" : null,
+    isLoading: Boolean(identity && bucketId) && isLoading && !data,
+    refreshQuota: mutate,
+  }
 }
 
 export function preloadBucketDetail(identity: Identity, bucketId: string) {

@@ -329,6 +329,30 @@ module {
     chunkSize: Nat;
   };
 
+  public type BucketUploadUsage = {
+    var periodStart: Int;
+    var bytesUsed: Nat;
+    var isFirstPeriod: Bool;
+  };
+
+  public type BucketUploadQuota = {
+    periodStart: Int;
+    bytesUsed: Nat;
+    bytesAllowance: Nat;
+    resetsAt: Int;
+    isFirstPeriod: Bool;
+  };
+
+  public type BucketPricingInfo = {
+    marginPercent: Nat;
+    nanoCyclesMonth: Nat;
+    cyclesPerIcp: Nat;
+    subnetMultiplierBps: Nat;
+    firstPeriodUploadBps: Nat;
+    monthlyUploadBps: Nat;
+    tiers: [Nat];
+  };
+
   public type ApiKeyPermissions = {
     read: Bool;
     write: Bool;

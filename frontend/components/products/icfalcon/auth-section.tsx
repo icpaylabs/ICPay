@@ -63,7 +63,7 @@ export function AuthSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
+          <Badge variant="outline" className="text-primary">
             Authentication Standard
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">

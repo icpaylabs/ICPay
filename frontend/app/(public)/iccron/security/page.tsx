@@ -187,7 +187,7 @@ export default function IcCronSecurityPage() {
           </div>
 
           <div className="space-y-4">
-            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
+            <Badge variant="outline" className="text-primary">
               Security & Consensus Model
             </Badge>
             <h1 className="text-3xl tracking-tight text-foreground sm:text-5xl">

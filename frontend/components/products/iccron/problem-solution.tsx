@@ -40,7 +40,7 @@ export function ProblemSolution() {
                       </p>
                       <h3 className="text-base font-bold text-foreground">{t(`items.${key}.title`)}</h3>
                     </div>
-                    <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
+                    <Badge variant="outline" className="font-medium text-primary">
                       {t(`items.${key}.savings`)}
                     </Badge>
                   </div>
