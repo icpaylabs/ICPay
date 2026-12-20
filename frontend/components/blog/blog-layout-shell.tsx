@@ -1,9 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useMemo } from "react"
-import { ArrowLeftGlassIcon } from "@thesvg/ui-react"
 import { BlogSidebar } from "@/components/blog/blog-sidebar"
 import {
   Breadcrumb,
@@ -13,7 +11,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Icon } from "@/components/ui/icon"
 import { BLOG_POSTS } from "@/services/blog/blog"
 
 export function BlogLayoutShell({ children }: { children: React.ReactNode }) {
@@ -89,21 +86,11 @@ export function BlogLayoutShell({ children }: { children: React.ReactNode }) {
             )}
           </BreadcrumbList>
         </Breadcrumb>
-
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <Icon icon={ArrowLeftGlassIcon} className="size-3.5" />
-          <span>All articles</span>
-        </Link>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <main className="min-w-0 lg:col-span-8">
-          <div className="rounded-2xl border border-border/60 bg-card/40 p-6 shadow-xs backdrop-blur-xs sm:p-8 md:p-10">
-            <div className="mx-auto max-w-3xl">{children}</div>
-          </div>
+          <div className="mx-auto max-w-3xl">{children}</div>
         </main>
 
         <aside className="min-w-0 lg:sticky lg:top-24 lg:col-span-4">

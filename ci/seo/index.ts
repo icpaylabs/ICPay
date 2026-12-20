@@ -44,6 +44,7 @@ function loadAllPublicPaths(): string[] {
     "/icfalcon",
     "/icbucket",
     "/icbucket/pricing",
+    "/icbucket/workflow",
     "/bucket/docs",
     "/bucket/docs/getting-started/overview",
     "/bucket/docs/getting-started/quickstart",

@@ -31,6 +31,16 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "icbucket-onchain-replication-sustainable-pricing-upload-quotas",
+    title:
+      "icBucket Engineering Update: Live Replica Node Verification, Real IC Cycle Pricing, and 30-Day Upload Quotas",
+    description:
+      "See every Internet Computer node, country, and data center where your icBucket files are replicated in stable memory at 0 cycles, alongside our updated 317,500 cycles/GiB/s pricing model and non-resetting 30-day upload quotas.",
+    publishedAt: "2026-12-20",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
     slug: "cyberattack-americas-largest-accounting-firm-deloitte-389450-us-breach",
     title:
       "Cyberattack on America's Largest Accounting Firm: Deloitte Breach Exposes 389,450 People in the US",

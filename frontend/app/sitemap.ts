@@ -105,6 +105,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/login`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/icbucket`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/icbucket/pricing`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/icbucket/workflow`, changeFrequency: "monthly", priority: 0.8 },
     ...bucketDocEntries,
     { url: `${siteUrl}/iccron`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/iccron/pricing`, changeFrequency: "weekly", priority: 0.85 },
