@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
@@ -12,6 +12,8 @@ import { AnimatedCounter } from "@/components/ui/animations"
 import { Icon } from "@/components/ui/icon"
 import { CircleCheckGlassIcon, KeyGlassIcon, ClockGlassIcon, CoinsGlassIcon } from "@thesvg/ui-react"
 import { useBucketPricingTiers } from "@/hooks/bucket/useBucket"
+import { useIcpPrice } from "@/hooks/market/useIcpPrice"
+import { formatUsd } from "@/lib/market/icpPrice"
 import {
   BUCKET_POPULAR_TIER_GB,
   calculatePriceE8s,
@@ -22,6 +24,7 @@ import { formatAmount } from "@/lib/wallet/utils"
 import { cn } from "@/lib/ui/utils"
 
 type BillingCycle = "monthly" | "yearly"
+type Currency = "icp" | "usd"
 
 type PlanDefinition = {
   id: string
@@ -136,9 +139,23 @@ function formatIcp(e8s: bigint): string {
   return `${formatAmount(e8s)} ICP`
 }
 
-function formatMonthlyEquiv(yearlyE8s: bigint): string {
+function formatPriceDisplay(e8s: bigint, currency: Currency, icpUsd: number): string {
+  if (currency === "usd" && icpUsd > 0) {
+    return formatUsd((Number(e8s) / 1e8) * icpUsd)
+  }
+  return formatIcp(e8s)
+}
+
+function formatMonthlyEquiv(yearlyE8s: bigint, currency: Currency, icpUsd: number): string {
   const monthlyE8s = yearlyE8s / 12n
+  if (currency === "usd" && icpUsd > 0) {
+    return formatUsd((Number(monthlyE8s) / 1e8) * icpUsd)
+  }
   return `${(Number(monthlyE8s) / 1e8).toFixed(2)} ICP`
+}
+
+function subscribeNoop() {
+  return () => {}
 }
 
 export function PricingSection() {
@@ -146,8 +163,21 @@ export function PricingSection() {
     key: string,
     values?: Record<string, string | number>
   ) => string
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false)
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly")
+  const [currency, setCurrency] = useState<Currency>("icp")
   const { tiers } = useBucketPricingTiers(billingCycle)
+  const { price: icpPrice } = useIcpPrice()
+  const icpUsd = hydrated ? (icpPrice?.usd ?? 0) : 0
+  const showUsd = currency === "usd" && icpUsd > 0
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get("coupon")?.trim().toUpperCase()
+    if (code && code.length >= 3) {
+      sessionStorage.setItem("icpay:bucket:referral-coupon", code)
+    }
+  }, [])
 
   const isYearly = billingCycle === "yearly"
   const tierMap = new Map(tiers.map((tier) => [tier.gb, tier]))
@@ -168,37 +198,62 @@ export function PricingSection() {
           </p>
         </div>
 
-        <div className="mb-10 flex flex-col items-center justify-center gap-3">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <div className="inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 shadow-xs">
-              <button
-                type="button"
-                onClick={() => setBillingCycle("monthly")}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg py-2 px-4 text-xs font-medium transition-all cursor-pointer",
-                  !isYearly
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>Monthly (30 days)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle("yearly")}
-                className={cn(
-                  "flex items-center gap-2 rounded-lg py-2 px-4 text-xs font-medium transition-all cursor-pointer",
-                  isYearly
-                    ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-primary/40"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>Annual (365 days)</span>
-                <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">
-                  2 MO FREE · SAVE 17%
-                </span>
-              </button>
-            </div>
+        <div className="mb-10 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="hidden sm:block sm:w-28" />
+          <div className="inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setBillingCycle("monthly")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg py-2 px-4 text-xs font-medium transition-all cursor-pointer",
+                !isYearly
+                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span>Monthly (30 days)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle("yearly")}
+              className={cn(
+                "flex items-center gap-2 rounded-lg py-2 px-4 text-xs font-medium transition-all cursor-pointer",
+                isYearly
+                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-primary/40"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span>Annual (365 days)</span>
+              <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">
+                2 MO FREE · SAVE 17%
+              </span>
+            </button>
+          </div>
+          <div className="inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setCurrency("icp")}
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                currency === "icp"
+                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-border"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              ICP
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrency("usd")}
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                currency === "usd"
+                  ? "bg-background text-foreground shadow-xs font-semibold ring-1 ring-primary/40"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              USD
+            </button>
           </div>
         </div>
 
@@ -278,7 +333,7 @@ export function PricingSection() {
                         {showDiscount ? (
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-muted-foreground line-through tabular-nums">
-                              {formatIcp(listPriceE8s)}
+                              {formatPriceDisplay(listPriceE8s, currency, icpUsd)}
                             </span>
                             <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-bold text-primary">
                               {isYearly ? "SAVE 17% (2 MO FREE)" : `SAVE ${savePct}%`}
@@ -289,10 +344,15 @@ export function PricingSection() {
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-4xl font-semibold text-foreground tabular-nums tracking-tight">
                             <AnimatedCounter
-                              value={Number(priceE8s) / 100_000_000}
+                              value={
+                                showUsd
+                                  ? (Number(priceE8s) / 100_000_000) * icpUsd
+                                  : Number(priceE8s) / 100_000_000
+                              }
                               decimals={2}
                               duration={0.6}
-                              suffix=" ICP"
+                              prefix={showUsd ? "$" : ""}
+                              suffix={showUsd ? "" : " ICP"}
                             />
                           </span>
                           <span className="text-xs font-medium text-muted-foreground">
@@ -302,7 +362,7 @@ export function PricingSection() {
 
                         {isYearly && (
                           <p className="text-[11px] text-success font-medium tabular-nums">
-                            ≈ {formatMonthlyEquiv(priceE8s)} / month
+                            ≈ {formatMonthlyEquiv(priceE8s, currency, icpUsd)} / month
                           </p>
                         )}
                       </div>
@@ -371,7 +431,7 @@ export function PricingSection() {
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               <div className="text-left sm:text-right">
                 <p className="text-xl font-semibold text-foreground tabular-nums">
-                  {formatIcp(nanoPriceE8s)}
+                  {formatPriceDisplay(nanoPriceE8s, currency, icpUsd)}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
                   {isYearly ? "/ year" : "/ 30 days"}

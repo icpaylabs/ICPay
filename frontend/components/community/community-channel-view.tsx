@@ -9,20 +9,13 @@ import { CommunityAvatar } from "@/components/community/community-avatar"
 import { CommunityChannelPremiumLabel } from "@/components/community/community-channel-premium-label"
 import { CommunityChannelInfo } from "@/components/community/community-channel-info"
 import { CommunityComposer } from "@/components/community/community-composer"
+import { CommunityJoinConfirmDrawer } from "@/components/community/community-join-confirm-drawer"
 import { CommunityMarkdownGuideDialog } from "@/components/community/community-markdown-guide-dialog"
 import { CommunityMemberBar } from "@/components/community/community-member-bar"
 import {
   CommunityCopyMenuItem,
 } from "@/components/community/community-share-link"
 import { Button } from "@/components/ui/button"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,7 +77,6 @@ export function CommunityChannelView({
   onClearChannelAvatar?: () => Promise<string | null>
 }) {
   const t = useTranslations("community")
-  const tc = useTranslations("common")
   const [joinBusy, setJoinBusy] = useState(false)
   const [joinErr, setJoinErr] = useState<string | null>(null)
   const [infoOpen, setInfoOpen] = useState(false)
@@ -260,48 +252,14 @@ export function CommunityChannelView({
         />
       )}
 
-      <Drawer open={showJoinConfirm} onOpenChange={setShowJoinConfirm} showSwipeHandle>
-        <DrawerContent>
-          <DrawerHeader>
-            <div className="mb-1 flex justify-center">
-              <CommunityAvatar
-                seed={channel.slug}
-                name={channel.name}
-                slug={channel.slug}
-                className="size-14"
-                pixelSize={128}
-              />
-            </div>
-            <DrawerTitle className="text-center">{channel.name}</DrawerTitle>
-            <DrawerDescription className="text-center">
-              {t("confirmJoinPrice", {
-                name: channel.name,
-                price: formatCommunityPriceE8s(channel.priceE8s),
-              })}
-            </DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter className="gap-2">
-            <Button
-              className="h-12 w-full rounded-full text-base font-semibold"
-              disabled={joinBusy}
-              onClick={() => void handleJoin()}
-            >
-              {joinBusy
-                ? t("joining")
-                : t("payToJoin", { price: formatCommunityPriceE8s(channel.priceE8s) })}
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full rounded-full"
-              onClick={() => setShowJoinConfirm(false)}
-              disabled={joinBusy}
-            >
-              {tc("cancel")}
-            </Button>
-            {joinErr && <p className="text-center text-xs text-destructive">{joinErr}</p>}
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <CommunityJoinConfirmDrawer
+        channel={channel}
+        open={showJoinConfirm}
+        onOpenChange={setShowJoinConfirm}
+        busy={joinBusy}
+        error={joinErr}
+        onConfirm={handleJoin}
+      />
 
       <CommunityMarkdownGuideDialog open={guideOpen} onOpenChange={setGuideOpen} />
 

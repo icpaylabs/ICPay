@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/components/auth/auth-provider"
 import { CommunityChannelCard } from "@/components/community/community-channel-card"
 import { CommunityIcon } from "@/components/community/community-icon"
+import { CommunityJoinConfirmDrawer } from "@/components/community/community-join-confirm-drawer"
 import {
   useInvalidateCommunity,
   useMyCommunityChannels,
@@ -30,7 +31,11 @@ import {
 import { getCachedLatest, hasUnread } from "@/lib/community/readState"
 import { sortCommunityChannels } from "@/lib/community/sort"
 import { useChannelSlug } from "@/lib/routing/rewrittenRoute"
-import { joinCommunityChannel } from "@/services/community/community"
+import {
+  isCommunityPaid,
+  joinCommunityChannel,
+  type CommunityChannelPublic,
+} from "@/services/community/community"
 
 export function CommunityExplorer() {
   const t = useTranslations("community")
@@ -42,6 +47,8 @@ export function CommunityExplorer() {
   const publicQ = usePublicCommunityChannels()
   const mineQ = useMyCommunityChannels()
   const [joiningSlug, setJoiningSlug] = useState<string | null>(null)
+  const [confirmChannel, setConfirmChannel] = useState<CommunityChannelPublic | null>(null)
+  const [joinErr, setJoinErr] = useState<string | null>(null)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounced(search)
   const lookupSlug = useMemo(
@@ -87,20 +94,33 @@ export function CommunityExplorer() {
   const lookupNotFound =
     searchActive && !!lookupSlug && !lookupLoading && lookedUpChannel == null
 
-  const handleJoin = async (slug: string) => {
+  const executeJoin = async (slug: string) => {
     if (!identity || joiningSlug) return
     setJoiningSlug(slug)
+    setJoinErr(null)
     const memberKey = communityMemberKey(identity, slug)
     await mutate(memberKey, true, { revalidate: false })
     try {
       await joinCommunityChannel(identity, slug)
       await Promise.all([invalidate(), mineQ.refresh(), publicQ.refresh()])
       await mutate(memberKey, true)
-    } catch {
+      setConfirmChannel(null)
+    } catch (e) {
       await mutate(memberKey, false, { revalidate: false })
+      setJoinErr(e instanceof Error ? e.message : t("joinFailed"))
     } finally {
       setJoiningSlug(null)
     }
+  }
+
+  const handleJoin = (ch: CommunityChannelPublic) => {
+    if (!identity || joiningSlug) return
+    if (isCommunityPaid(ch.access)) {
+      setJoinErr(null)
+      setConfirmChannel(ch)
+      return
+    }
+    void executeJoin(ch.slug)
   }
 
   return (
@@ -170,6 +190,21 @@ export function CommunityExplorer() {
           />
         </TabsContent>
       </ScrollArea>
+      <CommunityJoinConfirmDrawer
+        channel={confirmChannel}
+        open={confirmChannel !== null}
+        onOpenChange={(open) => {
+          if (!open && !joiningSlug) {
+            setConfirmChannel(null)
+            setJoinErr(null)
+          }
+        }}
+        busy={joiningSlug !== null}
+        error={joinErr}
+        onConfirm={() => {
+          if (confirmChannel) return executeJoin(confirmChannel.slug)
+        }}
+      />
     </Tabs>
   )
 }
@@ -192,7 +227,7 @@ function ChannelList({
   joinedSlugs: Set<string>
   joiningSlug: string | null
   activeSlug: string
-  onJoin?: (slug: string) => void
+  onJoin?: (ch: CommunityChannelPublic) => void
   emptyLabel: string
   emptyHint: string
   lookupLoading?: boolean
@@ -247,7 +282,7 @@ function ChannelList({
             selected={activeSlug === ch.slug}
             unread={principal ? joinedSlugs.has(ch.slug) && hasUnread(principal, ch.slug) : false}
             lastActiveNs={lastActiveNs}
-            onJoin={onJoin ? () => onJoin(ch.slug) : undefined}
+            onJoin={onJoin ? () => onJoin(ch) : undefined}
           />
         )
       })}

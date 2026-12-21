@@ -150,7 +150,7 @@ export default function InfrastructureUpdateBlogPage() {
           1. Expanding the Domain Portfolio: Why Dedicated Gateways Matter
         </h2>
         <p className="leading-relaxed text-muted-foreground">
-          As ICPay matures from a pure custodial Internet Computer wallet into a broader sovereign cloud suite featuring{" "}
+          As ICPay matures from a pure custodial <Link href="/blog/best-icp-wallet" className="text-primary underline underline-offset-4">Internet Computer wallet</Link> into a broader sovereign cloud suite featuring{" "}
           <Link href="/icbucket" className="font-semibold text-foreground underline underline-offset-2">
             ICBucket
           </Link>{" "}

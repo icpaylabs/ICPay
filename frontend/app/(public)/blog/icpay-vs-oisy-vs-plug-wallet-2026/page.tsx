@@ -114,7 +114,7 @@ export default function IcpayVsOisyVsPlugPage() {
         </h1>
 
         <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Choosing an Internet Computer wallet in 2026 comes down to key custody, human-readable payments, and built-in ecosystem tooling. Here is how ICPay, OISY, and Plug compare side by side.
+          Choosing an <Link href="/blog/best-icp-wallet" className="text-primary underline underline-offset-4">Internet Computer wallet</Link> in 2026 comes down to key custody, human-readable payments, and built-in ecosystem tooling. Here is how ICPay, OISY, and Plug compare side by side.
         </p>
 
         <BlogAuthorMeta

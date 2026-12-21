@@ -128,7 +128,7 @@ export default function BestCloudinaryAlternativePage() {
         <p className="text-base text-muted-foreground leading-relaxed sm:text-lg">
           Cloudinary is a popular tool for image uploads, but its opaque credit billing model, steep pricing cliff,
           and punitive bandwidth charges have developers searching for the <strong className="text-foreground">best Cloudinary alternative</strong>.
-          Here is why modern engineering teams are replacing centralized media providers with high-speed, on-chain S3 storage on icBucket.
+          Here is why modern engineering teams are replacing centralized media providers with high-speed, on-chain <Link href="/blog/best-s3-compatible-storage-aws-pricing-alternative" className="text-primary underline underline-offset-4">S3 storage</Link> on icBucket.
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>

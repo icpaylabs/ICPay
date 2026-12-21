@@ -60,7 +60,7 @@ export default function IcpaySwapPage() {
           ICPay Swap: Trade Tokens Directly Inside Your Wallet
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          ICPay began as a seamless ICP wallet for username-based transfers. With ICPay Swap,
+          ICPay began as a seamless <Link href="/blog/best-icp-wallet" className="text-primary underline underline-offset-4">ICP wallet</Link> for username-based transfers. With ICPay Swap,
           you can trade ICP and ICRC tokens directly on-chain without leaving the app or handing
           custody to an external centralized exchange.
         </p>

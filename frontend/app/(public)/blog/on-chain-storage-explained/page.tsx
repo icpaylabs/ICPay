@@ -378,7 +378,7 @@ export default function OnChainStorageExplainedPage() {
           <div className="rounded-xl border bg-card p-5 space-y-2">
             <h3 className="text-base font-semibold text-foreground">C. Direct HTTP Boundary Node Routing</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Every ICP canister implements a native <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">http_request</code> method.
+              Every <Link href="/canister/tools" className="text-primary underline underline-offset-4">ICP canister</Link> implements a native <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">http_request</code> method.
               Global boundary nodes translate incoming web requests directly into canister query calls. When a browser requests:
             </p>
             <div className="rounded-md bg-muted p-3 font-mono text-xs text-foreground overflow-x-auto">

@@ -3,10 +3,17 @@ import Char "mo:core/Char";
 import Blob "mo:core/Blob";
 import Principal "mo:core/Principal";
 import Nat "mo:core/Nat";
+import Nat8 "mo:core/Nat8";
+import Nat32 "mo:core/Nat32";
+import Array "mo:core/Array";
 import Int "mo:core/Int";
 import Time "mo:core/Time";
 import Map "mo:core/Map";
 import Timer "mo:core/Timer";
+import Cycles "mo:core/Cycles";
+import Error "mo:core/Error";
+import IC "mo:core/InternetComputer";
+import Result "mo:core/Result";
 import Types "./Types";
 import HttpOutcall "./HttpOutcall";
 import EmailTemplate "./EmailTemplate";
@@ -31,6 +38,10 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
   var earlyAccessWindowCount : Nat = 0;
   let DAY_NANOS : Int = 24 * 3600 * 1_000_000_000;
   let MAX_EARLY_ACCESS_PER_DAY : Nat = 25;
+  var iccronPrincipal : Principal = Principal.fromText("w2fxo-5qaaa-aaaan-q6zxq-cai");
+  let queryReportCooldowns = Map.empty<Text, Int>();
+  let REPORT_COOLDOWN_NANOS : Int = 55 * 60 * 1_000_000_000;
+  let MIN_REPORT_CYCLES : Nat = 0;
 
   func isCleanAscii(t: Text, allowNewlines: Bool) : Bool {
     for (c in t.chars()) {
@@ -525,6 +536,116 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
     backendPrincipal := p;
   };
 
+  public shared(msg) func setIccronPrincipal(p: Principal) : async () {
+    assert isController(msg.caller);
+    iccronPrincipal := p;
+  };
+
+  func extractReadableSummary(raw: Blob) : Text {
+    let bytes = Blob.toArray(raw);
+    let sizeText = Nat.toText(bytes.size()) # " bytes";
+    var printable = "";
+    var run = "";
+    var i : Nat = 0;
+    for (b in bytes.vals()) {
+      let code = Nat8.toNat(b);
+      if (code >= 32 and code <= 126 and code != 60 and code != 62) {
+        run #= Char.toText(Nat32.toChar(Nat32.fromNat(code)));
+      } else {
+        if (run.size() >= 3 and run != "DIDL") {
+          if (printable.size() > 0) printable #= " | ";
+          printable #= run;
+        };
+        run := "";
+      };
+      i += 1;
+      if (printable.size() >= 180) break;
+    };
+    if (run.size() >= 3 and run != "DIDL" and printable.size() < 180) {
+      if (printable.size() > 0) printable #= " | ";
+      printable #= run;
+    };
+    if (printable.size() == 0) sizeText else printable # " (" # sizeText # ")"
+  };
+
+  public shared(msg) func runQueryReport(
+    targetCanister: Principal,
+    methods: [Text],
+    rawEmail: Text,
+    reportTitle: Text,
+  ) : async Result.Result<Text, Text> {
+    if (msg.caller != iccronPrincipal and not isController(msg.caller)) {
+      return #err("Unauthorized caller");
+    };
+    if (apiKey == "") {
+      return #err("Resend API key not configured");
+    };
+    let email = Text.toLower(Text.trim(rawEmail, #char ' '));
+    if (not isValidEmailAddress(email)) {
+      return #err("Invalid email address");
+    };
+    if (methods.size() == 0 or methods.size() > 10) {
+      return #err("Select between 1 and 10 query methods");
+    };
+    let now = Time.now();
+    let cooldownKey = Principal.toText(targetCanister) # "|" # email;
+    if (not isController(msg.caller)) {
+      switch (queryReportCooldowns.get(cooldownKey)) {
+        case (?lastAt) {
+          if (now - lastAt < REPORT_COOLDOWN_NANOS) {
+            return #err("Report cooldown active");
+          };
+        };
+        case (null) ();
+      };
+    };
+
+    var items : [EmailTemplate.QueryReportItem] = [];
+    for (methodName in methods.vals()) {
+      let cleanMethod = Text.trim(methodName, #char ' ');
+      if (cleanMethod.size() > 0 and isCleanAscii(cleanMethod, false)) {
+        try {
+          let rawReply = await IC.call(targetCanister, cleanMethod, to_candid ());
+          items := Array.concat(items, [{
+            methodName = cleanMethod;
+            ok = true;
+            summary = extractReadableSummary(rawReply);
+          }]);
+        } catch (err) {
+          items := Array.concat(items, [{
+            methodName = cleanMethod;
+            ok = false;
+            summary = Error.message(err);
+          }]);
+        };
+      };
+    };
+
+    if (items.size() == 0) {
+      return #err("No valid query methods provided");
+    };
+
+    let cleanTitle = if (Text.trim(reportTitle, #char ' ').size() > 0 and isCleanAscii(reportTitle, false)) {
+      Text.trim(reportTitle, #char ' ')
+    } else {
+      "Canister Query Report"
+    };
+    let canisterText = Principal.toText(targetCanister);
+    let subject = "[ICPay] " # cleanTitle # " (" # canisterText # ")";
+    let html = EmailTemplate.renderQueryReport(canisterText, cleanTitle, items);
+    let text = EmailTemplate.renderQueryReportText(canisterText, cleanTitle, items);
+    let idempotencyKey = "qr-" # canisterText # "-" # Int.toText(now / 1_000_000_000);
+    let sendRes = await HttpOutcall.sendResendEmail(apiKey, fromEmail, email, subject, html, text, idempotencyKey, ?transform);
+    switch (sendRes) {
+      case (#ok(_)) {
+        queryReportCooldowns.add(cooldownKey, now);
+        totalEmailsSent += 1;
+        #ok("Sent report for " # Nat.toText(items.size()) # " query(ies)")
+      };
+      case (#err(e)) { #err(e) };
+    }
+  };
+
   public shared(msg) func triggerManualSweep() : async Nat {
     assert isController(msg.caller);
     await runDailySweep()
@@ -572,10 +693,12 @@ persistent actor class Notifier(initBackendPrincipal: Principal) {
       #getStatus : Any;
       #registerEmail : Any;
       #restartTimer : Any;
+      #runQueryReport : Any;
       #setApiKey : Any;
       #setBackendPrincipal : Any;
       #setEarlyAccessInbox : Any;
       #setFromEmail : Any;
+      #setIccronPrincipal : Any;
       #setTimerActive : Any;
       #transform : Any;
       #triggerManualSweep : Any;

@@ -151,6 +151,32 @@ export function PublicFooter() {
                 </svg>
                 <span>contact@icpay.cloud</span>
               </a>
+
+              <a
+                href="https://www.producthunt.com/products/icpay/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-icpay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-block"
+              >
+                <Image
+                  src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1388705&theme=light"
+                  alt="ICPay on Product Hunt"
+                  width={185}
+                  height={40}
+                  unoptimized
+                  style={{ width: "auto" }}
+                  className="h-9 dark:hidden"
+                />
+                <Image
+                  src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1388705&theme=dark"
+                  alt="ICPay on Product Hunt"
+                  width={185}
+                  height={40}
+                  unoptimized
+                  style={{ width: "auto" }}
+                  className="hidden h-9 dark:block"
+                />
+              </a>
             </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
