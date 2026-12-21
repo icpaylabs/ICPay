@@ -22,6 +22,7 @@ import { CodeBlock } from "@/components/ui/code-block"
 import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/components/auth/auth-provider"
 import { parseCanisterId } from "@/services/cycles/topUp"
+import { useSavedCanisters } from "@/hooks/canister/useSavedCanisters"
 import { rememberCanister } from "@/lib/canister/savedCanisters"
 import { syncCanisterToCloud } from "@/services/canister/cnsClient"
 import { fetchCanisterStatus, isControllerDenied } from "@/services/canister/management"
@@ -55,12 +56,14 @@ export interface LinkCanisterDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSuccess?: (canister: { id: string; name: string; verified: boolean }) => void
+  existingIds?: string[]
 }
 
 export function LinkCanisterDialog({
   open,
   onOpenChange,
   onSuccess,
+  existingIds = [],
 }: LinkCanisterDialogProps) {
   const { identity } = useAuth()
   const principal = identity?.getPrincipal().toText() ?? null
@@ -87,15 +90,21 @@ export function LinkCanisterDialog({
     }
   }
 
+  const savedCanisterIds = useSavedCanisters(principal)
+  const existingSet = useMemo(
+    () => new Set([...existingIds, ...savedCanisterIds]),
+    [existingIds, savedCanisterIds]
+  )
   const parsedDraft = useMemo(() => tryParseCanisterId(draftId), [draftId])
+  const alreadyLinked = Boolean(parsedDraft && existingSet.has(parsedDraft))
   const draftTouched = draftId.trim().length > 0
-  const draftValid = parsedDraft != null
-  const draftInvalid = draftTouched && !draftValid
+  const draftValid = parsedDraft != null && !alreadyLinked
+  const draftInvalid = draftTouched && (parsedDraft == null || alreadyLinked)
 
   const generatedCommand = useMemo(() => {
     const canisterId = parsedDraft || "<CANISTER_ID>"
     const safePrincipal = principal || "<YOUR_PRINCIPAL>"
-    return `export DFX_WARNING=-mainnet_plaintext_identity\ndfx canister --network ic update-settings ${canisterId} --add-controller ${safePrincipal}`
+    return `icp canister settings update -n ic ${canisterId} --add-controller ${safePrincipal}`
   }, [parsedDraft, principal])
 
   const handleNextFromStep0 = (e?: React.FormEvent) => {
@@ -161,17 +170,10 @@ export function LinkCanisterDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-w-[calc(100vw-2rem)] w-full min-w-0 overflow-hidden p-6">
         <DialogHeader className="space-y-1">
-          <div className="flex items-center justify-between">
-            <DialogTitle>
-              Link canister
-            </DialogTitle>
-            <span className="text-xs text-muted-foreground">
-              Step {activeStep + 1} of {STEPS.length}
-            </span>
-          </div>
+          <DialogTitle>Link canister</DialogTitle>
           <DialogDescription>
             {activeStep === 0 &&
-              "Attach an existing canister you created (dfx, NNS, or third-party) to manage or monitor on ICPay."}
+              "Attach an existing canister you created (icp-cli, NNS, or third-party) to manage or monitor on ICPay."}
             {activeStep === 1 &&
               "Run the CLI command in your terminal to grant management access, then click Verify."}
             {activeStep === 2 &&
@@ -285,7 +287,11 @@ export function LinkCanisterDialog({
                           </span>
                         )}
                       </div>
-                      {draftInvalid ? (
+                      {alreadyLinked ? (
+                        <FieldError className="text-xs">
+                          This canister is already linked to your dashboard
+                        </FieldError>
+                      ) : draftInvalid ? (
                         <FieldError className="text-xs">
                           Please enter a valid ICP canister ID
                         </FieldError>

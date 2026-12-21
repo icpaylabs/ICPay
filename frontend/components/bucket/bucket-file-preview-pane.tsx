@@ -374,29 +374,29 @@ export function BucketFilePreviewPane({
       />
 
       <Dialog open={replicationOpen} onOpenChange={setReplicationOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="truncate">{fileName}</DialogTitle>
+        <DialogContent className="flex max-h-[85dvh] w-full max-w-[calc(100vw-2rem)] min-w-0 flex-col overflow-hidden sm:max-w-lg">
+          <DialogHeader className="min-w-0 shrink-0">
+            <DialogTitle className="truncate pr-6">{fileName}</DialogTitle>
             <DialogDescription>
               This file is replicated in stable memory across {subnetNodes.length || "multiple"} Internet Computer nodes
               {replicatedCountries.length > 0 ? ` in ${replicatedCountries.length} countries` : ""}.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
-            <div className="rounded-xl border border-border/70 bg-card/60 p-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col space-y-3 overflow-hidden">
+            <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-xl border border-border/70 bg-card/60 p-3 text-xs">
               <span className="text-muted-foreground">Canister</span>
-              <span className="font-mono text-foreground truncate select-all">{BLOB_STORE_CANISTER_ID}</span>
+              <span className="min-w-0 truncate font-mono text-foreground select-all">{BLOB_STORE_CANISTER_ID}</span>
               {subnetId ? (
                 <>
                   <span className="text-muted-foreground">Subnet</span>
-                  <span className="font-mono text-muted-foreground truncate select-all">{subnetId}</span>
+                  <span className="min-w-0 truncate font-mono text-muted-foreground select-all">{subnetId}</span>
                 </>
               ) : null}
               <span className="text-muted-foreground">File ID</span>
-              <span className="font-mono text-muted-foreground truncate select-all">{file.id}</span>
+              <span className="min-w-0 truncate font-mono text-muted-foreground select-all">{file.id}</span>
             </div>
 
-            <div className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
               {nodesLoading ? (
                 <p className="py-6 text-center text-xs text-muted-foreground">Loading subnet nodes…</p>
               ) : subnetNodes.length === 0 ? (

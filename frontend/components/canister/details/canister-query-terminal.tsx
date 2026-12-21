@@ -1,15 +1,16 @@
 "use client"
 
-import { useMemo, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   ChevronDownGlassIcon,
   CircleCheckGlassIcon,
   ClockGlassIcon,
+  CodeGlassIcon,
   DeleteGlassIcon,
   EllipsisVerticalGlassIcon,
   PlayGlassIcon,
-  TerminalGlassIcon,
+  ShieldCheckGlassIcon,
   TriangleAlertGlassIcon,
 } from "@thesvg/ui-react"
 import {
@@ -29,6 +30,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { Cell, Pie, PieChart } from "recharts"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -47,8 +55,17 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useCanisterPublicState } from "@/hooks/canister/useCanisterPublicState"
+import { useSavedCanisterEntries } from "@/hooks/canister/useSavedCanisters"
 import { useCronProjects } from "@/hooks/cron/useCron"
 import {
   executeCanisterCall,
@@ -106,6 +123,61 @@ type AlertSummary = {
 const historyCache = new Map<string, TerminalEntry[]>()
 const historyListeners = new Set<() => void>()
 const EMPTY_HISTORY: TerminalEntry[] = []
+const IDB_NAME = "icpay-canister-terminal"
+const IDB_STORE = "history"
+
+function openHistoryDb(): Promise<IDBDatabase | null> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    try {
+      const req = window.indexedDB.open(IDB_NAME, 1)
+      req.onupgradeneeded = () => {
+        const db = req.result
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE)
+        }
+      }
+      req.onsuccess = () => resolve(req.result)
+      req.onerror = () => resolve(null)
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
+async function loadCanisterHistoryFromIdb(canisterId: string): Promise<void> {
+  const db = await openHistoryDb()
+  if (!db) return
+  try {
+    const raw = await new Promise<string | undefined>((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readonly")
+      const req = tx.objectStore(IDB_STORE).get(canisterId)
+      req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : undefined)
+      req.onerror = () => resolve(undefined)
+    })
+    if (!raw) return
+    const parsed = JSON.parse(raw) as TerminalEntry[]
+    if (Array.isArray(parsed) && parsed.length > 0 && (historyCache.get(canisterId)?.length ?? 0) === 0) {
+      historyCache.set(canisterId, parsed.slice(0, 80))
+      historyListeners.forEach((fn) => fn())
+    }
+  } catch {
+  }
+}
+
+function persistCanisterHistoryToIdb(canisterId: string, entries: TerminalEntry[]): void {
+  void openHistoryDb().then((db) => {
+    if (!db) return
+    try {
+      const serialized = JSON.stringify(entries.slice(0, 80), (_k, v) =>
+        typeof v === "bigint" ? v.toString() : v
+      )
+      const tx = db.transaction(IDB_STORE, "readwrite")
+      tx.objectStore(IDB_STORE).put(serialized, canisterId)
+    } catch {
+    }
+  })
+}
 
 function subscribeHistory(listener: () => void): () => void {
   historyListeners.add(listener)
@@ -120,22 +192,58 @@ function readCanisterHistory(canisterId: string): TerminalEntry[] {
 
 function appendCanisterHistory(canisterId: string, entry: TerminalEntry): void {
   const prev = historyCache.get(canisterId) ?? []
-  historyCache.set(canisterId, [entry, ...prev].slice(0, 80))
+  const next = [entry, ...prev].slice(0, 80)
+  historyCache.set(canisterId, next)
+  persistCanisterHistoryToIdb(canisterId, next)
   historyListeners.forEach((fn) => fn())
 }
 
 function clearMethodHistory(canisterId: string, methodName: string): void {
   const prev = historyCache.get(canisterId) ?? []
-  historyCache.set(
-    canisterId,
-    prev.filter((item) => item.methodName !== methodName)
-  )
+  const next = prev.filter((item) => item.methodName !== methodName)
+  historyCache.set(canisterId, next)
+  persistCanisterHistoryToIdb(canisterId, next)
   historyListeners.forEach((fn) => fn())
 }
 
 function clearAllCanisterHistory(canisterId: string): void {
   historyCache.set(canisterId, EMPTY_HISTORY)
+  persistCanisterHistoryToIdb(canisterId, EMPTY_HISTORY)
   historyListeners.forEach((fn) => fn())
+}
+
+const ENDPOINT_CHART_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--primary)",
+  "var(--accent)",
+]
+
+const ENDPOINT_CHART_CONFIG = {
+  total: {
+    label: "Endpoints",
+  },
+  Storage: { label: "Storage", color: "var(--chart-1)" },
+  System: { label: "System", color: "var(--chart-2)" },
+  Users: { label: "Users", color: "var(--chart-3)" },
+  Tokens: { label: "Tokens", color: "var(--chart-4)" },
+  Admin: { label: "Admin", color: "var(--chart-5)" },
+  Channels: { label: "Channels", color: "var(--primary)" },
+  Wallet: { label: "Wallet", color: "var(--accent)" },
+} satisfies ChartConfig
+
+function classifyEndpointCategory(name: string): string {
+  const lower = name.toLowerCase()
+  if (lower.startsWith("admin_") || lower.includes("coupon") || lower.includes("pricing")) return "Admin"
+  if (lower.includes("bucket") || lower.includes("blob") || lower.includes("file") || lower.includes("folder") || lower.includes("upload")) return "Storage"
+  if (lower.includes("community") || lower.includes("channel")) return "Channels"
+  if (lower.includes("token") || lower.includes("ledger") || lower.includes("swap") || lower.includes("trade") || lower.includes("launch")) return "Tokens"
+  if (lower.includes("wallet") || lower.includes("deposit") || lower.includes("withdraw") || lower.includes("transfer") || lower.includes("balance")) return "Wallet"
+  if (lower.includes("user") || lower.includes("profile") || lower.includes("username") || lower.includes("bookmark") || lower.includes("perk")) return "Users"
+  return "System"
 }
 
 function formatReadableValue(value: unknown): string {
@@ -267,6 +375,11 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { identity } = useAuth()
+  const savedEntries = useSavedCanisterEntries(identity?.getPrincipal().toText())
+  const canisterDisplayName = useMemo(
+    () => savedEntries.find((e) => e.id === canisterId)?.name || canisterId,
+    [savedEntries, canisterId]
+  )
   const { projects: cronProjects } = useCronProjects()
   const [automateOpen, setAutomateOpen] = useState(false)
 
@@ -278,7 +391,6 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const [selectedResponseIds, setSelectedResponseIds] = useState<Record<string, string>>({})
   const [sendConfirmOpen, setSendConfirmOpen] = useState(false)
   const [sendConfirmInput, setSendConfirmInput] = useState("")
-  const [customMethodInput, setCustomMethodInput] = useState("")
 
   const callerPrincipal = useMemo(
     () => identity?.getPrincipal().toText(),
@@ -290,6 +402,10 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
     () => readCanisterHistory(canisterId),
     () => EMPTY_HISTORY
   )
+
+  useEffect(() => {
+    void loadCanisterHistoryFromIdb(canisterId)
+  }, [canisterId])
 
   const { data: publicState } = useCanisterPublicState(canisterId)
 
@@ -574,45 +690,153 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const submitLabel = activeVerb.tag === "DEL" ? "Delete" : "Run"
 
   if (!activeMethodName) {
+    const categoryStats = new Map<string, { category: string; queries: number; mutations: number }>()
+    for (const m of methods) {
+      const category = classifyEndpointCategory(m.name)
+      const current = categoryStats.get(category) ?? { category, queries: 0, mutations: 0 }
+      if (m.mode === "query") current.queries += 1
+      else current.mutations += 1
+      categoryStats.set(category, current)
+    }
+    const chartData = Array.from(categoryStats.values())
+      .map((item, idx) => ({
+        category: item.category,
+        total: item.queries + item.mutations,
+        queries: item.queries,
+        mutations: item.mutations,
+        fill: ENDPOINT_CHART_COLORS[idx % ENDPOINT_CHART_COLORS.length],
+      }))
+      .sort((a, b) => b.total - a.total)
+
     return (
       <div className="space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Welcome, {canisterDisplayName}
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Inspect Candid endpoints, run zero-cycle read queries, and execute authenticated mutations.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Card className="py-3.5">
-            <CardHeader className="px-4 py-0">
-              <CardDescription className="text-xs">Total Endpoints</CardDescription>
-              <CardTitle className="font-mono text-2xl font-semibold tabular-nums">
-                {methods.length}
-              </CardTitle>
-              <p className="text-[11px] text-muted-foreground">
-                Auto-parsed from Candid interface
-              </p>
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4 py-0">
+              <div className="space-y-1">
+                <CardDescription className="text-xs">Total Endpoints</CardDescription>
+                <CardTitle className="font-mono text-2xl font-semibold tabular-nums">
+                  {methods.length}
+                </CardTitle>
+                <p className="text-[11px] text-muted-foreground">
+                  Auto-parsed from Candid interface
+                </p>
+              </div>
+              <Icon icon={CodeGlassIcon} className="size-4 shrink-0 text-primary" />
             </CardHeader>
           </Card>
 
           <Card className="py-3.5">
-            <CardHeader className="px-4 py-0">
-              <CardDescription className="text-xs">Read Queries</CardDescription>
-              <CardTitle className="font-mono text-2xl font-semibold text-success tabular-nums">
-                {queryCount}
-              </CardTitle>
-              <p className="text-[11px] text-muted-foreground">
-                Zero cycle cost · Instant response
-              </p>
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4 py-0">
+              <div className="space-y-1">
+                <CardDescription className="text-xs">Read Queries</CardDescription>
+                <CardTitle className="font-mono text-2xl font-semibold text-success tabular-nums">
+                  {queryCount}
+                </CardTitle>
+                <p className="text-[11px] text-muted-foreground">
+                  Zero cycle cost · Instant response
+                </p>
+              </div>
+              <Icon icon={PlayGlassIcon} className="size-4 shrink-0 text-primary" />
             </CardHeader>
           </Card>
 
           <Card className="py-3.5">
-            <CardHeader className="px-4 py-0">
-              <CardDescription className="text-xs">Update Actions</CardDescription>
-              <CardTitle className="font-mono text-2xl font-semibold text-warning tabular-nums">
-                {updateCount}
-              </CardTitle>
-              <p className="text-[11px] text-muted-foreground">
-                Authenticated canister mutations
-              </p>
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4 py-0">
+              <div className="space-y-1">
+                <CardDescription className="text-xs">Update Actions</CardDescription>
+                <CardTitle className="font-mono text-2xl font-semibold tabular-nums">
+                  {updateCount}
+                </CardTitle>
+                <p className="text-[11px] text-muted-foreground">
+                  Authenticated canister mutations
+                </p>
+              </div>
+              <Icon icon={ShieldCheckGlassIcon} className="size-4 shrink-0 text-primary" />
             </CardHeader>
           </Card>
         </div>
+
+        {chartData.length > 0 && (
+          <Card className="gap-4 p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-0.5">
+                <CardTitle className="text-sm font-semibold">Endpoint Distribution</CardTitle>
+                <CardDescription className="text-xs">
+                  Candid endpoints grouped by module
+                </CardDescription>
+              </div>
+              {identity && cronProjects.length > 0 && quickQueryMethods.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setAutomateOpen(true)}
+                  className="shrink-0 gap-1.5"
+                >
+                  <Icon icon={ClockGlassIcon} className="size-3.5 text-primary" />
+                  <span>Automate</span>
+                </Button>
+              )}
+            </div>
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-10">
+              <div className="relative flex h-44 w-44 shrink-0 items-center justify-center">
+                <ChartContainer config={ENDPOINT_CHART_CONFIG} className="h-44 w-44">
+                  <PieChart>
+                    <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                    <Pie
+                      data={chartData}
+                      dataKey="total"
+                      nameKey="category"
+                      innerRadius={52}
+                      outerRadius={78}
+                      paddingAngle={3}
+                      strokeWidth={0}
+                    >
+                      {chartData.map((entry) => (
+                        <Cell key={entry.category} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ChartContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
+                    {methods.length}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">Endpoints</span>
+                </div>
+              </div>
+              <div className="w-full flex-1 space-y-2">
+                {chartData.map((item) => (
+                  <div
+                    key={item.category}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="flex items-center gap-2 text-muted-foreground">
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.fill }}
+                      />
+                      <span className="font-medium text-foreground">{item.category}</span>
+                    </span>
+                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                      {item.queries}Q · {item.mutations}M
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
 
         {recentActions.length > 0 && (
           <Card className="gap-0 overflow-hidden py-0">
@@ -632,114 +856,73 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                 <span>Clear all</span>
               </Button>
             </CardHeader>
-            <div className="grid grid-cols-1 divide-y divide-border/50 sm:grid-cols-2 sm:divide-y-0 sm:gap-2 sm:p-3">
-              {recentActions.map((entry) => {
-                const verb = classifyMethodVerb(entry.methodName, entry.mode)
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() => navigateToMethod(entry.methodName)}
-                    className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-transparent p-2.5 text-left transition-colors hover:border-border/70 hover:bg-muted/40"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className={cn(
-                          "w-8 shrink-0 font-mono text-[10px] font-semibold uppercase",
-                          verb.tone
-                        )}
-                      >
-                        {verb.tag}
-                      </span>
-                      <span className="truncate font-mono text-xs font-medium text-foreground">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/35 hover:bg-muted/35">
+                  <TableHead className="h-9 w-16 font-mono text-[11px] font-medium text-muted-foreground">
+                    Type
+                  </TableHead>
+                  <TableHead className="h-9 font-mono text-[11px] font-medium text-muted-foreground">
+                    Method
+                  </TableHead>
+                  <TableHead className="h-9 w-24 font-mono text-[11px] font-medium text-muted-foreground">
+                    Status
+                  </TableHead>
+                  <TableHead className="h-9 w-24 text-right font-mono text-[11px] font-medium text-muted-foreground">
+                    Latency
+                  </TableHead>
+                  <TableHead className="h-9 w-24 text-right font-mono text-[11px] font-medium text-muted-foreground">
+                    Time
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentActions.map((entry) => {
+                  const verb = classifyMethodVerb(entry.methodName, entry.mode)
+                  return (
+                    <TableRow
+                      key={entry.id}
+                      onClick={() => navigateToMethod(entry.methodName)}
+                      className="cursor-pointer"
+                    >
+                      <TableCell className="py-2.5">
+                        <span
+                          className={cn(
+                            "font-mono text-[10px] font-semibold uppercase",
+                            verb.tone
+                          )}
+                        >
+                          {verb.tag}
+                        </span>
+                      </TableCell>
+                      <TableCell className="py-2.5 font-mono text-xs font-medium text-foreground">
                         {entry.methodName}
-                      </span>
-                    </div>
-                    <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                      {entry.durationMs} ms · {entry.timestamp}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+                      </TableCell>
+                      <TableCell className="py-2.5">
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "font-mono text-[10px]",
+                            entry.ok ? "text-success" : "text-destructive"
+                          )}
+                        >
+                          {entry.ok ? "Success" : "Failed"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {entry.durationMs} ms
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {entry.timestamp}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
           </Card>
         )}
 
-        <Card className="gap-4 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <Icon icon={TerminalGlassIcon} className="size-4 text-muted-foreground" />
-                <h2 className="text-sm font-semibold text-foreground">
-                  Canister Admin Dashboard
-                </h2>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Choose an endpoint from the left sidebar to inspect tables, execute queries, or submit forms generated from this canister&apos;s schema.
-              </p>
-            </div>
-            {identity && cronProjects.length > 0 && quickQueryMethods.length > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => setAutomateOpen(true)}
-                className="shrink-0 gap-1.5"
-              >
-                <Icon icon={ClockGlassIcon} className="size-3.5 text-primary" />
-                <span>Automate</span>
-              </Button>
-            )}
-          </div>
-
-          {quickQueryMethods.length > 0 && (
-            <div className="space-y-2 border-t border-border/60 pt-4">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Quick Read Queries
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {quickQueryMethods.map((qm) => (
-                  <Button
-                    key={qm.name}
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={() =>
-                      navigateToMethod(qm.name, { autoRunIfZeroParam: true })
-                    }
-                    className="font-mono text-xs"
-                  >
-                    {qm.name}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
-            <Input
-              value={customMethodInput}
-              onChange={(e) => setCustomMethodInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && customMethodInput.trim()) {
-                  e.preventDefault()
-                  navigateToMethod(customMethodInput.trim(), { view: "form" })
-                }
-              }}
-              placeholder="Or enter a custom method name..."
-              className="h-8 max-w-xs font-mono text-xs"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!customMethodInput.trim()}
-              onClick={() => navigateToMethod(customMethodInput.trim(), { view: "form" })}
-            >
-              Open Method
-            </Button>
-          </div>
-        </Card>
         <CanisterAutomateModal
           open={automateOpen}
           onOpenChange={setAutomateOpen}
@@ -1065,7 +1248,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
         </Alert>
       )}
 
-      {!running && activeResponse && activeAlert && (
+      {!running && activeResponse && activeAlert && (!activeResponseView || !activeResponse.ok) && (
         <Alert
           variant={activeAlert.variant === "destructive" ? "destructive" : "default"}
           className="has-data-[slot=alert-action]:pr-24"
@@ -1103,6 +1286,8 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
         <CandidResponseTable
           view={activeResponseView}
           sourceMethodName={activeResponse.methodName}
+          statusOk={activeResponse.ok}
+          durationMs={activeResponse.durationMs}
           rowActions={activeRowActions}
           paramSpecsByMethod={paramSpecsByMethod}
           createActionName={createActionForActiveTable?.name ?? null}

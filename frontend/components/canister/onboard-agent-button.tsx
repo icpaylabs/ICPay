@@ -173,11 +173,10 @@ Add my principal to the "controllers" array of the canister definition:
 
 2. For an existing canister already on mainnet:
 Run this terminal command:
-export DFX_WARNING=-mainnet_plaintext_identity
-dfx canister --network ic update-settings <CANISTER_NAME_OR_ID> --add-controller ${targetPrincipal}
+icp canister settings update -n ic <CANISTER_NAME_OR_ID> --add-controller ${targetPrincipal}
 
 3. When creating a new canister on mainnet:
-dfx canister --network ic create <CANISTER_NAME> --controller ${targetPrincipal}
+icp canister create -n ic --detached --controller ${targetPrincipal}
 
 Once added as a controller, the canister will automatically appear and be manageable in ICPay at https://icpay.app/canister with live cycles monitoring, resource management, snapshots, logs, and asset explorer.`
 
