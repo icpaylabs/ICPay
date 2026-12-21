@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -91,17 +91,50 @@ export function BucketCreateForm({
   const setCapacityGB = setUserCapacityGB
   const setBillingPeriod = setUserBillingPeriod
 
+  const initialReferralCoupon = useMemo(() => {
+    const fromParam = searchParams.get("coupon")?.trim().toUpperCase()
+    if (fromParam && fromParam.length >= 3) return fromParam
+    if (typeof window !== "undefined") {
+      return sessionStorage.getItem("icpay:bucket:referral-coupon") ?? ""
+    }
+    return ""
+  }, [searchParams])
+
   const [name, setName] = useState("")
   const [visibility, setVisibility] = useState<BucketVisibilityVariant>({ Public: null })
   const [alertEmail, setAlertEmail] = useState("")
   const [alertEmailError, setAlertEmailError] = useState<string | null>(null)
-  const [extrasOpen, setExtrasOpen] = useState(false)
-  const [couponInput, setCouponInput] = useState("")
+  const [extrasOpen, setExtrasOpen] = useState(initialReferralCoupon.length >= 3)
+  const [couponInput, setCouponInput] = useState(initialReferralCoupon)
   const [appliedCoupon, setAppliedCoupon] = useState<BucketCouponPublic | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   const [checkingCoupon, setCheckingCoupon] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const autoCheckedCouponRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!identity || !initialReferralCoupon || appliedCoupon) return
+    if (autoCheckedCouponRef.current === initialReferralCoupon) return
+    autoCheckedCouponRef.current = initialReferralCoupon
+    let cancelled = false
+    validateBucketCoupon(identity, initialReferralCoupon, capacityGB)
+      .then((res) => {
+        if (cancelled) return
+        if ("ok" in res) {
+          const periodErr = couponPeriodError(res.ok, billingPeriod)
+          if (!periodErr) {
+            setAppliedCoupon(res.ok)
+            setCouponInput(res.ok.code)
+            setCouponError(null)
+          }
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [identity, initialReferralCoupon, appliedCoupon, capacityGB, billingPeriod])
 
   const isPerkApplied = Boolean(
     isEligibleFreePerk &&
@@ -197,7 +230,11 @@ export function BucketCreateForm({
       trimmedEmail,
       !isPerkApplied && appliedCoupon ? appliedCoupon.code : undefined
     )
-    if (err) setError(mapBucketError(err, t))
+    if (err) {
+      setError(mapBucketError(err, t))
+    } else if (typeof window !== "undefined") {
+      sessionStorage.removeItem("icpay:bucket:referral-coupon")
+    }
     setSubmitting(false)
   }
 

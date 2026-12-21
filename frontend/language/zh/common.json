@@ -3558,5 +3558,31 @@
       "errShowcaseMax": "最多允许 9 个展示图片 CDN URL。",
       "errShowcaseUrls": "所有展示图片 CDN URL 都必须是有效的 https:// URL。"
     }
+  },
+  "canisterAutomate": {
+    "title": "Automate Query Report",
+    "description": "Schedule zero-arg read queries via icCron and receive results by email.",
+    "emailLabel": "Report email",
+    "savedEmailOption": "Saved email ({email})",
+    "customEmailOption": "Use custom email",
+    "emailPlaceholder": "you@example.com",
+    "queriesLabel": "Read queries ({count} selected)",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "projectLabel": "icCron project",
+    "scheduleLabel": "Schedule",
+    "scheduleDaily": "Daily (09:00 UTC)",
+    "scheduleEvery6h": "Every 6 hours",
+    "scheduleHourly": "Hourly",
+    "scheduleWeekly": "Weekly (Mon 09:00 UTC)",
+    "submit": "Automate",
+    "creating": "Scheduling...",
+    "invalidEmail": "Enter a valid email address.",
+    "selectAtLeastOne": "Select at least one read query.",
+    "selectProject": "Select an icCron project.",
+    "createFailed": "Could not schedule query report.",
+    "successTitle": "Automation scheduled",
+    "successBody": "Job #{id} created in icCron. Reports will be sent to {email}.",
+    "viewInCron": "View in icCron"
   }
 }

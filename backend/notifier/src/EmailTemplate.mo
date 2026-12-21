@@ -340,4 +340,63 @@ module {
     "Explore ICBucket: " # SITE_URL # "/icbucket\n\n" #
     "Regards,\nICPay Cloud Team\n" # SITE_URL # "\n"
   };
+
+  public type QueryReportItem = {
+    methodName: Text;
+    ok: Bool;
+    summary: Text;
+  };
+
+  public func renderQueryReport(
+    targetCanisterId: Text,
+    reportTitle: Text,
+    items: [QueryReportItem]
+  ) : Text {
+    let safeTitle = escapeHtml(reportTitle);
+    let safeCanister = escapeHtml(targetCanisterId);
+    var rows = "";
+    for (item in items.vals()) {
+      let safeMethod = escapeHtml(item.methodName);
+      let safeSummary = escapeHtml(item.summary);
+      let statusBadge = if (item.ok) {
+        "<span style=\"color:#15803d;font-weight:600;\">OK</span>"
+      } else {
+        "<span style=\"color:#b91c1c;font-weight:600;\">ERR</span>"
+      };
+      rows #=
+        "<tr>" #
+        "<td style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#111827;\">" # safeMethod # "</td>" #
+        "<td style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:12px;\">" # statusBadge # "</td>" #
+        "<td style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#374151;word-break:break-word;\">" # safeSummary # "</td>" #
+        "</tr>";
+    };
+    let body =
+      "<p style=\"margin:0 0 12px 0;font-size:16px;font-weight:600;color:#111827;\">" # safeTitle # "</p>" #
+      "<p style=\"margin:0 0 18px 0;font-size:13px;color:#4b5563;\">Canister: <code style=\"font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#111827;\">" # safeCanister # "</code></p>" #
+      "<table role=\"presentation\" width=\"100%\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin:16px 0 24px 0;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;\">" #
+      "<tr style=\"background-color:#f3f4f6;\">" #
+      "<th align=\"left\" style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;\">Query</th>" #
+      "<th align=\"left\" style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;\">Status</th>" #
+      "<th align=\"left\" style=\"padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;\">Output</th>" #
+      "</tr>" #
+      rows #
+      "</table>" #
+      ctaButton(SITE_URL # "/canister/tools", "Open Canister Dashboard") #
+      "<p style=\"margin:0;font-size:12px;line-height:18px;color:#6b7280;\">Automated canister query report scheduled via icCron and delivered by icpay_notifier.</p>";
+
+    wrapLayout(safeTitle, body)
+  };
+
+  public func renderQueryReportText(
+    targetCanisterId: Text,
+    reportTitle: Text,
+    items: [QueryReportItem]
+  ) : Text {
+    var out = reportTitle # "\nCanister: " # targetCanisterId # "\n\n";
+    for (item in items.vals()) {
+      let tag = if (item.ok) "OK" else "ERR";
+      out #= "- " # item.methodName # " [" # tag # "]: " # item.summary # "\n";
+    };
+    out # "\nOpen Canister Dashboard: " # SITE_URL # "/canister/tools\n"
+  };
 };

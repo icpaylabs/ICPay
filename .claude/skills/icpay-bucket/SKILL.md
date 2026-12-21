@@ -72,6 +72,10 @@ npm run ci blob:audit
 
 # Wallet cloud rollup
 npm run ci bucket:stats
+
+# Live pricing & admin config
+npm run ci bucket:pricing
+cd backend && icp canister call -e ic icp_wallet_backend setBucketPricingConfig '(opt (285 : nat), null, null, opt (10_000 : nat), opt (5_000 : nat), null)'
 ```
 
 ### 2. Canister Upgrades & Status
@@ -116,20 +120,21 @@ On the Internet Computer, a single `wasm32` Motoko canister has a configured `40
 
 ## 5. Live Pricing Model & IC Cost Economics
 
-### Subscription Tiers (`BillingService.mo`)
-- **XDR-pegged dynamic pricing:** Monthly prices adjust cleanly via CMC `cyclesPerIcp` (`getBucketPricing`), currently `marginPercent = 60%`, `nanoCyclesMonth = 150B` (`0.15 XDR`), and `CYCLES_PER_GB_MONTH = 333.86B` (`10x` monthly = Annual plan with 2 months free).
-- **Tiers:** `Nano` (`20 MB` / tier `0`), `1 GB`, `5 GB`, `10 GB`, `25 GB`, `50 GB`, `100 GB` (`250`/`500 GB` supported on backend).
+### Subscription Tiers (`BillingService.mo` + Live Mainnet Config)
+- **XDR-pegged dynamic pricing:** Monthly prices adjust via CMC `cyclesPerIcp` (`getBucketPricing`). Live mainnet config: `marginPercent = 285`, `nanoCyclesMonth = 150B` (`0.15 XDR`), `CYCLES_PER_GB_MONTH = 766.4B`, `firstPeriodUploadBps = 10_000` (`1.0x`), `monthlyUploadBps = 5_000` (`0.5x`), and `10x` monthly = Annual plan (2 months free).
+- **Sustainability guard (`BillingService.isPricingSustainable`):** Enforces `revenue >= firstMonthCost` (storage + `firstPeriodUploadBps` ingress) and `ongoingCost * 10 <= revenue * 6` (40%+ worst-case ongoing margin).
+- **Tiers:** `Nano` (`20 MB` / tier `0`), `1 GB`, `5 GB`, `10 GB`, `25 GB`, `50 GB`, `100 GB`, `250 GB`, `500 GB`.
 
-| Plan | Sample Price (`cyclesPerIcp = 1.04 T`) | Yearly (`10x`) | IC 13-Node Burn @ 10% Full | Margin @ 10% Full |
+| Plan | Sample Price (`cyclesPerIcp = 1.1481 T`) | Yearly (`10x`) | IC 13-Node Burn @ 10% Full (Mo 2+) | Margin @ 10% Full (Mo 2+) |
 |---|---:|---:|---:|---:|
-| **Nano (`20 MB`)** | `0.15 ICP` | `1.50 ICP` | `0.0015 ICP/mo` | **~99%** (`90%` even @ 100% full) |
-| **1 GB** | `0.52 ICP` | `5.20 ICP` | `0.074 ICP/mo` | **~86%** |
-| **5 GB** | `2.57 ICP` | `25.70 ICP` | `0.368 ICP/mo` | **~86%** |
-| **10 GB** | `5.14 ICP` | `51.40 ICP` | `0.737 ICP/mo` | **~86%** |
-| **25 GB** | `12.85 ICP` | `128.50 ICP` | `1.843 ICP/mo` | **~86%** |
-| **50 GB** | `25.69 ICP` | `256.90 ICP` | `3.685 ICP/mo` | **~86%** |
+| **Nano (`20 MB`)** | `0.13 ICP` | `1.30 ICP` | `0.0013 ICP/mo` | **~99%** |
+| **1 GB** | `2.57 ICP` | `25.70 ICP` | `0.067 ICP/mo` | **~97.4%** |
+| **5 GB** | `12.85 ICP` | `128.50 ICP` | `0.334 ICP/mo` | **~97.4%** |
+| **10 GB** | `25.69 ICP` | `256.90 ICP` | `0.668 ICP/mo` | **~97.4%** |
+| **25 GB** | `64.23 ICP` | `642.30 ICP` | `1.669 ICP/mo` | **~97.4%** |
+| **50 GB** | `128.47 ICP` | `1,284.70 ICP` | `3.338 ICP/mo` | **~97.4%** |
 
-- **Official 13-Node IC Rates:** Storage = `317,500 cycles / GiB / s` (`~823B cycles/GiB/mo`, `~766.5B cycles/decimal GB/mo`); Ingress = `2,000 cycles/byte` + `5M` base. Storage break-even is `~70%` utilization on paid GB plans (`Nano` stays profitable at `100%`). See `docs/icbucket/Guarantee.md` for verified mainnet benchmarks.
+- **Official 13-Node IC Rates:** Storage = `317,500 cycles / GiB / s` (`~823B cycles/GiB/mo`, `766.4B cycles/decimal GB/30d`); Ingress = `2,000 cycles/byte` (`2.0T cycles/GB`) + `5M` base; Public `http_request` query reads = `0 cycles`. Guarantees **~6.7% margin in Month-1 worst-case** (100% fill + 100% upload quota) and **40%+ margin in ongoing months**.
 
 ---
 

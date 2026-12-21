@@ -87,6 +87,7 @@ const COMMANDS: Record<string, string> = {
   "ledger:transfer": "ledger/transfer.ts",
   "ledger:history": "ledger/history.ts",
   "seo:index": "seo/index.ts",
+  "seo:internal-links": "seo/internal-links.ts",
   "icp": "icp.ts",
 }
 

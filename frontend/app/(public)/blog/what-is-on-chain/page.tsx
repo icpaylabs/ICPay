@@ -172,7 +172,7 @@ export default function WhatIsOnChainPage() {
           app goes dark.
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          When we engineered <strong>ICPay</strong>, our mission was to build a custodial ICP wallet
+          When we engineered <strong>ICPay</strong>, our mission was to build a custodial <Link href="/blog/best-icp-wallet" className="text-primary underline underline-offset-4">ICP wallet</Link>
           where money movements, user subaccounts, and payment validation are{" "}
           <strong className="text-foreground">100% on-chain</strong>. The ICPay backend is a Motoko
           canister (smart contract ID: <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">6vbhm-nqaaa-aaaan-q6muq-cai</code>)

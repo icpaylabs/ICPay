@@ -49,6 +49,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useCanisterPublicState } from "@/hooks/canister/useCanisterPublicState"
+import { useCronProjects } from "@/hooks/cron/useCron"
 import {
   executeCanisterCall,
   extractResponseView,
@@ -73,6 +74,7 @@ import { buildCanisterHref } from "@/lib/canister/canisterNav"
 import { cn } from "@/lib/ui/utils"
 import { CandidDynamicForm } from "./candid-dynamic-form"
 import { CandidResponseTable } from "./candid-response-table"
+import { CanisterAutomateModal } from "./canister-automate-modal"
 
 type TerminalEntry = {
   id: string
@@ -265,6 +267,8 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { identity } = useAuth()
+  const { projects: cronProjects } = useCronProjects()
+  const [automateOpen, setAutomateOpen] = useState(false)
 
   const activeMethodName = (searchParams.get("method") || "").trim()
 
@@ -662,16 +666,30 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
         )}
 
         <Card className="gap-4 p-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Icon icon={TerminalGlassIcon} className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold text-foreground">
-                Canister Admin Dashboard
-              </h2>
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Icon icon={TerminalGlassIcon} className="size-4 text-muted-foreground" />
+                <h2 className="text-sm font-semibold text-foreground">
+                  Canister Admin Dashboard
+                </h2>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Choose an endpoint from the left sidebar to inspect tables, execute queries, or submit forms generated from this canister&apos;s schema.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Choose an endpoint from the left sidebar to inspect tables, execute queries, or submit forms generated from this canister&apos;s schema.
-            </p>
+            {identity && cronProjects.length > 0 && quickQueryMethods.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setAutomateOpen(true)}
+                className="shrink-0 gap-1.5"
+              >
+                <Icon icon={ClockGlassIcon} className="size-3.5 text-primary" />
+                <span>Automate</span>
+              </Button>
+            )}
           </div>
 
           {quickQueryMethods.length > 0 && (
@@ -722,6 +740,13 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
             </Button>
           </div>
         </Card>
+        <CanisterAutomateModal
+          open={automateOpen}
+          onOpenChange={setAutomateOpen}
+          canisterId={canisterId}
+          queryNames={quickQueryMethods.map((m) => m.name)}
+          projects={cronProjects}
+        />
       </div>
     )
   }
