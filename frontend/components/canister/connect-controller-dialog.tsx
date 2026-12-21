@@ -75,7 +75,7 @@ export function ConnectControllerDialog({
 
   const generatedCommand = useMemo(() => {
     const safePrincipal = principal || "<YOUR_PRINCIPAL>"
-    return `export DFX_WARNING=-mainnet_plaintext_identity\ndfx canister --network ic update-settings ${displayCanisterId} --add-controller ${safePrincipal}`
+    return `icp canister settings update -n ic ${displayCanisterId} --add-controller ${safePrincipal}`
   }, [displayCanisterId, principal])
 
   const handleCopyCommand = async () => {

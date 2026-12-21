@@ -73,6 +73,8 @@ import type { CandidResponseView } from "@/services/canister/canisterQuery"
 type CandidResponseTableProps = {
   view: CandidResponseView
   sourceMethodName: string
+  statusOk?: boolean
+  durationMs?: number
   rowActions: RowActionSpec[]
   paramSpecsByMethod: Map<string, CandidParamSpec[]>
   createActionName?: string | null
@@ -237,6 +239,8 @@ function actionVerbBadgeClass(action: RowActionSpec): string {
 export function CandidResponseTable({
   view,
   sourceMethodName,
+  statusOk,
+  durationMs,
   rowActions,
   paramSpecsByMethod,
   createActionName,
@@ -258,6 +262,10 @@ export function CandidResponseTable({
     const targetParams = paramSpecsByMethod.get(action.method) ?? []
     const values = action.buildValues(row, targetParams)
     const argsPreview = serializeArgsToCandid(targetParams, values)
+    if (action.kind !== "destructive") {
+      onPrefillInForm(action, values, argsPreview)
+      return
+    }
     setConfirmInput("")
     setPending({
       action,
@@ -290,6 +298,17 @@ export function CandidResponseTable({
     setPending(null)
     setConfirmInput("")
   }
+
+  const uniqueRowActions = useMemo(() => {
+    const byLabel = new Map<string, RowActionSpec>()
+    for (const action of rowActions) {
+      const existing = byLabel.get(action.label)
+      if (!existing || action.method.toLowerCase().includes("config")) {
+        byLabel.set(action.label, action)
+      }
+    }
+    return Array.from(byLabel.values())
+  }, [rowActions])
 
   const visibleColumns = useMemo(() => {
     if (view.mode !== "table") return []
@@ -366,21 +385,28 @@ export function CandidResponseTable({
                 </Badge>
               )}
             </div>
-            {rowActions.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {rowActions.map((action) => (
-                  <Button
-                    key={action.method}
-                    type="button"
-                    size="xs"
-                    variant={action.kind === "destructive" ? "destructive" : "outline"}
-                    onClick={() => openActionDialog(action, view.record)}
-                  >
-                    {action.label}
-                  </Button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {statusOk && (
+                <Badge variant="outline" className="text-success font-mono text-[11px]">
+                  {durationMs != null ? `Success · ${durationMs} ms` : "Success"}
+                </Badge>
+              )}
+              {uniqueRowActions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {uniqueRowActions.map((action) => (
+                    <Button
+                      key={action.method}
+                      type="button"
+                      size="xs"
+                      variant={action.kind === "destructive" ? "destructive" : "outline"}
+                      onClick={() => openActionDialog(action, view.record)}
+                    >
+                      {action.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
           </CardHeader>
 
           <Table>
@@ -541,7 +567,7 @@ export function CandidResponseTable({
                         {col}
                       </TableHead>
                     ))}
-                    {rowActions.length > 0 && (
+                    {uniqueRowActions.length > 0 && (
                       <TableHead className="h-9 w-12 text-right font-mono text-[11px] font-medium text-muted-foreground" />
                     )}
                   </TableRow>
@@ -574,7 +600,7 @@ export function CandidResponseTable({
                             <CellValue value={row[col]} fieldName={col} />
                           </TableCell>
                         ))}
-                        {rowActions.length > 0 && (
+                        {uniqueRowActions.length > 0 && (
                           <TableCell className="py-2 pr-3 text-right">
                             <DropdownMenu>
                               <DropdownMenuTrigger
@@ -593,7 +619,7 @@ export function CandidResponseTable({
                                 />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48">
-                                {rowActions.map((action) => (
+                                {uniqueRowActions.map((action) => (
                                   <DropdownMenuItem
                                     key={action.method}
                                     variant={

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import useSWR from "swr"
 import { Icon } from "@/components/ui/icon"
-import { ArrowLeftGlassIcon, PlusGlassIcon, ArrowUpDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon, RefreshCwGlassIcon } from "@thesvg/ui-react"
+import { PlusGlassIcon, ArrowUpDownGlassIcon, ChevronDownGlassIcon, SearchGlassIcon, LayoutDashboardGlassIcon, TerminalGlassIcon, CodeGlassIcon, LayersGlassIcon, FolderGlassIcon, ShieldCheckGlassIcon, SettingsGlassIcon, CheckGlassIcon, UsersCollaborationGlassIcon, CpuGlassIcon, EyeGlassIcon, PowerGlassIcon, ExternalLinkGlassIcon, RefreshCwGlassIcon } from "@thesvg/ui-react"
 import { Spinner } from "@/components/ui/spinner"
 import {
   SidebarGroup,
@@ -239,42 +239,35 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
       )}
     >
       <div className={cn("flex items-center gap-1.5", activeTab === "query" ? "px-0.5 pt-0" : "px-1 pt-0.5")}>
-        {activeTab === "query" && (
-          <Link
-            href={buildCanisterHref(canisterId, { tab: "overview" })}
-            aria-label="Back to canister overview"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 text-muted-foreground transition-colors hover:bg-sidebar-accent/40 hover:text-foreground"
-          >
-            <Icon icon={ArrowLeftGlassIcon} className="size-3.5" />
-          </Link>
-        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <button
                 type="button"
-                className={cn(
-                  "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group",
-                  activeTab === "query" ? "h-9 py-1" : "h-10 py-1.5"
-                )}
+                className="flex h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-sidebar-border/70 bg-sidebar-accent/15 px-2.5 py-1.5 text-left transition-colors hover:bg-sidebar-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer group"
               />
             }
           >
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Avatar className="size-6 shrink-0 rounded-md border border-border/60 bg-muted/40 overflow-hidden">
+              <Avatar className="size-7 shrink-0 rounded-lg border border-border/60 bg-muted/40 overflow-hidden">
                 <AvatarImage src={avatarUri} alt={displayName} className="size-full object-cover" />
                 <AvatarFallback className="bg-transparent text-xs font-semibold uppercase text-foreground">
                   {displayName.slice(0, 1)}
                 </AvatarFallback>
               </Avatar>
-              <span className="truncate text-sm font-medium text-foreground tracking-tight" title={displayName}>
-                {displayName}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm font-semibold leading-tight text-foreground tracking-tight" title={displayName}>
+                  {displayName}
+                </span>
+                <span className="truncate font-mono text-[10px] leading-tight text-muted-foreground">
+                  {shortCanisterId(canisterId)}
+                </span>
+              </div>
             </div>
 
             <Icon
               icon={ArrowUpDownGlassIcon}
-              className="size-3.5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1.5"
+              className="size-3.5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1"
             />
           </DropdownMenuTrigger>
 
@@ -604,77 +597,23 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
                   </CommandEmpty>
 
                   {endpointFilter !== "update" && queryEndpoints.length > 0 && (
-                    <CommandGroup
-                      heading={`Queries · ${queryEndpoints.length}`}
-                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
-                    >
-                      {queryEndpoints.map((m) => {
-                        const verb = classifyMethodVerb(m.name, m.mode)
-                        const isActive = activeMethod === m.name
-                        return (
-                          <CommandItem
-                            key={m.name}
-                            value={m.name}
-                            data-checked={isActive}
-                            onSelect={() => handleSelectMethod(m.name)}
-                            className={cn(
-                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
-                              !isActive && "[&>svg:last-child]:hidden",
-                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
-                                verb.tone
-                              )}
-                            >
-                              {verb.tag}
-                            </span>
-                            <span className="truncate font-mono text-[11px]">
-                              {m.name}
-                            </span>
-                          </CommandItem>
-                        )
-                      })}
-                    </CommandGroup>
+                    <EndpointDomainSection
+                      title={`Queries · ${queryEndpoints.length}`}
+                      sectionKey="query"
+                      endpoints={queryEndpoints}
+                      activeMethod={activeMethod}
+                      onSelect={handleSelectMethod}
+                    />
                   )}
 
                   {endpointFilter !== "query" && updateEndpoints.length > 0 && (
-                    <CommandGroup
-                      heading={`Mutations · ${updateEndpoints.length}`}
-                      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
-                    >
-                      {updateEndpoints.map((m) => {
-                        const verb = classifyMethodVerb(m.name, m.mode)
-                        const isActive = activeMethod === m.name
-                        return (
-                          <CommandItem
-                            key={m.name}
-                            value={m.name}
-                            data-checked={isActive}
-                            onSelect={() => handleSelectMethod(m.name)}
-                            className={cn(
-                              "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
-                              !isActive && "[&>svg:last-child]:hidden",
-                              isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
-                                verb.tone
-                              )}
-                            >
-                              {verb.tag}
-                            </span>
-                            <span className="truncate font-mono text-[11px]">
-                              {m.name}
-                            </span>
-                          </CommandItem>
-                        )
-                      })}
-                    </CommandGroup>
+                    <EndpointDomainSection
+                      title={`Mutations · ${updateEndpoints.length}`}
+                      sectionKey="update"
+                      endpoints={updateEndpoints}
+                      activeMethod={activeMethod}
+                      onSelect={handleSelectMethod}
+                    />
                   )}
                 </CommandList>
               </Command>
@@ -683,5 +622,109 @@ export function CanisterSidebarNav({ canisterId }: { canisterId: string }) {
         </SidebarGroup>
       )}
     </div>
+  )
+}
+
+function getEndpointDomain(name: string): string {
+  const lower = name.toLowerCase()
+  if (lower.startsWith("admin_") || lower.includes("coupon") || lower.includes("pricing")) return "Admin"
+  if (lower.includes("bucket") || lower.includes("blob") || lower.includes("file") || lower.includes("folder") || lower.includes("upload")) return "Storage"
+  if (lower.includes("community") || lower.includes("channel")) return "Channels"
+  if (lower.includes("token") || lower.includes("ledger") || lower.includes("swap") || lower.includes("trade") || lower.includes("launch")) return "Tokens"
+  if (lower.includes("wallet") || lower.includes("deposit") || lower.includes("withdraw") || lower.includes("transfer") || lower.includes("balance")) return "Wallet"
+  if (lower.includes("user") || lower.includes("profile") || lower.includes("username") || lower.includes("bookmark") || lower.includes("perk")) return "Users"
+  return "System"
+}
+
+function EndpointDomainSection({
+  title,
+  sectionKey,
+  endpoints,
+  activeMethod,
+  onSelect,
+}: {
+  title: string
+  sectionKey: "query" | "update"
+  endpoints: Array<{ name: string; mode: "query" | "update" }>
+  activeMethod: string
+  onSelect: (methodName: string) => void
+}) {
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, Array<{ name: string; mode: "query" | "update" }>>()
+    for (const m of endpoints) {
+      const domain = getEndpointDomain(m.name)
+      const list = map.get(domain) ?? []
+      list.push(m)
+      map.set(domain, list)
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+  }, [endpoints])
+
+  return (
+    <CommandGroup
+      heading={title}
+      className="px-0 py-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1 **:[[cmdk-group-heading]]:text-[10px]"
+    >
+      {grouped.map(([domain, items]) => {
+        const groupId = `${sectionKey}:${domain}`
+        const hasActive = items.some((m) => m.name === activeMethod)
+        const isClosed = !hasActive && Boolean(collapsed[groupId])
+        return (
+          <div key={groupId} className="py-0.5">
+            <button
+              type="button"
+              onClick={() =>
+                setCollapsed((prev) => ({ ...prev, [groupId]: !prev[groupId] }))
+              }
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-foreground"
+            >
+              <span className="truncate">{domain}</span>
+              <span className="flex items-center gap-1 text-[10px] tabular-nums">
+                <span>{items.length}</span>
+                <Icon
+                  icon={ChevronDownGlassIcon}
+                  className={cn("size-3 transition-transform", isClosed && "-rotate-90")}
+                />
+              </span>
+            </button>
+            {!isClosed && (
+              <div className="ml-2.5 mt-0.5 space-y-0.5 border-l border-sidebar-border/60 pl-1.5">
+                {items.map((m) => {
+                  const verb = classifyMethodVerb(m.name, m.mode)
+                  const isActive = activeMethod === m.name
+                  return (
+                    <CommandItem
+                      key={m.name}
+                      value={m.name}
+                      data-checked={isActive}
+                      onSelect={() => onSelect(m.name)}
+                      className={cn(
+                        "h-7 gap-1.5 rounded-md px-2 py-1 text-xs",
+                        !isActive && "[&>svg:last-child]:hidden",
+                        isActive && "bg-accent text-foreground font-semibold [&>svg:last-child]:size-3"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "w-6.5 shrink-0 font-mono text-[9px] font-semibold uppercase",
+                          verb.tone
+                        )}
+                      >
+                        {verb.tag}
+                      </span>
+                      <span className="truncate font-mono text-[11px]">
+                        {m.name}
+                      </span>
+                    </CommandItem>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </CommandGroup>
   )
 }
