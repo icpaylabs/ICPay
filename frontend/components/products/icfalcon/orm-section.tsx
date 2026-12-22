@@ -64,7 +64,7 @@ export function OrmSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             Relational Data Engine
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
