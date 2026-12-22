@@ -158,8 +158,8 @@ export function BucketFilesGrid({
 
               <div className="flex items-center justify-between border-t border-border/40 pt-2 text-[11px] text-muted-foreground">
                 <Badge
-                  variant="secondary"
-                  className="px-1.5 py-0 font-mono text-[9px] text-muted-foreground uppercase"
+                  variant="outline"
+                  className="border-border/70 bg-transparent text-primary px-1.5 py-0 font-mono text-[9px] uppercase"
                 >
                   Folder
                 </Badge>
@@ -262,8 +262,8 @@ export function BucketFilesGrid({
 
             <div className="flex items-center justify-between border-t border-border/40 pt-2 text-[11px] text-muted-foreground">
               <Badge
-                variant="secondary"
-                className="px-1.5 py-0 font-mono text-[9px] text-muted-foreground uppercase"
+                variant="outline"
+                className="border-border/70 bg-transparent text-primary px-1.5 py-0 font-mono text-[9px] uppercase"
               >
                 {chip}
               </Badge>
