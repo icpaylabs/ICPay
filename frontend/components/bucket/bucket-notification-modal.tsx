@@ -149,7 +149,7 @@ export function BucketNotificationModal({
                   <div className="text-muted-foreground">{currentEmail}</div>
                 </div>
               </div>
-              <Badge variant="outline" className="border-success/30 text-success">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-success">
                 Monitored
               </Badge>
             </div>
