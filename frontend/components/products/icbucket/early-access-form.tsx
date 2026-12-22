@@ -232,9 +232,7 @@ export function EarlyAccessForm() {
     return (
       <Card className="border-border/70 bg-card rounded-2xl">
         <CardContent className="space-y-4 py-10 text-center">
-          <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-success/15 text-success">
-            <Icon icon={CircleCheckGlassIcon} className="size-6" />
-          </div>
+          <Icon icon={CircleCheckGlassIcon} className="mx-auto size-8 text-primary" />
           <div className="space-y-1.5">
             <h2 className="text-xl font-semibold text-foreground">
               Application received
