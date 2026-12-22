@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/sonner"
 import { Icon } from "@/components/ui/icon"
 import { CameraGlassIcon, DownloadGlassIcon, InfoGlassIcon, DeleteGlassIcon, RotateCcwGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
@@ -305,14 +306,16 @@ export function SnapshotsCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={busy}
-              onClick={() => void onConfirm()}
-            >
-              {busy ? "Processing…" : confirm?.kind === "load" ? t("restore") : t("clear")}
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={busy}
+                onClick={() => void onConfirm()}
+              >
+                {busy ? "Processing…" : confirm?.kind === "load" ? t("restore") : t("clear")}
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
