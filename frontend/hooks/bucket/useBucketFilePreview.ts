@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { optionalText } from "@/lib/bucket/bucket"
 import {
@@ -37,7 +38,7 @@ export function useBucketFilePreview(bucketId: string, file: FilePublic | null) 
     },
     {
       ...BUCKET_QUERY,
-      dedupingInterval: 120_000,
+      dedupingInterval: SWR_CONFIG.dedupe.twoMinuteMs,
     }
   )
 
@@ -74,7 +75,13 @@ export function useBucketTextPreview(bucketId: string, file: FilePublic | null) 
   const publicUrl = file ? optionalText(file.publicUrl) : null
 
   const swrKey = file
-    ? ["bucket-text-preview", bucketId, file.path, String(file.updatedAt)]
+    ? [
+        "bucket-text-preview",
+        identity?.getPrincipal().toText() ?? "anon",
+        bucketId,
+        file.path,
+        String(file.updatedAt),
+      ]
     : null
 
   const { data: text, isLoading, error } = useSWR(
@@ -92,7 +99,7 @@ export function useBucketTextPreview(bucketId: string, file: FilePublic | null) 
     },
     {
       ...BUCKET_QUERY,
-      dedupingInterval: 120_000,
+      dedupingInterval: SWR_CONFIG.dedupe.twoMinuteMs,
     }
   )
 
