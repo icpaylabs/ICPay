@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-migrate-from-google-cloud-storage-to-zero-egress"
 const TITLE = "How to Migrate from Google Cloud Storage to Zero-Egress Storage"
@@ -148,19 +145,6 @@ export default function MigrateGcsToZeroEgressPage() {
           <code>{GCS_ADAPTER_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Try icpay-bucket/gcs</h3>
-          <p className="text-sm text-muted-foreground">
-            Run <code>npm install icpay-bucket</code> and keep your existing GCS file API.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/icbucket" />} className="gap-1.5 shrink-0">
-          <span>Get Started</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
