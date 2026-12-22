@@ -10,6 +10,7 @@ import { EllipsisGlassIcon, DeleteGlassIcon } from "@thesvg/ui-react"
 import { SettingsSection } from "./settings-section"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -272,6 +273,7 @@ export function CanisterControllersCard({
                 disabled={isPending}
                 onClick={handleRemove}
               >
+                {isPending && <Spinner data-icon="inline-start" />}
                 {isPending ? "Removing…" : t("remove")}
               </AlertDialogAction>
             </ButtonGroup>
