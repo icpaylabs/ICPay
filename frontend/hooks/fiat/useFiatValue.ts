@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { fetchFiatRates } from "@/lib/fiat/fiat"
 import { CURRENCIES } from "@/lib/fiat/config"
 import { useFiatCurrency } from "@/components/fiat/fiat-provider"
@@ -16,10 +17,9 @@ export function useFiatValue(usdValue: number | null) {
     usdValue === null ? null : ratesKey(currency),
     () => fetchFiatRates([currency]),
     {
-      dedupingInterval: 300_000,
-      revalidateOnFocus: false,
+      ...SWR_CONFIG.defaults,
+      dedupingInterval: SWR_CONFIG.dedupe.fiveMinuteMs,
       revalidateIfStale: false,
-      revalidateOnReconnect: false,
       keepPreviousData: true,
       shouldRetryOnError: false,
     }
