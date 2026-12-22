@@ -5,7 +5,9 @@ import useSWR, { useSWRConfig } from "swr"
 import useSWRImmutable from "swr/immutable"
 import { Principal } from "@icp-sdk/core/principal"
 import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { idbDelete } from "@/lib/cache/idbCache"
+import { removeCache } from "@/lib/cache/persistCache"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
@@ -29,7 +31,7 @@ import { listBookmarks } from "@/services/bookmark/bookmark"
 import { USERNAME_MIN_LENGTH } from "@/lib/profile/username"
 import { checkUsername, getUsernameTreasury } from "@/services/buy/buy"
 import { compareBySuggestion } from "@/lib/verified/premiumTick"
-import { fetchAccountStats, type AccountStats } from "@/services/account/account"
+import { fetchAccountStats } from "@/services/account/account"
 import {
   fetchBalances,
   fetchTokenMetadata,
@@ -69,12 +71,10 @@ function seededHoldingsForLoad(
 }
 
 const FETCH_ONCE = {
-  revalidateOnFocus: false,
-  revalidateOnReconnect: false,
+  ...SWR_CONFIG.defaults,
   revalidateIfStale: false,
   keepPreviousData: true,
-  dedupingInterval: 300_000,
-  errorRetryCount: 3,
+  dedupingInterval: SWR_CONFIG.dedupe.fiveMinuteMs,
 } as const
 
 const dashboardCacheKey = (principal: string) => `icpay:wallet:dashboard:${principal}`
@@ -92,9 +92,9 @@ export function useDashboard() {
       ...FETCH_ONCE,
       revalidateIfStale: true,
       revalidateOnMount: true,
-      dedupingInterval: 4_000,
+      dedupingInterval: SWR_CONFIG.dedupe.shortMs,
       cacheKey: principal ? dashboardCacheKey(principal) : null,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.defaultMs,
       authPending: authLoading,
     }
   )
@@ -146,7 +146,7 @@ function useLedgerBalance(ledgerId: string | null) {
       }
       return balance
     },
-    { revalidateOnFocus: false, keepPreviousData: true, dedupingInterval: 4_000 }
+    { ...SWR_CONFIG.query, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.shortMs }
   )
 
   return {
@@ -173,7 +173,7 @@ export function useSelfCustodyBalance(ledgerId: string | null) {
       )
       return balances.get(ledgerId!) ?? 0n
     },
-    { revalidateOnFocus: false, keepPreviousData: true, dedupingInterval: 60_000 }
+    { ...SWR_CONFIG.query, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.minuteMs }
   )
 
   return data
@@ -187,7 +187,7 @@ export function useLedgerSupported(ledgerId: string | null) {
   const { data, isLoading } = useSWR(
     ledgerId && identity ? keyFor(identity, "ledger-supported", ledgerId, customKey) : null,
     () => canMoveToCustody(identity, ledgerId!),
-    { revalidateOnFocus: false, dedupingInterval: 300_000 }
+    { ...SWR_CONFIG.query, dedupingInterval: SWR_CONFIG.dedupe.fiveMinuteMs }
   )
 
   return { supported: data, isLoading }
@@ -215,7 +215,7 @@ export function useTransactions(page = 0, pageSize = 20) {
       ...FETCH_ONCE,
       revalidateIfStale: true,
       revalidateOnMount: true,
-      dedupingInterval: 4_000,
+      dedupingInterval: SWR_CONFIG.dedupe.shortMs,
       cacheKey: page === 0 && principal ? txsCacheKey(principal, pageSize) : null,
       maxAgeMs: IDB_CONFIG.ttl.transactionsMs,
       authPending: authLoading,
@@ -258,11 +258,7 @@ export function useRefreshWallet() {
   return () => {
     if (!identity) return
     const principal = identity.getPrincipal().toText()
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.removeItem(dashboardCacheKey(principal))
-      } catch {}
-    }
+    removeCache(dashboardCacheKey(principal))
     void idbDelete(txsCacheKey(principal, 20))
     void idbDelete(txsCacheKey(principal, 50))
     void mutate(
@@ -377,7 +373,7 @@ export function useResolvedUsername(name: string) {
       revalidateOnFocus: false,
       revalidateIfStale: false,
       keepPreviousData: false,
-      dedupingInterval: 60_000,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
     }
   )
 
@@ -396,7 +392,7 @@ export function useRecipientProfile(username: string, principal: string | null) 
       revalidateOnFocus: false,
       revalidateIfStale: false,
       keepPreviousData: false,
-      dedupingInterval: 120_000,
+      dedupingInterval: SWR_CONFIG.dedupe.twoMinuteMs,
     }
   )
 
@@ -409,7 +405,7 @@ export function useRecipientTxCount(principal: string | null) {
   const { data } = useSWR(
     principal ? (["recipient-tx-count", principal] as const) : null,
     () => fetchAccountStats(principal!, undefined, identity).then((s) => s.txCount),
-    { revalidateOnFocus: false, revalidateIfStale: false, dedupingInterval: 120_000 }
+    { ...SWR_CONFIG.defaults, revalidateIfStale: false, dedupingInterval: SWR_CONFIG.dedupe.twoMinuteMs }
   )
   return data ?? null
 }
@@ -425,7 +421,7 @@ export function useUsernameAvailability(name: string) {
       revalidateOnFocus: false,
       revalidateIfStale: false,
       keepPreviousData: false,
-      dedupingInterval: 30_000,
+      dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
     }
   )
 
@@ -449,7 +445,7 @@ export function useUserSearch(search: string, limit = 10) {
   const { data, isLoading } = useSWR(
     keyFor(identity, "search-users", trimmed),
     () => searchUsers(identity, trimmed),
-    { revalidateOnFocus: true, keepPreviousData: true, dedupingInterval: 2_000 }
+    { ...SWR_CONFIG.defaults, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.realtimeMs }
   )
 
   return {
@@ -472,7 +468,7 @@ export function useOwnProfile() {
       revalidateIfStale: false,
       revalidateOnReconnect: false,
       cacheKey: principal ? `icpay:wallet:profile:${principal}` : null,
-      maxAgeMs: 10 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.longMs,
     }
   )
 }
@@ -488,7 +484,7 @@ export function useVerifiedEmail() {
       revalidateIfStale: false,
       revalidateOnReconnect: false,
       cacheKey: principal ? `icpay:wallet:verified-email:${principal}` : null,
-      maxAgeMs: 10 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.longMs,
     }
   )
 }
@@ -503,7 +499,7 @@ export function useBookmarks() {
   const { data, mutate } = useSWR(
     keyFor(identity, "bookmarks"),
     () => listBookmarks(identity),
-    { revalidateOnFocus: false, dedupingInterval: 30_000 }
+    { ...SWR_CONFIG.query, dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs }
   )
   return { bookmarks: data ?? [], mutate }
 }
@@ -554,7 +550,7 @@ export function useTokenHoldings(customLedgerIds: string[] = []) {
       syncBalanceCaches(map)
       return map
     },
-    { revalidateOnFocus: false, keepPreviousData: true, dedupingInterval: 4_000 }
+    { ...SWR_CONFIG.query, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.shortMs }
   )
 
   const displayIds = balances ? [...balances.keys()].sort() : []
@@ -686,62 +682,32 @@ export function useTokenHolding(ledgerId: string | null) {
 
 export function useAccountStats(owner: string | null) {
   const { identity } = useAuth()
-  const custodian = useCustodian()?.toText()
+  const rawCustodian = useCustodian()
+  const custodian =
+    rawCustodian && typeof rawCustodian.toText === "function"
+      ? rawCustodian.toText()
+      : rawCustodian
+        ? String(rawCustodian)
+        : undefined
 
-  const { data, isLoading } = useSWR(
+  const { resolved: data, isInitialLoading } = usePersistedSWR(
     owner && custodian ? (["account-stats", owner, custodian] as const) : null,
-    async () => {
-      const stats = await fetchAccountStats(
+    () =>
+      fetchAccountStats(
         custodian!,
         custodialSubaccount(Principal.fromText(owner!)),
         identity
-      )
-      writeCachedStats(owner!, stats)
-      return stats
-    },
+      ),
     {
-      fallbackData: owner ? readCachedStats(owner) : undefined,
-      revalidateOnFocus: false,
+      ...SWR_CONFIG.query,
       keepPreviousData: false,
-      dedupingInterval: 60_000,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
+      cacheKey: owner ? `icpay:stats:${owner}` : null,
+      maxAgeMs: IDB_CONFIG.ttl.defaultMs,
     }
   )
 
-  return { stats: data, isLoading: isLoading && !data }
-}
-
-const STATS_KEY = "icpay:stats:"
-
-function readCachedStats(owner: string): AccountStats | undefined {
-  if (typeof window === "undefined") return undefined
-  try {
-    const raw = localStorage.getItem(STATS_KEY + owner)
-    if (!raw) return undefined
-    const j = JSON.parse(raw)
-    return {
-      balance: BigInt(j.balance),
-      txCount: j.txCount,
-      firstBlock: j.firstBlock === null ? undefined : BigInt(j.firstBlock),
-      lastBlock: j.lastBlock === null ? undefined : BigInt(j.lastBlock),
-    }
-  } catch {
-    return undefined
-  }
-}
-
-function writeCachedStats(owner: string, s: AccountStats) {
-  try {
-    localStorage.setItem(
-      STATS_KEY + owner,
-      JSON.stringify({
-        balance: s.balance.toString(),
-        txCount: s.txCount,
-        firstBlock: s.firstBlock?.toString() ?? null,
-        lastBlock: s.lastBlock?.toString() ?? null,
-      })
-    )
-  } catch {
-  }
+  return { stats: data, isLoading: isInitialLoading }
 }
 
 export function useTokenPrices(...args: unknown[]) {
@@ -754,7 +720,7 @@ export function useProPerkClaimed() {
   const { data, isLoading, mutate } = useSWR(
     identity ? ["pro-perk-claimed", identity.getPrincipal().toText()] : null,
     () => hasClaimedProPerk(identity),
-    { revalidateOnFocus: false, dedupingInterval: 60_000 }
+    { ...SWR_CONFIG.query, dedupingInterval: SWR_CONFIG.dedupe.minuteMs }
   )
   return { claimed: data === true, isLoading, refresh: mutate }
 }
@@ -764,7 +730,7 @@ export function useProPerkStatus() {
   const { data, isLoading, mutate } = useSWR(
     identity ? ["pro-perk-status", identity.getPrincipal().toText()] : null,
     () => getProPerkStatus(identity),
-    { revalidateOnFocus: false, dedupingInterval: 30_000 }
+    { ...SWR_CONFIG.query, dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs }
   )
   return {
     status: data ?? null,

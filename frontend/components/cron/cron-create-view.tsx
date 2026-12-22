@@ -67,7 +67,7 @@ function CronCreateContent() {
           {currentProject && (
             <Badge
               variant="outline"
-              className="border-border/70 bg-card/60 text-xs font-mono text-muted-foreground"
+              className="border-border/70 bg-transparent text-primary text-xs font-mono"
             >
               {currentProject.name}
             </Badge>

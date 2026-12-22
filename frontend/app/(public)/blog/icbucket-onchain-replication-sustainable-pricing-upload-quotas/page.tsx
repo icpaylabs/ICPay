@@ -1,9 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon, DatabaseGlassIcon, GlobeGlassIcon, ShieldGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon, DatabaseGlassIcon, GlobeGlassIcon, ShieldGlassIcon } from "@thesvg/ui-react"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
 import {
@@ -261,25 +260,6 @@ export default function IcbucketUpdateBlogPage() {
           canister URLs.
         </p>
       </section>
-
-      <Card className="space-y-4 border-border/70 bg-card p-6">
-        <h3 className="text-lg font-semibold text-foreground">
-          Inspect Your Replicated Files on icBucket
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          Open any file in your bucket workspace to view its storage canister, subnet, country
-          flags, and full replica node list in real time.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link href="/icbucket" />}>
-            Explore icBucket
-            <Icon icon={ArrowRightGlassIcon} className="ml-2 size-4" />
-          </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/icbucket/pricing" />}>
-            View Live Pricing
-          </Button>
-        </div>
-      </Card>
     </article>
   )
 }

@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { Cell, Pie, PieChart } from "recharts"
 import {
   ChartContainer,
@@ -979,7 +980,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                     QRY · Query
                   </span>
                   {currentMode === "query" && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                       Active
                     </Badge>
                   )}
@@ -1006,7 +1007,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                     {activeVerb.tag === "QRY" ? "POST · Update" : activeVerb.label}
                   </span>
                   {currentMode === "update" && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                       Active
                     </Badge>
                   )}
@@ -1058,7 +1059,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>Form</span>
                 {workspaceView === "form" && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                     Active
                   </Badge>
                 )}
@@ -1069,7 +1070,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>Schema</span>
                 {workspaceView === "schema" && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                     Active
                   </Badge>
                 )}
@@ -1080,7 +1081,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>History</span>
                 {scopedHistory.length > 0 && (
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                     {scopedHistory.length}
                   </Badge>
                 )}
@@ -1373,23 +1374,26 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={running || sendConfirmInput.trim().toLowerCase() !== "delete"}
-              onClick={() => {
-                setSendConfirmOpen(false)
-                setSendConfirmInput("")
-                void runCall({
-                  targetMethod: activeMethodName,
-                  targetMode: currentMode,
-                  targetArgs: currentDraft.argsText,
-                  targetFormValues: currentDraft.values,
-                })
-              }}
-            >
-              Confirm Delete
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={running || sendConfirmInput.trim().toLowerCase() !== "delete"}
+                onClick={() => {
+                  setSendConfirmOpen(false)
+                  setSendConfirmInput("")
+                  void runCall({
+                    targetMethod: activeMethodName,
+                    targetMode: currentMode,
+                    targetArgs: currentDraft.argsText,
+                    targetFormValues: currentDraft.values,
+                  })
+                }}
+              >
+                {running && <Spinner data-icon="inline-start" />}
+                Confirm Delete
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

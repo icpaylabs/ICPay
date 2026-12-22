@@ -201,8 +201,8 @@ export function BucketFilesTable({
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge
-                      variant="secondary"
-                      className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
+                      variant="outline"
+                      className="border-border/70 bg-transparent text-primary font-mono text-[10px] tracking-wider uppercase"
                     >
                       Folder
                     </Badge>
@@ -302,8 +302,8 @@ export function BucketFilesTable({
                 </TableCell>
                 <TableCell className="text-center">
                   <Badge
-                    variant="secondary"
-                    className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
+                    variant="outline"
+                    className="border-border/70 bg-transparent text-primary font-mono text-[10px] tracking-wider uppercase"
                   >
                     {chip}
                   </Badge>

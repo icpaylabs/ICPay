@@ -8,6 +8,8 @@ import { toast } from "@/components/ui/sonner"
 
 import { SettingsSection } from "./settings-section"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import {
   AlertDialog,
@@ -184,13 +186,16 @@ export function CanisterLifecycleCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={isPending}
-              onClick={() => handleToggleState("stop")}
-            >
-              {t("stop")}
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={isPending}
+                onClick={() => handleToggleState("stop")}
+              >
+                {isPending && <Spinner data-icon="inline-start" />}
+                {t("stop")}
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -214,14 +219,17 @@ export function CanisterLifecycleCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={isPending || !isDeleteMatched}
-              onClick={handleDelete}
-            >
-              {isPending ? "Deleting…" : t("delete")}
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={isPending || !isDeleteMatched}
+                onClick={handleDelete}
+              >
+                {isPending && <Spinner data-icon="inline-start" />}
+                {isPending ? "Deleting…" : t("delete")}
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

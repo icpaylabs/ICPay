@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-avoid-vercel-serverless-cron-timeouts"
 const TITLE = "How to Avoid Vercel Serverless Cron Timeouts for Long Background Jobs"
@@ -143,19 +140,6 @@ export default function AvoidVercelServerlessCronTimeoutsPage() {
           <code>{BATCH_ROUTE_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Read the icCron Architecture Docs</h3>
-          <p className="text-sm text-muted-foreground">
-            Learn how icCron dispatches verified HTTPS outcalls from ICP subnets.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/cron/docs" />} className="gap-1.5 shrink-0">
-          <span>Read Cron Docs</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

@@ -1,5 +1,6 @@
 import useSWR from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import {
   listCanisterAssets,
   type CanisterAssetItem,
@@ -32,8 +33,8 @@ export function useAssetCanister(
         ? listCanisterAssets(identity, id)
         : Promise.reject(new Error("No identity")),
     {
-      revalidateOnFocus: false,
-      dedupingInterval: 15_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.standardMs,
       keepPreviousData: true,
     }
   )

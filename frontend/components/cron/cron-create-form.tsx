@@ -261,7 +261,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
           <CardTitle className="text-base font-semibold tracking-tight text-foreground">
             Job Configuration
           </CardTitle>
-          <Badge variant="outline" className="w-fit text-xs font-mono border-border/60">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary w-fit text-xs font-mono">
             $0.0005 / run
           </Badge>
         </div>
@@ -463,9 +463,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                      <Icon icon={CodeGlassIcon} className="size-3.5" />
-                    </div>
+                    <Icon icon={CodeGlassIcon} className="size-4 shrink-0 text-primary" />
                     <span className="text-xs font-semibold text-foreground truncate">
                       Canister Call
                     </span>
@@ -543,9 +541,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                      <Icon icon={SettingsGlassIcon} className="size-3.5" />
-                    </div>
+                    <Icon icon={SettingsGlassIcon} className="size-4 shrink-0 text-primary" />
                     <span className="text-xs font-semibold text-foreground truncate">
                       Custom Webhook
                     </span>
@@ -646,7 +642,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
                     <Label htmlFor="webhook-url" className="text-xs font-medium text-foreground">
                       Telegram or Discord Webhook URL
                     </Label>
-                    <Badge variant="outline" className="text-[10px] font-mono border-border/70 text-primary">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-mono">
                       POST (JSON)
                     </Badge>
                   </div>

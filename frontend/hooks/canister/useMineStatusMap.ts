@@ -1,6 +1,8 @@
 "use client"
 
 import type { Identity } from "@icp-sdk/core/agent"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
 import {
@@ -22,7 +24,8 @@ export function useMineStatusMap(
   ids: string[],
   enabled: boolean
 ) {
-  const { principal } = useEffectivePrincipal()
+  const { principal: effectivePrincipal } = useEffectivePrincipal()
+  const principalText = identity?.getPrincipal().toText() ?? effectivePrincipal
   const capped = ids.slice(0, MAX_PREVIEW)
   const key =
     enabled && identity && capped.length > 0
@@ -48,12 +51,11 @@ export function useMineStatusMap(
       return Object.fromEntries(pairs) as Record<string, MineRowStatus>
     },
     {
-      revalidateOnFocus: false,
-      revalidateOnMount: true,
-      dedupingInterval: 60_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
       keepPreviousData: true,
-      cacheKey: principal ? statusMapCacheKey(principal) : null,
-      maxAgeMs: 2 * 60_000,
+      cacheKey: principalText ? statusMapCacheKey(principalText) : null,
+      maxAgeMs: IDB_CONFIG.ttl.shortMs,
     }
   )
 

@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import {
   SNS_REGISTRY_DEDUPE_MS,
@@ -9,7 +10,7 @@ import {
 import { fetchSnsRegistryList, findSnsRegistryRow } from "@/services/sns/registry"
 
 const REGISTRY_OPTS = {
-  revalidateOnFocus: false,
+  ...SWR_CONFIG.query,
   dedupingInterval: SNS_REGISTRY_DEDUPE_MS,
 } as const
 

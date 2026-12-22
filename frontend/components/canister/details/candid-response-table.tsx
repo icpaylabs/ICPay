@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Card,
   CardDescription,
@@ -166,7 +168,7 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-border bg-card font-mono text-[11px] text-foreground"
+        className="border-border/70 bg-transparent text-primary gap-1.5 font-mono text-[11px]"
       >
         {value && <Icon icon={CircleCheckGlassIcon} className="size-3 text-success" />}
         <span>{value ? "true" : "false"}</span>
@@ -380,14 +382,14 @@ export function CandidResponseTable({
                 {sourceMethodName}
               </CardTitle>
               {view.badge && (
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                   {view.badge}
                 </Badge>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {statusOk && (
-                <Badge variant="outline" className="text-success font-mono text-[11px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-success font-mono text-[11px]">
                   {durationMs != null ? `Success · ${durationMs} ms` : "Success"}
                 </Badge>
               )}
@@ -843,7 +845,7 @@ export function CandidResponseTable({
               <Icon icon={PencilGlassIcon} className="size-3.5" />
               <span>Edit in Form</span>
             </Button>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <ButtonGroup>
               <AlertDialogCancel disabled={executing}>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 variant={
@@ -852,11 +854,12 @@ export function CandidResponseTable({
                 disabled={executing || !confirmReady}
                 onClick={() => void handleConfirmExecute()}
               >
+                {executing && <Spinner data-icon="inline-start" />}
                 {executing
                   ? "Running..."
                   : `Confirm ${pending?.action.label ?? "Run"}`}
               </AlertDialogAction>
-            </div>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

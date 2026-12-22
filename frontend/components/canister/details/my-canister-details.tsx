@@ -56,7 +56,7 @@ function shortHash(hash: string): string {
 function runwayTone(days: number | null): string {
   if (days === null) return "text-muted-foreground font-medium"
   if (days < 7) return "text-destructive font-semibold"
-  if (days < 30) return "text-amber-500 font-medium"
+  if (days < 30) return "text-warning font-medium"
   return "text-foreground font-medium"
 }
 
@@ -565,7 +565,7 @@ export function MyCanisterDetails({
                               <span className="truncate text-muted-foreground">{ctrl}</span>
                               <div className="flex items-center gap-1 shrink-0">
                                 {isYou && (
-                                  <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary px-1.5 py-0 text-[10px]">
                                     You
                                   </Badge>
                                 )}
@@ -635,9 +635,7 @@ export function MyCanisterDetails({
             </div>
           ) : (
             <Card className="p-8 text-center space-y-3">
-              <div className="flex size-10 mx-auto items-center justify-center rounded-xl bg-muted/60 text-muted-foreground">
-                <Icon icon={InfoGlassIcon} className="size-5" />
-              </div>
+              <Icon icon={InfoGlassIcon} className="mx-auto size-5 text-primary" />
               <CardTitle className="text-sm font-semibold">
                 {status.kind === "denied" ? "Controller Access Required" : "Canister Settings Unavailable"}
               </CardTitle>

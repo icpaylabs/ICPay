@@ -1,13 +1,9 @@
-import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
-import Link from "next/link"
+import type { Metadata } from "next"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "chrome-extension-wallet-without-seed-phrase"
 const TITLE = "Native Chrome Extension Wallet Without Seed Phrases: Inside ICPay's MV3 Architecture"
@@ -114,15 +110,6 @@ export default function ChromeExtensionSeedlessPage() {
           slug={SLUG}
         />
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/60 bg-muted">
-          <Image
-            src={HERO_IMAGE}
-            alt="ICPay Manifest V3 Chrome Extension seedless payment and delegation flow"
-            fill
-            priority
-            className="object-cover"
-          />
-        </div>
       </header>
 
       <section className="space-y-4">
@@ -144,19 +131,6 @@ export default function ChromeExtensionSeedlessPage() {
           </li>
         </ul>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Explore ICPay Across Web &amp; Desktop</h3>
-          <p className="text-sm text-muted-foreground">
-            Same Internet Identity principal, zero stored seed phrases, instant custodial subaccounts.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/downloads" />} className="gap-1.5 shrink-0">
-          <span>View Downloads</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

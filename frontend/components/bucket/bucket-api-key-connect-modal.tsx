@@ -125,7 +125,7 @@ curl -H "Authorization: Bearer ${keySecretHint}" \\
               <span className="text-muted-foreground">Bucket:</span>
               <span className="font-mono font-medium text-foreground">{bucketTarget}</span>
               <span className="text-border">·</span>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                 {getPermissionLabel(apiKey.permissions)}
               </Badge>
             </div>

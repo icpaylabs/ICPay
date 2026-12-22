@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react"
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import {
   fetchNotificationConsentStatus,
   requestDeviceNotificationConsent,
@@ -16,8 +17,8 @@ export function useNotificationConsent() {
     "auth-notification-consent",
     fetchNotificationConsentStatus,
     {
-      revalidateOnFocus: false,
-      dedupingInterval: 60_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
     }
   )
 

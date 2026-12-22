@@ -2,6 +2,8 @@
 
 import { useCallback } from "react"
 import { useSWRConfig } from "swr"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
@@ -20,12 +22,7 @@ import type {
   RemoteProjectRecord,
 } from "@/services/cron/types"
 
-export const CRON_QUERY = {
-  revalidateOnFocus: false,
-  revalidateIfStale: true,
-  revalidateOnMount: true,
-  errorRetryCount: 3,
-} as const
+export const CRON_QUERY = SWR_CONFIG.query
 
 export interface EnrichedCronApiKey extends RemoteApiKeySummary {
   projectName: string
@@ -61,9 +58,9 @@ export function useCronProjects() {
       {
         ...CRON_QUERY,
         keepPreviousData: true,
-        dedupingInterval: 15_000,
+        dedupingInterval: SWR_CONFIG.dedupe.standardMs,
         cacheKey: principal ? cronProjectsCacheKey(principal) : null,
-        maxAgeMs: 5 * 60_000,
+        maxAgeMs: IDB_CONFIG.ttl.defaultMs,
         authPending: authLoading,
       }
     )
@@ -90,9 +87,9 @@ export function useCronJobs(projectId?: bigint) {
       {
         ...CRON_QUERY,
         keepPreviousData: true,
-        dedupingInterval: 10_000,
+        dedupingInterval: SWR_CONFIG.dedupe.mediumMs,
         cacheKey: principal ? cronJobsCacheKey(principal, scope) : null,
-        maxAgeMs: 3 * 60_000,
+        maxAgeMs: IDB_CONFIG.ttl.mediumMs,
         authPending: authLoading,
       }
     )
@@ -118,9 +115,9 @@ export function useCronCredits() {
       {
         ...CRON_QUERY,
         keepPreviousData: true,
-        dedupingInterval: 15_000,
+        dedupingInterval: SWR_CONFIG.dedupe.standardMs,
         cacheKey: principal ? cronCreditsCacheKey(principal) : null,
-        maxAgeMs: 2 * 60_000,
+        maxAgeMs: IDB_CONFIG.ttl.shortMs,
         authPending: authLoading,
       }
     )
@@ -164,9 +161,9 @@ export function useCronApiKeys(projects: RemoteProjectRecord[]) {
       {
         ...CRON_QUERY,
         keepPreviousData: true,
-        dedupingInterval: 15_000,
+        dedupingInterval: SWR_CONFIG.dedupe.standardMs,
         cacheKey: principal ? cronApiKeysCacheKey(principal) : null,
-        maxAgeMs: 5 * 60_000,
+        maxAgeMs: IDB_CONFIG.ttl.defaultMs,
         authPending: authLoading,
       }
     )
@@ -195,9 +192,9 @@ export function useCronJobLogs(jobId: bigint | null, enabled: boolean = true) {
       {
         ...CRON_QUERY,
         keepPreviousData: true,
-        dedupingInterval: 2_000,
+        dedupingInterval: SWR_CONFIG.dedupe.realtimeMs,
         cacheKey: principal && jobIdStr ? cronJobLogsCacheKey(principal, jobIdStr) : null,
-        maxAgeMs: 2 * 60_000,
+        maxAgeMs: IDB_CONFIG.ttl.shortMs,
         authPending: authLoading,
       }
     )

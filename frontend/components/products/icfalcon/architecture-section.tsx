@@ -97,7 +97,7 @@ export function ArchitectureSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             Architecture Standard
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
@@ -173,7 +173,7 @@ export function ArchitectureSection() {
                     </span>
                     <CardTitle className="text-xl">{TIERS[selectedTier].name}</CardTitle>
                   </div>
-                  <Badge variant="secondary" className="font-mono text-xs">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs">
                     {TIERS[selectedTier].path}
                   </Badge>
                 </div>

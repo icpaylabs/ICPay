@@ -47,7 +47,7 @@ export function UpdaterSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             Continuous Evolution
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
@@ -110,7 +110,7 @@ export function UpdaterSection() {
                       <CardTitle className="font-mono text-xs font-bold text-foreground truncate">
                         {g.target}
                       </CardTitle>
-                      <Badge variant="outline" className="text-[10px] text-primary">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                         {g.status}
                       </Badge>
                     </div>

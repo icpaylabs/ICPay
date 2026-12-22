@@ -85,9 +85,7 @@ export function AcademyAdminGate({ children, className }: AcademyAdminGateProps)
     <div className={cn("flex min-h-[75vh] w-full items-center justify-center p-4", className)}>
       <Card className="w-full max-w-md border-border bg-card shadow-lg">
         <CardHeader className="space-y-2 pb-4 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Icon icon={ShieldCheckGlassIcon} className="size-6" />
-          </div>
+          <Icon icon={ShieldCheckGlassIcon} className="mx-auto size-8 text-primary" />
           <div className="flex items-center justify-center gap-2">
             <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">
               Management Suite

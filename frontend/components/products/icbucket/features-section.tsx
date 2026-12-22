@@ -44,13 +44,11 @@ export function FeaturesSection() {
             >
               <Card className="h-full rounded-2xl border border-border/60 bg-card/70 shadow-none backdrop-blur-xs transition-colors hover:border-border">
                 <CardHeader className="gap-3.5 pb-2">
-                  <div className="flex size-10 items-center justify-center rounded-xl border border-border/70 bg-muted/40">
-                    <Icon
-                      icon={FEATURE_ICONS[index]}
-                      className="size-4.5 text-primary"
-                      strokeWidth={1.75}
-                    />
-                  </div>
+                  <Icon
+                    icon={FEATURE_ICONS[index]}
+                    className="size-5 text-primary"
+                    strokeWidth={1.75}
+                  />
                   <CardTitle className="text-base font-semibold text-foreground">
                     {t(`items.${id}.title`)}
                   </CardTitle>

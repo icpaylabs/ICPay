@@ -78,12 +78,10 @@ export function ProblemSolution() {
                 <Card key={id} size="sm" className="border-border/60 bg-card/60 backdrop-blur-xs transition-colors hover:border-primary/40 hover:bg-card/90">
                   <CardHeader className="p-4">
                     <CardTitle className="flex items-start gap-2.5 text-sm font-semibold text-foreground">
-                      <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
-                        <Icon
-                          icon={SOLUTION_ICONS[index]}
-                          className="size-3.5"
-                        />
-                      </div>
+                      <Icon
+                        icon={SOLUTION_ICONS[index]}
+                        className="mt-0.5 size-4 shrink-0 text-primary"
+                      />
                       <span className="pt-0.5">{t(`solutions.${id}.title`)}</span>
                     </CardTitle>
                     <CardDescription className="pl-8.5 text-xs leading-relaxed mt-1">{t(`solutions.${id}.description`)}</CardDescription>

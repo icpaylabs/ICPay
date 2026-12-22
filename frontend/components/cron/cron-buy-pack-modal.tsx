@@ -268,7 +268,7 @@ export function CronBuyPackModal({
                 <Icon icon={ClockGlassIcon} className="size-3.5 text-primary" />
                 <span>{t("estimatedRunway")}</span>
               </div>
-              <Badge variant="secondary" className="font-normal text-[11px]">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-normal text-[11px]">
                 {formatRunway(runs)}
               </Badge>
             </div>

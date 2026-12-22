@@ -54,13 +54,11 @@ export function ArchitectureSection() {
                     />
                     <div className="relative z-10 flex flex-col items-center gap-4 pt-3">
                       <FloatingElement amplitude={4} duration={4.2} delay={idx * 0.4}>
-                        <div className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
-                          <Icon
-                            icon={spec.icon}
-                            className="size-11 shrink-0 text-primary"
-                            strokeWidth={1.6}
-                          />
-                        </div>
+                        <Icon
+                          icon={spec.icon}
+                          className="size-11 shrink-0 text-primary"
+                          strokeWidth={1.6}
+                        />
                       </FloatingElement>
                       <h3 className="text-xl font-bold tracking-tight text-foreground">
                         {title}

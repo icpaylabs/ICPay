@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-replace-supabase-storage-without-changing-postgres"
 const TITLE = "How to Replace Supabase Storage When You Hit the 1 GB Limit"
@@ -152,19 +149,6 @@ export default function ReplaceSupabaseStoragePage() {
           <code>{SUPABASE_SWAP_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Offload Heavy Assets Today</h3>
-          <p className="text-sm text-muted-foreground">
-            Compare Supabase Storage, Cloudflare R2, and icBucket tiers in detail.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/blog/cloudflare-r2-vs-aws-s3-vs-supabase-storage-icbucket" />} className="gap-1.5 shrink-0">
-          <span>View Comparison</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

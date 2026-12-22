@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR, { useSWRConfig } from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useDebounced } from "@/hooks/ui/useDebounced"
 import { useTokenHoldings, useRefreshWallet } from "@/hooks/wallet/useWalletData"
@@ -41,9 +42,9 @@ export function useTradeQuote(
         ...opts,
       }),
     {
-      revalidateOnFocus: false,
+      ...SWR_CONFIG.defaults,
       keepPreviousData: false,
-      dedupingInterval: 3_000,
+      dedupingInterval: SWR_CONFIG.dedupe.fastMs,
       errorRetryCount: 1,
     }
   )
@@ -120,9 +121,8 @@ export function useTradingBalance(
     active ? keyFor(identity, "trading-balance", ledgerId!) : null,
     () => getTradingBalance(identity, ledgerId!),
     {
-      revalidateOnFocus: false,
-      revalidateOnMount: true,
-      dedupingInterval: 10_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.mediumMs,
       shouldRetryOnError: false,
     }
   )

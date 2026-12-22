@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react"
 import useSWR from "swr"
 import { unstable_serialize, useSWRConfig } from "swr"
 import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useIndexedPersistedSWR } from "@/hooks/cache/useIndexedPersistedSWR"
 import { syncChannelAvatarCache } from "@/lib/community/channelAvatarCache"
@@ -31,10 +32,9 @@ import { applyReactionTap, mergeReactionUpdate, type ReactionCode } from "@/lib/
 import type { CommunityMessagePublic } from "@/services/community/community"
 
 const QUERY_OPTS = {
-  revalidateOnFocus: false,
-  revalidateOnReconnect: false,
+  ...SWR_CONFIG.defaults,
   revalidateIfStale: false,
-  dedupingInterval: 30_000,
+  dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
 } as const
 
 export function useInvalidateCommunity() {

@@ -295,7 +295,7 @@ export function DirectoryLayoutSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             Clean Organization
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
@@ -320,7 +320,7 @@ export function DirectoryLayoutSection() {
                   <Icon icon={FolderGlassIcon} className="size-4 text-primary" />
                   <CardTitle className="text-sm font-semibold">Repository Explorer</CardTitle>
                 </div>
-                <Badge variant="secondary" className="font-mono text-[10px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                   Interactive Tree
                 </Badge>
               </div>
@@ -342,7 +342,7 @@ export function DirectoryLayoutSection() {
             <div>
               <CardHeader className="pb-4 border-b border-border/50">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <Badge variant="outline" className="text-primary text-xs">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-xs">
                     {selectedFile.data.tag}
                   </Badge>
                   <span className="font-mono text-xs text-muted-foreground truncate">

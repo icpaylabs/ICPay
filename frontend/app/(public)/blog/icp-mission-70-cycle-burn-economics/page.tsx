@@ -1,13 +1,10 @@
-import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "icp-mission-70-cycle-burn-economics"
 const TITLE = "ICP Mission 70 & Deflationary Cycle Burn: How On-Chain Cloud Usage Burns ICP"
@@ -114,15 +111,6 @@ export default function Mission70CycleBurnPage() {
           slug={SLUG}
         />
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/60 bg-muted">
-          <Image
-            src={HERO_IMAGE}
-            alt="Internet Computer Mission 70 cycle burn metrics for on-chain storage and cron"
-            fill
-            priority
-            className="object-cover"
-          />
-        </div>
       </header>
 
       <section className="space-y-4">
@@ -144,19 +132,6 @@ export default function Mission70CycleBurnPage() {
           </li>
         </ul>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Mint &amp; Top Up Cycles Without CLI</h3>
-          <p className="text-sm text-muted-foreground">
-            Convert ICP to cycles via the official Cycles Minting Canister directly from ICPay.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/canister/cycles" />} className="gap-1.5 shrink-0">
-          <span>Open Cycles Tool</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

@@ -281,7 +281,7 @@ export function CronProjectListPanel() {
                 <span className="text-sm font-semibold text-foreground">
                   {t("monthlyQuota")}
                 </span>
-                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 font-medium">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] h-5 px-1.5 font-medium">
                   {t("active")}
                 </Badge>
               </div>
@@ -474,9 +474,7 @@ export function CronProjectListPanel() {
                       >
                         <TableCell className="font-medium text-foreground py-3.5">
                           <div className="flex items-center gap-2.5">
-                            <div className="flex size-8 items-center justify-center rounded-md border border-border/70 bg-muted/30">
-                              <Icon icon={FolderGlassIcon} className="size-4 text-primary" strokeWidth={1.75} />
-                            </div>
+                            <Icon icon={FolderGlassIcon} className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
                             <div className="flex flex-col">
                               <span className="font-semibold text-sm">{proj.name}</span>
                               <span className="font-mono text-[10px] text-muted-foreground">{formatProjectId(proj.id)}</span>

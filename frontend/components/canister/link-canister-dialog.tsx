@@ -225,7 +225,7 @@ export function LinkCanisterDialog({
                   )}
                 >
                   {isVerifyingThis ? (
-                    <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-normal gap-1">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary h-5 px-1.5 text-[10px] font-normal gap-1">
                       <Spinner data-icon="inline-start" />
                       <span>Verifying</span>
                     </Badge>
@@ -352,13 +352,13 @@ export function LinkCanisterDialog({
                     <span className="text-muted-foreground">Target:</span>
                     <span className="font-mono font-medium text-foreground">{parsedDraft}</span>
                     {draftName.trim() && (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                         {draftName.trim()}
                       </Badge>
                     )}
                   </div>
                   {isVerifying ? (
-                    <Badge variant="outline" className="text-[11px] h-5">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] h-5">
                       <Spinner data-icon="inline-start" />
                       <span>Verifying</span>
                     </Badge>
@@ -488,11 +488,11 @@ export function LinkCanisterDialog({
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Status</span>
                     {isVerified ? (
-                      <Badge variant="default" className="text-[10px]">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                         Verified Controller
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                         Linked (Observer)
                       </Badge>
                     )}

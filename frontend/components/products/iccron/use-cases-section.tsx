@@ -126,7 +126,7 @@ export function UseCasesSection() {
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
               <div className="min-w-0 space-y-4 lg:col-span-5">
                 <div>
-                  <Badge variant="outline" className="font-medium text-primary">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-medium">
                     {activeRecipe.targetType}
                   </Badge>
                   <h3 className="mt-2.5 text-xl font-bold text-foreground">

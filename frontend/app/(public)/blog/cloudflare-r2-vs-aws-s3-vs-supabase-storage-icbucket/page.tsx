@@ -1,13 +1,11 @@
-import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "cloudflare-r2-vs-aws-s3-vs-supabase-storage-icbucket"
 const TITLE = "Cloudflare R2 vs AWS S3 vs Supabase Storage vs icBucket (2026): Free Tiers & Zero-Egress Pricing"
@@ -127,15 +125,6 @@ export default function CloudStorageComparison2026Page() {
           slug={SLUG}
         />
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/60 bg-muted">
-          <Image
-            src={HERO_IMAGE}
-            alt="Cloudflare R2 vs AWS S3 vs Supabase Storage vs icBucket zero-egress pricing comparison"
-            fill
-            priority
-            className="object-cover"
-          />
-        </div>
       </header>
 
       <section className="space-y-4">
@@ -201,19 +190,6 @@ export default function CloudStorageComparison2026Page() {
           </li>
         </ul>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Launch an S3-Compatible icBucket</h3>
-          <p className="text-sm text-muted-foreground">
-            Deploy decentralized object storage on-chain in 1 click with zero AWS egress fees.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/icbucket" />} className="gap-1.5 shrink-0">
-          <span>Explore icBucket</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

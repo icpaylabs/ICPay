@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { fetchChainKeyDeposit, isChainKeyLedger } from "@/services/chainkey/deposits"
 
@@ -12,7 +13,7 @@ export function useChainKeyDeposit(ledgerId: string | null) {
       ? (["chain-key-deposit", ledgerId, identity.getPrincipal().toText()] as const)
       : null,
     () => fetchChainKeyDeposit(ledgerId!, identity),
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   return { deposit: data ?? null, isLoading }

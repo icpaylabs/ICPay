@@ -31,6 +31,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useAuth } from "@/components/auth/auth-provider"
 import { copyText } from "@/lib/wallet/utils"
@@ -91,6 +102,10 @@ export function CronApiView() {
   const [resultModalOpen, setResultModalOpen] = React.useState(false)
   const [copiedSecret, setCopiedSecret] = React.useState(false)
   const [actionInProgress, setActionInProgress] = React.useState<string | null>(null)
+  const [confirmAction, setConfirmAction] = React.useState<{
+    type: "revoke" | "delete"
+    key: EnrichedApiKey
+  } | null>(null)
   const [visibleKeys, setVisibleKeys] = React.useState<Record<string, boolean>>({})
   const [copiedHex, setCopiedHex] = React.useState<string | null>(null)
 
@@ -152,39 +167,35 @@ export function CronApiView() {
     }
   }
 
-  const handleRevoke = async (key: EnrichedApiKey) => {
-    if (!confirm(`Are you sure you want to revoke API key "${key.label}"?`)) return
-    if (!identity) {
-      toast.error("Please sign in with Internet Identity first.")
-      return
-    }
-    const hex = hexFromBytes(key.key_hash)
-    setActionInProgress(`revoke-${hex}`)
-    try {
-      await revokeApiKey(key.key_hash, identity)
-      toast.success(`API key "${key.label}" revoked successfully.`)
-      await loadData()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to revoke API key.")
-    } finally {
-      setActionInProgress(null)
-    }
+  const handleRevoke = (key: EnrichedApiKey) => {
+    setConfirmAction({ type: "revoke", key })
   }
 
-  const handleDelete = async (key: EnrichedApiKey) => {
-    if (!confirm(`Are you sure you want to permanently delete API key "${key.label}"?`)) return
+  const handleDelete = (key: EnrichedApiKey) => {
+    setConfirmAction({ type: "delete", key })
+  }
+
+  const executeConfirmedAction = async () => {
+    if (!confirmAction) return
+    const { type, key } = confirmAction
+    setConfirmAction(null)
     if (!identity) {
       toast.error("Please sign in with Internet Identity first.")
       return
     }
     const hex = hexFromBytes(key.key_hash)
-    setActionInProgress(`delete-${hex}`)
+    setActionInProgress(`${type}-${hex}`)
     try {
-      await deleteApiKey(key.key_hash, identity)
-      toast.success(`API key "${key.label}" deleted successfully.`)
+      if (type === "revoke") {
+        await revokeApiKey(key.key_hash, identity)
+        toast.success(`API key "${key.label}" revoked successfully.`)
+      } else {
+        await deleteApiKey(key.key_hash, identity)
+        toast.success(`API key "${key.label}" deleted successfully.`)
+      }
       await loadData()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete API key.")
+      toast.error(err instanceof Error ? err.message : `Failed to ${type} API key.`)
     } finally {
       setActionInProgress(null)
     }
@@ -336,7 +347,7 @@ export function CronApiView() {
 
                       <TableCell className="font-mono text-xs text-muted-foreground">
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className="font-mono text-xs select-all truncate max-w-44 sm:max-w-64">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs select-all truncate max-w-44 sm:max-w-64">
                             {key.raw_key
                               ? visibleKeys[hex]
                                 ? key.raw_key
@@ -547,6 +558,41 @@ export function CronApiView() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction?.type === "revoke" ? "Revoke API key?" : "Delete API key?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction?.type === "revoke"
+                ? `Are you sure you want to revoke API key "${confirmAction.key.label}"?`
+                : `Are you sure you want to permanently delete API key "${confirmAction?.key.label ?? ""}"? This action cannot be undone.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={actionInProgress !== null}>{tCommon("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={actionInProgress !== null}
+                onClick={() => {
+                  void executeConfirmedAction()
+                }}
+              >
+                {actionInProgress !== null && <Spinner data-icon="inline-start" />}
+                {confirmAction?.type === "revoke" ? "Revoke" : "Delete"}
+              </AlertDialogAction>
+            </ButtonGroup>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppPage>
   )
 }

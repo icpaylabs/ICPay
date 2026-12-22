@@ -1,12 +1,9 @@
 import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -16,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Icon } from "@/components/ui/icon"
-import { GitForkGlassIcon, CommitGraphGlassIcon, ClockGlassIcon, ExternalLinkGlassIcon, CodeGlassIcon, FolderGlassIcon } from "@thesvg/ui-react"
+import { CommitGraphGlassIcon, ClockGlassIcon, CodeGlassIcon, FolderGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "icpay-github-details"
 const TITLE = "Inside the ICPay GitHub Repository: Codebase Architecture, 641 Commits, and 311K+ Lines of Decentralized Code"
@@ -162,25 +159,6 @@ export default function IcpayGithubDetailsPage() {
         />
       </header>
 
-      <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
-        <Image
-          src={icbucketUrl("images/pages/iccron/cloud-network.jpg")}
-          alt="ICPay GitHub Repository Architecture"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-        <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-4">
-          <Badge variant="secondary" className="bg-background/80 backdrop-blur-md font-mono text-xs text-primary font-bold">
-            github.com/icpaylabs/ICPay
-          </Badge>
-          <span className="text-xs text-muted-foreground font-semibold">
-            641 Commits · 311K+ Lines
-          </span>
-        </div>
-      </div>
-
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground">
           1. Key Repository Metrics at a Glance
@@ -273,7 +251,7 @@ export default function IcpayGithubDetailsPage() {
             <Card key={idx} className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-sm text-foreground">{item.month}</p>
-                <Badge variant="outline" className="font-mono text-xs text-primary">
+                <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">
                   {item.commits} Commits
                 </Badge>
               </div>
@@ -314,48 +292,6 @@ export default function IcpayGithubDetailsPage() {
               The entire frontend compiles to pure static HTML/JS with zero Node.js server at runtime (<code className="font-mono text-xs">output: &ldquo;export&rdquo;</code>). All canister calls run client-side through <code className="font-mono text-xs">@dfinity/agent</code> directly to ICP boundary nodes.
             </p>
           </div>
-        </div>
-      </section>
-
-      <section className="rounded-3xl border border-border bg-card p-6 sm:p-8 space-y-4">
-        <h3 className="text-xl font-bold text-foreground">
-          Explore the Source Code
-        </h3>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          The ICPay codebase is publicly viewable on GitHub and GitLab. Inspect our smart contracts, review our tests, or contribute to the next evolution of decentralized infrastructure.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button
-            size="default"
-            className="rounded-xl font-semibold gap-2"
-            nativeButton={false}
-            render={
-              <Link
-                href="https://github.com/icpaylabs/ICPay"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <Icon icon={GitForkGlassIcon} className="size-4" />
-            GitHub Repository
-          </Button>
-          <Button
-            variant="outline"
-            size="default"
-            className="rounded-xl font-medium gap-2"
-            nativeButton={false}
-            render={
-              <Link
-                href="https://github.com/icpaylabs/ICPay"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            <Icon icon={ExternalLinkGlassIcon} className="size-4" />
-            GitLab Mirror
-          </Button>
         </div>
       </section>
     </article>

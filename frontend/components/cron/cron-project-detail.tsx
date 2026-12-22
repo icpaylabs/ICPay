@@ -338,7 +338,7 @@ export function CronProjectDetail({
           >
             {jobs.length === 0 ? t("empty") : hasActiveJobs ? t("active") : t("paused")}
           </Badge>
-          <Badge variant="secondary" className="text-[11px] font-mono">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] font-mono">
             ID: {formatProjectId(project.id)}
           </Badge>
         </div>
@@ -535,7 +535,7 @@ export function CronProjectDetail({
                         </TableCell>
 
                         <TableCell className="py-3.5 hidden sm:table-cell">
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-medium">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] px-1.5 py-0 font-medium">
                             {isWebhook ? t("webhook") : t("canister")}
                           </Badge>
                         </TableCell>
@@ -568,7 +568,7 @@ export function CronProjectDetail({
                                 {t("failed")}
                               </Badge>
                             ) : hasRan ? (
-                              <Badge variant="outline" className="text-[9px] px-1 py-0 text-success border-success/30 bg-success/10">
+                              <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[9px] px-1 py-0 text-success">
                                 {t("success")}
                               </Badge>
                             ) : null}

@@ -349,9 +349,7 @@ export function BucketUploadControl({
               }}
             >
               <div className="relative flex flex-col items-center justify-center w-full max-w-lg p-10 text-center border-2 border-dashed rounded-3xl border-primary bg-card/95 shadow-2xl pointer-events-none">
-                <div className="flex items-center justify-center size-16 mb-4 rounded-2xl border border-primary/20 bg-primary/10 text-primary animate-bounce shadow-sm">
-                  <Icon icon={FileDropzoneGlassIcon} className="size-8" strokeWidth={1.75} />
-                </div>
+                <Icon icon={FileDropzoneGlassIcon} className="mb-4 size-8 text-primary animate-bounce" strokeWidth={1.75} />
                 <h3 className="text-xl font-semibold text-foreground">
                   Drop files or folders to upload
                 </h3>

@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useDepositAddress } from "@/hooks/wallet/useWalletData"
 import { fetchIcrcTransactions } from "@/services/ledger/icrcHistory"
@@ -11,12 +12,19 @@ export function useIcrcTokenHistory(ledgerId: string | null, enabled = true) {
   const { identity } = useAuth()
   const { data: deposit } = useDepositAddress()
 
+  const ownerText =
+    deposit && typeof deposit.address.owner?.toText === "function"
+      ? deposit.address.owner.toText()
+      : deposit
+        ? String(deposit.address.owner)
+        : ""
+
   const key =
     enabled && ledgerId && deposit && identity
       ? ([
           "icrc-history",
           ledgerId,
-          deposit.address.owner.toText(),
+          ownerText,
           identity.getPrincipal().toText(),
         ] as const)
       : null
@@ -38,7 +46,7 @@ export function useIcrcTokenHistory(ledgerId: string | null, enabled = true) {
         PAGE_SIZE
       )
     },
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   return {

@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { getUserAnalytics, type AnalyticsData } from "@/services/analytics/analytics"
 
@@ -13,12 +14,11 @@ export function useAnalytics(enabled: boolean): {
   const { identity } = useAuth()
 
   const { data, error, isLoading, mutate } = useSWR(
-    enabled && identity ? "user-analytics" : null,
+    enabled && identity ? (["user-analytics", identity.getPrincipal().toText()] as const) : null,
     () => getUserAnalytics(identity),
     {
-      dedupingInterval: 60_000,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
+      ...SWR_CONFIG.defaults,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
       shouldRetryOnError: false,
     },
   )

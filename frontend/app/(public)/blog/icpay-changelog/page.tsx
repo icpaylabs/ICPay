@@ -1,14 +1,10 @@
 import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { ClockGlassIcon, GlobeGlassIcon, ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { ClockGlassIcon, GlobeGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "icpay-changelog"
 const TITLE = "ICPay v1.7.0 Changelog: Introducing icCron Autonomous Scheduler, Dead Letter Queues & On-Chain Automation"
@@ -135,25 +131,6 @@ export default function IcpayChangelogPage() {
         />
       </header>
 
-      <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
-        <Image
-          src={icbucketUrl("images/pages/iccron/hero-automation.jpg")}
-          alt="icCron Autonomous Scheduling Engine"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-        <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-4">
-          <Badge variant="secondary" className="bg-background/80 backdrop-blur-md font-mono text-xs text-primary font-bold">
-            Canister ID: w2fxo-5qaaa-aaaan-q6zxq-cai
-          </Badge>
-          <span className="text-xs text-muted-foreground font-semibold">
-            Replicated State Consensus
-          </span>
-        </div>
-      </div>
-
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground">
           1. The Headline: icCron Autonomous Scheduler
@@ -198,16 +175,6 @@ export default function IcpayChangelogPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           To maintain strict isolation from ICPay&apos;s custodial wallet funds, icCron is implemented as an independent Rust microservice canister located at <code className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-mono text-foreground">backend/rust/iccron/</code>.
         </p>
-
-        <div className="relative mx-auto my-6 flex justify-center overflow-hidden rounded-2xl bg-secondary/30 p-4 border border-border">
-          <Image
-            src={icbucketUrl("images/pages/iccron/architecture-diagram.svg")}
-            alt="icCron Architecture Diagram"
-            width={900}
-            height={480}
-            className="h-auto w-full max-w-3xl object-contain dark:invert-0"
-          />
-        </div>
 
         <p className="text-sm leading-relaxed text-muted-foreground">
           The canister incorporates several architectural breakthroughs:
@@ -315,41 +282,6 @@ export async function POST(req: NextRequest) {
             <span>Maintained 100% multilingual key parity across all 17 supported locales.</span>
           </li>
         </ul>
-      </section>
-
-      <section className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4">
-        <h3 className="text-xl font-bold text-foreground">
-          Try icCron Today
-        </h3>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          The public landing page is live at <Link href="/iccron" className="text-primary font-semibold underline underline-offset-4">/iccron</Link>. Explore the interactive cron syntax sandbox, test real-time ROI savings, and schedule your first autonomous job.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button
-            size="default"
-            className="rounded-xl font-semibold gap-2"
-            nativeButton={false}
-            render={<Link href="/iccron" />}
-          >
-            Explore icCron
-            <Icon icon={ArrowRightGlassIcon} className="size-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="default"
-            className="rounded-xl font-medium"
-            nativeButton={false}
-            render={
-              <Link
-                href="https://dashboard.internetcomputer.org/canister/w2fxo-5qaaa-aaaan-q6zxq-cai"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-          >
-            View Verified Canister
-          </Button>
-        </div>
       </section>
     </article>
   )

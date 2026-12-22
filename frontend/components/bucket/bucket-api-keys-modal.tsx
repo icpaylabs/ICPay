@@ -194,19 +194,19 @@ export function BucketApiKeysModal({
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
                         {key.permissions.read ? (
-                          <Badge variant="outline" className="h-4 px-1 text-[9px] font-normal text-muted-foreground">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary h-4 px-1 text-[9px] font-normal">
                             {t("apiKeyPermRead")}
                           </Badge>
                         ) : null}
                         {key.permissions.write ? (
-                          <Badge variant="outline" className="h-4 px-1 text-[9px] font-normal text-muted-foreground">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary h-4 px-1 text-[9px] font-normal">
                             {t("apiKeyPermWrite")}
                           </Badge>
                         ) : null}
                         {key.permissions.delete ? (
                           <Badge
                             variant="outline"
-                            className="h-4 border-destructive/30 px-1 text-[9px] font-normal text-destructive/80"
+                            className="border-border/70 bg-transparent text-primary h-4 px-1 text-[9px] font-normal text-destructive/80"
                           >
                             {t("apiKeyPermDelete")}
                           </Badge>
@@ -214,7 +214,7 @@ export function BucketApiKeysModal({
                       </div>
                     </div>
                     {key.revoked ? (
-                      <Badge variant="secondary" className="shrink-0 text-[10px]">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary shrink-0 text-[10px]">
                         {t("apiKeyRevoked")}
                       </Badge>
                     ) : (

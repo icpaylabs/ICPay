@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/toast"
 import { syncDeposits } from "@/services/deposit/deposit"
 import type { DashboardData, TransactionPublic } from "@/services/types"
 import { idbDelete } from "@/lib/cache/idbCache"
+import { removeCache } from "@/lib/cache/persistCache"
 import { cachedBalanceMap, setHoldingsBalances } from "@/lib/wallet/holdingsCache"
 import { walletKey } from "@/lib/wallet/walletCache"
 
@@ -245,11 +246,7 @@ export function useIncomingBalanceDetector() {
               }
             }
           }).finally(() => {
-            if (typeof window !== "undefined") {
-              try {
-                localStorage.removeItem(`icpay:wallet:dashboard:${p}`)
-              } catch {}
-            }
+            removeCache(`icpay:wallet:dashboard:${p}`)
             void idbDelete(`icpay:wallet:txs:${p}:0:20`)
             void idbDelete(`icpay:wallet:txs:${p}:0:50`)
             refreshWallet()

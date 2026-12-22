@@ -390,7 +390,7 @@ export function BucketCreateForm({
               )}
             >
               <span>Annual</span>
-              <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[9px] font-bold text-success">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary border-transparent px-1.5 py-0 text-[9px] font-bold text-success">
                 2 MO FREE
               </Badge>
             </Button>
@@ -423,7 +423,7 @@ export function BucketCreateForm({
               <span>Coupon code</span>
               <span className="flex items-center gap-2">
                 {!extrasOpen && appliedCoupon && (
-                  <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[10px] font-medium text-success">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary border-transparent px-1.5 py-0 text-[10px] font-medium text-success">
                     {appliedCoupon.code} · {discountPct}% off
                   </Badge>
                 )}

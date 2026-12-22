@@ -11,6 +11,17 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -38,9 +49,16 @@ export function CronJobTable({ jobs, loading, projectId, onRefresh }: CronJobTab
   const [selectedJob, setSelectedJob] = React.useState<RemoteJobSummary | null>(null)
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [actionInProgress, setActionInProgress] = React.useState<string | null>(null)
+  const [confirmDeleteJob, setConfirmDeleteJob] = React.useState<RemoteJobSummary | null>(null)
 
-  const handleDelete = async (job: RemoteJobSummary) => {
-    if (!confirm(`Are you sure you want to delete job "${job.label}"?`)) return
+  const handleDelete = (job: RemoteJobSummary) => {
+    setConfirmDeleteJob(job)
+  }
+
+  const executeDelete = async () => {
+    if (!confirmDeleteJob) return
+    const job = confirmDeleteJob
+    setConfirmDeleteJob(null)
     if (!identity) {
       toast.error("Please sign in with Internet Identity first.")
       return
@@ -247,7 +265,7 @@ export function CronJobTable({ jobs, loading, projectId, onRefresh }: CronJobTab
                               ) : job.total_runs > 0n ? (
                                 <Badge
                                   variant="outline"
-                                  className="text-[10px] py-0 px-1 font-sans text-success border-success/30 bg-success/10"
+                                  className="border-border/70 bg-transparent text-primary text-[10px] py-0 px-1 font-sans text-success"
                                 >
                                   Success
                                 </Badge>
@@ -334,6 +352,37 @@ export function CronJobTable({ jobs, loading, projectId, onRefresh }: CronJobTab
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
       />
+
+      <AlertDialog
+        open={confirmDeleteJob !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDeleteJob(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete cron job?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {`Are you sure you want to delete job "${confirmDeleteJob?.label ?? ""}"? This action cannot be undone.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={actionInProgress !== null}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={actionInProgress !== null}
+                onClick={() => {
+                  void executeDelete()
+                }}
+              >
+                {actionInProgress !== null && <Spinner data-icon="inline-start" />}
+                Delete
+              </AlertDialogAction>
+            </ButtonGroup>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }

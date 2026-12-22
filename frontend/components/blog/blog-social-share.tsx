@@ -17,7 +17,6 @@ export function BlogSocialShare({
   const [copied, setCopied] = useState(false)
   const pathname = usePathname()
 
-  // Resolve slug dynamically if not explicitly provided as prop
   const resolvedSlug =
     slug ||
     (pathname?.startsWith("/blog/") && pathname !== "/blog" && pathname !== "/blog/"
@@ -53,7 +52,6 @@ export function BlogSocialShare({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // fallback
     }
   }
 
@@ -63,7 +61,6 @@ export function BlogSocialShare({
         <Icon icon={Share2GlassIcon} className="size-4 text-muted-foreground" strokeWidth={1.75} />
       </span>
 
-      {/* Facebook Button */}
       <a
         href={facebookShareUrl}
         target="_blank"
@@ -76,7 +73,6 @@ export function BlogSocialShare({
         </svg>
       </a>
 
-      {/* Telegram Button */}
       <a
         href={telegramShareUrl}
         target="_blank"
@@ -89,7 +85,6 @@ export function BlogSocialShare({
         </svg>
       </a>
 
-      {/* X / Twitter Button */}
       <a
         href={twitterShareUrl}
         target="_blank"
@@ -102,7 +97,6 @@ export function BlogSocialShare({
         </svg>
       </a>
 
-      {/* Copy Link Button */}
       <Button
         onClick={handleCopy}
         type="button"

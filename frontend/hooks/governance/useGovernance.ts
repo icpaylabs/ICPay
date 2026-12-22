@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useTokenHoldings } from "@/hooks/wallet/useWalletData"
 import {
@@ -10,8 +11,8 @@ import {
 import { PINNED_LEDGER_IDS } from "@/services/tokens"
 
 const GOVERNANCE_OPTS = {
-  revalidateOnFocus: false,
-  dedupingInterval: 300_000,
+  ...SWR_CONFIG.query,
+  dedupingInterval: SWR_CONFIG.dedupe.fiveMinuteMs,
 } as const
 
 export function useGovernanceFeed() {

@@ -1,5 +1,6 @@
 import useSWR from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import {
   fetchCanisterAuditInfo,
   type CanisterAuditInfo,
@@ -31,8 +32,8 @@ export function useCanisterInfo(
         ? fetchCanisterAuditInfo(identity, id)
         : Promise.reject(new Error("No identity")),
     {
-      revalidateOnFocus: false,
-      dedupingInterval: 30_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
     }
   )
 

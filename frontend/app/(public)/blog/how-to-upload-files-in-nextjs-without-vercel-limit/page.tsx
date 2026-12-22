@@ -2,10 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-upload-files-in-nextjs-without-vercel-limit"
 const TITLE = "How to Upload Files in Next.js Without Hitting Vercel's 4.5 MB Limit"
@@ -177,19 +175,6 @@ export default function NextjsUploadWithoutVercelLimitPage() {
           for validation options (<code>maxSizeBytes</code>, <code>allowedMimeTypes</code>, and <code>allowedExtensions</code>).
         </p>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Ship Direct Next.js Uploads</h3>
-          <p className="text-sm text-muted-foreground">
-            Install icpay-bucket and bypass serverless payload limits with $0 egress.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/bucket/docs" />} className="gap-1.5 shrink-0">
-          <span>Read Bucket Docs</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }

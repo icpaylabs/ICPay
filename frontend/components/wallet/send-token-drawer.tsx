@@ -255,7 +255,7 @@ export function SendTokenDrawer({
                 {tt("rowTo")}
               </FieldLabel>
               {username.trim() && mode !== "username" ? (
-                <Badge variant="secondary" className="shrink-0 font-mono text-[10px] tracking-wider uppercase">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary shrink-0 font-mono text-[10px] tracking-wider uppercase">
                   {mode === "principal" ? tt("tabPrincipal") : tt("tabAccount")}
                 </Badge>
               ) : null}
@@ -303,7 +303,7 @@ export function SendTokenDrawer({
           <Field className="gap-2">
             <div className="flex min-h-6 items-center justify-between gap-2">
               <FieldLabel htmlFor="send-amount" className="shrink-0">{tc("amount")}</FieldLabel>
-              <Badge variant="secondary" className="shrink-0 max-w-[65%] truncate font-normal tabular-nums">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary shrink-0 max-w-[65%] truncate font-normal tabular-nums">
                 {tc("balance")}{" "}
                 <span className="font-semibold text-foreground">
                   {hidden ? "••••••" : full(token.balance)}

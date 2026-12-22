@@ -310,7 +310,7 @@ export function PricingSection() {
 
                   {!popular && plan.badge && (
                     <div className="absolute -top-3 right-4 z-10 whitespace-nowrap">
-                      <Badge variant="outline" className="bg-card px-3 py-0.5 text-[10px] font-bold text-primary shadow-xs">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary px-3 py-0.5 text-[10px] font-bold shadow-xs">
                         {plan.badge}
                       </Badge>
                     </div>
@@ -320,7 +320,7 @@ export function PricingSection() {
                     <CardHeader className="space-y-3 pb-5 pt-7">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-2xl font-bold tracking-tight">{plan.name}</CardTitle>
-                        <Badge variant="secondary" className="font-mono text-xs font-semibold px-2.5 py-1">
+                        <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs font-semibold px-2.5 py-1">
                           {plan.capacityGb} GB
                         </Badge>
                       </div>
@@ -335,7 +335,7 @@ export function PricingSection() {
                             <span className="text-sm text-muted-foreground line-through tabular-nums">
                               {formatPriceDisplay(listPriceE8s, currency, icpUsd)}
                             </span>
-                            <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-bold text-primary">
+                            <Badge variant="outline" className="border-border/70 bg-transparent text-primary px-1.5 py-0 text-[10px] font-bold">
                               {isYearly ? "SAVE 17% (2 MO FREE)" : `SAVE ${savePct}%`}
                             </Badge>
                           </div>
@@ -417,10 +417,10 @@ export function PricingSection() {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-semibold text-foreground">Nano</span>
-                <Badge variant="secondary" className="font-mono text-xs">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs">
                   20 MB
                 </Badge>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                   Starter Sandbox
                 </Badge>
               </div>

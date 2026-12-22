@@ -358,7 +358,7 @@ function BlobField({
           <span className="truncate font-mono text-foreground">
             {blobVal.fileName ?? "No file selected"}
           </span>
-          <Badge variant="outline" className="font-mono text-[10px]">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
             {blobVal.bytes ? `${blobVal.bytes.length} bytes` : "0 bytes"}
           </Badge>
         </div>
@@ -443,7 +443,7 @@ function CandidTypeField({
       if (type.prim === "null" || type.prim === "reserved" || type.prim === "empty") {
         return (
           <div className="flex h-8 items-center gap-2 rounded-md border border-border/60 bg-muted/20 px-2.5 text-xs text-muted-foreground">
-            <Badge variant="outline" className="font-mono text-[10px]">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
               {type.prim}
             </Badge>
             <span>No input required</span>
@@ -566,7 +566,7 @@ function CandidTypeField({
                 {optVal.enabled ? "Included" : "Add value"}
               </span>
             </div>
-            <Badge variant="outline" className="font-mono text-[10px]">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
               {optVal.enabled ? "opt" : "null"}
             </Badge>
           </div>
