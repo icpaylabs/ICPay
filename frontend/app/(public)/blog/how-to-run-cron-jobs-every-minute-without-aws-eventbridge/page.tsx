@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-run-cron-jobs-every-minute-without-aws-eventbridge"
 const TITLE = "How to Run Cron Jobs Every Minute Without AWS EventBridge"
@@ -142,19 +139,6 @@ export default function RunCronEveryMinuteWithoutEventBridgePage() {
           <code>{EVERY_MINUTE_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Start Scheduling in Seconds</h3>
-          <p className="text-sm text-muted-foreground">
-            Run minute-level HTTPS webhooks on icCron with 60 free monthly runs.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/iccron" />} className="gap-1.5 shrink-0">
-          <span>Open icCron</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
