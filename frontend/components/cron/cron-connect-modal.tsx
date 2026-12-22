@@ -168,7 +168,7 @@ ICCRON_API_KEY="icp_cron_YOUR_KEY"`
             <DialogTitle>
               Connect to {projectName}
             </DialogTitle>
-            <Badge variant="secondary" className="text-[11px] font-mono">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] font-mono">
               ID: {projectId}
             </Badge>
           </div>
