@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useDebounced } from "@/hooks/ui/useDebounced"
 import { useTokenHoldings } from "@/hooks/wallet/useWalletData"
@@ -39,9 +40,9 @@ export function useSwapQuote(
         ...opts,
       }),
     {
-      revalidateOnFocus: false,
+      ...SWR_CONFIG.defaults,
       keepPreviousData: true,
-      dedupingInterval: 3_000,
+      dedupingInterval: SWR_CONFIG.dedupe.fastMs,
       errorRetryCount: 1,
     }
   )
