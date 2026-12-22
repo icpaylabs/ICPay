@@ -334,7 +334,7 @@ export function TourBucketCreate({
         <TourHeader>
           <div className="flex items-center justify-between gap-2">
             <TourProgressText />
-            <Badge variant="outline" className="border-border/60 text-[10px] font-medium text-muted-foreground">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-medium">
               Interactive Guide
             </Badge>
           </div>
