@@ -276,9 +276,7 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
 
       {filteredPackages.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/40 p-12 text-center backdrop-blur-xs">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-primary mb-4">
-            <Icon icon={PackageGlassIcon} className="size-7" />
-          </div>
+          <Icon icon={PackageGlassIcon} className="mb-4 size-8 text-primary" />
           <h3 className="text-base font-semibold text-foreground">No Motoko Packages Found</h3>
           <p className="mt-1 max-w-sm text-xs text-muted-foreground">
             No packages matched your search criteria. Try a different keyword or select another category filter.
