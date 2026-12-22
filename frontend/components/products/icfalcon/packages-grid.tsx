@@ -257,7 +257,7 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
               <strong className="text-foreground">{packages.length}</strong> total packages
             </span>
             {searchQuery && (
-              <Badge variant="outline" className="text-[10px] font-normal py-0">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-normal py-0">
                 Filtered by &quot;{searchQuery}&quot;
               </Badge>
             )}
@@ -317,8 +317,8 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
                         </CardTitle>
                       </div>
                       <Badge
-                        variant="secondary"
-                        className="rounded-md border border-border/50 bg-background/80 font-mono text-[10px] px-1.5 py-0 font-medium"
+                        variant="outline"
+                        className="border-border/70 bg-transparent text-primary rounded-md font-mono text-[10px] px-1.5 py-0 font-medium"
                       >
                         v{pkg.version}
                       </Badge>
@@ -409,7 +409,7 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
                       <span className="font-mono text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                         {pkg.slug}
                       </span>
-                      <Badge variant="outline" className="text-[10px] font-mono py-0">
+                      <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-mono py-0">
                         v{pkg.version}
                       </Badge>
                       <span className="hidden sm:inline-block text-[11px] text-muted-foreground">
