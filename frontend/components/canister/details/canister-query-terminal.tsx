@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { Cell, Pie, PieChart } from "recharts"
 import {
   ChartContainer,
@@ -1373,23 +1374,25 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={running || sendConfirmInput.trim().toLowerCase() !== "delete"}
-              onClick={() => {
-                setSendConfirmOpen(false)
-                setSendConfirmInput("")
-                void runCall({
-                  targetMethod: activeMethodName,
-                  targetMode: currentMode,
-                  targetArgs: currentDraft.argsText,
-                  targetFormValues: currentDraft.values,
-                })
-              }}
-            >
-              Confirm Delete
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={running}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={running || sendConfirmInput.trim().toLowerCase() !== "delete"}
+                onClick={() => {
+                  setSendConfirmOpen(false)
+                  setSendConfirmInput("")
+                  void runCall({
+                    targetMethod: activeMethodName,
+                    targetMode: currentMode,
+                    targetArgs: currentDraft.argsText,
+                    targetFormValues: currentDraft.values,
+                  })
+                }}
+              >
+                Confirm Delete
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
