@@ -508,7 +508,7 @@ export function BucketApiView() {
                                 {key.name}
                               </span>
                               {selectedBucketId === "all" && key.bucketName && (
-                                <Badge variant="secondary" className="h-4 px-1.5 text-[10px] font-normal">
+                                <Badge variant="outline" className="border-border/70 bg-transparent text-primary h-4 px-1.5 text-[10px] font-normal">
                                   {key.bucketName}
                                 </Badge>
                               )}
