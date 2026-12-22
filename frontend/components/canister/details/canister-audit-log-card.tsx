@@ -126,7 +126,7 @@ export function CanisterAuditLogCard({
               <div className="rounded-lg border border-border/40 bg-muted/20 p-3 space-y-1">
                 <span className="text-xs text-muted-foreground font-medium">{t("role")}</span>
                 <div className="flex items-center gap-1.5 pt-0.5">
-                  <Badge variant="outline" className="text-[11px] gap-1 px-2 py-0.5 border-border text-muted-foreground">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] gap-1 px-2 py-0.5">
                     <Icon icon={CircleCheckGlassIcon} className="size-3 text-muted-foreground" />
                     <span>{t("verified")}</span>
                   </Badge>
@@ -188,7 +188,7 @@ export function CanisterAuditLogCard({
                           v{change.canisterVersion}
                         </TableCell>
                         <TableCell className="text-xs">
-                          <Badge variant="outline" className="border-border text-muted-foreground text-[10px] px-1.5 py-0">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] px-1.5 py-0">
                             {changeKindLabel(change.kind)}
                           </Badge>
                         </TableCell>
