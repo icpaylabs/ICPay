@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { CopyButton } from "@/components/ui/copy-button"
 import {
   Table,
@@ -437,6 +438,7 @@ export function AssetExplorerCard({
                 disabled={deleting}
                 onClick={() => void handleDelete()}
               >
+                {deleting && <Spinner data-icon="inline-start" />}
                 {deleting ? "Deleting…" : t("clear")}
               </AlertDialogAction>
             </ButtonGroup>
