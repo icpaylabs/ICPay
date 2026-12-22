@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import {
   fetchBtcWithdrawalFee,
@@ -20,7 +21,7 @@ export function useChainKeyStatus(ledgerId: string | null) {
       ? (["chain-key-deposit", ledgerId, principal] as const)
       : null,
     () => fetchChainKeyDeposit(ledgerId!, identity),
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   const pendingBtc = useSWR(
@@ -28,13 +29,13 @@ export function useChainKeyStatus(ledgerId: string | null) {
       ? (["chain-key-pending-btc", deposit.data.address, principal] as const)
       : null,
     () => fetchPendingBtcSats(identity!, deposit.data!.address),
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   const btcFee = useSWR(
     ledgerId === CKBTC_LEDGER_ID ? "chain-key-btc-fee" : null,
     () => fetchBtcWithdrawalFee(identity),
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   const ethGas = useSWR(
@@ -42,7 +43,7 @@ export function useChainKeyStatus(ledgerId: string | null) {
       ? "chain-key-eth-gas"
       : null,
     () => fetchEthGasEstimate(identity),
-    { revalidateOnFocus: false }
+    SWR_CONFIG.query
   )
 
   const checkDeposit = async (): Promise<string | null> => {
