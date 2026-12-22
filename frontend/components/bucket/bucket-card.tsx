@@ -89,8 +89,8 @@ export function BucketCard({
       <TableCell onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2">
           <Badge
-            variant="secondary"
-            className="h-4.5 gap-1 px-1.5 text-[10px] font-medium text-muted-foreground"
+            variant="outline"
+            className="border-border/70 bg-transparent text-primary h-4.5 gap-1 px-1.5 text-[10px] font-medium"
           >
             <Icon
               icon={isPublic ? GlobeGlassIcon : LockGlassIcon}
