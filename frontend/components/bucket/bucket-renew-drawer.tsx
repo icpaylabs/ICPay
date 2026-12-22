@@ -162,7 +162,7 @@ export function BucketRenewDrawer({
             >
               <span className="flex items-center gap-1.5">
                 <span>+365 Days</span>
-                <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[9px] font-bold text-success">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary border-transparent px-1.5 py-0 text-[9px] font-bold text-success">
                   2 MO FREE
                 </Badge>
               </span>
