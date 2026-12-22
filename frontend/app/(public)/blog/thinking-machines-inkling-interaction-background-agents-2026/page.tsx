@@ -1,13 +1,8 @@
-import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
-import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Icon } from "@/components/ui/icon"
-import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
+import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
 const SLUG = "thinking-machines-inkling-interaction-background-agents-2026"
 const TITLE =
@@ -95,17 +90,6 @@ export default function ThinkingMachinesInkling2026Page() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-        <Image
-          src={HERO_IMAGE}
-          alt={TITLE}
-          width={1200}
-          height={630}
-          priority
-          className="aspect-video w-full object-cover"
-        />
-      </div>
-
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
           Beyond Turn-Based Chatbots
@@ -140,38 +124,6 @@ export default function ThinkingMachinesInkling2026Page() {
           verifiable.
         </p>
       </section>
-
-      <Card className="space-y-4 border-border/70 bg-card p-6">
-        <h3 className="text-lg font-semibold">Multimodal Agent Backend Checklist</h3>
-        <ul className="space-y-2.5 text-sm text-muted-foreground">
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Offload screen/media artifacts to S3-compatible zero-egress buckets so repeated agent
-              reads cost nothing in bandwidth.
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Schedule asynchronous agent check-ins and webhook retries on{" "}
-              <Link href="/iccron" className="font-medium text-primary underline">
-                icCron
-              </Link>
-              .
-            </span>
-          </li>
-        </ul>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button nativeButton={false} render={<Link href="/icbucket" />}>
-            Explore icBucket
-            <Icon icon={ArrowRightGlassIcon} className="ml-2 size-4" />
-          </Button>
-          <Button nativeButton={false} variant="outline" render={<Link href="/iccron" />}>
-            Try icCron Free
-          </Button>
-        </div>
-      </Card>
     </article>
   )
 }
