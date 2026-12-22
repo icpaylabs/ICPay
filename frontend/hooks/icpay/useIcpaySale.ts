@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { getIcpaySale, type IcpaySaleQuote } from "@/services/icpay/sale"
 
 export function useIcpaySale(): {
@@ -10,11 +11,11 @@ export function useIcpaySale(): {
   refresh: () => Promise<IcpaySaleQuote | undefined>
 } {
   const { data: sale, isLoading, mutate } = useSWR("icpay-sale", getIcpaySale, {
+    ...SWR_CONFIG.defaults,
     keepPreviousData: true,
-    dedupingInterval: 30_000,
-    refreshInterval: 60_000,
+    dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
+    refreshInterval: SWR_CONFIG.refresh.minuteMs,
     revalidateIfStale: false,
-    revalidateOnFocus: false,
     shouldRetryOnError: false,
   })
 
