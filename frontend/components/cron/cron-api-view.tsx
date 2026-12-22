@@ -578,13 +578,15 @@ export function CronApiView() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <ButtonGroup>
-              <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
+              <AlertDialogCancel disabled={actionInProgress !== null}>{tCommon("cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
+                disabled={actionInProgress !== null}
                 onClick={() => {
                   void executeConfirmedAction()
                 }}
               >
+                {actionInProgress !== null && <Spinner data-icon="inline-start" />}
                 {confirmAction?.type === "revoke" ? "Revoke" : "Delete"}
               </AlertDialogAction>
             </ButtonGroup>
