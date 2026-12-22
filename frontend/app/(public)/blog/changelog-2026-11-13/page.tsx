@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { CloudGlassIcon, ShoppingBagGlassIcon, ShieldCheckGlassIcon, ArrowRightGlassIcon, DatabaseGlassIcon, SparklesGlassIcon } from "@thesvg/ui-react"
+import { CloudGlassIcon, ShoppingBagGlassIcon, ShieldCheckGlassIcon, DatabaseGlassIcon, SparklesGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "changelog-2026-11-13"
 const TITLE = "ICPay Changelog (Nov 13, 2026): Pro Username Shop, Free Storage Perks, Treasury Tokenomics & Multi-Handle Profiles"
@@ -292,26 +290,6 @@ export default function ChangelogNov13Page() {
               Notification toasts have been moved from the top edge to the bottom center of the screen, eliminating clipping behind navigation headers and providing a smoother mobile experience.
             </p>
           </Card>
-        </div>
-      </section>
-
-      <section className="space-y-4 pt-6 border-t border-border">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-muted/40 p-6 border border-border">
-          <div className="space-y-1 text-center sm:text-left">
-            <h3 className="text-base font-semibold text-foreground">Ready to explore premium handles and storage?</h3>
-            <p className="text-xs text-muted-foreground">
-              Buy an Ultra or Premium handle to claim your 1-year free on-chain storage bucket today.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Button nativeButton={false} render={<Link href="/username" />}>
-              Explore Handles
-              <Icon icon={ArrowRightGlassIcon} className="size-4 ml-1.5" />
-            </Button>
-            <Button variant="outline" nativeButton={false} render={<Link href="/bucket" />}>
-              Open icBucket
-            </Button>
-          </div>
         </div>
       </section>
     </article>
