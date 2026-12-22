@@ -3,6 +3,8 @@
 import { useMemo } from "react"
 import { preload } from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
 import {
@@ -44,12 +46,11 @@ export function useCanisterStatus(
       return result
     },
     {
-      revalidateOnFocus: false,
-      revalidateOnMount: true,
-      dedupingInterval: 30_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
       keepPreviousData: true,
       cacheKey: enabled && principal && trimmed ? statusCacheKey(principal, trimmed) : null,
-      maxAgeMs: 2 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.shortMs,
     }
   )
 
