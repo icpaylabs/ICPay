@@ -980,7 +980,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                     QRY · Query
                   </span>
                   {currentMode === "query" && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                       Active
                     </Badge>
                   )}
@@ -1007,7 +1007,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                     {activeVerb.tag === "QRY" ? "POST · Update" : activeVerb.label}
                   </span>
                   {currentMode === "update" && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                       Active
                     </Badge>
                   )}
@@ -1059,7 +1059,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>Form</span>
                 {workspaceView === "form" && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                     Active
                   </Badge>
                 )}
@@ -1070,7 +1070,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>Schema</span>
                 {workspaceView === "schema" && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                     Active
                   </Badge>
                 )}
@@ -1081,7 +1081,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
               >
                 <span>History</span>
                 {scopedHistory.length > 0 && (
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                     {scopedHistory.length}
                   </Badge>
                 )}
