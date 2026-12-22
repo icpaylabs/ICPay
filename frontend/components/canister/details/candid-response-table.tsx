@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import {
   Card,
   CardDescription,
@@ -843,7 +844,7 @@ export function CandidResponseTable({
               <Icon icon={PencilGlassIcon} className="size-3.5" />
               <span>Edit in Form</span>
             </Button>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <ButtonGroup>
               <AlertDialogCancel disabled={executing}>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 variant={
@@ -856,7 +857,7 @@ export function CandidResponseTable({
                   ? "Running..."
                   : `Confirm ${pending?.action.label ?? "Run"}`}
               </AlertDialogAction>
-            </div>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
