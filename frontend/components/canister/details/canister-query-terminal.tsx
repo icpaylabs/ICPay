@@ -1390,6 +1390,7 @@ export function CanisterQueryTerminal({ canisterId }: { canisterId: string }) {
                   })
                 }}
               >
+                {running && <Spinner data-icon="inline-start" />}
                 Confirm Delete
               </AlertDialogAction>
             </ButtonGroup>
