@@ -100,15 +100,12 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
       setCopiedAction(actionKey)
       setTimeout(() => setCopiedAction(null), 2000)
     } catch {
-      // Ignore clipboard write failure
     }
   }
 
-  // Filter packages
   const filteredPackages = useMemo(() => {
     let result = packages
 
-    // Category filter
     if (selectedCategory !== "all") {
       const activeDef = CATEGORIES.find((c) => c.key === selectedCategory)
       if (activeDef?.slugs) {
@@ -116,7 +113,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
       }
     }
 
-    // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim()
       result = result.filter(
@@ -131,7 +127,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
     return result
   }, [packages, selectedCategory, searchQuery])
 
-  // Reset pagination on filter change
   const totalPages = Math.max(1, Math.ceil(filteredPackages.length / ITEMS_PER_PAGE))
   const safePage = Math.min(currentPage, totalPages)
   const startIndex = (safePage - 1) * ITEMS_PER_PAGE
@@ -164,10 +159,8 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
 
   return (
     <section id="packages-catalog" className="scroll-mt-12 space-y-8">
-      {/* Search and Filter Controls */}
       <div className="space-y-4 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          {/* Search Input */}
           <div className="relative flex-1">
             <Icon
               icon={SearchGlassIcon}
@@ -192,7 +185,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
             )}
           </div>
 
-          {/* View Toggle */}
           <div className="flex items-center gap-2 self-end md:self-auto">
             <div className="flex items-center rounded-xl border border-border/60 bg-background/80 p-0.5">
               <Button
@@ -219,7 +211,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
           </div>
         </div>
 
-        {/* Category Pills — Single clean icon style */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           {CATEGORIES.map((cat) => {
             const count =
@@ -259,7 +250,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
           })}
         </div>
 
-        {/* Stats & Progression Bar */}
         <div className="flex flex-col gap-2 pt-2 border-t border-border/40 sm:flex-row sm:items-center sm:justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span>
@@ -284,7 +274,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
         </div>
       </div>
 
-      {/* Package Items / Empty State */}
       {filteredPackages.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/40 p-12 text-center backdrop-blur-xs">
           <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-primary mb-4">
@@ -343,7 +332,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
                   </CardHeader>
 
                   <CardContent className="p-0 space-y-2.5 pt-1">
-                    {/* Command Box */}
                     <div className="relative rounded-xl border border-border/60 bg-background/90 p-2 pr-9 transition-colors group-hover:border-border">
                       <code className="block overflow-x-auto font-mono text-xs text-foreground/90 select-all">
                         {installCmd}
@@ -405,7 +393,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
           })}
         </div>
       ) : (
-        /* List View */
         <div className="space-y-2">
           {currentPackages.map((pkg) => {
             const cat = getPackageCategory(pkg.slug)
@@ -473,7 +460,6 @@ export function PackagesGrid({ packages }: PackagesGridProps) {
         </div>
       )}
 
-      {/* Pagination Bar */}
       {totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border/40">
           <p className="text-xs text-muted-foreground">
