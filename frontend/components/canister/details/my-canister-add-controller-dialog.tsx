@@ -105,7 +105,6 @@ export function MyCanisterAddControllerDialog({
             }}
           >
             <FieldGroup className="gap-4 py-2">
-              {/* Guide Callout */}
               <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs space-y-1">
                 <div className="flex items-center gap-1.5 font-medium text-foreground">
                   <Icon icon={InfoGlassIcon} className="size-3.5 text-primary" />
