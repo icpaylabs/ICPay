@@ -64,7 +64,6 @@ function saveSubmittedEmail(email: string): void {
     )
     submissionListeners.forEach((fn) => fn())
   } catch {
-    // Storage unavailable in restricted browser contexts
   }
 }
 
