@@ -1,13 +1,8 @@
-import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
-import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Icon } from "@/components/ui/icon"
-import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
+import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
 const SLUG = "cgi-illinois-state-payment-outage-onchain-settlement-2026"
 const TITLE =
@@ -95,17 +90,6 @@ export default function CgiIllinoisPaymentOutage2026Page() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-        <Image
-          src={HERO_IMAGE}
-          alt={TITLE}
-          width={1200}
-          height={630}
-          priority
-          className="aspect-video w-full object-cover"
-        />
-      </div>
-
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
           When One IT Vendor Takes State Payroll Offline
@@ -139,34 +123,6 @@ export default function CgiIllinoisPaymentOutage2026Page() {
           no central batch-processing server to knock offline.
         </p>
       </section>
-
-      <Card className="space-y-4 border-border/70 bg-card p-6">
-        <h3 className="text-lg font-semibold">Designing Resilient Payment Architecture</h3>
-        <ul className="space-y-2.5 text-sm text-muted-foreground">
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Run settlement state on replicated canisters rather than single-vendor managed VMs.
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Keep scheduled payout checks independent via{" "}
-              <Link href="/iccron" className="font-medium text-primary underline">
-                icCron
-              </Link>{" "}
-              so disbursements are verifiable on-chain.
-            </span>
-          </li>
-        </ul>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button nativeButton={false} render={<Link href="/wallet" />}>
-            Open ICPay Wallet
-            <Icon icon={ArrowRightGlassIcon} className="ml-2 size-4" />
-          </Button>
-        </div>
-      </Card>
     </article>
   )
 }
