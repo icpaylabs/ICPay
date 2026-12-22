@@ -463,9 +463,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                      <Icon icon={CodeGlassIcon} className="size-3.5" />
-                    </div>
+                    <Icon icon={CodeGlassIcon} className="size-4 shrink-0 text-primary" />
                     <span className="text-xs font-semibold text-foreground truncate">
                       Canister Call
                     </span>
@@ -543,9 +541,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                      <Icon icon={SettingsGlassIcon} className="size-3.5" />
-                    </div>
+                    <Icon icon={SettingsGlassIcon} className="size-4 shrink-0 text-primary" />
                     <span className="text-xs font-semibold text-foreground truncate">
                       Custom Webhook
                     </span>
