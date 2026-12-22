@@ -93,7 +93,6 @@ export function MediumArticleCard({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-card via-card to-muted/30 p-6 sm:p-8 shadow-sm">
-      {/* Top Banner Tag */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex size-7 items-center justify-center rounded-md bg-foreground text-background">
@@ -114,7 +113,6 @@ export function MediumArticleCard({
         </div>
       </div>
 
-      {/* Main Card Content */}
       <div className="mt-5 space-y-3">
         <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground hover:text-primary transition-colors">
           <a href={MEDIUM_URL} target="_blank" rel="noopener noreferrer">
@@ -128,14 +126,12 @@ export function MediumArticleCard({
         </p>
       </div>
 
-      {/* Excerpt quote */}
       <div className="mt-4 rounded-xl border border-border/50 bg-muted/40 p-4 font-mono text-xs text-muted-foreground italic leading-relaxed">
         &ldquo;Launching a token on Ethereum or Solana usually means wrestling with local dev environments,
         smart contract audits, and gas fees. The Internet Computer takes a different approach — no Motoko,
         no Rust, and no command line required.&rdquo;
       </div>
 
-      {/* Actions */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon icon={BookOpenGlassIcon} className="size-4" />
