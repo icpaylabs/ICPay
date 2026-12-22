@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon"
 import { CameraGlassIcon, DownloadGlassIcon, InfoGlassIcon, DeleteGlassIcon, RotateCcwGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
@@ -313,6 +314,7 @@ export function SnapshotsCard({
                 disabled={busy}
                 onClick={() => void onConfirm()}
               >
+                {busy && <Spinner data-icon="inline-start" />}
                 {busy ? "Processing…" : confirm?.kind === "load" ? t("restore") : t("clear")}
               </AlertDialogAction>
             </ButtonGroup>
