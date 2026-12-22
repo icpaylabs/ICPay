@@ -3,6 +3,8 @@
 import useSWR from "swr"
 import useSWRImmutable from "swr/immutable"
 import type { Identity } from "@icp-sdk/core/agent"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
@@ -21,9 +23,8 @@ const keyFor = (identity: Identity | undefined, ...parts: string[]) =>
   identity ? ([...parts, identity.getPrincipal().toText()] as const) : null
 
 const QUERY = {
-  revalidateOnFocus: false,
+  ...SWR_CONFIG.query,
   revalidateIfStale: false,
-  errorRetryCount: 3,
 } as const
 
 export function useSymbolAvailability(symbol: string) {
@@ -37,7 +38,7 @@ export function useSymbolAvailability(symbol: string) {
     {
       ...QUERY,
       keepPreviousData: false,
-      dedupingInterval: 30_000,
+      dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs,
     }
   )
 
@@ -60,7 +61,7 @@ export function useLaunchReady() {
   const { data, isLoading } = useSWR(
     keyFor(identity, "launch-ready"),
     () => isLaunchReady(identity),
-    { ...QUERY, dedupingInterval: 60_000 }
+    { ...QUERY, dedupingInterval: SWR_CONFIG.dedupe.minuteMs }
   )
 
   return { ready: data, isLoading }
@@ -77,7 +78,7 @@ export function useMyTokens(limit = 50) {
       ...QUERY,
       keepPreviousData: true,
       cacheKey: principal ? `icpay:launch:my-tokens:${principal}:${limit}` : null,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.defaultMs,
       authPending: authLoading,
     }
   )
@@ -104,7 +105,8 @@ export function useToken(id: string | null) {
     {
       ...QUERY,
       keepPreviousData: true,
-      refreshInterval: (token) => (token && "pending" in token.status ? 5_000 : 0),
+      refreshInterval: (token) =>
+        token && "pending" in token.status ? SWR_CONFIG.refresh.pendingPollMs : 0,
     }
   )
 
