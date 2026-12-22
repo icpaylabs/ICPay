@@ -368,13 +368,15 @@ export function CronJobTable({ jobs, loading, projectId, onRefresh }: CronJobTab
           </AlertDialogHeader>
           <AlertDialogFooter>
             <ButtonGroup>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={actionInProgress !== null}>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
+                disabled={actionInProgress !== null}
                 onClick={() => {
                   void executeDelete()
                 }}
               >
+                {actionInProgress !== null && <Spinner data-icon="inline-start" />}
                 Delete
               </AlertDialogAction>
             </ButtonGroup>
