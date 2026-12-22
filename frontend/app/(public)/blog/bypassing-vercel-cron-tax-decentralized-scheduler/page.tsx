@@ -1,14 +1,10 @@
 import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { CircleCheckGlassIcon, CircleAlertGlassIcon, ArrowRightGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon, CircleAlertGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "bypassing-vercel-cron-tax-decentralized-scheduler"
 const TITLE = "Bypassing the Vercel $20/Month Cron Tax: How to Trigger Next.js Scheduled Jobs with Decentralized On-Chain Timers"
@@ -135,25 +131,6 @@ export default function BypassingVercelCronTaxPage() {
           slug={SLUG}
         />
       </header>
-
-      <div className="relative aspect-16/9 w-full overflow-hidden rounded-3xl border border-border">
-        <Image
-          src={icbucketUrl("images/pages/iccron/developer-code.jpg")}
-          alt="Bypassing Vercel Cron Tax"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-        <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between">
-          <Badge variant="secondary" className="bg-background/80 backdrop-blur-md text-xs font-mono font-bold text-primary">
-            98.2% Annual Cost Reduction
-          </Badge>
-          <span className="text-xs text-muted-foreground font-semibold">
-            Next.js + icCron
-          </span>
-        </div>
-      </div>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground">
@@ -340,26 +317,6 @@ export async function POST(req: NextRequest) {
             <span>60 free executions every month with simple $0.0005/run prepaid credits.</span>
           </li>
         </ul>
-      </section>
-
-      <section className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 space-y-4">
-        <h3 className="text-xl font-bold text-foreground">
-          Ready to Automate Your Next.js Jobs?
-        </h3>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Set up your first scheduled webhook in under 30 seconds with icCron. 60 free runs included every month.
-        </p>
-        <div className="pt-2">
-          <Button
-            size="default"
-            className="rounded-xl font-semibold gap-2"
-            nativeButton={false}
-            render={<Link href="/iccron" />}
-          >
-            Launch icCron Scheduler
-            <Icon icon={ArrowRightGlassIcon} className="size-4" />
-          </Button>
-        </div>
       </section>
     </article>
   )
