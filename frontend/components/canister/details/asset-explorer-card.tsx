@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon"
 import { FolderGlassIcon, DownloadGlassIcon, UploadGlassIcon, SearchGlassIcon, InfoGlassIcon, CopyGlassIcon, DeleteGlassIcon, EllipsisGlassIcon, FolderTreeGlassIcon, SpreadsheetGlassIcon } from "@thesvg/ui-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CopyButton } from "@/components/ui/copy-button"
@@ -429,14 +430,16 @@ export function AssetExplorerCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={deleting}
-              onClick={() => void handleDelete()}
-            >
-              {deleting ? "Deleting…" : t("clear")}
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={deleting}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={deleting}
+                onClick={() => void handleDelete()}
+              >
+                {deleting ? "Deleting…" : t("clear")}
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
