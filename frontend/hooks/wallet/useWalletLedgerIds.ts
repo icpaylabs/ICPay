@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { walletKey } from "@/lib/wallet/walletCache"
 import { WALLET_LEDGER_IDS_DEDUPE_MS } from "@/lib/sns/constants"
@@ -12,7 +13,7 @@ export function useWalletLedgerIds() {
     walletKey(identity, "ledger-ids"),
     () => listLedgerIds(identity),
     {
-      revalidateOnFocus: false,
+      ...SWR_CONFIG.query,
       dedupingInterval: WALLET_LEDGER_IDS_DEDUPE_MS,
     }
   )
