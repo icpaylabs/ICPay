@@ -123,7 +123,7 @@ function TextContentPreview({
     <div className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border/70 bg-muted/20">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-3 py-1.5">
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-          <Badge variant="secondary" className="h-4.5 px-1.5 font-mono text-[10px] uppercase">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary h-4.5 px-1.5 font-mono text-[10px] uppercase">
             {chip}
           </Badge>
           <span className="tabular-nums">
@@ -212,7 +212,7 @@ export function BucketFilePreviewImage({
           <BucketFileIcon path={file.path} className="size-7" />
         </div>
         <div className="flex flex-col items-center gap-1 text-center">
-          <Badge variant="secondary">{fileTypeChip(file.contentType, file.path)}</Badge>
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">{fileTypeChip(file.contentType, file.path)}</Badge>
           <p className="text-xs text-muted-foreground">{file.contentType}</p>
         </div>
       </div>
@@ -289,7 +289,7 @@ export function BucketFilePreviewImage({
         <div className="flex size-16 items-center justify-center rounded-(--radius) border border-border/60 bg-card shadow-xs">
           <BucketFileIcon path={file.path} className="size-8" />
         </div>
-        <Badge variant="secondary">{fileTypeChip(file.contentType, file.path)}</Badge>
+        <Badge variant="outline" className="border-border/70 bg-transparent text-primary">{fileTypeChip(file.contentType, file.path)}</Badge>
         <audio
           src={previewUrl}
           controls
