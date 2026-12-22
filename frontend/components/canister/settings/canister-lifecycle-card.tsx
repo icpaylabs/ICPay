@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/sonner"
 import { SettingsSection } from "./settings-section"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import {
   AlertDialog,
@@ -191,6 +192,7 @@ export function CanisterLifecycleCard({
                 disabled={isPending}
                 onClick={() => handleToggleState("stop")}
               >
+                {isPending && <Spinner data-icon="inline-start" />}
                 {t("stop")}
               </AlertDialogAction>
             </ButtonGroup>
@@ -224,6 +226,7 @@ export function CanisterLifecycleCard({
                 disabled={isPending || !isDeleteMatched}
                 onClick={handleDelete}
               >
+                {isPending && <Spinner data-icon="inline-start" />}
                 {isPending ? "Deleting…" : t("delete")}
               </AlertDialogAction>
             </ButtonGroup>
