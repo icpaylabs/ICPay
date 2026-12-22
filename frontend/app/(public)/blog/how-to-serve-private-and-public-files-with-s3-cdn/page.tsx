@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-serve-private-and-public-files-with-s3-cdn"
 const TITLE = "How to Serve Public and Private Files with Zero Bandwidth Fees"
@@ -150,19 +147,6 @@ export default function ServePrivatePublicFilesCdnPage() {
           <code>{PUBLIC_PRIVATE_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Configure CDN &amp; Private Buckets</h3>
-          <p className="text-sm text-muted-foreground">
-            Read the full CDN routing and API key permission docs on icBucket.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/bucket/docs/cdn/urls" />} className="gap-1.5 shrink-0">
-          <span>View CDN Docs</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
