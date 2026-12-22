@@ -132,7 +132,7 @@ export function CanisterLogsCard({
             <CardTitle className="text-base font-semibold text-foreground">
               {t("logsTitle")}
             </CardTitle>
-            <Badge variant="outline" className="border-border/60 text-muted-foreground text-[10px] font-normal">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-normal">
               {t("controllersOnly")}
             </Badge>
             <Tooltip>
