@@ -210,7 +210,7 @@ export function QuickstartSection() {
                   />
                 </div>
                 <span className="font-mono text-xs font-semibold text-foreground">npm: icpay-cron</span>
-                <Badge variant="outline" className="font-medium text-primary">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-medium">
                   v{npmVersion}
                 </Badge>
               </Link>
@@ -234,7 +234,7 @@ export function QuickstartSection() {
                   />
                 </div>
                 <span className="font-mono text-xs font-semibold text-foreground">GitHub: icpay-pkg</span>
-                <Badge variant="outline" className="font-medium text-primary">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-medium">
                   {githubTag}
                 </Badge>
               </Link>
