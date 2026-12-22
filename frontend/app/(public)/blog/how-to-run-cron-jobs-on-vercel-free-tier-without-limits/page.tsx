@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "how-to-run-cron-jobs-on-vercel-free-tier-without-limits"
 const TITLE = "How to Run Unlimited Cron Jobs on Vercel Hobby Without Upgrading to Pro"
@@ -151,19 +148,6 @@ export default function VercelFreeTierCronWithoutLimitsPage() {
           <code>{VERCEL_MIGRATE_CODE}</code>
         </pre>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Schedule Your First Webhook</h3>
-          <p className="text-sm text-muted-foreground">
-            Create an icCron project and start with 60 free monthly executions.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/iccron" />} className="gap-1.5 shrink-0">
-          <span>Launch icCron</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
