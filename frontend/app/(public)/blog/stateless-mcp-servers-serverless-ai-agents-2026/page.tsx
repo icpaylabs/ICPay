@@ -1,13 +1,8 @@
-import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
-import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Icon } from "@/components/ui/icon"
-import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
+import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
 const SLUG = "stateless-mcp-servers-serverless-ai-agents-2026"
 const TITLE =
@@ -75,17 +70,6 @@ export default function StatelessMcpServerless2026Page() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-        <Image
-          src={HERO_IMAGE}
-          alt={TITLE}
-          width={1200}
-          height={630}
-          priority
-          className="aspect-video w-full object-cover"
-        />
-      </div>
-
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold tracking-tight">
           Why Early Remote MCP Deployments Struggled
@@ -146,41 +130,6 @@ export default function StatelessMcpServerless2026Page() {
           artifacts and scheduled callbacks live reliably on-chain.
         </p>
       </section>
-
-      <Card className="space-y-4 border-border/70 bg-card p-6">
-        <h3 className="text-lg font-semibold">Stateless MCP Production Checklist</h3>
-        <ul className="space-y-2.5 text-sm text-muted-foreground">
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Keep tool handlers pure and idempotent so retries never duplicate mutations.
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Externalize large agent artifacts to icBucket instead of returning multi-megabyte
-              JSON blobs inline.
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Icon icon={CircleCheckGlassIcon} className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>
-              Offload delayed or recurring agent follow-ups to icCron rather than keeping workers
-              open.
-            </span>
-          </li>
-        </ul>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Button nativeButton={false} render={<Link href="/iccron" />}>
-            Schedule Agent Tasks
-              <Icon icon={ArrowRightGlassIcon} className="ml-2 size-4" />
-          </Button>
-          <Button nativeButton={false} variant="outline" render={<Link href="/bucket/docs" />}>
-            Read icBucket Docs
-          </Button>
-        </div>
-      </Card>
     </article>
   )
 }
