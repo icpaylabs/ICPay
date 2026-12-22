@@ -87,7 +87,7 @@ export function BucketPricingView() {
             )}
           >
             <span>Annual (365 days)</span>
-            <Badge variant="outline" className="border-transparent bg-success/15 px-1.5 py-0 text-[9px] font-bold text-success">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary border-transparent px-1.5 py-0 text-[9px] font-bold text-success">
               2 MO FREE
             </Badge>
           </Button>
@@ -112,8 +112,8 @@ export function BucketPricingView() {
                   <TableCell>
                     <span className="inline-flex items-center gap-2 font-medium">
                       {formatCapacityTier(gb)}
-                      {gb === 0 && <Badge variant="outline">Nano</Badge>}
-                      {popular && <Badge variant="secondary">{t("pricingPopular")}</Badge>}
+                      {gb === 0 && <Badge variant="outline" className="border-border/70 bg-transparent text-primary">Nano</Badge>}
+                      {popular && <Badge variant="outline" className="border-border/70 bg-transparent text-primary">{t("pricingPopular")}</Badge>}
                     </span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
