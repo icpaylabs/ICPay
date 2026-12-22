@@ -152,8 +152,8 @@ export function BucketStatsHeader({
                     : t("expired")}
                 </Badge>
                 <Badge
-                  variant="secondary"
-                  className="h-4.5 gap-1 px-1.5 text-[10px] font-medium text-muted-foreground"
+                  variant="outline"
+                  className="border-border/70 bg-transparent text-primary h-4.5 gap-1 px-1.5 text-[10px] font-medium"
                 >
                   <Icon icon={isPublic ? GlobeGlassIcon : LockGlassIcon} className={cn("size-2.5", isPublic && "text-primary")} />
                   <span>{isPublic ? t("public") : t("private")}</span>
