@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon"
 import { ArrowUpGlassIcon, LinkGlassIcon, EllipsisGlassIcon, PlayGlassIcon, RefreshCwGlassIcon, SendGlassIcon, CircleStopGlassIcon } from "@thesvg/ui-react"
 import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -193,7 +194,7 @@ export function MyCanisterControls({
             <AlertDialogDescription>{t("stopConfirmBody")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <div className="flex items-center justify-end gap-2">
+            <ButtonGroup>
               <AlertDialogCancel>{t("topUpCancel")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
@@ -203,7 +204,7 @@ export function MyCanisterControls({
                 {busy === "stop" && <Spinner data-icon="inline-start" />}
                 <span>{busy === "stop" ? t("stopping") : t("stop")}</span>
               </AlertDialogAction>
-            </div>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
