@@ -635,9 +635,7 @@ export function MyCanisterDetails({
             </div>
           ) : (
             <Card className="p-8 text-center space-y-3">
-              <div className="flex size-10 mx-auto items-center justify-center rounded-xl bg-muted/60 text-muted-foreground">
-                <Icon icon={InfoGlassIcon} className="size-5" />
-              </div>
+              <Icon icon={InfoGlassIcon} className="mx-auto size-5 text-primary" />
               <CardTitle className="text-sm font-semibold">
                 {status.kind === "denied" ? "Controller Access Required" : "Canister Settings Unavailable"}
               </CardTitle>
