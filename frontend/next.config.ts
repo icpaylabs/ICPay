@@ -25,7 +25,14 @@ const nextConfig = (phase: string): NextConfig => {
     output: isStatic ? "export" : undefined,
     images: { unoptimized: true },
     experimental: {
-      optimizePackageImports: ["@thesvg/ui-react", "@dev.icons/react", "motion"],
+      optimizePackageImports: [
+        "@thesvg/ui-react",
+        "@dev.icons/react",
+        "motion",
+        "recharts",
+        "@icp-sdk/core",
+        "zod",
+      ],
     },
     ...(isStatic
       ? {}
