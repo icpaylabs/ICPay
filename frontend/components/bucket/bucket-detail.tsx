@@ -751,9 +751,7 @@ export function BucketDetail({ bucketId: bucketIdProp }: { bucketId?: string } =
         </div>
         <Card className="border-border/80 bg-card/60">
           <CardContent className="flex flex-col items-center justify-center p-8 text-center sm:p-12">
-            <div className="mb-4 flex size-12 items-center justify-center rounded-(--radius) bg-destructive/10 text-destructive">
-              <Icon icon={TriangleAlertGlassIcon} className="size-6" strokeWidth={1.75} />
-            </div>
+            <Icon icon={TriangleAlertGlassIcon} className="mb-4 size-7 text-destructive" strokeWidth={1.75} />
             <CardTitle className="text-lg font-semibold text-foreground">{t("notFound")}</CardTitle>
             <CardDescription className="mt-1.5 max-w-md text-sm text-muted-foreground">
               The requested bucket could not be found or loaded. It may have been permanently deleted, or you might not have read permission for this bucket.
