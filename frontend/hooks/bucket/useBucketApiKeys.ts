@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR from "swr"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useAuth } from "@/components/auth/auth-provider"
 import { bucketApiKeysKey } from "@/lib/bucket/cacheKeys"
 import { BUCKET_QUERY } from "@/hooks/bucket/useBucket"
@@ -23,7 +24,7 @@ export function useBucketApiKeys(bucketId: string | null, enabled = true) {
   const { data, isLoading, mutate } = useSWR<ApiKeyPublic[]>(
     key,
     () => listApiKeys(identity, bucketId!),
-    { ...BUCKET_QUERY, keepPreviousData: true, dedupingInterval: 30_000 }
+    { ...BUCKET_QUERY, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.halfMinuteMs }
   )
 
   return {
