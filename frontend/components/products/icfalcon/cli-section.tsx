@@ -79,7 +79,7 @@ export function CliSection() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center space-y-3 mb-14 md:mb-16"
         >
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             Developer Tooling
           </Badge>
           <h2 className="text-3xl tracking-tight sm:text-4xl text-foreground">
@@ -103,7 +103,7 @@ export function CliSection() {
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-bold text-foreground">{item.cmd}</span>
-                    <Badge variant="secondary" className="font-mono text-[10px]">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                       {item.short}
                     </Badge>
                   </div>
