@@ -443,9 +443,7 @@ export function BucketApiView() {
                 <TableRow>
                   <TableCell colSpan={6} className="py-12 text-center">
                     <div className="mx-auto flex max-w-sm flex-col items-center justify-center gap-3">
-                      <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/60 text-muted-foreground">
-                        <Icon icon={KeyGlassIcon} className="size-5" />
-                      </div>
+                      <Icon icon={KeyGlassIcon} className="size-5 shrink-0 text-primary" />
                       <div className="space-y-1">
                         <p className="text-sm font-medium text-foreground">No buckets available</p>
                         <p className="text-xs text-muted-foreground">
@@ -468,9 +466,7 @@ export function BucketApiView() {
                 <TableRow>
                   <TableCell colSpan={6} className="py-12 text-center">
                     <div className="mx-auto flex max-w-sm flex-col items-center justify-center gap-3">
-                      <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/60 text-muted-foreground">
-                        <Icon icon={KeyGlassIcon} className="size-5" />
-                      </div>
+                      <Icon icon={KeyGlassIcon} className="size-5 shrink-0 text-primary" />
                       <div className="space-y-1">
                         <p className="text-sm font-medium text-foreground">
                           {query ? "No matching API keys" : "No API keys created"}
@@ -505,9 +501,7 @@ export function BucketApiView() {
                     <TableRow key={key.id} className="group transition-colors">
                       <TableCell className="py-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-muted/50 text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
-                            <Icon icon={KeyGlassIcon} className="size-3.5" strokeWidth={1.75} />
-                          </div>
+                          <Icon icon={KeyGlassIcon} className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <span className="truncate text-sm font-medium text-foreground" title={key.name}>
