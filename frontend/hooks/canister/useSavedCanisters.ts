@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import useSWR from "swr"
 import type { Identity } from "@icp-sdk/core/agent"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import {
   fetchRemoteLinkedCanisters,
   batchSyncLocalCanistersToCloud,
@@ -66,8 +67,8 @@ export function useSyncCloudCanisters(identity: Identity | null | undefined): vo
       return remote
     },
     {
-      revalidateOnFocus: false,
-      dedupingInterval: 60_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
     }
   )
 }
