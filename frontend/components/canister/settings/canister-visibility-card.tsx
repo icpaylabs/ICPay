@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/sonner"
 
 import { SettingsSection } from "./settings-section"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   AlertDialog,
@@ -145,10 +146,12 @@ export function CanisterVisibilityCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction disabled={isPending} onClick={handleSave}>
-              {t("save")}
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction disabled={isPending} onClick={handleSave}>
+                {t("save")}
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
