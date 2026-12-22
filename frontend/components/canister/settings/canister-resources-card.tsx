@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/sonner"
 import { SettingsSection } from "./settings-section"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import {
   AlertDialog,
@@ -329,6 +330,7 @@ export function CanisterResourcesCard({
             <ButtonGroup>
               <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
               <AlertDialogAction disabled={isPending} onClick={handleExecuteSave}>
+                {isPending && <Spinner data-icon="inline-start" />}
                 {t("save")}
               </AlertDialogAction>
             </ButtonGroup>
