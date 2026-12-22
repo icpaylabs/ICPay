@@ -261,7 +261,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
           <CardTitle className="text-base font-semibold tracking-tight text-foreground">
             Job Configuration
           </CardTitle>
-          <Badge variant="outline" className="w-fit text-xs font-mono border-border/60">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary w-fit text-xs font-mono">
             $0.0005 / run
           </Badge>
         </div>
@@ -642,7 +642,7 @@ export function CronCreateForm({ projectId, onJobCreated }: CronCreateFormProps)
                     <Label htmlFor="webhook-url" className="text-xs font-medium text-foreground">
                       Telegram or Discord Webhook URL
                     </Label>
-                    <Badge variant="outline" className="text-[10px] font-mono border-border/70 text-primary">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] font-mono">
                       POST (JSON)
                     </Badge>
                   </div>
