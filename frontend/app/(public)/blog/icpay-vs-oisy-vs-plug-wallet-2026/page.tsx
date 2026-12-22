@@ -1,13 +1,11 @@
-import type { Metadata } from "next"
 import { icbucketUrl } from "@/lib/icbucket/bucket"
-import Image from "next/image"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "icpay-vs-oisy-vs-plug-wallet-2026"
 const TITLE = "ICPay vs OISY vs Plug Wallet (2026): Custodial Subaccounts vs Self-Custody"
@@ -124,15 +122,6 @@ export default function IcpayVsOisyVsPlugPage() {
           slug={SLUG}
         />
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/60 bg-muted">
-          <Image
-            src={HERO_IMAGE}
-            alt="ICPay vs OISY vs Plug Wallet 2026 desktop interface and feature comparison"
-            fill
-            priority
-            className="object-cover"
-          />
-        </div>
       </header>
 
       <section className="space-y-4">
@@ -198,19 +187,6 @@ export default function IcpayVsOisyVsPlugPage() {
           </li>
         </ul>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Try Seedless @username Payments</h3>
-          <p className="text-sm text-muted-foreground">
-            Sign in with Internet Identity in under 10 seconds with zero seed phrases stored.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/login" />} className="gap-1.5 shrink-0">
-          <span>Open ICPay Wallet</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
