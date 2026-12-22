@@ -228,7 +228,7 @@ export function WorkflowDiagram() {
       <section className="border-b border-border/60 bg-background py-14 md:py-20">
         <div className="mx-auto max-w-4xl px-4 md:px-6 space-y-10">
         <div className="space-y-3">
-          <Badge variant="outline" className="text-primary">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary">
             icBucket Architecture
           </Badge>
           <h1 className="text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
@@ -253,7 +253,7 @@ export function WorkflowDiagram() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-semibold text-foreground">Your File (Local Demo)</h2>
-                    <Badge variant="outline" className="text-[10px] text-primary">
+                    <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
                       No Upload Sent
                     </Badge>
                   </div>
@@ -504,7 +504,7 @@ export function WorkflowDiagram() {
         <TourHeader>
           <div className="flex items-center justify-between gap-2">
             <TourProgressText />
-            <Badge variant="outline" className="text-[10px] text-primary">
+            <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px]">
               Workflow Guide
             </Badge>
           </div>
