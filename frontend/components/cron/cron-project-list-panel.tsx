@@ -281,7 +281,7 @@ export function CronProjectListPanel() {
                 <span className="text-sm font-semibold text-foreground">
                   {t("monthlyQuota")}
                 </span>
-                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 font-medium">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] h-5 px-1.5 font-medium">
                   {t("active")}
                 </Badge>
               </div>
