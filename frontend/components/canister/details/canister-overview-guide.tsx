@@ -46,7 +46,6 @@ export function CanisterOverviewGuide() {
         <CollapsibleContent>
           <CardContent className="border-t border-border/40 pt-4 pb-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Reverse Gas Model */}
               <div className="rounded-xl border border-border/40 bg-card/40 p-3.5 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon icon={FuelGaugeGlassIcon} className="size-4 text-primary" />
@@ -57,7 +56,6 @@ export function CanisterOverviewGuide() {
                 </p>
               </div>
 
-              {/* Memory Model */}
               <div className="rounded-xl border border-border/40 bg-card/40 p-3.5 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon icon={CpuGlassIcon} className="size-4 text-foreground" />
@@ -68,7 +66,6 @@ export function CanisterOverviewGuide() {
                 </p>
               </div>
 
-              {/* Lifecycle States */}
               <div className="rounded-xl border border-border/40 bg-card/40 p-3.5 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon icon={BlocksGlassIcon} className="size-4 text-success" />
@@ -79,7 +76,6 @@ export function CanisterOverviewGuide() {
                 </p>
               </div>
 
-              {/* Subnet Consensus */}
               <div className="rounded-xl border border-border/40 bg-card/40 p-3.5 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon icon={ShieldCheckGlassIcon} className="size-4 text-destructive" />
