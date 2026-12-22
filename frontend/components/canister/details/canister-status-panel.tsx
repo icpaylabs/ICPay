@@ -98,7 +98,7 @@ export function CanisterStatusPanel({
             <Badge variant={statusVariant(data.runStatus)}>
               {t(`run.${data.runStatus}`)}
             </Badge>
-            {data.isController && <Badge variant="secondary">{t("youControl")}</Badge>}
+            {data.isController && <Badge variant="outline" className="border-border/70 bg-transparent text-primary">{t("youControl")}</Badge>}
           </div>
           <div className="rounded-xl border border-border/60 bg-muted/20 px-3 py-3">
             <p className="text-xs text-muted-foreground">{t("cycles")}</p>
