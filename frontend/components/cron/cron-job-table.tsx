@@ -265,7 +265,7 @@ export function CronJobTable({ jobs, loading, projectId, onRefresh }: CronJobTab
                               ) : job.total_runs > 0n ? (
                                 <Badge
                                   variant="outline"
-                                  className="text-[10px] py-0 px-1 font-sans text-success border-success/30 bg-success/10"
+                                  className="border-border/70 bg-transparent text-primary text-[10px] py-0 px-1 font-sans text-success"
                                 >
                                   Success
                                 </Badge>
