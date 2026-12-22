@@ -18,6 +18,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Card, CardContent } from "@/components/ui/card"
@@ -803,15 +804,17 @@ export function BucketApiView() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={revokeBusy}>{tc("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={revokeBusy}
-              onClick={() => void handleConfirmRevoke()}
-            >
-              {revokeBusy && <Spinner data-icon="inline-start" />}
-              Delete API key
-            </AlertDialogAction>
+            <ButtonGroup>
+              <AlertDialogCancel disabled={revokeBusy}>{tc("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={revokeBusy}
+                onClick={() => void handleConfirmRevoke()}
+              >
+                {revokeBusy && <Spinner data-icon="inline-start" />}
+                Delete API key
+              </AlertDialogAction>
+            </ButtonGroup>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
