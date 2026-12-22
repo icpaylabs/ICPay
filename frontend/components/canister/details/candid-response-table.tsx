@@ -28,6 +28,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Card,
   CardDescription,
@@ -853,6 +854,7 @@ export function CandidResponseTable({
                 disabled={executing || !confirmReady}
                 onClick={() => void handleConfirmExecute()}
               >
+                {executing && <Spinner data-icon="inline-start" />}
                 {executing
                   ? "Running..."
                   : `Confirm ${pending?.action.label ?? "Run"}`}
