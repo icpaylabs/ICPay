@@ -347,7 +347,7 @@ export function CronApiView() {
 
                       <TableCell className="font-mono text-xs text-muted-foreground">
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className="font-mono text-xs select-all truncate max-w-44 sm:max-w-64">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs select-all truncate max-w-44 sm:max-w-64">
                             {key.raw_key
                               ? visibleKeys[hex]
                                 ? key.raw_key
