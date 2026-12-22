@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo } from "react"
 import useSWR from "swr"
+import { IDB_CONFIG } from "@/constant/idb/config"
+import { SWR_CONFIG } from "@/constant/swr/config"
 import { useSavedCanisters } from "@/hooks/canister/useSavedCanisters"
 import { usePersistedSWR } from "@/hooks/cache/usePersistedSWR"
 import { useEffectivePrincipal } from "@/lib/auth/lastPrincipal"
@@ -23,12 +25,11 @@ export function useMineCanisters(principal: string | null | undefined) {
     key ? (["controlled-canisters", key] as const) : null,
     () => fetchControlledCanisters(key!),
     {
-      revalidateOnFocus: false,
-      revalidateOnMount: true,
-      dedupingInterval: 60_000,
+      ...SWR_CONFIG.query,
+      dedupingInterval: SWR_CONFIG.dedupe.minuteMs,
       keepPreviousData: true,
       cacheKey: key ? listCacheKey(key) : null,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.defaultMs,
     }
   )
 
@@ -61,8 +62,8 @@ export function useMineCanisters(principal: string | null | undefined) {
       return Object.fromEntries(pairs) as Record<string, ControlledCanister | null>
     },
     {
-      revalidateOnFocus: false,
-      dedupingInterval: 120_000,
+      ...SWR_CONFIG.publicState,
+      dedupingInterval: SWR_CONFIG.dedupe.twoMinuteMs,
     }
   )
 
