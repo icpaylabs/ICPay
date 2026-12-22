@@ -85,9 +85,7 @@ export function OrmSection() {
           {ORM_FEATURES.map((feat, idx) => (
             <Card key={idx} className="border-border/60 bg-card/60 backdrop-blur-xs transition-colors hover:border-primary/40 hover:bg-card/90">
               <CardHeader>
-                <div className="flex size-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary mb-2">
-                  <Icon icon={feat.icon} className="size-5" />
-                </div>
+                <Icon icon={feat.icon} className="mb-2 size-5 text-primary" />
                 <CardTitle className="text-base">{feat.title}</CardTitle>
                 <CardDescription className="text-xs leading-relaxed mt-1">
                   {feat.description}
