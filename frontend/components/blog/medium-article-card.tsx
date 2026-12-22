@@ -104,10 +104,10 @@ export function MediumArticleCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="text-[11px] font-medium">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] font-medium">
             4 min read
           </Badge>
-          <Badge variant="outline" className="text-[11px] font-medium text-success border-success/30">
+          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[11px] font-medium text-success">
             Original Post
           </Badge>
         </div>
