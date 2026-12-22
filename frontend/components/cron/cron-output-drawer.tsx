@@ -140,7 +140,7 @@ export function CronOutputDrawer({ job, open, onOpenChange }: CronOutputDrawerPr
           <div className="rounded-lg border border-border bg-muted/40 p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-muted-foreground font-medium shrink-0">Schedule:</span>
-              <Badge variant="outline" className="font-mono text-xs">
+              <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-xs">
                 {job.cron_expression}
               </Badge>
             </div>
@@ -217,7 +217,7 @@ export function CronOutputDrawer({ job, open, onOpenChange }: CronOutputDrawerPr
                           {log.success ? "Success" : "Failed"}
                         </span>
                         {statusCode && (
-                          <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-mono">
+                          <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-[10px] py-0 px-1.5 font-mono">
                             HTTP {statusCode}
                           </Badge>
                         )}
