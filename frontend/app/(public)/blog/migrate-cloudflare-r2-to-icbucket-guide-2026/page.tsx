@@ -2,10 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
-import { ArrowRightGlassIcon, CircleCheckGlassIcon } from "@thesvg/ui-react"
+import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 
 const SLUG = "migrate-cloudflare-r2-to-icbucket-guide-2026"
 const TITLE = "How to Migrate from Cloudflare R2 to icBucket in 5 Minutes (2026 Guide)"
@@ -273,19 +271,6 @@ export default function MigrateR2ToIcBucketGuidePage() {
           </li>
         </ul>
       </section>
-
-      <Card className="flex flex-col justify-between gap-4 border-border/60 bg-card/60 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h3 className="text-base font-semibold text-foreground">Ready to Migrate from R2?</h3>
-          <p className="text-sm text-muted-foreground">
-            Create your first on-chain bucket from 0.50 ICP/month with $0 egress fees.
-          </p>
-        </div>
-        <Button nativeButton={false} render={<Link href="/icbucket" />} className="gap-1.5 shrink-0">
-          <span>Launch icBucket</span>
-          <Icon icon={ArrowRightGlassIcon} className="size-4" />
-        </Button>
-      </Card>
     </article>
   )
 }
