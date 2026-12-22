@@ -168,7 +168,7 @@ function CellValue({ value, fieldName }: { value: unknown; fieldName?: string })
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-border bg-card font-mono text-[11px] text-foreground"
+        className="border-border/70 bg-transparent text-primary gap-1.5 font-mono text-[11px]"
       >
         {value && <Icon icon={CircleCheckGlassIcon} className="size-3 text-success" />}
         <span>{value ? "true" : "false"}</span>
@@ -382,14 +382,14 @@ export function CandidResponseTable({
                 {sourceMethodName}
               </CardTitle>
               {view.badge && (
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-mono text-[10px]">
                   {view.badge}
                 </Badge>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {statusOk && (
-                <Badge variant="outline" className="text-success font-mono text-[11px]">
+                <Badge variant="outline" className="border-border/70 bg-transparent text-primary text-success font-mono text-[11px]">
                   {durationMs != null ? `Success · ${durationMs} ms` : "Success"}
                 </Badge>
               )}
