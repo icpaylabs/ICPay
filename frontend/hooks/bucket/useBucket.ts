@@ -78,9 +78,9 @@ export function useBucketList() {
     {
       ...BUCKET_QUERY,
       keepPreviousData: true,
-      dedupingInterval: 15_000,
+      dedupingInterval: SWR_CONFIG.dedupe.standardMs,
       cacheKey: principal ? bucketListCacheKey(principal) : null,
-      maxAgeMs: 5 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.defaultMs,
       authPending: authLoading,
     }
   )
@@ -104,9 +104,9 @@ export function useBucketStats(bucketId: string | null) {
     {
       ...BUCKET_QUERY,
       keepPreviousData: true,
-      dedupingInterval: 15_000,
+      dedupingInterval: SWR_CONFIG.dedupe.standardMs,
       cacheKey: bucketId && principal ? bucketStatsCacheKey(principal, bucketId) : null,
-      maxAgeMs: 3 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.mediumMs,
       authPending: authLoading,
     }
   )
@@ -125,12 +125,12 @@ export function useBucketFiles(bucketId: string | null, prefix: string, page: nu
     {
       ...BUCKET_QUERY,
       keepPreviousData: true,
-      dedupingInterval: 15_000,
+      dedupingInterval: SWR_CONFIG.dedupe.standardMs,
       cacheKey:
         bucketId && principal && page <= 1
           ? bucketFilesCacheKey(principal, bucketId, apiPrefix, page)
           : null,
-      maxAgeMs: 3 * 60_000,
+      maxAgeMs: IDB_CONFIG.ttl.mediumMs,
       authPending: authLoading,
     }
   )
@@ -184,7 +184,7 @@ export function useBucketAllFiles(bucketId: string | null) {
     {
       ...BUCKET_QUERY,
       keepPreviousData: true,
-      dedupingInterval: 4_000,
+      dedupingInterval: SWR_CONFIG.dedupe.shortMs,
       cacheKey: bucketId && principal ? `icpay:bucket:allfiles:${principal}:${bucketId}` : null,
       maxAgeMs: IDB_CONFIG.ttl.bucketFilesMs,
       authPending: authLoading,
@@ -210,7 +210,7 @@ export function useBucketSearch(
   const { data, error, isLoading, mutate } = useSWR(
     bucketId && trimmed ? bucketSearchKey(identity, bucketId, trimmed, page) : null,
     () => searchFiles(identity!, bucketId!, trimmed, page, FILES_PAGE_SIZE),
-    { ...BUCKET_QUERY, keepPreviousData: true, dedupingInterval: 15_000 }
+    { ...BUCKET_QUERY, keepPreviousData: true, dedupingInterval: SWR_CONFIG.dedupe.standardMs }
   )
 
   const total = data ? Number(data.total) : 0
@@ -244,7 +244,7 @@ export function useBucketPrice(
       }
       return getBucketPrice(identity, capacityGB!)
     },
-    { ...BUCKET_QUERY, dedupingInterval: 60_000 }
+    { ...BUCKET_QUERY, dedupingInterval: SWR_CONFIG.dedupe.minuteMs }
   )
 
   const price =
@@ -293,7 +293,7 @@ export function useBucketPricingTiers(period: BucketBillingPeriod = "monthly") {
     },
     {
       ...BUCKET_QUERY,
-      dedupingInterval: 300_000,
+      dedupingInterval: SWR_CONFIG.dedupe.fiveMinuteMs,
       fallbackData:
         period === "yearly"
           ? buildEstimatedYearlyPricingTiers()
@@ -324,7 +324,7 @@ export function useRenewQuote(
       ? bucketRenewQuoteKey(identity, bucketId, period)
       : null,
     () => getRenewQuote(identity!, bucketId!, period),
-    { ...BUCKET_QUERY, dedupingInterval: 5_000 }
+    { ...BUCKET_QUERY, dedupingInterval: SWR_CONFIG.dedupe.briefMs }
   )
 
   return { quote: data ?? null, isLoading: enabled && isLoading, refresh: mutate }
@@ -344,9 +344,11 @@ export function useBucketUploadQuota(bucketId: string | null) {
   const { identity } = useAuth()
 
   const { data, error, isLoading, mutate } = useSWR(
-    identity && bucketId ? ["bucket:upload-quota", bucketId] : null,
+    identity && bucketId
+      ? (["bucket:upload-quota", identity.getPrincipal().toText(), bucketId] as const)
+      : null,
     () => getBucketUploadQuota(identity, bucketId!),
-    { ...BUCKET_QUERY, dedupingInterval: 15_000 }
+    { ...BUCKET_QUERY, dedupingInterval: SWR_CONFIG.dedupe.standardMs }
   )
 
   return {
