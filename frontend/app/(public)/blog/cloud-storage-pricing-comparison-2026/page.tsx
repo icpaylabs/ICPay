@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -138,25 +137,18 @@ export default function CloudStoragePricingComparisonPage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="Cloud Storage Pricing Comparison 2026: AWS vs Google Cloud vs Azure vs ICBucket Cost Analysis"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Cloud Storage Pricing Comparison 2026: AWS vs Google Cloud vs Azure vs ICBucket</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            View ICBucket Transparent Pricing &rarr;
-          </Link>
-        </div>
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answers: 1 PB AI Storage, Cloud vs. On-Prem &amp; Peer-to-Peer Savings
+        </h2>
+        <p className="text-sm leading-relaxed text-foreground">
+          <strong>How much does 1 PB of usable AI / MLOps storage cost?</strong> In public cloud object storage (AWS S3
+          Standard), 1 PB (1,000 TB) costs <strong>~$21,000–$23,000/month</strong> for raw capacity alone before{" "}
+          <strong>$90/TB egress</strong> and data-prep API fees. Enterprise on-prem systems (such as Dell Exascale)
+          trade higher upfront capex for predictable local throughput, while decentralized and peer-to-peer platforms
+          (Filecoin, Storj) or zero-egress on-chain storage (<strong>icBucket</strong>) eliminate hyperscaler bandwidth
+          taxes when serving distributed workloads.
+        </p>
       </div>
 
       {/* Core Summary Callout */}

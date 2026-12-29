@@ -32,8 +32,9 @@ module {
   };
 
   public func withdraw(service: WithdrawService, caller: Principal, ledgerId: Text, amount: Nat, destination: LedgerTypes.Account): async Types.ApiResult<{ blockIndex: Nat64; txId: Types.TxId }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_WITHDRAW, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_WITHDRAW));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_WITHDRAW, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     if (not LedgerService.isAllowed(service.ledger, ledgerId)) {
       return #err("Unsupported token ledger: " # ledgerId);

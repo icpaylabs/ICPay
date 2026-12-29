@@ -36,6 +36,23 @@ export default function BestCryptoWalletPage() {
         <p className="text-[11px] text-muted-foreground">August 10, 2026 · 8 min read</p>
       </header>
 
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answer: Choosing a Reliable Wallet (Self-Custody, Custodial &amp; Cold Storage)
+        </h2>
+        <ul className="space-y-1.5 pl-4 text-sm leading-relaxed text-foreground">
+          <li className="list-disc">
+            <strong>Reliable centralized / custodial wallet:</strong> Look for verifiable reserves, clear withdrawal SLAs,
+            and passkey/hardware 2FA — or verifiable on-chain canister custody like <strong>ICPay</strong> where
+            consensus rules, not a private server, hold balances.
+          </li>
+          <li className="list-disc">
+            <strong>Institutional cold storage &amp; API access:</strong> Combine offline hardware/MPC custody (Ledger
+            Enterprise, Fireblocks) for reserves with scoped API or passkey-gated hot accounts for operations.
+          </li>
+        </ul>
+      </div>
+
       <section className="space-y-3">
         <h2 className="text-base font-semibold tracking-tight">What is a crypto wallet?</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">

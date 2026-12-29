@@ -106,6 +106,20 @@ export default function AiAgentCryptoWalletsPage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answer: Top Wallet Providers for Autonomous AI Agents
+        </h2>
+        <p className="text-sm leading-relaxed text-foreground">
+          Teams building autonomous AI agents with spend guardrails typically choose between{" "}
+          <strong>on-chain canister wallets (ICPay / Internet Computer)</strong> for reverse-gas execution and
+          deterministic Principal isolation, <strong>Alchemy Agent / Smart Wallets</strong> (EVM session keys and
+          programmable spend limits, though tied to EVM gas and bundler infra),{" "}
+          <strong>Consensys / MetaMask Delegation Toolkit</strong> (scoped on-chain permissions and caveats), and{" "}
+          <strong>Coinbase AgentKit</strong> (hosted developer SDKs for small online agent purchases).
+        </p>
+      </div>
+
       <section className="space-y-4">
         <h2 className="text-xl font-bold tracking-tight text-foreground">
           1. The AI Agent Problem: The Legacy Financial Dead End

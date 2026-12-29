@@ -35,8 +35,9 @@ module {
     if (theme.size() > 32 or language.size() > 16) {
       return #err("Settings value too long");
     };
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_UPDATE_SETTINGS, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_UPDATE_SETTINGS));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_UPDATE_SETTINGS, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (UserRepo.getByPrincipal(service.users, caller)) {
       case (?user) {

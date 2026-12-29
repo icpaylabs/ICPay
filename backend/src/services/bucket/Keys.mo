@@ -14,8 +14,9 @@ module {
     name: Text,
     permissions: Types.ApiKeyPermissions,
   ) : Types.ApiResult<Types.ApiKeyCreateResult> {
-    if (not RateLimitService.allow(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_API_KEY));
+    switch (RateLimitService.check(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     ApiKeyService.createApiKey(
       service.store,
@@ -45,8 +46,9 @@ module {
     name: ?Text,
     permissions: ?Types.ApiKeyPermissions,
   ) : Types.ApiResult<Types.ApiKeyPublic> {
-    if (not RateLimitService.allow(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_API_KEY));
+    switch (RateLimitService.check(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     ApiKeyService.updateApiKey(
       service.store,
@@ -65,8 +67,9 @@ module {
     bucketId: Types.BucketId,
     keyId: Text,
   ) : Types.ApiResult<Types.ApiKeyCreateResult> {
-    if (not RateLimitService.allow(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_API_KEY));
+    switch (RateLimitService.check(service.apiKeyLimits, caller, Config.RATE_BUCKET_API_KEY, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     ApiKeyService.regenerateApiKey(
       service.store,

@@ -112,6 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/iccron/security`, changeFrequency: "weekly", priority: 0.8 },
     ...cronDocEntries,
     { url: `${siteUrl}/icfalcon`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/icfalcon/deploy`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/token/create`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/canister/tools`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/canister/manage`, changeFrequency: "weekly", priority: 0.75 },

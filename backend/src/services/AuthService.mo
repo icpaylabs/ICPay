@@ -51,8 +51,9 @@ module {
       case (?err) { return #err(err) };
       case (null) {};
     };
-    if (not RateLimitService.allow(service.claimLimits, caller, Config.RATE_CLAIM_USERNAME, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_CLAIM_USERNAME));
+    switch (RateLimitService.check(service.claimLimits, caller, Config.RATE_CLAIM_USERNAME, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (UsernameValidator.validateFreeClaim(username)) {
       case (?err) { return #err(err) };

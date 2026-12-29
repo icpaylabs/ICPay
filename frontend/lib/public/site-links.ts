@@ -9,6 +9,7 @@ export type NavMenuItem = {
   href: string
   description: string
   external?: boolean
+  children?: NavMenuItem[]
 }
 
 export {

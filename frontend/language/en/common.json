@@ -1443,6 +1443,10 @@
         "iccron": {
           "title": "icCron",
           "description": "Autonomous on-chain cron scheduler and webhook dispatcher."
+        },
+        "falconcloud": {
+          "title": "FalconCloud",
+          "description": "GitHub-to-ICP Mainnet desktop deployer for frontends and Motoko."
         }
       },
       "canisters": {
@@ -1562,7 +1566,8 @@
         "canister": "Canisters",
         "topup": "Top up cycles",
         "wallet": "ICPay Wallet",
-        "iccron": "icCron"
+        "iccron": "icCron",
+        "falconcloud": "FalconCloud"
       },
       "resources": {
         "falconCli": "Falcon CLI",

@@ -39,8 +39,9 @@ module {
       case (null) { return #err("User not found") };
       case (?_) {};
     };
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_SYNC_DEPOSITS, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_SYNC_DEPOSITS));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_SYNC_DEPOSITS, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     #ok(())
   };

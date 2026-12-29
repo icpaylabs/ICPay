@@ -52,8 +52,9 @@ module {
   };
 
   public func transferByUsername(service: TransferService, caller: Principal, ledgerId: Text, username: Types.Username, amount: Nat, memo: ?Text): async Types.ApiResult<{ blockIndex: Nat64; txId: Types.TxId }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (validateRequest(service, ledgerId, amount)) {
       case (?err) { return #err(err) };
@@ -73,8 +74,9 @@ module {
   };
 
   public func transferByPrincipal(service: TransferService, caller: Principal, ledgerId: Text, to: Principal, amount: Nat, memo: ?Text): async Types.ApiResult<{ blockIndex: Nat64; txId: Types.TxId }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (validateRequest(service, ledgerId, amount)) {
       case (?err) { return #err(err) };
@@ -93,8 +95,9 @@ module {
   };
 
   public func transferByAccount(service: TransferService, caller: Principal, ledgerId: Text, to: LedgerTypes.Account, amount: Nat, memo: ?Text): async Types.ApiResult<{ blockIndex: Nat64; txId: Types.TxId }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     await transferByAccountInternal(service, caller, ledgerId, to, amount, memo);
   };
@@ -150,8 +153,9 @@ module {
   // required rather than optional, so this is the one path that must send a
   // real number.
   public func transferByAccountId(service: TransferService, caller: Principal, accountIdHex: Text, amount: Nat, memo: ?Text): async Types.ApiResult<{ blockIndex: Nat64; txId: Types.TxId }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (AmountValidator.validate(amount)) {
       case (?err) { return #err(err) };

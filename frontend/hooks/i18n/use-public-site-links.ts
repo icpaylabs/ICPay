@@ -25,6 +25,7 @@ export type NavMenuItem = {
   href: string
   description: string
   external?: boolean
+  children?: NavMenuItem[]
 }
 
 export function usePublicSiteLinks() {
@@ -43,6 +44,7 @@ export function usePublicSiteLinks() {
       external: def.external,
       title: tNav(`${group}.${def.id}.title`),
       description: tNav(`${group}.${def.id}.description`),
+      children: def.children ? mapMenuItems(def.children, group) : undefined,
     }))
 
   const mapNavLabels = (defs: SiteLinkDef[], group: string): SiteLink[] =>

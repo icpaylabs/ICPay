@@ -325,8 +325,9 @@ module {
       case (#ok(a)) a;
     };
 
-    if (not RateLimitService.allow(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_UPLOAD));
+    switch (RateLimitService.check(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     let bucket = switch (Auth.requireBucket(service, bucketId)) {

@@ -80,8 +80,9 @@ module {
     priceE8s: Nat,
     inviteSecret: ?Text,
   ): Types.ApiResult<Types.CommunityCreateResult> {
-    if (not RateLimitService.allow(service.createLimits, caller, Config.RATE_COMMUNITY_CREATE, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_COMMUNITY_CREATE));
+    switch (RateLimitService.check(service.createLimits, caller, Config.RATE_COMMUNITY_CREATE, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (IcCommunityValidator.validateName(name)) {
       case (?e) return #err(e);
@@ -149,8 +150,9 @@ module {
     channelId: Text,
     inviteCode: ?Text,
   ): async Types.ApiResult<Types.CommunityChannelPublic> {
-    if (not RateLimitService.allow(service.joinLimits, caller, Config.RATE_COMMUNITY_JOIN, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_COMMUNITY_JOIN));
+    switch (RateLimitService.check(service.joinLimits, caller, Config.RATE_COMMUNITY_JOIN, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (requireUser(service, caller)) {
       case (#err(e)) return #err(e);
@@ -235,8 +237,9 @@ module {
     channelId: Text,
     text: Text,
   ): Types.ApiResult<Types.CommunityMessagePublic> {
-    if (not RateLimitService.allow(service.postLimits, caller, Config.RATE_COMMUNITY_POST, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_COMMUNITY_POST));
+    switch (RateLimitService.check(service.postLimits, caller, Config.RATE_COMMUNITY_POST, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (IcCommunityValidator.validateMessage(text)) {
       case (?e) return #err(e);
@@ -278,8 +281,9 @@ module {
     messageId: Nat,
     code: Nat8,
   ): Types.ApiResult<Types.CommunityReactionUpdate> {
-    if (not RateLimitService.allow(service.reactLimits, caller, Config.RATE_COMMUNITY_REACT, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_COMMUNITY_REACT));
+    switch (RateLimitService.check(service.reactLimits, caller, Config.RATE_COMMUNITY_REACT, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (IcCommunityValidator.validateReactionCode(code)) {
       case (?e) return #err(e);

@@ -1386,6 +1386,10 @@
         "iccron": {
           "title": "icCron",
           "description": "Autonomous on-chain cron scheduler and webhook dispatcher."
+        },
+        "falconcloud": {
+          "title": "FalconCloud",
+          "description": "面向前端与 Motoko 的 GitHub 到 ICP 主网桌面部署器。"
         }
       },
       "resources": {
@@ -1504,7 +1508,8 @@
         "canister": "容器",
         "topup": "充值 Cycles",
         "wallet": "ICPay 钱包",
-        "iccron": "icCron"
+        "iccron": "icCron",
+        "falconcloud": "FalconCloud"
       },
       "resources": {
         "falconCli": "Falcon CLI",

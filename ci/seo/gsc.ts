@@ -108,9 +108,16 @@ function formatDate(d: Date): string {
   return d.toISOString().slice(0, 10)
 }
 
+export interface GscQueryOptions {
+  days?: number
+  rowLimit?: number
+  queryRegex?: string
+}
+
 export async function fetchGscData(
   root: string,
   preferredSites = ["https://icpay.app/", "sc-domain:icpay.app", "https://icpay.cloud/", "sc-domain:icpay.cloud"],
+  options: GscQueryOptions = {},
 ): Promise<{ source: string; rows: GscRow[] }> {
   const sa = findServiceAccount(root)
   if (!sa) {
@@ -142,10 +149,31 @@ export async function fetchGscData(
       )
     }
 
+    const days = options.days ?? 90
     const end = new Date()
     end.setDate(end.getDate() - 2)
     const start = new Date(end)
-    start.setDate(start.getDate() - 90)
+    start.setDate(start.getDate() - days)
+
+    const body: Record<string, unknown> = {
+      startDate: formatDate(start),
+      endDate: formatDate(end),
+      dimensions: ["page", "query"],
+      rowLimit: options.rowLimit ?? 5000,
+    }
+    if (options.queryRegex) {
+      body.dimensionFilterGroups = [
+        {
+          filters: [
+            {
+              dimension: "query",
+              operator: "includingRegex",
+              expression: options.queryRegex,
+            },
+          ],
+        },
+      ]
+    }
 
     const queryRes = await fetch(
       `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(targetSite)}/searchAnalytics/query`,
@@ -155,12 +183,7 @@ export async function fetchGscData(
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          startDate: formatDate(start),
-          endDate: formatDate(end),
-          dimensions: ["page", "query"],
-          rowLimit: 5000,
-        }),
+        body: JSON.stringify(body),
       },
     )
 

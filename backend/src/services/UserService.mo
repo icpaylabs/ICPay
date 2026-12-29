@@ -45,8 +45,9 @@ module {
   // to it. Letting it be reassigned would let one user inherit another's inbound
   // tips, so the first claim is permanent and there is no release path.
   public func updateUsername(service: UserService, caller: Principal, newUsername: Types.Username): Types.ApiResult<Types.UserPublic> {
-    if (not RateLimitService.allow(service.claimLimits, caller, Config.RATE_CLAIM_USERNAME, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_CLAIM_USERNAME));
+    switch (RateLimitService.check(service.claimLimits, caller, Config.RATE_CLAIM_USERNAME, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (UsernameValidator.validateFreeClaim(newUsername)) {
       case (?err) { return #err(err) };
