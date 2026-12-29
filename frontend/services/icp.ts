@@ -13,10 +13,11 @@ const LOCAL_CANISTER_ID = "u6s2n-gx777-77774-qaaba-cai"
 const MAINNET_CANISTER_ID = "6vbhm-nqaaa-aaaan-q6muq-cai"
 const MAINNET_TRADE_CANISTER_ID = "gomfy-saaaa-aaaan-q6onq-cai"
 const LOCAL_II_CANISTER_ID = "rdmx6-jaaaa-aaaaa-aaadq-cai"
+const PINNED_DERIVATION_ORIGIN = "https://63dke-waaaa-aaaan-q6mvq-cai.icp0.io"
 
 export function getIsLocal(): boolean {
   if (typeof window === "undefined") return false
-  if (process.env.NEXT_PUBLIC_IC_NETWORK === "ic") return false
+  if ((process.env.NEXT_PUBLIC_IC_NETWORK ?? "ic") === "ic") return false
   const hostname = window.location.hostname
   return hostname === "localhost" || hostname === "127.0.0.1"
 }
@@ -157,13 +158,13 @@ const ALTERNATIVE_ORIGINS = [
   "https://icpay.cloud",
   "https://www.icpay.cloud",
   "https://63dke-waaaa-aaaan-q6mvq-cai.raw.icp0.io",
+  "http://localhost:3030",
 ]
 
 // Permanently pinned derivation origin. Changing this value alters
 // every existing user's principal and permanently strands user funds.
 export function getDerivationOrigin(): string | undefined {
-  const origin = process.env.NEXT_PUBLIC_DERIVATION_ORIGIN || undefined
-  if (!origin) return undefined
+  const origin = process.env.NEXT_PUBLIC_DERIVATION_ORIGIN || PINNED_DERIVATION_ORIGIN
   if (typeof window === "undefined") return origin
   const here = window.location.origin
   if (here === origin) return origin

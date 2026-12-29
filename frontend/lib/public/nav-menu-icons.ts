@@ -18,6 +18,7 @@ export const NAV_MENU_ICONS: Record<string, UiIcon> = {
   "/topup": ZapGlassIcon,
   "/icbucket": ObjectStorageGlassIcon,
   "/icfalcon": RocketGlassIcon,
+  "/icfalcon/deploy": DownloadGlassIcon,
   "/iccron": ClockGlassIcon,
   "/cron": ClockGlassIcon,
   "/cron/docs": BookOpenGlassIcon,

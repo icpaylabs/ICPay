@@ -366,7 +366,7 @@ persistent actor self {
     };
   });
 
-  system func inspect({ caller : Principal }) : Bool {
-    not Principal.isAnonymous(caller)
+  system func inspect({ caller : Principal; arg : Blob }) : Bool {
+    not Principal.isAnonymous(caller) and arg.size() <= Config.IC_INGRESS_MAX_BYTES
   };
 };

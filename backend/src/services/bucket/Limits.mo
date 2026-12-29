@@ -6,26 +6,14 @@ import Context "Context";
 
 module {
   public func allowManage(service: Context.BucketService, caller: Principal) : ?Text {
-    if (not RateLimitService.allow(service.manageLimits, caller, Config.RATE_BUCKET_MANAGE, Time.now())) {
-      ?RateLimitService.message(Config.RATE_BUCKET_MANAGE)
-    } else {
-      null
-    }
+    RateLimitService.check(service.manageLimits, caller, Config.RATE_BUCKET_MANAGE, Time.now());
   };
 
   public func allowUploadChunk(service: Context.BucketService, caller: Principal) : ?Text {
-    if (not RateLimitService.allow(service.uploadLimits, caller, Config.RATE_BUCKET_UPLOAD, Time.now())) {
-      ?RateLimitService.message(Config.RATE_BUCKET_UPLOAD)
-    } else {
-      null
-    }
+    RateLimitService.check(service.uploadLimits, caller, Config.RATE_BUCKET_UPLOAD, Time.now());
   };
 
   public func allowMutate(service: Context.BucketService, principal: Principal) : ?Text {
-    if (not RateLimitService.allow(service.uploadLimits, principal, Config.RATE_BUCKET_MUTATE, Time.now())) {
-      ?RateLimitService.message(Config.RATE_BUCKET_MUTATE)
-    } else {
-      null
-    }
+    RateLimitService.check(service.uploadLimits, principal, Config.RATE_BUCKET_MUTATE, Time.now());
   };
 };

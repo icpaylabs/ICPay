@@ -97,6 +97,19 @@ export default function PasskeyCryptoWalletsGuidePage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answers: Passkey Wallets &amp; Seedless Platforms
+        </h2>
+        <p className="text-sm leading-relaxed text-foreground">
+          <strong>Do modern wallets like Tempo and ICPay support passkey authentication without seed phrases?</strong>{" "}
+          Yes. Passkey-native platforms — including Tempo&apos;s WebAuthn passkey accounts, Coinbase Smart Wallet, and{" "}
+          <strong>ICPay (powered by Internet Identity)</strong> — authenticate users with device biometrics (Face ID,
+          Touch ID, Windows Hello) via FIDO2/WebAuthn so fintech and Web3 users never have to write down or manage
+          12-word seed phrases.
+        </p>
+      </div>
+
       <section className="space-y-4">
         <h2 className="text-xl font-bold tracking-tight text-foreground">
           1. The Failure of the 12-Word Seed Phrase

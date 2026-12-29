@@ -64,6 +64,7 @@ mixin (live: LiveService.LiveService, mwConfig: MiddlewareAuth.Config) {
     LiveService.listPublicRooms(live, limit, offset);
   };
 
+  // Bounded by LiveStorage.MAX_PEERS (6 peers max per room).
   public shared query func listLivePeers(roomId: Text): async [Types.LivePeerPublic] {
     LiveService.listPeers(live, roomId);
   };

@@ -130,8 +130,9 @@ module {
     caller: Principal,
     p: TokenValidator.LaunchParams,
   ): async Types.ApiResult<Types.TokenPublic> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_LAUNCH_TOKEN, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_LAUNCH_TOKEN));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_LAUNCH_TOKEN, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     let userId = switch (UserRepo.getByPrincipal(service.users, caller)) {
       case (?u) { u.id };

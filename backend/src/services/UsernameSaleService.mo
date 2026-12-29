@@ -90,8 +90,9 @@ module {
   };
 
   func purchaseInternal(service: UsernameSaleService, caller: Principal, name: Types.Username, currency: UsernameValidator.Currency): async Types.ApiResult<Purchase> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_PURCHASE_USERNAME, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_PURCHASE_USERNAME));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_PURCHASE_USERNAME, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (UsernameValidator.validate(name)) {
       case (?err) { return #err(err) };

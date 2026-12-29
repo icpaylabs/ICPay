@@ -3,10 +3,7 @@ core = "2.7.2"
 identity-attributes = "0.4.1"
 
 [toolchain]
-moc = "1.13.0"
-
-[moc]
-args = [ "--default-persistent-actors" ]
+moc = "2.3.1"
 
 [canisters.backend]
 main = "src/main.mo"

@@ -46,6 +46,7 @@ switch (ProPerkService.claim(svc, pGold)) {
     assert ProPerkService.hasClaimed(svc, pGold) == true;
     Debug.print("PASS: gold user claimed perk successfully");
   };
+  case (#ok(false)) { assert false };
   case (#err(e)) { assert false; Debug.print("FAIL: " # e) };
 };
 
@@ -65,7 +66,8 @@ switch (ProPerkService.claim(svc, pBlue)) {
     assert ProPerkService.hasClaimed(svc, pBlue) == true;
     Debug.print("PASS: blue user claimed perk successfully");
   };
-  case (#err(e)) { assert false };
+  case (#ok(false)) { assert false };
+  case (#err(_e)) { assert false };
 };
 
 // 7. Check capacity: Gold = 5 GB, Blue = 1 GB

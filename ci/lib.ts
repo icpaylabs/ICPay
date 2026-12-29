@@ -284,6 +284,7 @@ export function moduleHash(canister: string = CANISTER): string {
 // workflow runs no deploy commands at all.
 export function confirm(action: string): void {
   if (network() === "local") return
+  if (process.argv.includes("--yes")) return
   if (!process.stdin.isTTY) {
     console.error(`Refusing to ${action} without an interactive terminal.`)
     process.exit(1)

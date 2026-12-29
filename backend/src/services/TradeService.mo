@@ -63,8 +63,9 @@ module {
     ledgerId: Text,
     amount: Nat,
   ) : async Types.ApiResult<{ blockIndex: Nat64 }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (validateLedger(service, ledgerId, amount)) {
       case (?err) { return #err(err) };
@@ -147,8 +148,9 @@ module {
     ledgerId: Text,
     amount: Nat,
   ) : async Types.ApiResult<{ blockIndex: Nat64 }> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_TRANSFER));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_TRANSFER, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (validateLedger(service, ledgerId, amount)) {
       case (?err) { return #err(err) };

@@ -193,8 +193,9 @@ module {
     period: Types.BucketBillingPeriod,
     couponCode: ?Text,
   ) : async Types.ApiResult<Types.BucketId> {
-    if (not RateLimitService.allow(service.createLimits, caller, Config.RATE_BUCKET_CREATE, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_CREATE));
+    switch (RateLimitService.check(service.createLimits, caller, Config.RATE_BUCKET_CREATE, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     switch (BillingService.checkBeforeOperation()) {
@@ -452,8 +453,9 @@ module {
     period: Types.BucketBillingPeriod,
     couponCode: ?Text,
   ) : async Types.ApiResult<Types.BucketRenewResult> {
-    if (not RateLimitService.allow(service.renewLimits, caller, Config.RATE_BUCKET_RENEW, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_RENEW));
+    switch (RateLimitService.check(service.renewLimits, caller, Config.RATE_BUCKET_RENEW, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     let bucket = switch (Auth.requireBucket(service, bucketId)) {

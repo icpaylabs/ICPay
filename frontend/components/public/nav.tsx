@@ -38,24 +38,29 @@ function NavMenuListItem({ item }: { item: NavMenuItem }) {
     <NavMenuItemContent title={item.title} description={item.description} icon={icon} />
   )
 
-  if (item.external) {
-    return (
-      <li>
-        <NavigationMenuLink
-          className="w-full"
-          render={
-            <a href={item.href} target="_blank" rel="noopener noreferrer">
-              {body}
-            </a>
-          }
-        />
-      </li>
-    )
-  }
+  const mainLink = item.external ? (
+    <NavigationMenuLink
+      className="w-full"
+      render={
+        <a href={item.href} target="_blank" rel="noopener noreferrer">
+          {body}
+        </a>
+      }
+    />
+  ) : (
+    <NavigationMenuLink className="w-full" render={<Link href={item.href} prefetch={false}>{body}</Link>} />
+  )
 
   return (
     <li>
-      <NavigationMenuLink className="w-full" render={<Link href={item.href} prefetch={false}>{body}</Link>} />
+      {mainLink}
+      {item.children && item.children.length > 0 && (
+        <ul className="ml-5 mt-1 space-y-0.5 border-l border-border/60 pl-3">
+          {item.children.map((child) => (
+            <NavMenuListItem key={child.href} item={child} />
+          ))}
+        </ul>
+      )}
     </li>
   )
 }

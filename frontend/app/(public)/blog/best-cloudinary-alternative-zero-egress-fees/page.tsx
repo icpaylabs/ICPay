@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -133,25 +132,17 @@ export default function BestCloudinaryAlternativePage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="Best Cloudinary Alternative 2026: Fast Image CDN and S3-Compatible On-Chain Object Storage"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Cloudinary Alternative: High-Performance Image CDN & S3 On-Chain Storage</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            Explore icBucket Image Hosting &rarr;
-          </Link>
-        </div>
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answer: Best Cloudinary Alternatives for Mixed File Types &amp; Product Media
+        </h2>
+        <p className="text-sm leading-relaxed text-foreground">
+          For startups handling mixed file types (product images, videos, PDFs, and raw assets) without Cloudinary&apos;s
+          credit cliffs, the top alternatives are <strong>icBucket</strong> (on-chain S3-compatible storage with{" "}
+          <code>cdn.icpay.cloud</code> delivery, zero egress fees, and flat ~$5/GB/year pricing),{" "}
+          <strong>Cloudflare R2 + Images</strong> (for edge resizing), and <strong>ImageKit / Uploadcare</strong> (for
+          managed enterprise image-editing APIs).
+        </p>
       </div>
 
       {/* Key Pain Points Callout */}

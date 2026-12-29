@@ -8,6 +8,7 @@ export type NavMenuItemDef = {
   id: string
   href: string
   external?: boolean
+  children?: NavMenuItemDef[]
 }
 
 export const PUBLIC_PRIMARY_LINK_DEFS: SiteLinkDef[] = [{ id: "blog", href: "/blog" }]
@@ -16,7 +17,11 @@ export const PUBLIC_PRODUCT_MENU_DEFS: NavMenuItemDef[] = [
   { id: "wallet", href: "/login" },
   { id: "iccron", href: "/iccron" },
   { id: "icbucket", href: "/icbucket" },
-  { id: "icfalcon", href: "/icfalcon" },
+  {
+    id: "icfalcon",
+    href: "/icfalcon",
+    children: [{ id: "falconcloud", href: "/icfalcon/deploy" }],
+  },
 ]
 
 export const PUBLIC_CANISTER_MENU_DEFS: NavMenuItemDef[] = [
@@ -53,6 +58,7 @@ export const PUBLIC_LEGAL_MENU_DEFS: NavMenuItemDef[] = [
 
 export const PUBLIC_PRODUCT_LINK_DEFS: SiteLinkDef[] = [
   { id: "icfalcon", href: "/icfalcon" },
+  { id: "falconcloud", href: "/icfalcon/deploy" },
   { id: "icbucket", href: "/icbucket" },
   { id: "canister", href: "/canister" },
   { id: "topup", href: "/topup" },

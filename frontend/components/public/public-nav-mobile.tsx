@@ -38,6 +38,15 @@ function MobileNavSection({
         {items.map((item) => (
           <li key={item.href}>
             <NavMenuLinkRow item={item} onNavigate={onNavigate} />
+            {item.children && item.children.length > 0 && (
+              <ul className="ml-5 mt-1 space-y-1 border-l border-border/60 pl-3">
+                {item.children.map((child) => (
+                  <li key={child.href}>
+                    <NavMenuLinkRow item={child} onNavigate={onNavigate} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

@@ -133,8 +133,9 @@ module {
     icpAmount: Nat,
     recipient: ?Principal,
   ) : async Types.ApiResult<Purchase> {
-    if (not RateLimitService.allow(service.limits, caller, Config.RATE_BUY_ICPAY, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUY_ICPAY));
+    switch (RateLimitService.check(service.limits, caller, Config.RATE_BUY_ICPAY, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     switch (validateIcpAmount(icpAmount)) {
       case (?err) { return #err(err) };

@@ -283,8 +283,9 @@ module {
       case (#err(e)) { return #err(e) };
       case (#ok(a)) a;
     };
-    if (not RateLimitService.allow(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_UPLOAD));
+    switch (RateLimitService.check(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
     await uploadFileValidated(service, caller, bucketId, path, data, contentType, apiKey)
   };
@@ -305,8 +306,9 @@ module {
       case (#ok(a)) a;
     };
 
-    if (not RateLimitService.allow(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
-      return #err(RateLimitService.message(Config.RATE_BUCKET_UPLOAD));
+    switch (RateLimitService.check(service.uploadLimits, auth.ratePrincipal, Config.RATE_BUCKET_UPLOAD, Time.now())) {
+      case (?err) { return #err(err) };
+      case (null) {};
     };
 
     switch (Auth.validatePath(path)) {

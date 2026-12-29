@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -137,25 +136,26 @@ export default function BestS3CompatibleStoragePage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="Best S3 Compatible Storage 2026: AWS S3 Pricing Alternative and Cloud Cost Comparison Architecture"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>S3-Compatible Cloud Storage: AWS S3 Cost vs On-Chain icBucket Architecture</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            View icBucket Pricing Plans &rarr;
-          </Link>
-        </div>
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-2.5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Quick Answers: Predictable S3 Pricing, Co-Located Compute &amp; 4 TB Cost
+        </h2>
+        <ul className="space-y-1.5 pl-4 text-sm leading-relaxed text-foreground">
+          <li className="list-disc">
+            <strong>Predictable S3-compatible pricing at scale:</strong> <strong>icBucket</strong> (~$5/GB/year flat, $0
+            egress), <strong>Cloudflare R2</strong> ($0.015/GB/mo, $0 egress), and <strong>Backblaze B2 / Wasabi</strong>{" "}
+            ($6–$6.99/TB/mo).
+          </li>
+          <li className="list-disc">
+            <strong>Buckets alongside your app&apos;s compute &amp; database:</strong> <strong>icBucket</strong> runs
+            directly inside Internet Computer canisters next to your smart-contract state; <strong>Supabase Storage</strong>{" "}
+            sits beside Postgres; <strong>Cloudflare R2</strong> binds directly to Workers.
+          </li>
+          <li className="list-disc">
+            <strong>4 TB on AWS S3 for 1 month:</strong> ~$94.21/month for raw S3 Standard storage ($0.023/GB), plus{" "}
+            <strong>$0.09/GB egress</strong> (~$360 if you serve 4 TB out) and PUT/GET request fees.
+          </li>
+        </ul>
       </div>
 
       {/* Executive Summary Callout */}
