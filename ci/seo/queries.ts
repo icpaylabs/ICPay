@@ -1,4 +1,3 @@
-import { writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { fetchGscData } from "./gsc.js"
@@ -17,7 +16,6 @@ const minWords = minWordsRaw ? Math.max(1, Number(minWordsRaw) || 1) : undefined
 const customRegex = argValue("--regex")
 const days = Math.max(1, Number(argValue("--days") ?? 90) || 90)
 const limit = Math.max(1, Number(argValue("--limit") ?? 40) || 40)
-const outPath = argValue("--out")
 const asJson = args.includes("--json")
 const byPage = args.includes("--by-page")
 
@@ -31,19 +29,23 @@ async function main() {
     queryRegex: effectiveRegex,
   })
 
-  const localFilter = effectiveRegex ? new RegExp(effectiveRegex, "i") : null
-  const matched = (localFilter ? rows.filter((r) => localFilter.test(r.query)) : rows).sort(
+  const filtered =
+    minWords && minWords > 1 && !customRegex
+      ? rows.filter((r) => r.query.trim().split(/\s+/).length >= minWords)
+      : rows
+
+  const matched = filtered.sort(
     (a, b) => b.impressions - a.impressions || b.clicks - a.clicks,
   )
 
-  if (outPath) {
-    const abs = resolve(ROOT, outPath)
-    writeFileSync(abs, JSON.stringify({ source, regex: effectiveRegex ?? null, count: matched.length, rows: matched }, null, 2))
-    console.log(`Saved ${matched.length} queries to ${abs}`)
-  }
-
   if (asJson) {
-    console.log(JSON.stringify({ source, regex: effectiveRegex ?? null, count: matched.length, rows: matched.slice(0, limit) }, null, 2))
+    console.log(
+      JSON.stringify(
+        { source, regex: effectiveRegex ?? null, count: matched.length, rows: matched.slice(0, limit) },
+        null,
+        2,
+      ),
+    )
     return
   }
 
