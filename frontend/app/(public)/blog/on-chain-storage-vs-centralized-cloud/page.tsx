@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
@@ -115,7 +115,7 @@ export default function OnChainStorageVsCentralizedCloudPage() {
       {/* Header */}
       <header className="space-y-4">
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-destructive">
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
             Enterprise Risk & Infrastructure
           </span>
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -133,27 +133,6 @@ export default function OnChainStorageVsCentralizedCloudPage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      {/* Hero Infographic Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="On-Chain Storage vs Centralized Cloud Infrastructure: Sovereign Storage Architecture"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Sovereign On-Chain Storage Architecture vs Fragile Centralized Cloud Silos</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            Discover Sovereign icBucket Storage &rarr;
-          </Link>
-        </div>
-      </div>
 
       {/* Direct Executive Warning Box */}
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-6 space-y-3">
@@ -210,7 +189,7 @@ export default function OnChainStorageVsCentralizedCloudPage() {
           <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-foreground">The UniSuper Incident (May 2024)</h3>
-              <span className="text-xs font-mono bg-destructive/10 text-destructive px-2 py-0.5 rounded">$125B AUD Wiped</span>
+              <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">$125B AUD Wiped</Badge>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               UniSuper is an Australian pension fund managing $125 billion AUD for over 600,000 members. During a routine
@@ -228,7 +207,7 @@ export default function OnChainStorageVsCentralizedCloudPage() {
           <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-foreground">The Parler De-platforming (January 2021)</h3>
-              <span className="text-xs font-mono bg-destructive/10 text-destructive px-2 py-0.5 rounded">24-Hour Death Sentence</span>
+              <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">24-Hour Death Sentence</Badge>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Amazon AWS unilaterally terminated hosting and storage for Parler with approximately 24 hours of notice.

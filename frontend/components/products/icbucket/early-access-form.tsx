@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { CircleCheckGlassIcon } from "@thesvg/ui-react"
 import { Icon } from "@/components/ui/icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -119,6 +120,7 @@ function isValidHttpsUrl(value: string): boolean {
 }
 
 export function EarlyAccessForm() {
+  const t = useTranslations("publicSite.icbucket.earlyAccess")
   const mountedAtRef = useRef<number | null>(null)
   const storedSubmittedEmail = useSyncExternalStore(
     subscribeSubmission,
@@ -146,47 +148,47 @@ export function EarlyAccessForm() {
     const trimmed = name.trim()
     if (!trimmed) return null
     if (trimmed.length < 2 || trimmed.length > 80) {
-      return "Name must be between 2 and 80 characters."
+      return t("errors.nameLength")
     }
     if (!isCleanAscii(trimmed, false) || hasForbiddenMarkup(trimmed)) {
-      return "Plain ASCII letters only — no emojis or HTML."
+      return t("errors.nameAscii")
     }
     return null
-  }, [name])
+  }, [name, t])
 
   const emailError = useMemo(() => {
     const trimmed = email.trim()
     if (!trimmed) return null
-    if (!isValidEmail(trimmed)) return "Enter a valid email address."
+    if (!isValidEmail(trimmed)) return t("errors.emailInvalid")
     return null
-  }, [email])
+  }, [email, t])
 
   const urlError = useMemo(() => {
     const trimmed = projectUrl.trim()
     if (!trimmed) return null
     if (!isValidHttpsUrl(trimmed)) {
-      return "Enter a valid https:// project or GitHub URL."
+      return t("errors.urlInvalid")
     }
     return null
-  }, [projectUrl])
+  }, [projectUrl, t])
 
   const useCaseError = useMemo(() => {
     const trimmed = useCase.trim()
     if (!trimmed) return null
     if (!isCleanAscii(trimmed, true) || hasForbiddenMarkup(trimmed)) {
-      return "Plain ASCII text only — emojis, HTML, and SVG tags are not allowed."
+      return t("errors.useCaseAscii")
     }
     if (hasEmbeddedLinks(trimmed)) {
-      return "Do not include links in the description — use the Project URL field above."
+      return t("errors.useCaseLinks")
     }
     if (trimmed.length > MAX_CHARS) {
-      return `Maximum ${MAX_CHARS} characters allowed.`
+      return t("errors.useCaseMaxChars", { max: MAX_CHARS })
     }
     if (words > MAX_WORDS) {
-      return `Maximum ${MAX_WORDS} words allowed.`
+      return t("errors.useCaseMaxWords", { max: MAX_WORDS })
     }
     return null
-  }, [useCase, words])
+  }, [useCase, words, t])
 
   const canSubmit =
     !submitting &&
@@ -208,7 +210,7 @@ export function EarlyAccessForm() {
       return
     }
     if (mountedAtRef.current !== null && Date.now() - mountedAtRef.current < MIN_FILL_MS) {
-      setError("Please review your application details before submitting.")
+      setError(t("errors.reviewBeforeSubmit"))
       return
     }
     if (!canSubmit) return
@@ -235,11 +237,12 @@ export function EarlyAccessForm() {
           <Icon icon={CircleCheckGlassIcon} className="mx-auto size-8 text-primary" />
           <div className="space-y-1.5">
             <h2 className="text-xl font-semibold text-foreground">
-              Application received
+              {t("submitted.title")}
             </h2>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-              We have sent a confirmation to{" "}
-              <span className="font-medium text-foreground">{storedSubmittedEmail}</span>. Our team will review your project and update you on eligibility by email soon.
+              {t("submitted.bodyPrefix")}{" "}
+              <span className="font-medium text-foreground">{storedSubmittedEmail}</span>
+              {t("submitted.bodySuffix")}
             </p>
           </div>
           <div className="pt-2">
@@ -249,7 +252,7 @@ export function EarlyAccessForm() {
               nativeButton={false}
               render={<Link href="/icbucket" />}
             >
-              Back to ICBucket
+              {t("submitted.backButton")}
             </Button>
           </div>
         </CardContent>
@@ -260,9 +263,9 @@ export function EarlyAccessForm() {
   return (
     <Card className="border-border/70 bg-card rounded-2xl">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-lg font-semibold">Apply for Early Access</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t("form.title")}</CardTitle>
         <CardDescription className="text-xs leading-relaxed">
-          All fields require plain ASCII text ({MIN_WORDS}–{MAX_WORDS} words). No emojis, links in description, HTML, or SVG.
+          {t("form.description", { min: MIN_WORDS, max: MAX_WORDS })}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -280,7 +283,7 @@ export function EarlyAccessForm() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field className="space-y-1.5">
               <FieldLabel htmlFor="ea-name" className="text-xs font-medium">
-                Full name
+                {t("form.nameLabel")}
               </FieldLabel>
               <Input
                 id="ea-name"
@@ -288,7 +291,7 @@ export function EarlyAccessForm() {
                 value={name}
                 onFocus={recordMountTime}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Rivera"
+                placeholder={t("form.namePlaceholder")}
                 autoComplete="name"
               />
               {nameError && <FieldError>{nameError}</FieldError>}
@@ -296,7 +299,7 @@ export function EarlyAccessForm() {
 
             <Field className="space-y-1.5">
               <FieldLabel htmlFor="ea-email" className="text-xs font-medium">
-                Work or developer email
+                {t("form.emailLabel")}
               </FieldLabel>
               <Input
                 id="ea-email"
@@ -305,7 +308,7 @@ export function EarlyAccessForm() {
                 value={email}
                 onFocus={recordMountTime}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@project.org"
+                placeholder={t("form.emailPlaceholder")}
                 autoComplete="email"
               />
               {emailError && <FieldError>{emailError}</FieldError>}
@@ -314,7 +317,7 @@ export function EarlyAccessForm() {
 
           <Field className="space-y-1.5">
             <FieldLabel htmlFor="ea-url" className="text-xs font-medium">
-              GitHub repository or project URL
+              {t("form.urlLabel")}
             </FieldLabel>
             <Input
               id="ea-url"
@@ -323,7 +326,7 @@ export function EarlyAccessForm() {
               value={projectUrl}
               onFocus={recordMountTime}
               onChange={(e) => setProjectUrl(e.target.value)}
-              placeholder="https://github.com/org/project"
+              placeholder={t("form.urlPlaceholder")}
               className="font-mono text-xs"
             />
             {urlError && <FieldError>{urlError}</FieldError>}
@@ -332,7 +335,7 @@ export function EarlyAccessForm() {
           <Field className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <FieldLabel htmlFor="ea-usecase" className="text-xs font-medium">
-                Project description &amp; storage use case
+                {t("form.useCaseLabel")}
               </FieldLabel>
               <span
                 className={cn(
@@ -344,7 +347,7 @@ export function EarlyAccessForm() {
                       : "text-muted-foreground"
                 )}
               >
-                {words} / {MIN_WORDS}–{MAX_WORDS} words
+                {t("form.wordCount", { words, min: MIN_WORDS, max: MAX_WORDS })}
               </span>
             </div>
             <Textarea
@@ -354,14 +357,14 @@ export function EarlyAccessForm() {
               value={useCase}
               onFocus={recordMountTime}
               onChange={(e) => setUseCase(e.target.value)}
-              placeholder="Describe what you are building, what assets you plan to store on ICBucket, expected storage size, and how your team plans to integrate the SDK or CDN..."
+              placeholder={t("form.useCasePlaceholder")}
               className="resize-y text-sm leading-relaxed"
             />
             {useCaseError ? (
               <FieldError>{useCaseError}</FieldError>
             ) : (
               <FieldDescription className="text-xs">
-                Write {MIN_WORDS} to {MAX_WORDS} words in plain text so our team can review eligibility.
+                {t("form.useCaseHelp", { min: MIN_WORDS, max: MAX_WORDS })}
               </FieldDescription>
             )}
           </Field>
@@ -387,13 +390,13 @@ export function EarlyAccessForm() {
               htmlFor="ea-terms-check"
               className="cursor-pointer text-xs leading-relaxed text-muted-foreground"
             >
-              I confirm I am at least 18 years old and agree to receive application review updates by email in accordance with the{" "}
+              {t("form.termsPrefix")}{" "}
               <Link href="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary">
-                Privacy Policy
+                {t("form.privacyPolicy")}
               </Link>{" "}
-              and{" "}
+              {t("form.and")}{" "}
               <Link href="/terms" className="text-foreground underline underline-offset-2 hover:text-primary">
-                Terms
+                {t("form.terms")}
               </Link>
               .
             </label>
@@ -406,7 +409,7 @@ export function EarlyAccessForm() {
             disabled={!canSubmit}
           >
             {submitting && <Spinner data-icon="inline-start" />}
-            {submitting ? "Submitting…" : "Submit Application"}
+            {submitting ? t("form.submitting") : t("form.submit")}
           </Button>
         </form>
       </CardContent>

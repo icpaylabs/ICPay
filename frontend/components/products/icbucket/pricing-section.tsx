@@ -211,7 +211,7 @@ export function PricingSection() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span>Monthly (30 days)</span>
+              <span>{t("monthlyLabel")}</span>
             </button>
             <button
               type="button"
@@ -223,9 +223,9 @@ export function PricingSection() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span>Annual (365 days)</span>
+              <span>{t("annualLabel")}</span>
               <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">
-                2 MO FREE · SAVE 17%
+                {t("annualBadge")}
               </span>
             </button>
           </div>
@@ -356,20 +356,20 @@ export function PricingSection() {
                             />
                           </span>
                           <span className="text-xs font-medium text-muted-foreground">
-                            {isYearly ? "/ year" : "/ 30 days"}
+                            {isYearly ? t("perYear") : t("per30Days")}
                           </span>
                         </div>
 
                         {isYearly && (
                           <p className="text-[11px] text-success font-medium tabular-nums">
-                            ≈ {formatMonthlyEquiv(priceE8s, currency, icpUsd)} / month
+                            ≈ {formatMonthlyEquiv(priceE8s, currency, icpUsd)} {t("perMonthEquiv")}
                           </p>
                         )}
                       </div>
 
                       <div className="pt-1 text-xs text-muted-foreground flex items-center gap-1.5">
                         <Icon icon={KeyGlassIcon} className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">Principal-Gated · Zero Egress Fees</span>
+                        <span className="truncate">{t("principalGated")}</span>
                       </div>
                     </CardHeader>
 

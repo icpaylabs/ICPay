@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -150,26 +149,6 @@ export default function DfinityVsNearPatentDisputePage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1792815999/Unknown_alxwrq.png"
-            alt="DFINITY vs NEAR Cryptographic Patent Dispute Over Chain Signatures and Threshold ECDSA"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Chain-Key Cryptography vs. External MPC Relayers: The Battle for Chain Abstraction</span>
-          <Link href="/token/create" className="font-medium text-primary hover:underline">
-            Launch On-Chain ICRC Tokens with ICPay &rarr;
-          </Link>
-        </div>
-      </div>
 
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">

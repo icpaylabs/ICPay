@@ -17,11 +17,7 @@ export const PUBLIC_PRODUCT_MENU_DEFS: NavMenuItemDef[] = [
   { id: "wallet", href: "/login" },
   { id: "iccron", href: "/iccron" },
   { id: "icbucket", href: "/icbucket" },
-  {
-    id: "icfalcon",
-    href: "/icfalcon",
-    children: [{ id: "falconcloud", href: "/icfalcon/deploy" }],
-  },
+  { id: "icfalcon", href: "/icfalcon" },
 ]
 
 export const PUBLIC_CANISTER_MENU_DEFS: NavMenuItemDef[] = [

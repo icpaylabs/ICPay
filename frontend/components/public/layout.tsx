@@ -1,6 +1,5 @@
 import { PublicFooterGate } from "@/components/public/footer-gate"
 import { PublicNav } from "@/components/public/nav"
-import { Confetti } from "@/components/ui/confetti"
 import { IccronOfferBanner } from "@/components/products/iccron/offer-banner"
 import { cn } from "@/lib/ui/utils"
 
@@ -15,7 +14,6 @@ export function PublicLayout({
 }) {
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <Confetti />
       <IccronOfferBanner />
       <PublicNav />
       <main

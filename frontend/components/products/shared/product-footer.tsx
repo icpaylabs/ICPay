@@ -1,5 +1,8 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { Card, CardContent } from "@/components/ui/card"
 import { Icon } from "@/components/ui/icon"
 import { PackageGlassIcon, SocialGithubGlassIcon } from "@thesvg/ui-react"
@@ -26,9 +29,12 @@ type ProductOpenSourceBannerProps = {
 
 export function ProductOpenSourceBanner({
   packageLinks,
-  openSourceDescription = "All ICPay products are open source and available on GitHub",
+  openSourceDescription,
   repoUrl = "https://github.com/icpaylabs/ICPay",
 }: ProductOpenSourceBannerProps) {
+  const t = useTranslations("publicSite.openSource")
+  const resolvedDescription = openSourceDescription ?? t("defaultDescription")
+
   return (
     <section className="border-t bg-muted/30 py-12">
       <div className="container mx-auto px-4">
@@ -46,8 +52,8 @@ export function ProductOpenSourceBanner({
                   />
                 </div>
                 <div>
-                  <h4 className="font-semibold">Open Source</h4>
-                  <p className="text-sm text-muted-foreground">{openSourceDescription}</p>
+                  <h4 className="font-semibold">{t("title")}</h4>
+                  <p className="text-sm text-muted-foreground">{resolvedDescription}</p>
                 </div>
               </div>
               {packageLinks ? (
@@ -81,7 +87,7 @@ export function ProductOpenSourceBanner({
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <SocialGithubGlassIcon className="size-4" />
-                  View on GitHub
+                  {t("viewOnGithub")}
                 </Link>
               )}
             </CardContent>

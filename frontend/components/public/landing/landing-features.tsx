@@ -4,35 +4,27 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
-import {
-  CloudGlassIcon,
-  EyeGlassIcon,
-  MessageCircleGlassIcon,
-  ShieldGlassIcon,
-  TerminalGlassIcon,
-  UserGlassIcon,
-} from "@thesvg/ui-react"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
 
 const LEFT_FEATURES = [
-  { id: "0", num: "01", order: 0, icon: UserGlassIcon, color: "text-info" },
-  { id: "2", num: "03", order: 2, icon: MessageCircleGlassIcon, color: "text-warning" },
-  { id: "4", num: "05", order: 4, icon: TerminalGlassIcon, color: "text-foreground" },
+  { id: "0", num: "01", order: 0, image: "/images/pages/landing/flow/1.webp" },
+  { id: "2", num: "03", order: 2, image: "/images/pages/landing/flow/3.webp" },
+  { id: "4", num: "05", order: 4, image: "/images/pages/landing/flow/5.webp" },
 ] as const
 
 const RIGHT_FEATURES = [
-  { id: "1", num: "02", order: 1, icon: ShieldGlassIcon, color: "text-success" },
-  { id: "3", num: "04", order: 3, icon: CloudGlassIcon, color: "text-primary" },
-  { id: "5", num: "06", order: 5, icon: EyeGlassIcon, color: "text-info" },
+  { id: "1", num: "02", order: 1, image: "/images/pages/landing/flow/2.webp" },
+  { id: "3", num: "04", order: 3, image: "/images/pages/landing/flow/4.webp" },
+  { id: "5", num: "06", order: 5, image: "/images/pages/landing/flow/6.webp" },
 ] as const
 
 const ALL_FEATURES = [
-  { id: "0", num: "01", icon: UserGlassIcon, color: "text-info" },
-  { id: "1", num: "02", icon: ShieldGlassIcon, color: "text-success" },
-  { id: "2", num: "03", icon: MessageCircleGlassIcon, color: "text-warning" },
-  { id: "3", num: "04", icon: CloudGlassIcon, color: "text-primary" },
-  { id: "4", num: "05", icon: TerminalGlassIcon, color: "text-foreground" },
-  { id: "5", num: "06", icon: EyeGlassIcon, color: "text-info" },
+  { id: "0", num: "01", image: "/images/pages/landing/flow/1.webp" },
+  { id: "1", num: "02", image: "/images/pages/landing/flow/2.webp" },
+  { id: "2", num: "03", image: "/images/pages/landing/flow/3.webp" },
+  { id: "3", num: "04", image: "/images/pages/landing/flow/4.webp" },
+  { id: "4", num: "05", image: "/images/pages/landing/flow/5.webp" },
+  { id: "5", num: "06", image: "/images/pages/landing/flow/6.webp" },
 ] as const
 
 interface ConnectorPath {
@@ -86,8 +78,7 @@ function ScrollFeatureCard({
   num,
   title,
   body,
-  icon: FeatureIcon,
-  color,
+  image,
   progress,
   registerRef,
 }: {
@@ -95,8 +86,7 @@ function ScrollFeatureCard({
   num: string
   title: string
   body: string
-  icon: typeof UserGlassIcon
-  color: string
+  image: string
   progress: MotionValue<number>
   registerRef: (el: HTMLDivElement | null) => void
 }) {
@@ -122,10 +112,13 @@ function ScrollFeatureCard({
             {body}
           </p>
         </div>
-        <div className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-border">
-          <FeatureIcon
-            className={`size-8 ${color} transition-transform duration-300 group-hover:scale-110`}
-            strokeWidth={1.7}
+        <div className="relative flex size-16 shrink-0 items-center justify-center">
+          <Image
+            src={image}
+            alt={title}
+            width={64}
+            height={64}
+            className="size-16 object-contain transition-transform duration-300 group-hover:scale-110"
           />
         </div>
       </motion.div>
@@ -236,7 +229,7 @@ export function LandingFeatures() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 {t("eyebrow")}
               </p>
-              <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
                 {t("title")}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -267,15 +260,14 @@ export function LandingFeatures() {
               )}
 
               <div className="relative z-10 space-y-5 lg:col-span-4">
-                {LEFT_FEATURES.map(({ id, num, order, icon, color }) => (
+                {LEFT_FEATURES.map(({ id, num, order, image }) => (
                   <ScrollFeatureCard
                     key={id}
                     order={order}
                     num={num}
                     title={t(`items.${id}.title`)}
                     body={t(`items.${id}.body`)}
-                    icon={icon}
-                    color={color}
+                    image={image}
                     progress={smoothProgress}
                     registerRef={(el) => {
                       cardRefs.current[id] = el
@@ -300,15 +292,14 @@ export function LandingFeatures() {
               </div>
 
               <div className="relative z-10 space-y-5 lg:col-span-4">
-                {RIGHT_FEATURES.map(({ id, num, order, icon, color }) => (
+                {RIGHT_FEATURES.map(({ id, num, order, image }) => (
                   <ScrollFeatureCard
                     key={id}
                     order={order}
                     num={num}
                     title={t(`items.${id}.title`)}
                     body={t(`items.${id}.body`)}
-                    icon={icon}
-                    color={color}
+                    image={image}
                     progress={smoothProgress}
                     registerRef={(el) => {
                       cardRefs.current[id] = el
@@ -331,7 +322,7 @@ export function LandingFeatures() {
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             {t("eyebrow")}
           </p>
-          <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
             {t("title")}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -340,7 +331,7 @@ export function LandingFeatures() {
         </div>
 
         <div className="relative z-10 grid gap-4 sm:grid-cols-2">
-          {ALL_FEATURES.map(({ id, num, icon: FeatureIcon, color }) => (
+          {ALL_FEATURES.map(({ id, num, image }) => (
             <div
               key={id}
               className="flex items-center justify-between gap-4 rounded-2xl border border-border/75 bg-card p-5 shadow-xs"
@@ -356,8 +347,14 @@ export function LandingFeatures() {
                   {t(`items.${id}.body`)}
                 </p>
               </div>
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-border">
-                <FeatureIcon className={`size-7 ${color}`} strokeWidth={1.7} />
+              <div className="flex size-14 shrink-0 items-center justify-center">
+                <Image
+                  src={image}
+                  alt={t(`items.${id}.title`)}
+                  width={56}
+                  height={56}
+                  className="size-14 object-contain"
+                />
               </div>
             </div>
           ))}

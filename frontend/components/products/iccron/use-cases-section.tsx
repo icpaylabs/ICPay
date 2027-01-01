@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { LayoutGroup, motion } from "motion/react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,55 +17,37 @@ import {
 const RECIPES = [
   {
     id: "yield",
-    title: "Yield compounding",
     schedule: "0 0 * * *",
-    scheduleLabel: "Daily at 00:00 UTC",
-    targetType: "Candid canister call",
     endpoint: "swap_pool.harvest_and_reinvest()",
-    description:
-      "Automate liquidity pool reward collection and reinvestment without running an off-chain keeper bot or exposing a private key on a server.",
     samplePayload: `{\n  "action": "harvest_and_reinvest",\n  "pool_id": "icp_ckbtc_lp",\n  "min_return_e8s": 100000000\n}`,
   },
   {
     id: "backup",
-    title: "Database backup",
     schedule: "0 2 * * *",
-    scheduleLabel: "Daily at 02:00 UTC",
-    targetType: "HTTPS webhook",
     endpoint: "POST https://api.example.com/v1/jobs/db-dump",
-    description:
-      "Trigger an automated database snapshot, encrypt it with AES-256, and stream it directly to decentralized object storage.",
     samplePayload: `{\n  "target": "s3://backups/prod-db.sql.gz",\n  "retention_days": 30\n}`,
   },
   {
     id: "cart",
-    title: "Cart reminders",
     schedule: "*/30 * * * *",
-    scheduleLabel: "Every 30 minutes",
-    targetType: "HTTPS webhook",
     endpoint: "POST https://store.example.com/api/webhooks/abandoned",
-    description:
-      "Query checkout sessions idle for more than 1 hour and dispatch notifications through your email service provider.",
     samplePayload: `{\n  "idle_threshold_minutes": 60,\n  "coupon_code": "SAVE10",\n  "max_notifications": 100\n}`,
   },
   {
     id: "cycles",
-    title: "Cycle top-up",
     schedule: "0 */6 * * *",
-    scheduleLabel: "Every 6 hours",
-    targetType: "Candid canister call",
     endpoint: "sentinel.check_runway_and_top_up()",
-    description:
-      "Monitor cycles balance across your canister fleet and automatically trigger top-up when balance drops below 30 days of runway.",
     samplePayload: `{\n  "canister_ids": ["6vbhm-nqaaa-aaaan-q6muq-cai"],\n  "min_cycles_threshold": 500000000000\n}`,
   },
-]
+] as const
 
 export function UseCasesSection() {
-  const [activeTab, setActiveTab] = useState(RECIPES[0].id)
+  const t = useTranslations("publicSite.iccron.useCases")
+  const [activeTab, setActiveTab] = useState<string>(RECIPES[0].id)
   const [copied, setCopied] = useState(false)
 
   const activeRecipe = RECIPES.find((r) => r.id === activeTab) ?? RECIPES[0]
+  const activeTitle = t(`items.${activeRecipe.id}.title`)
 
   const copyPayload = () => {
     navigator.clipboard.writeText(activeRecipe.samplePayload)
@@ -77,17 +60,17 @@ export function UseCasesSection() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="max-w-3xl space-y-2">
           <h2 className="text-3xl tracking-tight text-balance sm:text-4xl text-foreground">
-            Example jobs
+            {t("title")}
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed text-pretty">
-            Common schedules and the payload each one sends.
+            {t("subtitle")}
           </p>
         </div>
 
         <LayoutGroup id="iccron-usecases-tabs">
           <div
             role="tablist"
-            aria-label="Example job templates"
+            aria-label={t("tablistLabel")}
             className="mt-8 inline-flex flex-wrap gap-1.5 rounded-2xl bg-muted/60 p-1.5 sm:rounded-4xl"
           >
             {RECIPES.map((recipe) => {
@@ -114,7 +97,7 @@ export function UseCasesSection() {
                       className="rounded-4xl border border-border/70 bg-background shadow-xs dark:border-input dark:bg-input/40"
                     />
                   )}
-                  <span>{recipe.title}</span>
+                  <span>{t(`items.${recipe.id}.title`)}</span>
                 </Button>
               )
             })}
@@ -127,25 +110,25 @@ export function UseCasesSection() {
               <div className="min-w-0 space-y-4 lg:col-span-5">
                 <div>
                   <Badge variant="outline" className="border-border/70 bg-transparent text-primary font-medium">
-                    {activeRecipe.targetType}
+                    {t(`items.${activeRecipe.id}.targetType`)}
                   </Badge>
                   <h3 className="mt-2.5 text-xl font-bold text-foreground">
-                    {activeRecipe.title}
+                    {activeTitle}
                   </h3>
                 </div>
 
                 <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-                  {activeRecipe.description}
+                  {t(`items.${activeRecipe.id}.description`)}
                 </p>
 
                 <div className="space-y-2.5 rounded-xl border border-border/60 bg-muted/30 p-4 text-xs">
                   <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-muted-foreground">Schedule:</span>
+                    <span className="text-muted-foreground">{t("scheduleLabel")}</span>
                     <span className="font-mono font-semibold text-foreground">{activeRecipe.schedule}</span>
-                    <span className="text-muted-foreground">({activeRecipe.scheduleLabel})</span>
+                    <span className="text-muted-foreground">({t(`items.${activeRecipe.id}.scheduleLabel`)})</span>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-muted-foreground">Target: </span>
+                    <span className="text-muted-foreground">{t("targetLabel")} </span>
                     <span className="font-mono text-foreground break-all">{activeRecipe.endpoint}</span>
                   </div>
                 </div>
@@ -160,7 +143,7 @@ export function UseCasesSection() {
                         variant="outline"
                         size="xs"
                         onClick={copyPayload}
-                        aria-label={`Copy ${activeRecipe.title} JSON payload`}
+                        aria-label={t("copyAria", { title: activeTitle })}
                         className="gap-1.5 rounded-lg text-xs font-medium"
                       >
                         <Icon
@@ -168,7 +151,7 @@ export function UseCasesSection() {
                           className={copied ? "size-3.5 text-success" : "size-3.5"}
                         />
                         <span className={copied ? "text-success" : undefined}>
-                          {copied ? "Copied" : "Copy"}
+                          {copied ? t("copied") : t("copy")}
                         </span>
                       </Button>
                     </motion.div>

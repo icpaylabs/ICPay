@@ -59,9 +59,6 @@ export default function LandingPage() {
     <>
       <LandingAuthRedirect />
       <LandingHero />
-      <ScrollFocus>
-        <LandingStats />
-      </ScrollFocus>
       <LandingFeatures />
       <LandingProducts />
       <LandingHowItWorks />
@@ -76,6 +73,9 @@ export default function LandingPage() {
       </ScrollFocus>
       <ScrollFocus>
         <LandingFaq />
+      </ScrollFocus>
+      <ScrollFocus>
+        <LandingStats />
       </ScrollFocus>
       <LandingCookieConsent />
     </>

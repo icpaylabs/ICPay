@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -135,42 +134,6 @@ export default function FileUploadApiS3CompatiblePage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="File Upload API 2026: S3-Compatible SDK and Direct Cloudinary Alternative Architecture"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Official SDKs: npm install icpay-bucket | pip install icpay-bucket</span>
-          <div className="flex items-center gap-3">
-            <Link
-              href="https://www.npmjs.com/package/icpay-bucket"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
-            >
-              NPM Package &rarr;
-            </Link>
-            <Link
-              href="https://libraries.io/pypi/icpay-bucket"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-primary hover:underline"
-            >
-              PyPI Package &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
 
       {/* Quick Install Bar */}
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">

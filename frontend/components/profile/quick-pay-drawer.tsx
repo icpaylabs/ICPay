@@ -27,6 +27,7 @@ import { ExternalLinkGlassIcon, CheckGlassOutlineIcon } from "@thesvg/ui-react"
 import { AmountInput } from "@/components/shared/amount-input"
 import { useBalanceVisibility } from "@/components/wallet/balance-visibility-provider"
 import { primeSuccessChime, playSuccessChime } from "@/lib/ui/successChime"
+import { buildSuccessRedirectUrl } from "@/services/pay/pay"
 import {
   E8S,
   ICP_FEE,
@@ -69,7 +70,7 @@ export function QuickPayDrawer({
   onOpenChange: (open: boolean) => void
   username: string
   balance?: bigint
-  request?: { amount: bigint; memo?: string }
+  request?: { amount: bigint; memo?: string; redirect?: string }
   onPay: (amount: bigint, message?: string) => Promise<{ blockIndex: bigint } | string>
 }) {
   const t = useTranslations("quickPay")
@@ -121,6 +122,16 @@ export function QuickPayDrawer({
             username={username}
             amount={sent.amount}
             blockIndex={sent.blockIndex}
+            redirectUrl={
+              request?.redirect
+                ? buildSuccessRedirectUrl(request.redirect, {
+                    blockIndex: sent.blockIndex,
+                    username,
+                    amount: sent.amount,
+                    memo: request.memo,
+                  })
+                : null
+            }
             onDone={() => handleOpenChange(false)}
           />
         ) : (
@@ -275,11 +286,13 @@ function PaySuccess({
   username,
   amount,
   blockIndex,
+  redirectUrl,
   onDone,
 }: {
   username: string
   amount: bigint
   blockIndex: bigint
+  redirectUrl?: string | null
   onDone: () => void
 }) {
   const t = useTranslations("quickPay")
@@ -290,6 +303,22 @@ function PaySuccess({
     chimed.current = true
     playSuccessChime()
   }, [])
+
+  useEffect(() => {
+    if (!redirectUrl || typeof window === "undefined") return
+    const timer = window.setTimeout(() => {
+      window.location.assign(redirectUrl)
+    }, 1500)
+    return () => window.clearTimeout(timer)
+  }, [redirectUrl])
+
+  const handleDone = () => {
+    if (redirectUrl && typeof window !== "undefined") {
+      window.location.assign(redirectUrl)
+      return
+    }
+    onDone()
+  }
 
   const [shared, setShared] = useState(false)
   const link = explorerTxUrl(blockIndex)
@@ -337,7 +366,7 @@ function PaySuccess({
       </a>
 
       <div className="mt-8 flex w-full items-center gap-2">
-        <Button className="flex-1" onClick={onDone}>
+        <Button className="flex-1" onClick={handleDone}>
           {tc("done")}
         </Button>
         <Button
