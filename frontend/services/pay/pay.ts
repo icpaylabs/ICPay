@@ -7,10 +7,50 @@ export type PaymentRequest = {
   username: string
   amount?: bigint
   memo?: string
+  redirect?: string
 }
 
 const AMOUNT_PARAM = "amount"
 const MEMO_PARAM = "memo"
+const REDIRECT_PARAM = "redirect"
+
+export function sanitizeRedirectUrl(raw: string): string | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+
+  let url: URL
+  try {
+    url = new URL(trimmed)
+  } catch {
+    return null
+  }
+
+  if (url.username || url.password) return null
+
+  const isLocalHttp =
+    url.protocol === "http:" &&
+    (url.hostname === "localhost" || url.hostname === "127.0.0.1")
+
+  if (url.protocol !== "https:" && !isLocalHttp) return null
+
+  return url.toString()
+}
+
+export function buildSuccessRedirectUrl(
+  redirectUrl: string,
+  params: { blockIndex: bigint; username: string; amount: bigint; memo?: string }
+): string | null {
+  const safe = sanitizeRedirectUrl(redirectUrl)
+  if (!safe) return null
+
+  const url = new URL(safe)
+  url.searchParams.set("status", "success")
+  url.searchParams.set("blockIndex", params.blockIndex.toString())
+  url.searchParams.set("to", params.username)
+  url.searchParams.set("amount", toDecimalIcp(params.amount))
+  if (params.memo) url.searchParams.set("memo", params.memo)
+  return url.toString()
+}
 
 function toDecimalIcp(e8s: bigint): string {
   const whole = e8s / 100_000_000n
@@ -34,6 +74,12 @@ export function buildPaymentLink(req: PaymentRequest): string {
   if (memo) {
     if (memoByteLength(memo) > MEMO_MAX_BYTES) throw new Error("memo too long")
     url.searchParams.set(MEMO_PARAM, memo)
+  }
+
+  if (req.redirect !== undefined) {
+    const safeRedirect = sanitizeRedirectUrl(req.redirect)
+    if (!safeRedirect) throw new Error("invalid redirect url")
+    url.searchParams.set(REDIRECT_PARAM, safeRedirect)
   }
 
   return url.toString()
@@ -68,6 +114,12 @@ export function parsePaymentLink(raw: string): PaymentRequest | null {
 
   const memo = url.searchParams.get(MEMO_PARAM)?.trim()
   if (memo && memoByteLength(memo) <= MEMO_MAX_BYTES) req.memo = memo
+
+  const rawRedirect = url.searchParams.get(REDIRECT_PARAM)
+  if (rawRedirect) {
+    const safeRedirect = sanitizeRedirectUrl(rawRedirect)
+    if (safeRedirect) req.redirect = safeRedirect
+  }
 
   return req
 }

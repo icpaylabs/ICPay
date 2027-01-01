@@ -243,19 +243,6 @@ export function MyCanistersPanel() {
             </div>
           </AlertDescription>
         </div>
-        {principal ? (
-          <div className="shrink-0 self-start sm:self-auto">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 px-3 text-xs font-medium cursor-pointer"
-              onClick={() => handleOpenConnect()}
-            >
-              <span>Connect</span>
-            </Button>
-          </div>
-        ) : null}
       </Alert>
 
       <div data-tour="canister-projects" className="space-y-3">
@@ -379,6 +366,7 @@ export function MyCanistersPanel() {
 
       <LinkCanisterDialog
         open={linkOpen}
+        existingIds={mine.ids}
         onOpenChange={(open) => {
           if (!open) setLinkDismissed(true)
           setLinkExplicitOpen(open)

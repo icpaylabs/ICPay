@@ -161,20 +161,20 @@ export function PublicFooter() {
                 <Image
                   src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1388705&theme=light"
                   alt="ICPay on Product Hunt"
-                  width={185}
-                  height={40}
+                  width={250}
+                  height={54}
                   unoptimized
-                  style={{ width: "auto" }}
-                  className="h-9 dark:hidden"
+                  style={{ width: "auto", height: "36px" }}
+                  className="dark:hidden"
                 />
                 <Image
                   src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1388705&theme=dark"
                   alt="ICPay on Product Hunt"
-                  width={185}
-                  height={40}
+                  width={250}
+                  height={54}
                   unoptimized
-                  style={{ width: "auto" }}
-                  className="hidden h-9 dark:block"
+                  style={{ width: "auto", height: "36px" }}
+                  className="hidden dark:block"
                 />
               </a>
             </div>

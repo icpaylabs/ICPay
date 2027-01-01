@@ -16,7 +16,35 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const POSTS_PER_PAGE = 9
+
+function getPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+
+  const pages: Array<number | "ellipsis"> = [1]
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+
+  if (start > 2) pages.push("ellipsis")
+  for (let i = start; i <= end; i++) pages.push(i)
+  if (end < total - 1) pages.push("ellipsis")
+  pages.push(total)
+
+  return pages
+}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", {
@@ -85,6 +113,7 @@ function BlogGridCard({ post }: { post: BlogPost }) {
 export function BlogIndex({ posts }: { posts: BlogPost[] }) {
   const categories = useMemo(() => ["all", ...blogCategories()], [])
   const [activeCategory, setActiveCategory] = useState("all")
+  const [page, setPage] = useState(1)
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -102,8 +131,29 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
     [posts, activeCategory]
   )
 
-  const featured = filteredPosts[0]
-  const gridPosts = filteredPosts.slice(1)
+  const remainingPosts = useMemo(() => filteredPosts.slice(1), [filteredPosts])
+  const totalPages = Math.max(1, Math.ceil(remainingPosts.length / POSTS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const featured = currentPage === 1 ? filteredPosts[0] : undefined
+  const gridPosts = useMemo(
+    () => remainingPosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE),
+    [remainingPosts, currentPage]
+  )
+  const pageNumbers = useMemo(
+    () => getPageNumbers(currentPage, totalPages),
+    [currentPage, totalPages]
+  )
+
+  const handleCategoryChange = (value: string) => {
+    setActiveCategory(value)
+    setPage(1)
+  }
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return
+    setPage(nextPage)
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
     <div className="space-y-8">
@@ -127,7 +177,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
         </p>
       </header>
 
-      <Tabs value={activeCategory} onValueChange={setActiveCategory} className="gap-6">
+      <Tabs value={activeCategory} onValueChange={handleCategoryChange} className="gap-6">
         <div className="-mx-4 overflow-x-auto px-4 no-scrollbar md:mx-0 md:px-0">
           <TabsList
             variant="line"
@@ -152,11 +202,50 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
       {featured && <BlogFeaturedCard post={featured} />}
 
       {gridPosts.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {gridPosts.map((post) => (
-            <BlogGridCard key={post.slug} post={post} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {gridPosts.map((post) => (
+              <BlogGridCard key={post.slug} post={post} />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <Pagination className="pt-4">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                  />
+                </PaginationItem>
+
+                {pageNumbers.map((item, idx) =>
+                  item === "ellipsis" ? (
+                    <PaginationItem key={`ellipsis-${idx}`}>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  ) : (
+                    <PaginationItem key={item}>
+                      <PaginationLink
+                        isActive={item === currentPage}
+                        onClick={() => handlePageChange(item)}
+                      >
+                        {item}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )
+                )}
+
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage >= totalPages}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
+        </>
       ) : filteredPosts.length === 0 ? (
         <p className="text-sm text-muted-foreground">No posts in this category yet.</p>
       ) : null}

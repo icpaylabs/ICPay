@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -119,26 +118,6 @@ export default function IcBucketS3GuidePage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1790573975/bb_dpkf0m.png"
-            alt="icBucket 1GB per ICP Cloud Storage"
-            width={1200}
-            height={675}
-            unoptimized
-            className="w-full h-auto object-cover max-h-[440px]"
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
-          <span>S3-Compatible Decentralized Cloud Storage</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            Launch Your Bucket &rarr;
-          </Link>
-        </div>
-      </div>
 
       {/* Overview Callout */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3">

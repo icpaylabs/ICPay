@@ -31,6 +31,46 @@ export function filterBlogPostsByCategory(posts: BlogPost[], category: string): 
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "relay-protocol-10-9m-exploit-january-2027-evm-bridge-risk",
+    title:
+      "Relay Protocol Halts Operations After $10.9M Exploit on January 1, 2027: Why Cross-Chain Bridges Keep Failing",
+    description:
+      "Cross-chain protocol Relay suspended operations across supported chains on January 1, 2027 after a suspected $10.9M EVM exploit flagged by ZachXBT, prompting Binance Wallet to freeze third-party transfer routes.",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    category: "Security",
+  },
+  {
+    slug: "nsa-nist-cisa-quantum-advisory-bitcoin-2027-post-quantum-roadmap",
+    title:
+      "NSA, NIST & CISA Urge Accelerated Post-Quantum Migration as Bitcoin Devs Target January 2027 Proposals",
+    description:
+      "Following the December 30, 2026 joint NSA, NIST, and CISA advisory warning on legacy elliptic-curve cryptography, Bitcoin core developers set a January 2027 target for post-quantum signature proposals.",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    category: "Security",
+  },
+  {
+    slug: "icp-2027-outlook-mission-70-sovereign-clouds-cycle-burn",
+    title:
+      "Internet Computer in 2027: Mission 70 Supply Cuts, Sovereign Cloud Adoption, and the Cycle-Burn Test",
+    description:
+      "As the Internet Computer enters 2027, Mission 70 has cut inflation parameters by 70% while DFINITY pushes sovereign clouds, UNDP collaborations, and on-chain AI—putting real cycle burn in the spotlight.",
+    publishedAt: "2027-01-01",
+    readingMinutes: 6,
+    category: "Infrastructure",
+  },
+  {
+    slug: "ai-and-the-future-of-employment",
+    title:
+      "The Future of Work in the Age of AI: Will Artificial Intelligence Replace Jobs or Reshape the Global Workforce?",
+    description:
+      "An evidence-based analysis of AI's impact on employment, emerging careers, workforce transformation, and the global economy (2027–2035) citing WEF, ILO, IMF, World Bank, and OECD research.",
+    publishedAt: "2027-01-01",
+    readingMinutes: 12,
+    category: "Research",
+  },
+  {
     slug: "icbucket-onchain-replication-sustainable-pricing-upload-quotas",
     title:
       "icBucket Engineering Update: Live Replica Node Verification, Real IC Cycle Pricing, and 30-Day Upload Quotas",
@@ -1047,7 +1087,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Swap ICP and ICRC tokens directly in your wallet with ICPSwap — live quotes, pool fees, and instant custodial subaccount settlement.",
     publishedAt: "2026-08-17",
-    readingMinutes: 6,
+    readingMinutes: 5,
     category: "Product",
   },
   {

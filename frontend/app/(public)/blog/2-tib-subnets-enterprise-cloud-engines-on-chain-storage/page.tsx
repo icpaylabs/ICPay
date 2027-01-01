@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
@@ -133,26 +133,6 @@ export default function SubnetTwoTibEnterpriseCloudEnginesPage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="Internet Computer 2 TiB Subnet and Enterprise Cloud Engines On-Chain Storage Architecture"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Sovereign Subnet Replication vs. Fragile Centralized Cloud Silos</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            Explore On-Chain icBucket Storage &rarr;
-          </Link>
-        </div>
-      </div>
 
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
@@ -305,7 +285,7 @@ export default function SubnetTwoTibEnterpriseCloudEnginesPage() {
         <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-foreground">The Mission 70 Revenue Distribution Architecture</h3>
-            <span className="text-xs font-mono bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded">Deflationary Flow</span>
+            <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">Deflationary Flow</Badge>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
             With the advent of Enterprise Cloud Engines and the strategic framework known as <strong>Mission 70</strong>, DFINITY

@@ -36,13 +36,13 @@ export function CronDocsSidebar({ navGroups, onOpenSearch }: CronDocsSidebarProp
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-9 w-full items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground cursor-pointer"
+          className="flex h-9 w-full items-center gap-2 rounded-full border border-border/70 bg-transparent px-3 text-sm text-muted-foreground transition-colors hover:border-border hover:text-foreground cursor-pointer"
         >
-          <Icon icon={SearchGlassIcon} className="size-3.5" />
-          <span>Search docs...</span>
-          <kbd className="pointer-events-none ml-auto inline-flex h-5 items-center rounded border border-border/70 bg-background px-1.5 font-mono text-xs text-muted-foreground">
-            ⌘K
-          </kbd>
+          <Icon icon={SearchGlassIcon} className="size-4" />
+          <span>Search</span>
+          <span className="pointer-events-none ml-auto text-xs text-muted-foreground">
+            ⌘ K
+          </span>
         </button>
       </SidebarHeader>
 

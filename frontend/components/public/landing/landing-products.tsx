@@ -5,9 +5,7 @@ import { icbucketUrl } from "@/lib/icbucket/bucket"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { motion, type Variants } from "motion/react"
-import { ArrowRightGlassIcon } from "@thesvg/ui-react"
 import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
 import { TextureOverlay } from "@/components/ui/texture-overlay"
 
 const PRODUCT_GRID_VARIANTS: Variants = {
@@ -61,7 +59,7 @@ export function LandingProducts() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               {t("eyebrow")}
             </p>
-            <h2 className="text-3xl tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-tight bg-linear-to-b from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent md:text-4xl">
               {t("title")}
             </h2>
           </div>
@@ -118,15 +116,11 @@ export function LandingProducts() {
                   </p>
 
                   <Button
-                    size="default"
                     nativeButton={false}
                     render={<Link href={product.href} />}
-                    className="h-11 shrink-0 gap-3 rounded-full pl-5 pr-1.5 text-xs font-medium"
+                    className="shrink-0 rounded-full"
                   >
                     <span>{cta}</span>
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-primary transition-transform duration-200 group-hover/button:translate-x-0.5">
-                      <Icon icon={ArrowRightGlassIcon} className="size-3.5" />
-                    </span>
                   </Button>
                 </div>
               </motion.div>

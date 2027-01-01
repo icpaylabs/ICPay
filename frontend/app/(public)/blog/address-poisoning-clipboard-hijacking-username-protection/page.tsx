@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
@@ -102,7 +101,7 @@ export default function AddressPoisoningBlogPage() {
 
       <header className="space-y-4">
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-destructive">
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
             Security Analysis
           </span>
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -119,26 +118,6 @@ export default function AddressPoisoningBlogPage() {
         </p>
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
-
-      {/* Hero Visual Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://pbs.twimg.com/media/HTHgRbAbIAA2UPk?format=jpg&name=small"
-            alt="Address Poisoning vs Verified Username Security"
-            width={1200}
-            height={675}
-            unoptimized
-            className="w-full h-auto object-cover max-h-[440px]"
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Destination Ambiguity vs Verified Identity</span>
-          <Link href="/username" className="font-medium text-primary hover:underline">
-            Claim Your Verified Handle &rarr;
-          </Link>
-        </div>
-      </div>
 
       {/* Threat Diagnosis */}
       <section className="space-y-4">

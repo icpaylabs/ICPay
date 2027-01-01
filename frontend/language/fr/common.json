@@ -1922,7 +1922,13 @@
               "6": "Renouvelez à tout moment — le temps se cumule"
             }
           }
-        }
+        },
+        "monthlyLabel": "Monthly (30 days)",
+        "annualLabel": "Annual (365 days)",
+        "annualBadge": "2 MO FREE · SAVE 17%",
+        "perYear": "/ year",
+        "perMonthEquiv": "/ month",
+        "principalGated": "Principal-Gated · Zero Egress Fees"
       },
       "twitter": {
         "title": "Les dernières nouvelles d'ICPay",
@@ -1982,7 +1988,8 @@
           "0": "Fichiers privés : mise à jour downloadFile signée depuis votre app.",
           "1": "Fichiers publics : HTTPS GET simple sur l'URL de la passerelle du canister.",
           "2": "Pas de bucket AWS ni de serveur de stockage séparé — un seul canister on-chain."
-        }
+        },
+        "exploreWorkflow": "Explore workflow"
       },
       "comparison": {
         "title": "Comment ICBucket se compare",
@@ -2086,6 +2093,45 @@
             "question": "Quelle est la différence entre ICBucket et IPFS ?",
             "answer": "ICBucket stocke les fichiers dans des canisters IC avec une API compatible S3. IPFS est adressé par contenu, pair à pair. ICBucket n'a pas de dépendance aux passerelles, offre un accès instantané et une API plus simple. IPFS offre une meilleure décentralisation mais un accès plus lent et imprévisible. Choisissez selon vos besoins."
           }
+        }
+      },
+      "earlyAccess": {
+        "errors": {
+          "nameLength": "Name must be between 2 and 80 characters.",
+          "nameAscii": "Plain ASCII letters only — no emojis or HTML.",
+          "emailInvalid": "Enter a valid email address.",
+          "urlInvalid": "Enter a valid https:// project or GitHub URL.",
+          "useCaseAscii": "Plain ASCII text only — emojis, HTML, and SVG tags are not allowed.",
+          "useCaseLinks": "Do not include links in the description — use the Project URL field above.",
+          "useCaseMaxChars": "Maximum {max} characters allowed.",
+          "useCaseMaxWords": "Maximum {max} words allowed.",
+          "reviewBeforeSubmit": "Please review your application details before submitting."
+        },
+        "submitted": {
+          "title": "Application received",
+          "bodyPrefix": "We have sent a confirmation to",
+          "bodySuffix": ". Our team will review your project and update you on eligibility by email soon.",
+          "backButton": "Back to ICBucket"
+        },
+        "form": {
+          "title": "Apply for Early Access",
+          "description": "All fields require plain ASCII text ({min}–{max} words). No emojis, links in description, HTML, or SVG.",
+          "nameLabel": "Full name",
+          "namePlaceholder": "Alex Rivera",
+          "emailLabel": "Work or developer email",
+          "emailPlaceholder": "alex@project.org",
+          "urlLabel": "GitHub repository or project URL",
+          "urlPlaceholder": "https://github.com/org/project",
+          "useCaseLabel": "Project description & storage use case",
+          "wordCount": "{words} / {min}–{max} words",
+          "useCasePlaceholder": "Describe what you are building, what assets you plan to store on ICBucket, expected storage size, and how your team plans to integrate the SDK or CDN...",
+          "useCaseHelp": "Write {min} to {max} words in plain text so our team can review eligibility.",
+          "termsPrefix": "I confirm I am at least 18 years old and agree to receive application review updates by email in accordance with the",
+          "privacyPolicy": "Privacy Policy",
+          "and": "and",
+          "terms": "Terms",
+          "submitting": "Submitting…",
+          "submit": "Submit Application"
         }
       }
     },
@@ -2467,6 +2513,182 @@
           "0": "Aucune carte requise",
           "1": "0,0005 $ par exécution",
           "2": "Précision d'une seconde"
+        }
+      },
+      "offerBanner": {
+        "badge": "50% Off",
+        "prefix": "icCron Launch Offer:",
+        "perRun": "/ run",
+        "buyNow": "Buy now",
+        "dismiss": "Dismiss offer banner"
+      },
+      "useCases": {
+        "title": "Example jobs",
+        "subtitle": "Common schedules and the payload each one sends.",
+        "tablistLabel": "Example job templates",
+        "scheduleLabel": "Schedule:",
+        "targetLabel": "Target:",
+        "copyAria": "Copy {title} JSON payload",
+        "copy": "Copy",
+        "copied": "Copied",
+        "items": {
+          "yield": {
+            "title": "Yield compounding",
+            "scheduleLabel": "Daily at 00:00 UTC",
+            "targetType": "Candid canister call",
+            "description": "Automate liquidity pool reward collection and reinvestment without running an off-chain keeper bot or exposing a private key on a server."
+          },
+          "backup": {
+            "title": "Database backup",
+            "scheduleLabel": "Daily at 02:00 UTC",
+            "targetType": "HTTPS webhook",
+            "description": "Trigger an automated database snapshot, encrypt it with AES-256, and stream it directly to decentralized object storage."
+          },
+          "cart": {
+            "title": "Cart reminders",
+            "scheduleLabel": "Every 30 minutes",
+            "targetType": "HTTPS webhook",
+            "description": "Query checkout sessions idle for more than 1 hour and dispatch notifications through your email service provider."
+          },
+          "cycles": {
+            "title": "Cycle top-up",
+            "scheduleLabel": "Every 6 hours",
+            "targetType": "Candid canister call",
+            "description": "Monitor cycles balance across your canister fleet and automatically trigger top-up when balance drops below 30 days of runway."
+          }
+        }
+      },
+      "gallery": {
+        "title": "Reliability",
+        "subtitle": "How icCron runs and what you can inspect.",
+        "cards": {
+          "timing": {
+            "title": "Timing",
+            "badge": "1-second precision",
+            "description": "Native Internet Computer canister timers wake up with deterministic 1-second consensus precision, eliminating server clock drift and cron jitter."
+          },
+          "replication": {
+            "title": "Replication",
+            "badge": "13 subnet nodes",
+            "description": "State is replicated across the 13 independent node machines of the application subnet, providing Byzantine fault tolerance without single points of failure."
+          },
+          "observability": {
+            "title": "Observability",
+            "badge": "Execution history",
+            "description": "Inspect execution latencies, HTTP status codes, Candid return payloads, and complete retry records for every job in real time."
+          }
+        },
+        "faultTolerance": {
+          "title": "Fault tolerance and state guarantees",
+          "description": "Every job schedule and execution log is committed directly to on-chain stable memory on the Internet Computer.",
+          "specs": {
+            "0": "Byzantine fault tolerance across 13 subnet nodes",
+            "1": "Zero keeper bots or off-chain daemons to maintain",
+            "2": "Automated retries with configurable exponential backoff",
+            "3": "Dead letter queue with full error payload capture"
+          }
+        }
+      }
+    },
+    "openSource": {
+      "title": "Open Source",
+      "defaultDescription": "All ICPay products are open source and available on GitHub",
+      "viewOnGithub": "View on GitHub"
+    },
+    "contact": {
+      "badge": "Official Communications",
+      "title": "Contact the ICPay Team",
+      "subtitle": "Have a question about on-chain custodial wallets, icBucket storage quotas, developer APIs, or security disclosures? We are here to help.",
+      "copySuccess": "Successfully copied",
+      "copyEmailAria": "Copy email address",
+      "copiedTitle": "Copied!",
+      "openEmailClient": "Open email client",
+      "defaultInquiry": "Inquiry",
+      "defaultMailBody": "Hello ICPay team,\n\nI would like to inquire about...",
+      "fromLabel": "From:",
+      "topicLabel": "Topic:",
+      "toLabel": "To:",
+      "subjectLabel": "Subject:",
+      "topics": {
+        "support": {
+          "label": "Technical Support",
+          "subjectPrefix": "[Support]"
+        },
+        "bucket": {
+          "label": "icBucket Storage & CDN",
+          "subjectPrefix": "[icBucket]"
+        },
+        "tokens": {
+          "label": "Token Launch & Listing",
+          "subjectPrefix": "[Token Launch]"
+        },
+        "partnership": {
+          "label": "Partnership & Ecosystem",
+          "subjectPrefix": "[Partnership]"
+        },
+        "security": {
+          "label": "Security & Bug Bounty",
+          "subjectPrefix": "[SECURITY]"
+        },
+        "other": {
+          "label": "General Inquiry",
+          "subjectPrefix": "[Inquiry]"
+        }
+      },
+      "channels": {
+        "support": {
+          "title": "General & Technical Support",
+          "description": "Account help, custodial wallet inquiries, transaction verification, or feature questions.",
+          "badge": "24h Response"
+        },
+        "bucket": {
+          "title": "icBucket Cloud Storage",
+          "description": "Assistance with custom capacity tiers, edge CDN reverse proxies, API keys, or SDK integrations.",
+          "badge": "Developer Support"
+        },
+        "security": {
+          "title": "Security & Vulnerability Disclosure",
+          "description": "Responsible vulnerability disclosures, smart contract audit feedback, and infrastructure issues.",
+          "badge": "High Priority"
+        },
+        "community": {
+          "title": "Community & Ecosystem",
+          "description": "Join community discussions, propose token listings, or follow official engineering announcements.",
+          "actionText": "Community Channels",
+          "badge": "On-Chain"
+        }
+      },
+      "composer": {
+        "title": "Direct Email Composer",
+        "description": "Draft a message to get connected with the appropriate ICPay engineer or coordinator.",
+        "topicLabel": "Select Inquiring Topic",
+        "nameLabel": "Your Name / Handle (Optional)",
+        "namePlaceholder": "e.g. Satoshi or @alice",
+        "subjectLabel": "Subject Line",
+        "subjectPlaceholder": "Brief summary of your question",
+        "messageLabel": "Message Details",
+        "messagePlaceholder": "Describe your question, project, or issue in detail...",
+        "destinationLabel": "Destination:",
+        "copyDraft": "Copy Draft",
+        "copied": "Copied",
+        "sendEmail": "Send via Email"
+      },
+      "resources": {
+        "heading": "Self-Service Resources & Verification",
+        "explore": "Explore",
+        "items": {
+          "transparency": {
+            "title": "Transparency & Canister IDs",
+            "description": "Verify on-chain Motoko wasm and live subnets"
+          },
+          "docs": {
+            "title": "icBucket Developer Docs",
+            "description": "API methods, Python/TypeScript SDKs, and tutorials"
+          },
+          "faq": {
+            "title": "Frequently Asked Questions",
+            "description": "Internet Identity, self-custody model, and gas fees"
+          }
         }
       }
     }

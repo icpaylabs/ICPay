@@ -28,7 +28,7 @@ import { WALLET_CANISTER_ID } from "@/services/icp"
 import { tip } from "@/services/transfer/transfer"
 import { useAuth } from "@/components/auth/auth-provider"
 
-type PayRequest = { amount: bigint; memo?: string }
+type PayRequest = { amount: bigint; memo?: string; redirect?: string }
 
 function ProfileShell({ children }: { children: ReactNode }) {
   return (
@@ -56,7 +56,11 @@ export function PublicProfile() {
   useEffect(() => {
     const req = parsePaymentLink(window.location.href)
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRead({ request: req?.amount ? { amount: req.amount, memo: req.memo } : null })
+    setRead({
+      request: req?.amount
+        ? { amount: req.amount, memo: req.memo, redirect: req.redirect }
+        : null,
+    })
   }, [])
   const request = read?.request ?? null
 

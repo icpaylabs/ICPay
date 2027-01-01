@@ -63,7 +63,7 @@ export function LandingCookieConsent() {
             <div className="relative z-10 space-y-3">
               <h2
                 id="cookie-consent-title"
-                className="text-2xl font-bold tracking-tight text-card-foreground"
+                className="text-2xl font-medium tracking-tight text-card-foreground"
               >
                 {t("title")}
               </h2>

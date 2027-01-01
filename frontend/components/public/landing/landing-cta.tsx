@@ -28,7 +28,7 @@ export function LandingCta() {
         >
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-3">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+              <h2 className="text-2xl font-medium tracking-tight text-foreground md:text-3xl">
                 {t("readyTitle")}
               </h2>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">

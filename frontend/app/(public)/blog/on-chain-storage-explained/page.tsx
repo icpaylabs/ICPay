@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
 import { BlogAuthorMeta } from "@/components/blog/blog-author-meta"
 import { blogArticleJsonLd, blogCanonical } from "@/lib/blog/seo"
 
@@ -143,27 +143,6 @@ export default function OnChainStorageExplainedPage() {
         <BlogAuthorMeta publishedAt={PUBLISHED_AT} readingMinutes={READING_MINUTES} />
       </header>
 
-      {/* Hero Infographic Card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative w-full overflow-hidden bg-muted/40">
-          <Image
-            src="https://res.cloudinary.com/dn2ycbmrc/image/upload/v1791780069/onchain_dfcbj6.png"
-            alt="On-Chain Storage Explained: Blockchain State vs Decentralized Blob Storage Architecture"
-            width={1200}
-            height={630}
-            className="w-full h-auto object-cover max-h-[500px]"
-            unoptimized
-            priority
-          />
-        </div>
-        <div className="p-4 bg-muted/20 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>On-Chain Storage Architecture: Smart Contract State vs Decentralized Blob Protocols</span>
-          <Link href="/icbucket" className="font-medium text-primary hover:underline">
-            Explore icBucket On-Chain Storage &rarr;
-          </Link>
-        </div>
-      </div>
-
       {/* Quick Definition Callout */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">
@@ -236,7 +215,7 @@ export default function OnChainStorageExplainedPage() {
           <div className="rounded-xl border p-5 space-y-2 bg-card">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-foreground">Model A: Off-Chain Storage with On-Chain Fingerprints (IPFS / S3)</h3>
-              <span className="text-xs font-mono bg-destructive/10 text-destructive px-2 py-0.5 rounded">High Fragility</span>
+              <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">High Fragility</Badge>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               The smart contract stores only a 32-byte cryptographic hash (like an IPFS CID or an S3 URL). The actual file
@@ -249,7 +228,7 @@ export default function OnChainStorageExplainedPage() {
           <div className="rounded-xl border p-5 space-y-2 bg-card">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-foreground">Model B: Decentralized Blob Networks (Sui Walrus / Filecoin / Arweave)</h3>
-              <span className="text-xs font-mono bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded">Partial Coupling</span>
+              <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">Partial Coupling</Badge>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Protocols like Sui&apos;s Walrus or Filecoin decouple storage from consensus execution. Files are encoded into
@@ -262,7 +241,7 @@ export default function OnChainStorageExplainedPage() {
           <div className="rounded-xl border p-5 space-y-2 bg-card border-primary/40 bg-primary/[0.02]">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-primary">Model C: True On-Chain Canister Storage (Internet Computer / icBucket)</h3>
-              <span className="text-xs font-mono bg-primary/20 text-primary px-2 py-0.5 rounded">True On-Chain</span>
+              <Badge variant="outline" className="border-border/60 bg-muted/30 font-medium text-primary">True On-Chain</Badge>
             </div>
             <p className="text-sm text-foreground leading-relaxed">
               The raw binary data lives directly inside the smart contract&apos;s 64-bit Wasm stable memory (up to 400 GB

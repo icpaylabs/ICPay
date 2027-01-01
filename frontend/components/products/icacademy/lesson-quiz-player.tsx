@@ -236,9 +236,7 @@ export function LessonQuizPlayer({
       <div className="relative z-10 my-auto py-2">
         {isFinished ? (
           <div className="text-center space-y-3 py-2">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon icon={isPassed ? AwardGlassIcon : RefreshCwGlassIcon} className="size-6" />
-            </div>
+            <Icon icon={isPassed ? AwardGlassIcon : RefreshCwGlassIcon} className="mx-auto size-8 text-primary" />
 
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-foreground sm:text-xl">

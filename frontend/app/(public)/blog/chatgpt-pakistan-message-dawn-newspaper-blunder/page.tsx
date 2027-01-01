@@ -104,7 +104,7 @@ export default function DawnChatGptBlunderBlogPage() {
 
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-destructive">
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
             Media & AI Analysis
           </span>
           <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">

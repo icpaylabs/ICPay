@@ -135,7 +135,7 @@ export function ArchitectureSection() {
             href="/icbucket/workflow"
             className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
           >
-            <span>Explore workflow</span>
+            <span>{t("exploreWorkflow")}</span>
             <Icon icon={ArrowRightGlassIcon} className="size-3.5" />
           </Link>
         </div>
